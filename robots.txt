@@ -9,5 +9,7 @@ Allow: /
 Disallow: /supabase/
 Disallow: /wordio/dictionaries/
 Disallow: /findy/words/
+Disallow: /camoclash/src/
+Disallow: /camoclash/tools/
 
 Sitemap: https://freeforreal.app/sitemap.xml

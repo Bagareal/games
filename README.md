@@ -94,11 +94,29 @@ Three marks in a row on nine squares — a game played for centuries on the back
 
 **[freeforreal.app/tris](https://freeforreal.app/tris/)**
 
+### [Camo Clash](camoclash/)
+
+A 3D hide-and-seek party game for **3 to 8 players on one screen**. Every round one player is the hunter and the others hide one at a time, with the hunter looking away: you walk around a big maze of rooms, pick a spot, and then **paint your own little stickman** — brush, dropper, fill, ten poses — until it melts into the wall, the shelf or the floor behind it. Then the hunter comes in with a rifle, a time limit and a limited number of shots, and has to find everyone; at the end the ones who were never found are revealed one at a time. Points go to the hiders for every second they survive and to the hunter for every find.
+
+It is made for **computer and tablet — not for smartphones**: on a computer you use mouse and keyboard, on a tablet held in landscape you get an on-screen joystick, a look area and buttons, and on a phone the game politely refuses to start. Four themed maps (a library, a neon arcade, a candy factory, a lost temple), each one generated again at random every round, so the layout never repeats. Everything is drawn and synthesised in the browser: textures are made on a canvas, music and sound effects come from the Web Audio API — no image or audio file is downloaded. In Italian, English and French, like the rest of the site.
+
+Camo Clash is **inspired by [Meccha Chameleon](https://store.steampowered.com/search/?term=meccha+chameleon)**, the Steam hide-and-seek game where you paint a blank body to blend into a 3D room — see **Credits**. Unlike the other games here it has a small build step (it is a Three.js game): the readable source is in `camoclash/src/`, and `camoclash/script.js` is the bundled result; see "Building Camo Clash" below. Play it at:
+
+**[freeforreal.app/camoclash](https://freeforreal.app/camoclash/)**
+
 ## Credits
 
 **Wordio**'s word lists were cleaned up using [**FrequencyWords**](https://github.com/hermitdave/FrequencyWords) by [**Hermit Dave**](https://github.com/hermitdave) — word-frequency lists built from the OpenSubtitles corpus and published openly. We use them offline, once, to decide which words the game is allowed to *ask* for: a word has to be one people actually use, or it doesn't get asked. That is how `uri`, `ima` and a pile of stray English and French words stopped showing up as Italian answers. None of that data ships with the site — only our own word list, filtered. Thank you.
 
 **Addy** follows a set of rules made popular by [**2048**](https://github.com/gabrielecirulli/2048), written by [**Gabriele Cirulli**](https://github.com/gabrielecirulli) and released openly under the MIT licence. Addy's code, graphics and text are entirely our own — not a single line is taken from that project, so there is nothing here we are required to credit. We credit it anyway: putting the work out in the open, for free, for anyone to read and build on, is the same thing this whole site is trying to do. Thank you.
+
+**Camo Clash** is inspired by **Meccha Chameleon**, a game where you paint a blank white body with a brush and an eyedropper so that it disappears into a 3D room, while others hunt for you. Camo Clash takes that one idea and builds its own game around it — a party game for one shared screen, its own maps, its own stickman, its own rules and scoring. Nothing is taken from that game: no code, no artwork, no sound, no text. It is named here because the idea is theirs and we want to say so. Thank you.
+
+Camo Clash also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https://github.com/mrdoob) and its contributors, released under the MIT licence, bundled into `camoclash/script.js`. Thank you.
+
+## Building Camo Clash
+
+Every other game here is plain HTML/CSS/JS you can edit and reload. Camo Clash needs one step because it bundles three.js: edit the files in `camoclash/src/`, then run `cd camoclash && npm install && npm run build`, which rewrites `camoclash/script.js`. `index.html` and `style.css` are edited directly. The page text lives in `camoclash/src/i18n.js` (Italian, English, French).
 
 ## Suggest a game
 
@@ -106,4 +124,4 @@ Got an idea for a game you'd like to see here? Write to **honest.support@freefor
 
 ## What's next
 
-There's a home page (`index.html` at the repo root) listing all the games — playable ones link out, the rest show as "coming soon". The plan is to keep growing this into a small site with a handful of free games to pick from, all built the same way: plain HTML/CSS/JS, no build step, hosted on GitHub Pages at [freeforreal.app](https://freeforreal.app/).
+There's a home page (`index.html` at the repo root) listing all the games — playable ones link out, the rest show as "coming soon". The plan is to keep growing this into a small site with a handful of free games to pick from, all built the same way: plain HTML/CSS/JS, no build step (Camo Clash, with its bundled three.js, is the one exception), hosted on GitHub Pages at [freeforreal.app](https://freeforreal.app/).

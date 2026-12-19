@@ -3,3 +3,5 @@
 # profili di Firefox lasciati dalle prove in locale: non sono roba del sito
 profB/
 ffprof*/
+
+camoclash/node_modules/

@@ -77,12 +77,12 @@
   const TEXT = {
     home: {
       en: {
-        title: 'Free For Real — twelve free online games, no ads',
-        desc: 'Twelve free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
+        title: 'Free For Real — thirteen free online games, no ads',
+        desc: 'Thirteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
       },
       fr: {
-        title: 'Free For Real — douze jeux gratuits en ligne, sans publicité',
-        desc: "Douze jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
+        title: 'Free For Real — treize jeux gratuits en ligne, sans publicité',
+        desc: "Treize jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
       },
     },
     wordio: {
@@ -193,6 +193,16 @@
       fr: {
         title: 'Tris — morpion en ligne, gratuit | Free For Real',
         desc: "Trois signes alignés pour gagner : en ligne, en colonne ou en diagonale. Contre l'ordinateur à trois niveaux, ou à deux sur le même appareil. Gratuit, sans publicité.",
+      },
+    },
+    camoclash: {
+      en: {
+        title: 'Camo Clash — 3D hide and seek where you paint yourself | Free For Real',
+        desc: 'Paint yourself to vanish into the room, then hunt the others: 3D hide and seek for 3 to 8 players on one screen, for computer and tablet. Free, no ads.',
+      },
+      fr: {
+        title: 'Camo Clash — cache-cache 3D où tu te peins | Free For Real',
+        desc: "Peins-toi pour disparaître dans la pièce, puis traque les autres : cache-cache 3D de 3 à 8 joueurs sur un seul écran, sur ordinateur et tablette. Gratuit, sans publicité.",
       },
     },
     troll: {
