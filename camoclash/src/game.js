@@ -154,7 +154,7 @@ function setLevel(l) {
 
 /* ============================ player / physics ============================ */
 const PRAD = 0.32, H_STAND = 1.2, H_CROUCH = 0.65, EPS = 0.001;
-const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, onGround: false, crouch: false, eye: 1.05, mantle: null, vx: 0, vz: 0, climbing: false, climbT: 0 };
+const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, onGround: false, crouch: false, eye: 1.05, mantle: null, vx: 0, vz: 0, climbing: false, climbT: 0, cling: null };
 const keys = {};
 let locked = false, noLock = false;
 const IS_TOUCH = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
@@ -183,8 +183,8 @@ function moveAxis(axis, d) {
 }
 /* climbing: Space next to a surface pulls the player up onto it; against a tall wall it climbs it */
 const REACH = 1.9;
-function frontProbe() {
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+function frontProbe(dx, dz) {
+  const fx = dx !== undefined ? dx : -Math.sin(P.yaw), fz = dz !== undefined ? dz : -Math.cos(P.yaw);
   for (const dist of [PRAD + 0.16, PRAD + 0.45]) {
     const px = P.pos.x + fx * dist, pz = P.pos.z + fz * dist;
     for (const c of level.colliders) {
@@ -230,16 +230,32 @@ function movePlayer(dt) {
       vx = (-sy * fw + cy * rt) / l * speed; vz = (-cy * fw - sy * rt) / l * speed;
     }
     const ox = P.pos.x, oz = P.pos.z;
-    moveAxis('x', vx * dt); moveAxis('z', vz * dt);
-    P.vx = (P.pos.x - ox) / dt; P.vz = (P.pos.z - oz) / dt;
-    if (P.onGround) P.climbT = 0;
-    if (keys.Space && !P.crouch) {
-      const fp = frontProbe();
-      if (fp && tryMantle(fp)) { /* pulled up */ }
-      else if (fp && fp.c.maxY - P.pos.y > REACH && P.climbT < 1.9) {
-        P.climbT += dt; P.vy = 3.3; P.climbing = true; P.onGround = false;
-      } else if (P.onGround && !fp) { P.vy = 5.9; P.onGround = false; sfx.jump(); }
-      else if (P.onGround) { P.vy = 5.9; P.onGround = false; sfx.jump(); }
+    if (P.cling) {
+      /* hanging on a wall: stays there with no keys held; W/Space up, S down, A/D sideways, C lets go */
+      const cl = P.cling, fp = frontProbe(cl.nx, cl.nz);
+      let up = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + (keys.Space ? 1 : 0);
+      let side = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+      if (joy.mag > 0.12) { up = joy.y * 1.4; side = joy.x; }
+      up = clamp(up, -1, 1);
+      if (!fp) { P.cling = null; }
+      else if (up > 0 && tryMantle(fp)) { P.cling = null; }
+      else {
+        const tx = -cl.nz, tz = cl.nx, cr = Math.cos(P.yaw), sr = Math.sin(P.yaw);
+        const sp = side * clamp((cr * tx - sr * tz) * 2, -1, 1) * 2.3;
+        moveAxis('x', tx * sp * dt); moveAxis('z', tz * sp * dt);
+        P.vy = up * 2.8; P.climbing = true; P.onGround = false; cl.moving = up !== 0 || Math.abs(sp) > 0.05;
+        P.vx = 0; P.vz = 0;
+      }
+    } else {
+      moveAxis('x', vx * dt); moveAxis('z', vz * dt);
+      P.vx = (P.pos.x - ox) / dt; P.vz = (P.pos.z - oz) / dt;
+      if (keys.Space && !P.crouch) {
+        const fp = frontProbe();
+        if (fp && tryMantle(fp)) { /* pulled up */ }
+        else if (fp && fp.c.maxY - P.pos.y > REACH) {
+          P.cling = { nx: fp.fx, nz: fp.fz, moving: true }; P.vy = 2.8; P.climbing = true; P.onGround = false;
+        } else if (P.onGround) { P.vy = 5.9; P.onGround = false; sfx.jump(); }
+      }
     }
     if (!P.mantle) {
       if (!P.climbing) P.vy -= 16 * dt;
@@ -251,6 +267,7 @@ function movePlayer(dt) {
           if (P.vy <= 0) { P.pos.y = c.maxY; P.vy = 0; P.onGround = true; } else { P.pos.y = c.minY - h; P.vy = 0; }
         }
       }
+      if (P.onGround && P.cling && P.vy <= 0 && !keys.Space) P.cling = null;
     }
   }
   const b = level.bounds;
@@ -280,6 +297,13 @@ function updatePlayerAvatar(dt) {
   if (S.phase === 'hunt') { av = rd.hunterAv; kind = 'hunter'; }
   else if (S.phase === 'hide' && rd.mode === 'walk') { av = rd.cur.av; kind = 'hider'; }
   else return;
+  if (P.cling) {
+    av.yaw = wallYaw();
+    placeAvatar(av, avPos(), av.yaw);
+    if (P.cling.moving) animT += dt;
+    animateAvatar(av, animT, 1, 'climb');
+    return;
+  }
   const sp = Math.hypot(P.vx, P.vz), amt = clamp(sp / 5.5, 0, 1);
   if (kind === 'hunter') av.yaw = P.yaw;
   else {
@@ -294,6 +318,7 @@ function updatePlayerAvatar(dt) {
   else if (av.animating) applyPose(av, rd.cur ? rd.cur.pose : 'stand');
 }
 function toggleCrouch() {
+  if (P.cling) { P.cling = null; P.vy = 0; return; }
   if (P.crouch) { P.crouch = false; if (hitsAny()) P.crouch = true; } else P.crouch = true;
 }
 
@@ -304,6 +329,14 @@ function newAvatar() {
   av.proxies.forEach((p) => { p.userData.av = av; });
   return av;
 }
+const _ap = new THREE.Vector3();
+/* where the stickman is drawn: when hanging on a wall it is pressed against it */
+function avPos() {
+  _ap.copy(P.pos);
+  if (P.cling) { _ap.x += P.cling.nx * (PRAD - 0.1); _ap.z += P.cling.nz * (PRAD - 0.1); }
+  return _ap;
+}
+function wallYaw() { return Math.atan2(-P.cling.nx, -P.cling.nz); }
 function placeAvatar(av, pos, yaw) {
   av.root.position.copy(pos);
   av.root.rotation.y = yaw;
@@ -475,18 +508,20 @@ function cyclePose(d) {
 }
 function rotateAvatar(d) {
   const cur = S.rd.cur; cur.av.yaw = (cur.av.yaw ?? P.yaw) + d;
-  placeAvatar(cur.av, P.pos, cur.av.yaw);
+  placeAvatar(cur.av, avPos(), cur.av.yaw);
   captureBD();
 }
 function enterPaint() {
   const rd = S.rd, cur = rd.cur, av = cur.av;
-  if (av.yaw === undefined) av.yaw = P.yaw;
+  const cl = P.cling;
+  if (cl) { av.yaw = wallYaw() + Math.PI; if (!cur.pose || cur.pose === 'stand') setPose('star'); } // back against the wall, arms spread
+  else if (av.yaw === undefined) av.yaw = P.yaw;
   applyPose(av, cur.pose || 'stand');
-  placeAvatar(av, P.pos, av.yaw);
+  placeAvatar(av, avPos(), av.yaw);
   scene.add(av.root); rd.avatarOn = true;
   rd.mode = 'paint';
   if (document.pointerLockElement) document.exitPointerLock();
-  paint.orbit.yaw = P.yaw; paint.orbit.pitch = 0.12; paint.orbit.dist = 1.7; $('#zoom').value = 1.7;
+  paint.orbit.yaw = cl ? wallYaw() : P.yaw; paint.orbit.pitch = 0.12; paint.orbit.dist = 1.7; $('#zoom').value = 1.7;
   paintCamera();
   captureBD();
   $('#toolbar').classList.add('on'); $('#poses').classList.add('on'); $('#brushcursor').classList.add('on');
@@ -608,7 +643,7 @@ function beginHide(k) {
   if (!cur.av) cur.av = newAvatar();
   cur.pose = 'stand'; applyPose(cur.av, 'stand'); cur.av.yaw = undefined;
   const sp = pickSpawn(rd.usedSpawns, 7); rd.usedSpawns.push(sp);
-  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null;
+  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.cling = null;
   rd.mode = 'walk'; rd.avatarOn = true; P.climbT = 0; P.climbing = false; P.vx = 0; P.vz = 0;
   cur.av.yaw = P.yaw; placeAvatar(cur.av, P.pos, P.yaw); scene.add(cur.av.root);
   paint.undo = []; paint.last = null; paint.stroking = false;
@@ -626,9 +661,11 @@ function beginHide(k) {
 }
 function finishHide() {
   const rd = S.rd, cur = rd.cur;
+  if (P.cling) { cur.av.yaw = wallYaw() + Math.PI; if (!cur.pose || cur.pose === 'stand') setPose('star'); }
   applyPose(cur.av, cur.pose || 'stand');
   scene.remove(cur.av.root); rd.avatarOn = false;
-  cur.pos = P.pos.clone(); cur.yaw = cur.av.yaw !== undefined ? cur.av.yaw : P.yaw;
+  cur.pos = avPos().clone(); cur.yaw = cur.av.yaw !== undefined ? cur.av.yaw : P.yaw;
+  P.cling = null;
   rd.mode = 'walk';
   $('#toolbar').classList.remove('on'); $('#poses').classList.remove('on'); $('#brushcursor').classList.remove('on'); $('#loupe').classList.remove('on');
   canvas.style.cursor = '';
@@ -676,7 +713,7 @@ function beginHunt() {
   if (!rd.hunterAv) rd.hunterAv = makeHunterAvatar(S.players[rd.hunter].color);
   rd.bullets = []; scene.add(rd.hunterAv.root);
   const sp = pickSpawn(rd.hiders.map((h) => h.pos), 9);
-  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.climbT = 0; music.tempo = 138;
+  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.cling = null; P.climbT = 0; music.tempo = 138;
   rd.triesLeft = rd.tries; rd.huntStart = performance.now(); rd.deadline = rd.huntStart + rd.huntTime * 1000; rd.lastTick = -1; rd.endingTries = false;
   S.phase = 'hunt';
   const pl = S.players[rd.hunter];
@@ -851,6 +888,7 @@ window.addEventListener('keydown', (e) => {
   if (S.phase === 'hide') {
     if (e.code === 'KeyC' && rd.mode === 'walk') toggleCrouch();
     if (e.code === 'KeyF') { if (rd.mode === 'walk') enterPaint(); else exitPaint(); }
+    if (e.code === 'Escape' && rd.mode === 'paint') exitPaint();
     if (e.code === 'Enter') finishHide();
     if (rd.mode === 'paint') {
       if (e.code === 'KeyB' || e.code === 'Digit1') setTool('brush');
