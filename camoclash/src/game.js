@@ -140,7 +140,7 @@ const S = {
   phase: 'menu',
   names: ['', '', ''],
   hideTime: 60, paused: false,
-  players: [], round: 0, themeQueue: [], lastTheme: null,
+  players: [], mapChoice: '', round: 0, themeQueue: [], lastTheme: null,
   rd: null,
 };
 try {
@@ -357,8 +357,9 @@ function updatePlayerAvatar(dt) {
   placeAvatar(av, P.pos, av.yaw);
   animT += dt * (P.climbing ? 1 : 1);
   if (P.climbing) animateAvatar(av, animT, 1, 'climb');
+  else if (kind === 'hunter') animateAvatar(av, animT, 0, kind, P.pitch); // hunter: no running animation, the view stays steady
   else if (!P.onGround && !P.mantle) animateAvatar(av, animT, Math.max(amt, 0.6), kind, P.pitch);
-  else if (amt > 0.03 || kind === 'hunter') animateAvatar(av, animT, amt, kind, P.pitch);
+  else if (amt > 0.03) animateAvatar(av, animT, amt, kind, P.pitch);
   else if (av.animating) applyPose(av, rd.cur ? rd.cur.pose : 'stand');
 }
 function toggleCrouch() {
@@ -659,7 +660,7 @@ const MATCH_ROUNDS = 4;
 function newMatch() {
   const n = S.players.length;
   S.round = 0;
-  S.matchThemes = shuffle(THEME_LIST.slice()).slice(0, MATCH_ROUNDS);
+  S.matchThemes = THEME_LIST.includes(S.mapChoice) ? Array(MATCH_ROUNDS).fill(S.mapChoice) : shuffle(THEME_LIST.slice()).slice(0, MATCH_ROUNDS);
   const order = shuffle(S.players.map((_, i) => i));
   S.hunters = []; for (let i = 0; i < MATCH_ROUNDS; i++) S.hunters.push(order[i % n]);
 }
@@ -1210,8 +1211,15 @@ function syncTouch() {
 })();
 
 /* ============================ language ============================ */
+function fillMaps() {
+  const sel = $('#mapsel'); sel.innerHTML = '';
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('menu.mapRandom'); sel.appendChild(o0);
+  for (const id of THEME_LIST) { const o = document.createElement('option'); o.value = id; o.textContent = T('theme.' + id); sel.appendChild(o); }
+  sel.value = S.mapChoice || '';
+}
+$('#mapsel').onchange = (e) => { S.mapChoice = e.target.value; };
 function refreshLang() {
-  applyDom();
+  applyDom(); fillMaps();
   document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('sel', b.dataset.lang === LANG));
   updateAudioBtn();
   renderPlayers();
