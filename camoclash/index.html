@@ -46,6 +46,7 @@
   <div class="hbox" id="hud-mid"><div id="hud-time">0:00</div><div id="hud-barwrap"><div id="hud-bar"></div></div></div>
   <div class="hbox" id="hud-info"></div>
 </div>
+<button id="pausebtn" data-i18n-title="pause.title" aria-label="Pause">&#10074;&#10074;</button>
 <div id="hint"></div>
 <div id="crosshair"></div>
 <div id="lockhint" data-i18n="lockhint"></div>
@@ -160,6 +161,19 @@
     <h2 id="re-title"></h2>
     <table><thead><tr><th data-i18n="re.player"></th><th data-i18n="re.role"></th><th data-i18n="re.result"></th><th style="text-align:right" data-i18n="re.round"></th><th style="text-align:right" data-i18n="re.total"></th></tr></thead><tbody id="re-rows"></tbody></table>
     <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="re-end" data-i18n="re.end"></button><button class="btn" id="re-next"></button></div>
+  </div>
+</div>
+
+<div class="screen" id="scr-pause">
+  <div class="card center">
+    <h2 data-i18n="pause.title"></h2>
+    <div class="pause-btns">
+      <button class="btn" id="pa-resume" data-i18n="pause.resume"></button>
+      <button class="btn ghost" id="pa-round" data-i18n="pause.round"></button>
+      <button class="btn ghost" id="pa-all" data-i18n="pause.all"></button>
+      <button class="btn ghost" id="pa-menu" data-i18n="pause.menu"></button>
+    </div>
+    <p class="note" data-i18n="pause.tip"></p>
   </div>
 </div>
 

@@ -124,7 +124,7 @@ const PCOL = ['#ff4f7b', '#35e0ff', '#ffd23f', '#7cff6b', '#b78bff', '#ff9a3c', 
 const S = {
   phase: 'menu',
   names: ['', '', ''],
-  hideTime: 60,
+  hideTime: 60, paused: false,
   players: [], round: 0, themeQueue: [], lastTheme: null,
   rd: null,
 };
@@ -564,7 +564,7 @@ function exitPaint() {
 
 /* ============================ UI helpers ============================ */
 function showScreen(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); }
-function hud(on) { $('#hud').classList.toggle('on', on); }
+function hud(on) { $('#hud').classList.toggle('on', on); $('#pausebtn').classList.toggle('on', on); }
 function updateHint() {
   const rd = S.rd; const h = $('#hint'); let k = null;
   if (S.phase === 'hide') k = rd.mode === 'walk' ? 'hint.walk' : 'hint.paint';
@@ -830,6 +830,7 @@ function clearFx() { const rd = S.rd; if (!rd) return; rd.fx.forEach(disposeFx);
 /* ---- end of hunt, reveal, scores ---- */
 function endHunt(reason) {
   const rd = S.rd; if (S.phase !== 'hunt') return;
+  if (S.paused) { setTimeout(() => endHunt(reason), 300); return; }
   S.phase = 'huntEnd';
   if (document.pointerLockElement) document.exitPointerLock();
   $('#crosshair').classList.remove('on'); $('#lockhint').classList.remove('on');
@@ -904,6 +905,58 @@ function finalScreen() {
   showScreen('scr-final'); [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.2, 'triangle', 0.1, i * 0.1));
 }
 
+/* ============================ pause ============================ */
+let pauseAt = 0;
+function pauseGame() {
+  if (S.paused || !(S.phase === 'hide' || S.phase === 'hunt')) return;
+  S.paused = true; pauseAt = performance.now();
+  if (document.pointerLockElement) document.exitPointerLock();
+  for (const k in keys) keys[k] = false;
+  resetJoy(); paint.stroking = false; paint.last = null; paint.altDrop = false;
+  $('#lockhint').classList.remove('on'); $('#loupe').classList.remove('on');
+  try { if (actx) actx.suspend(); } catch (e) { /* ignore */ }
+  armPauseButtons();
+  showScreen('scr-pause');
+}
+function resumeGame() {
+  if (!S.paused) return;
+  const rd = S.rd, d = performance.now() - pauseAt;
+  S.paused = false; rd.deadline += d; if (rd.huntStart) rd.huntStart += d;
+  try { if (actx) actx.resume(); } catch (e) { /* ignore */ }
+  showScreen(null);
+  if (S.phase === 'hide' && rd.mode === 'paint') $('#brushcursor').classList.add('on');
+  if (!noLock && (S.phase === 'hunt' || (S.phase === 'hide' && rd.mode === 'walk'))) lockMouse();
+}
+/* throw away the running round and every trace of it */
+function teardownRound() {
+  const rd = S.rd;
+  if (rd) { for (const h of rd.hiders) if (h.av) scene.remove(h.av.root); if (rd.hunterAv) scene.remove(rd.hunterAv.root); clearFx(); }
+  if (document.pointerLockElement) document.exitPointerLock();
+  S.paused = false;
+  try { if (actx) actx.resume(); } catch (e) { /* ignore */ }
+  for (const id of ['#toolbar', '#poses', '#brushcursor', '#loupe', '#crosshair', '#lockhint', '#banner']) $(id).classList.remove('on');
+  canvas.style.cursor = '';
+  for (const k in keys) keys[k] = false;
+  resetJoy(); P.cling = null; P.mantle = null; P.crouch = false; P.vx = P.vz = 0; setBody(false);
+  hud(false);
+}
+let sureTimer = 0;
+function askSure(btn, fn) {
+  if (btn.dataset.sure === '1') { clearTimeout(sureTimer); fn(); return; }
+  document.querySelectorAll('#scr-pause .btn').forEach((b) => { b.dataset.sure = ''; });
+  const was = btn.textContent; btn.dataset.sure = '1'; btn.textContent = T('pause.sure');
+  clearTimeout(sureTimer); sureTimer = setTimeout(() => { btn.dataset.sure = ''; btn.textContent = was; }, 2600);
+}
+function armPauseButtons() {
+  document.querySelectorAll('#scr-pause .btn').forEach((b) => { b.dataset.sure = ''; });
+  applyDom();
+}
+$('#pa-resume').onclick = () => { sfx.click(); resumeGame(); };
+$('#pa-round').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); startRound(); });
+$('#pa-all').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); S.players.forEach((p) => { p.score = 0; }); S.round = 0; S.themeQueue = []; S.lastTheme = null; startRound(); });
+$('#pa-menu').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); startMenu(); });
+$('#pausebtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); pauseGame(); });
+
 /* ============================ input ============================ */
 function setTool(t) {
   paint.tool = t;
@@ -911,6 +964,11 @@ function setTool(t) {
 }
 window.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (e.code === 'KeyP' || (e.code === 'Escape' && !(S.phase === 'hide' && S.rd && S.rd.mode === 'paint'))) {
+    if (S.paused) resumeGame(); else pauseGame();
+    return;
+  }
+  if (S.paused) { if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); return; }
   if (e.key === 'Alt') { e.preventDefault(); if (!paint.altDrop) { paint.altDrop = true; if (S.phase === 'hide' && S.rd.mode === 'paint') { $('#brushcursor').classList.remove('on'); $('#loupe').classList.add('on'); } } return; }
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && S.phase !== 'menu') e.preventDefault();
@@ -951,8 +1009,8 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; p
 
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
-  const need = !locked && !noLock && ((S.phase === 'hunt') || (S.phase === 'hide' && S.rd.mode === 'walk'));
-  $('#lockhint').classList.toggle('on', need);
+  const need = !locked && !noLock && !S.paused && ((S.phase === 'hunt') || (S.phase === 'hide' && S.rd.mode === 'walk'));
+  if (need) pauseGame(); // Esc (or alt-tab) frees the mouse: show the pause menu
 });
 document.addEventListener('pointerlockerror', () => {
   noLock = true; $('#lockhint').classList.remove('on');
@@ -1112,7 +1170,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   syncTouch();
   const rd = S.rd;
-  if (S.phase === 'menu' || S.phase === 'intro') {
+  if (S.paused) { /* frozen while paused */ } else if (S.phase === 'menu' || S.phase === 'intro') {
     menuCam.yaw += dt * 0.12;
     camera.position.set(menuCam.x, 1.7, menuCam.z); camera.rotation.set(-0.08, menuCam.yaw, 0);
     camera.fov = 70; camera.updateProjectionMatrix();
