@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry, TX, toTex, col } from './textures.js';
+import { TX2 } from './textures2.js';
 import { THEME_LIST2, THEME_NAMES2, THEME_FN2 } from './themes2.js';
 
 export const C = 12, H = 4.6, WT = 0.4, DOOR_H = 2.9;
@@ -342,6 +343,12 @@ export function buildLevel(themeId, seed, nRooms = 4) {
   }
   const roomAt = (i, j) => rooms[j * GX + i];
 
+  const open = !!th.open; // landscape maps: no walls, no ceiling, just open ground under the sky
+  if (open) {
+    const W = GX * C, D = GZ * C;
+    const gm = new THREE.Mesh(geoBox(320, 0.3, 320, 10), th.ground); gm.position.set(W / 2, -0.15, D / 2); group.add(gm); solids.push(gm);
+    for (const r of rooms) { r.recipe = r.recipe; }
+  } else {
   // maze: spanning tree + extra openings
   const openV = {}, openH = {}; // openV[i,j] = wall between (i,j) and (i+1,j); openH[i,j] = between (i,j) and (i,j+1)
   const seen = new Set(['0,0']);
@@ -397,16 +404,18 @@ export function buildLevel(themeId, seed, nRooms = 4) {
     }
   }
 
+  }
+
   // props
-  function makeL(parent) {
-    const add = (m) => { parent.add(m); solids.push(m); return m; };
+  function makeL(parent, track = true) {
+    const add = (m) => { parent.add(m); if (track) solids.push(m); return m; };
     return {
       add,
       box(w, h, d, x, y0, z, mat, tm = 2) { const m = new THREE.Mesh(geoBox(w, h, d, tm), mat); m.position.set(x, y0 + h / 2, z); return add(m); },
       cyl(rt, rb, h, x, y0, z, mat, seg = 20) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y0 + h / 2, z); return add(m); },
       sph(r, x, y, z, mat) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat); m.position.set(x, y, z); return add(m); },
       cone(r, h, x, y0, z, mat, seg = 12) { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), mat); m.position.set(x, y0 + h / 2, z); return add(m); },
-      sub(x, y, z, rx = 0, rz = 0, ry = 0) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, rz); parent.add(g); return makeL(g); },
+      sub(x, y, z, rx = 0, rz = 0, ry = 0) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, rz); parent.add(g); return makeL(g, track); },
       plane(w, h, x, y, z, mat, ry = 0, rx = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); parent.add(m); return m; },
     };
   }
@@ -417,7 +426,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
     const def = P[name];
     for (let t = 0; t < 50; t++) {
       let rot = 0, x, z;
-      if (mode === 'wall' && !def.flat) {
+      if (mode === 'wall' && !def.flat && !open) {
         const side = Math.floor(R() * 4);
         rot = [0, Math.PI, Math.PI / 2, -Math.PI / 2][side];
         const gap = 0.06;
@@ -455,7 +464,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
     for (const [name, n] of rc.mid) { const k = Math.max(1, Math.round(n * rnd(R, 0.7, 1.2))); for (let q = 0; q < k; q++) placeProp(room, name, 'mid'); }
     for (const [name, n] of rc.wall) { const k = Math.max(1, Math.round(n * rnd(R, 0.7, 1.2))); for (let q = 0; q < k; q++) placeProp(room, name, 'wall'); }
     // wall decor
-    th.decor(R, room, (mat, w, h, y, doubleSide) => {
+    if (!open) th.decor(R, room, (mat, w, h, y, doubleSide) => {
       for (let t = 0; t < 10; t++) {
         const side = Math.floor(R() * 4);
         const along = 2 + R() * (C - 4);
@@ -473,8 +482,34 @@ export function buildLevel(themeId, seed, nRooms = 4) {
     });
   }
 
+  let Lg = th.light;
+  if (open) {
+    const W = GX * C, D = GZ * C, cx = W / 2, cz = D / 2;
+    const [skyTop, skyBot] = th.sky;
+    Lg = { ...th.light, bg: skyBot, fog: skyBot, fogFar: 125 };
+    // sky dome, centred on the map, not affected by fog
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(125, 24, 14), new THREE.MeshBasicMaterial({ map: T(TX2.skyDome(R, skyTop, skyBot)), side: THREE.BackSide, fog: false, depthWrite: false }));
+    dome.position.set(cx, 0, cz); group.add(dome);
+    // far hills on the horizon
+    const hillMat = new THREE.MeshLambertMaterial({ color: th.hill });
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2 + R() * 0.3, d = 58 + R() * 28, r = 14 + R() * 18;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), hillMat);
+      m.scale.y = 0.45 + R() * 0.3; m.position.set(cx + Math.cos(a) * d, -r * 0.1, cz + Math.sin(a) * d); group.add(m);
+    }
+    // a belt of scenery just outside the playing field: it is what you see as the "edge" of the map
+    const place = (name, x, z, rot, sc) => {
+      const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; g.scale.setScalar(sc);
+      P[name].build(makeL(g, false), R); group.add(g);
+    };
+    for (let row = 0; row < 2; row++) {
+      const step = row ? 5.5 : 3.4, off = row ? 5 + R() * 2 : 1.0 + R() * 1.2;
+      for (let t = -2; t < W + 2; t += step) for (const [z, rot] of [[-off, 0], [D + off, 0]]) place(pick(R, th.edge), t + R() * 1.2, z + R() * 0.8, rot, rnd(R, 1.1, 1.7));
+      for (let t = 0; t < D; t += step) for (const [x, rot] of [[-off, Math.PI / 2], [W + off, Math.PI / 2]]) place(pick(R, th.edge), x + R() * 0.8, t + R() * 1.2, rot, rnd(R, 1.1, 1.7));
+    }
+  }
   // lights
-  const Lg = th.light;
+  
   group.add(new THREE.HemisphereLight(Lg.sky, Lg.ground, Lg.hemi));
   group.add(new THREE.AmbientLight(0xffffff, Lg.amb ?? 0.45));
   const dir = new THREE.DirectionalLight(Lg.dir, Lg.dirI);
@@ -502,7 +537,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
   }
 
   return {
-    themeId, name: THEME_NAMES[themeId], group, solids, colliders, spawns, rooms, light: Lg,
+    themeId, name: THEME_NAMES[themeId], group, solids, colliders, spawns, rooms, light: Lg, open,
     bounds: { minX: 0.4, maxX: GX * C - 0.4, minZ: 0.4, maxZ: GZ * C - 0.4 },
     freeAt,
   };

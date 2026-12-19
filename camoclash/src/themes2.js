@@ -162,7 +162,7 @@ function themeXmas(R) {
     { floor: 'cane', wall: [['lamp', 3], ['gift', 4], ['tree', 1]], mid: [['deer', 2], ['gift', 4], ['snowman', 1], ['giftBig', 1], ['cocoa', 1]] },
   ];
   const decor = (R, room, add) => { add(M.wreath, 1.4, 1.4, 2.3 + R() * 0.4); add(M.wreath, 1.4, 1.4, 2.3 + R() * 0.4); add(M.stocking, 0.7, 1.05, 1.6); };
-  return { M, P, recipes, decor, light: { sky: 0xfff0e0, ground: 0xb8c8ff, hemi: 1.25, dir: 0xffe8c0, dirI: 0.55, bg: 0x16284a, fog: 0x1a2c52, fogFar: 72 } };
+  return { M, P, recipes, decor, light: { sky: 0xfff0e0, ground: 0xb8c8ff, hemi: 1.25, dir: 0xffe8c0, dirI: 0.55, bg: 0x16284a, fog: 0x1a2c52, fogFar: 72 } , open: true, edge: ['tree', 'tree', 'tree', 'lamp'], hill: 0xdfe8f8, sky: [0x0b1a3a, 0x3c5a8c], ground: lam(T(TX2.terrain(R, { base: 0xeef4ff, blobs: [0xd0e0fb, 0xffffff, 0xc4d6f2], dots: [0xffffff, 0xbfd4ff], dotN: 120 }))) };
 }
 
 /* ===================================================================== EASTER */
@@ -210,6 +210,7 @@ function themeEaster(R) {
       L.box(2.2, 0.02, 1.2, 0, 0.78, 0, M.pastel[0]); const e = L.sph(0.16, -0.5, 0.95, 0, pick(R, M.eggs)); e.scale.y = 1.2; L.cyl(0.18, 0.2, 0.3, 0.4, 0.78, 0.1, M.white);
     }, colliders: [{ w: 2.4, h: 0.8, d: 1.4, x: 0, y0: 0, z: 0 }] },
     hedge: { w: 3.0, d: 0.9, h: 1.7, build(L) { L.box(3.0, 1.6, 0.9, 0, 0, 0, M.dgreen); for (let i = 0; i < 5; i++) L.sph(0.2, -1.2 + i * 0.6, 1.6, 0, M.green); }, },
+    tree2: { w: 2.4, d: 2.4, h: 4.2, build(L, R) { L.cyl(0.18, 0.26, 2.2, 0, 0, 0, M.wood); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; L.sph(0.8, Math.cos(a) * 0.7, 2.7 + (i % 2) * 0.35, Math.sin(a) * 0.7, M.green); } L.sph(0.9, 0, 3.2, 0, M.dgreen); for (let i = 0; i < 6; i++) { const a = R() * 6.28; L.sph(0.12, Math.cos(a) * 1.1, 2.5 + R() * 1.2, Math.sin(a) * 1.1, pick(R, M.pastel)); } }, colliders: [{ w: 0.5, h: 2.4, d: 0.5, x: 0, y0: 0, z: 0 }] },
     tulips: { w: 1.8, d: 0.7, h: 0.9, build(L, R) { L.box(1.8, 0.3, 0.7, 0, 0, 0, M.wood); for (let i = 0; i < 6; i++) { const c = pick(R, M.petals); L.cyl(0.03, 0.03, 0.4, -0.7 + i * 0.28, 0.3, 0, M.green); L.sph(0.12, -0.7 + i * 0.28, 0.78, 0, c); } } },
   };
   const recipes = [
@@ -219,7 +220,7 @@ function themeEaster(R) {
     { floor: 'grass', wall: [['hedge', 3], ['flower', 3]], mid: [['picnic', 1], ['hay', 2], ['basket', 2], ['eggPile', 1], ['flower', 3], ['egg', 1]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 3; i++) add(pick(R, M.poster), 1.4, 1.4, 2.0 + R() * 0.5); };
-  return { M, P, recipes, decor, light: { sky: 0xffffff, ground: 0xc8f0b0, hemi: 1.4, dir: 0xfff6e0, dirI: 0.5, bg: 0xcdeaff, fog: 0xd8efff, fogFar: 85 } };
+  return { M, P, recipes, decor, light: { sky: 0xffffff, ground: 0xc8f0b0, hemi: 1.4, dir: 0xfff6e0, dirI: 0.5, bg: 0xcdeaff, fog: 0xd8efff, fogFar: 85 } , open: true, edge: ['hedge', 'hedge', 'flower', 'tree2'], hill: 0x8fd070, sky: [0x6ab8f0, 0xdcf1ff], ground: lam(T(TX2.terrain(R, { base: 0x86c86a, blobs: [0x6fb85a, 0xa6d880, 0x7ac460], dots: [0xffffff, 0xffd93d, 0xff8fb8, 0xb59bff], dotN: 90 }))) };
 }
 
 /* ===================================================================== MUSEUM */
@@ -321,7 +322,7 @@ function themeJungle(R) {
     { floor: 'wood', wall: [['bamboo', 2], ['fern', 3]], mid: [['hut', 1], ['palm', 2], ['totem', 1], ['flower', 2], ['pond', 1]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 4; i++) add(M.vines, 1.6, 3.2, 2.2 + R() * 0.8, true); add(pick(R, M.mural), 1.5, 1.1, 2.0); };
-  return { M, P, recipes, decor, light: { sky: 0xd0ffd0, ground: 0x2a4a22, hemi: 1.1, dir: 0xfff0b0, dirI: 0.6, bg: 0x0f2a18, fog: 0x102f1a, fogFar: 55 } };
+  return { M, P, recipes, decor, light: { sky: 0xd0ffd0, ground: 0x2a4a22, hemi: 1.1, dir: 0xfff0b0, dirI: 0.6, bg: 0x0f2a18, fog: 0x102f1a, fogFar: 55 } , open: true, edge: ['tree', 'palm', 'bamboo', 'tree', 'fern'], hill: 0x1f5a2a, sky: [0x2a6a5a, 0xa8d8a8], ground: lam(T(TX2.terrain(R, { base: 0x2f6a2a, blobs: [0x244f20, 0x5a4028, 0x3f8a36], leaves: [0x1f6a30, 0x3fae48, 0x2a8a38] }))) };
 }
 
 /* ===================================================================== FREEZE FRAME (action movie, everything stopped mid-action) */
@@ -453,7 +454,7 @@ function themeZen(R) {
     { floor: 'wood', wall: [['bonsai', 2], ['bench', 2], ['lantern', 2]], mid: [['maple', 2], ['gazebo', 1], ['pond', 1], ['rock', 2]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 3; i++) add(pick(R, M.scroll), 0.9, 1.8, 2.2); };
-  return { M, P, recipes, decor, light: { sky: 0xe8f4ff, ground: 0xa8c890, hemi: 1.3, dir: 0xfff6e0, dirI: 0.55, bg: 0xbfe4f4, fog: 0xcfeaf6, fogFar: 80 } };
+  return { M, P, recipes, decor, light: { sky: 0xe8f4ff, ground: 0xa8c890, hemi: 1.3, dir: 0xfff6e0, dirI: 0.55, bg: 0xbfe4f4, fog: 0xcfeaf6, fogFar: 80 } , open: true, edge: ['sakura', 'maple', 'pine', 'bamboo', 'sakura'], hill: 0x7aa070, sky: [0x7ac0ee, 0xeaf6ff], ground: lam(T(TX2.terrain(R, { base: 0x6a9a58, blobs: [0x5a8a4a, 0xe6dcc4, 0x7aaa66], stones: true }))) };
 }
 
 export const THEME_FN2 = { gothic: themeGothic, xmas: themeXmas, easter: themeEaster, museum: themeMuseum, jungle: themeJungle, freeze: themeFreeze, zen: themeZen };

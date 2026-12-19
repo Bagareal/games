@@ -346,3 +346,28 @@ export const TX2 = {
     });
   },
 };
+
+/* open-air terrain: soft blotches of colour, optional flowers / stepping stones / leaves */
+TX2.terrain = function (R, o) {
+  return mk(512, 512, (g, w, h) => {
+    g.fillStyle = col(o.base); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) {
+      const x = R() * w, y = R() * h, r = 30 + R() * 70, c = o.blobs[Math.floor(R() * o.blobs.length)];
+      for (const [dx, dy] of [[0, 0], [-w, 0], [w, 0], [0, -h], [0, h]]) {
+        const gr = g.createRadialGradient(x + dx, y + dy, 2, x + dx, y + dy, r);
+        gr.addColorStop(0, col(c, 1, 0.75)); gr.addColorStop(1, col(c, 1, 0));
+        g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+      }
+    }
+    speckle(g, w, h, R, 1800, 0.07, 3);
+    if (o.dots) for (let i = 0; i < (o.dotN || 60); i++) { g.fillStyle = col(o.dots[Math.floor(R() * o.dots.length)]); g.beginPath(); g.arc(R() * w, R() * h, 2 + R() * 2.5, 0, 7); g.fill(); }
+    if (o.stones) for (let i = 0; i < 9; i++) { const x = 30 + (i % 3) * 170 + R() * 40, y = 30 + Math.floor(i / 3) * 170 + R() * 40; g.fillStyle = col(0x9a9aa0, 0.8 + R() * 0.4); g.beginPath(); g.ellipse(x, y, 26 + R() * 10, 20 + R() * 8, R() * 3, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3; g.stroke(); }
+    if (o.leaves) for (let i = 0; i < 70; i++) { g.fillStyle = col(o.leaves[Math.floor(R() * o.leaves.length)], 1, 0.85); g.save(); g.translate(R() * w, R() * h); g.rotate(R() * 6.28); g.beginPath(); g.ellipse(0, 0, 10 + R() * 14, 4 + R() * 4, 0, 0, 7); g.fill(); g.restore(); }
+  });
+};
+TX2.skyDome = function (R, top, bot, stars) {
+  return mk(8, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, col(top)); gr.addColorStop(0.5, col(bot)); gr.addColorStop(1, col(bot));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+};
