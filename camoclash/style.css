@@ -136,9 +136,10 @@ td.tot{color:#fff;font-size:20px}
 .tbtn:active,.tbtn.down{filter:brightness(1.2);transform:scale(.95)}
 #tb-shoot{right:34px;bottom:48px;width:118px;height:118px;font-size:20px;background:linear-gradient(135deg,#ff6a6a,#ff4fa3);color:#fff}
 #tb-jump{right:166px;bottom:34px;width:84px;height:84px;font-size:15px}
+#tb-prone{right:46px;bottom:184px;width:84px;height:84px;font-size:14px}
 #tb-paint{right:34px;bottom:48px;width:110px;height:110px;font-size:18px}
 #tb-done{right:34px;top:96px;width:auto;height:48px;border-radius:14px;padding:0 20px;font-size:16px}
-#touch.hunt #tb-shoot{display:flex}
+#touch.hunt #tb-shoot,#touch.hunt #tb-prone{display:flex}
 #touch.hunt #tb-jump,#touch.walk #tb-jump{display:flex}
 #touch.walk #tb-paint,#touch.walk #tb-done{display:flex}
 

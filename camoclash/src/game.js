@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildLevel, clearGeoCache, THEME_LIST } from './levels.js';
 import { t as T, LANG, setLang, applyDom } from './i18n.js';
-import { makeAvatar, makeHunterAvatar, animateAvatar, applyPose, paintEyes, addHalo, hideHalo, POSES, POSE_KEYS, ATLAS, TILE, PADT, INNER, S_AV } from './avatar.js';
+import { makeAvatar, makeHunterAvatar, setHunterArms, animateAvatar, applyPose, paintEyes, addHalo, hideHalo, POSES, POSE_KEYS, ATLAS, TILE, PADT, INNER, S_AV } from './avatar.js';
 
 THREE.ColorManagement.enabled = false;
 
@@ -153,7 +153,15 @@ function setLevel(l) {
 }
 
 /* ============================ player / physics ============================ */
-const PRAD = 0.32, H_STAND = 1.2, H_CROUCH = 0.65, EPS = 0.001;
+let PRAD = 0.32, H_STAND = 1.2, H_CROUCH = 0.65, SC = 1, SPDM = 1, JUMPV = 5.9;
+const EPS = 0.001;
+const HUNTER_SCALE = 2; // the hunter is twice as big as a hider
+/* body size: hiders are small, the hunter is a giant who has to lie down to look under things */
+function setBody(hunter) {
+  SC = hunter ? HUNTER_SCALE : 1;
+  PRAD = hunter ? 0.5 : 0.32; H_STAND = hunter ? 2.4 : 1.2; H_CROUCH = hunter ? 0.55 : 0.65;
+  REACH = hunter ? 3.2 : 1.9; SPDM = hunter ? 1.2 : 1; JUMPV = hunter ? 6.4 : 5.9;
+}
 const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, onGround: false, crouch: false, eye: 1.05, mantle: null, vx: 0, vz: 0, climbing: false, climbT: 0, cling: null };
 const keys = {};
 let locked = false, noLock = false;
@@ -169,6 +177,7 @@ function overlapAt(x, y, z, h) {
   }
   return null;
 }
+function hitsAnyAt(x, z) { return overlapAt(x, 0, z, H_STAND); }
 function hitsAny() { return overlapAt(P.pos.x, P.pos.y, P.pos.z, curH()); }
 function moveAxis(axis, d) {
   if (d === 0) return;
@@ -182,14 +191,14 @@ function moveAxis(axis, d) {
   }
 }
 /* climbing: Space next to a surface pulls the player up onto it; against a tall wall it climbs it */
-const REACH = 1.9;
+let REACH = 1.9;
 function frontProbe(dx, dz) {
   const fx = dx !== undefined ? dx : -Math.sin(P.yaw), fz = dz !== undefined ? dz : -Math.cos(P.yaw);
   for (const dist of [PRAD + 0.16, PRAD + 0.45]) {
     const px = P.pos.x + fx * dist, pz = P.pos.z + fz * dist;
     for (const c of level.colliders) {
       if (px < c.minX || px > c.maxX || pz < c.minZ || pz > c.maxZ) continue;
-      if (c.maxY < P.pos.y + 0.3 || c.minY > P.pos.y + 0.9) continue;
+      if (c.maxY < P.pos.y + 0.3 * SC || c.minY > P.pos.y + 0.9 * SC) continue;
       return { c, px, pz, fx, fz };
     }
   }
@@ -222,8 +231,8 @@ function movePlayer(dt) {
   } else {
     let fw = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
     let rt = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-    let speed = P.crouch ? 1.9 : (keys.ShiftLeft || keys.ShiftRight) ? 6.2 : 3.9;
-    if (joy.mag > 0.12) { fw = joy.y; rt = joy.x; speed = joy.mag > 0.92 ? 6.2 : 3.9 * clamp(joy.mag / 0.7, 0.35, 1); }
+    let speed = (P.crouch ? 1.9 : (keys.ShiftLeft || keys.ShiftRight) ? 6.2 : 3.9) * SPDM;
+    if (joy.mag > 0.12) { fw = joy.y; rt = joy.x; speed = (P.crouch ? 1.9 : joy.mag > 0.92 ? 6.2 : 3.9 * clamp(joy.mag / 0.7, 0.35, 1)) * SPDM; }
     let vx = 0, vz = 0;
     if (fw || rt) {
       const l = Math.hypot(fw, rt), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
@@ -254,7 +263,7 @@ function movePlayer(dt) {
         if (fp && tryMantle(fp)) { /* pulled up */ }
         else if (fp && fp.c.maxY - P.pos.y > REACH) {
           P.cling = { nx: fp.fx, nz: fp.fz, moving: true }; P.vy = 2.8; P.climbing = true; P.onGround = false;
-        } else if (P.onGround) { P.vy = 5.9; P.onGround = false; sfx.jump(); }
+        } else if (P.onGround) { P.vy = JUMPV; P.onGround = false; sfx.jump(); }
       }
     }
     if (!P.mantle) {
@@ -279,9 +288,10 @@ const _ct = new THREE.Vector3(), _cd = new THREE.Vector3();
 function tpCamera() {
   const cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), cp = Math.cos(P.pitch), sp = Math.sin(P.pitch);
   const fx = -sy * cp, fy = sp, fz = -cy * cp;
-  const dist = 2.5, side = S.phase === 'hunt' ? 0.5 : 0.0;
-  _ct.set(P.pos.x, P.pos.y + 0.75, P.pos.z);
-  _cd.set(-fx * dist + cy * side, -fy * dist + 0.2, -fz * dist - sy * side);
+  const hunt = S.phase === 'hunt';
+  const dist = hunt ? (P.crouch ? 3.2 : 4.6) : 2.5, side = hunt ? 1.0 : 0.0;
+  _ct.set(P.pos.x, P.pos.y + (hunt ? (P.crouch ? 0.6 : 1.95) : 0.75), P.pos.z);
+  _cd.set(-fx * dist + cy * side, -fy * dist + (hunt ? 0.35 : 0.2), -fz * dist - sy * side);
   const len = _cd.length(); _cd.multiplyScalar(1 / len);
   _ray.set(_ct, _cd); _ray.far = len + 0.3;
   const h = _ray.intersectObjects(level.solids, false)[0]; _ray.far = Infinity;
@@ -305,6 +315,19 @@ function updatePlayerAvatar(dt) {
     return;
   }
   const sp = Math.hypot(P.vx, P.vz), amt = clamp(sp / 5.5, 0, 1);
+  if (kind === 'hunter' && P.crouch) {
+    /* lying flat on the belly, rifle forward, crawling */
+    if (!av.hprone) { applyPose(av, 'prone'); av.hprone = true; }
+    av.yaw = P.yaw; placeAvatar(av, P.pos, av.yaw);
+    if (sp > 0.2) animT += dt;
+    const j = av.joints, w = Math.sin(animT * 7) * clamp(sp / 2, 0, 1);
+    setHunterArms(av, 1.8 + P.pitch * 0.5);
+    av.body.rotation.set(-Math.PI / 2, 0, w * 0.1);
+    j.hpR.rotation.set(w * 0.5, 0, 0.12); j.hpL.rotation.set(-w * 0.5, 0, -0.12);
+    av.rig.position.y = av.baseY;
+    return;
+  }
+  if (kind === 'hunter' && av.hprone) { av.hprone = false; applyPose(av, 'stand'); }
   if (kind === 'hunter') av.yaw = P.yaw;
   else {
     if (av.yaw === undefined) av.yaw = P.yaw;
@@ -333,7 +356,7 @@ const _ap = new THREE.Vector3();
 /* where the stickman is drawn: when hanging on a wall it is pressed against it */
 function avPos() {
   _ap.copy(P.pos);
-  if (P.cling) { _ap.x += P.cling.nx * (PRAD - 0.1); _ap.z += P.cling.nz * (PRAD - 0.1); }
+  if (P.cling) { _ap.x += P.cling.nx * (PRAD - 0.1 * SC); _ap.z += P.cling.nz * (PRAD - 0.1 * SC); }
   return _ap;
 }
 function wallYaw() { return Math.atan2(-P.cling.nx, -P.cling.nz); }
@@ -643,7 +666,7 @@ function beginHide(k) {
   if (!cur.av) cur.av = newAvatar();
   cur.pose = 'stand'; applyPose(cur.av, 'stand'); cur.av.yaw = undefined;
   const sp = pickSpawn(rd.usedSpawns, 7); rd.usedSpawns.push(sp);
-  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.cling = null;
+  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.cling = null; setBody(false);
   rd.mode = 'walk'; rd.avatarOn = true; P.climbT = 0; P.climbing = false; P.vx = 0; P.vz = 0;
   cur.av.yaw = P.yaw; placeAvatar(cur.av, P.pos, P.yaw); scene.add(cur.av.root);
   paint.undo = []; paint.last = null; paint.stroking = false;
@@ -710,10 +733,17 @@ function beginHunt() {
     placeAvatar(h.av, h.pos, h.yaw);
     h.av.root.visible = true; scene.add(h.av.root);
   }
-  if (!rd.hunterAv) rd.hunterAv = makeHunterAvatar(S.players[rd.hunter].color);
+  if (!rd.hunterAv) { rd.hunterAv = makeHunterAvatar(S.players[rd.hunter].color); rd.hunterAv.root.scale.setScalar(HUNTER_SCALE); }
+  rd.hunterAv.hprone = false; applyPose(rd.hunterAv, 'stand');
   rd.bullets = []; scene.add(rd.hunterAv.root);
   const sp = pickSpawn(rd.hiders.map((h) => h.pos), 9);
-  P.pos.set(sp.x, 0, sp.z); P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.cling = null; P.climbT = 0; music.tempo = 138;
+  setBody(true);
+  P.pos.set(sp.x, 0, sp.z);
+  for (let r = 0; r < 4 && hitsAnyAt(P.pos.x, P.pos.z); r += 0.25) { // the giant needs room: step to the nearest free spot
+    let ok = false;
+    for (let a = 0; a < 16 && !ok; a++) { const x = sp.x + Math.cos(a * 0.3927) * r, z = sp.z + Math.sin(a * 0.3927) * r; if (!hitsAnyAt(x, z)) { P.pos.x = x; P.pos.z = z; ok = true; } }
+    if (ok) break;
+  } P.vy = 0; P.yaw = rand(0, 6.28); P.pitch = 0; P.crouch = false; P.eye = 1.05; P.mantle = null; P.cling = null; P.climbT = 0; music.tempo = 138;
   rd.triesLeft = rd.tries; rd.huntStart = performance.now(); rd.deadline = rd.huntStart + rd.huntTime * 1000; rd.lastTick = -1; rd.endingTries = false;
   S.phase = 'hunt';
   const pl = S.players[rd.hunter];
@@ -1060,6 +1090,7 @@ function syncTouch() {
   const press = (id, fn) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(true); b.classList.add('down'); b.setPointerCapture(e.pointerId); }); const up = () => { fn(false); b.classList.remove('down'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); };
   press('#tb-jump', (d) => { keys.Space = d; });
   press('#tb-shoot', (d) => { if (d) shoot(); });
+  press('#tb-prone', (d) => { if (d) toggleCrouch(); });
   press('#tb-paint', (d) => { if (d && S.phase === 'hide' && S.rd.mode === 'walk') { enterPaint(); } });
   press('#tb-done', (d) => { if (d && S.phase === 'hide') finishHide(); });
 })();

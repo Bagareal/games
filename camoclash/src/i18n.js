@@ -93,12 +93,13 @@ export const STR = {
 
     'hint.walk': '<b>Mouse</b> o <b>frecce</b> girano la visuale &nbsp; <b>WASD</b> muovi &nbsp; <b>Spazio</b> salta; contro un muro ti attacchi e sali, <b>S</b> scendi, <b>C</b> ti stacchi &nbsp; <b>Maiusc</b> corri &nbsp; <b>F</b> dipingiti &nbsp; <b>Invio</b> fatto',
     'hint.paint': '<b>Trascina sul corpo</b> dipingi &nbsp; <b>Trascina fuori</b> giri la vista &nbsp; <b>Rotella</b> zoom &nbsp; <b>Alt</b> o <b>tasto destro</b> contagocce &nbsp; <b>B</b> pennello &nbsp; <b>Q/E</b> ruota &nbsp; <b>R</b> posa &nbsp; <b>F</b> o <b>Esc</b> torna a camminare',
-    'hint.hunt': '<b>Mouse</b> o <b>frecce</b> girano la visuale &nbsp; <b>WASD</b> muovi &nbsp; <b>Spazio</b> salta; contro un muro ti attacchi e sali, <b>S</b> scendi, <b>C</b> ti stacchi &nbsp; <b>Maiusc</b> corri &nbsp; <b>Click</b> spara',
+    'hint.hunt': '<b>Mouse</b> o <b>frecce</b> girano la visuale &nbsp; <b>WASD</b> muovi &nbsp; <b>Spazio</b> salta; contro un muro ti attacchi e sali &nbsp; <b>C</b> ti sdrai per guardare sotto (e ti stacchi) &nbsp; <b>Maiusc</b> corri &nbsp; <b>Click</b> spara',
     'hint.walkTouch': '<b>Joystick</b> a sinistra per muoverti &nbsp; <b>Trascina a destra</b> per guardare &nbsp; <b>Salta</b> contro un muro per attaccarti e salire, joystick in basso per scendere',
     'hint.paintTouch': '<b>Trascina sul corpo</b> per dipingere &nbsp; <b>Trascina fuori</b> per girare la vista &nbsp; <b>Cammina</b> per muoverti ancora',
-    'hint.huntTouch': '<b>Joystick</b> a sinistra per muoverti &nbsp; <b>Trascina a destra</b> per guardare &nbsp; <b>Spara</b> per sparare',
+    'hint.huntTouch': '<b>Joystick</b> a sinistra per muoverti &nbsp; <b>Trascina a destra</b> per guardare &nbsp; <b>Spara</b> per sparare &nbsp; <b>Sdraiati</b> per guardare sotto',
     'touch.shoot': 'Spara',
     'touch.jump': 'Salta',
+    'touch.prone': 'Sdraiati',
     'touch.paint': 'Dipingi',
     'touch.done': 'Fatto',
 
@@ -207,12 +208,13 @@ export const STR = {
 
     'hint.walk': '<b>Mouse</b> or <b>arrows</b> look around &nbsp; <b>WASD</b> move &nbsp; <b>Space</b> jump; against a wall you cling and climb, <b>S</b> down, <b>C</b> let go &nbsp; <b>Shift</b> run &nbsp; <b>F</b> paint yourself &nbsp; <b>Enter</b> done',
     'hint.paint': '<b>Drag on the body</b> to paint &nbsp; <b>Drag outside</b> to turn the view &nbsp; <b>Wheel</b> zoom &nbsp; <b>Alt</b> or <b>right click</b> dropper &nbsp; <b>B</b> brush &nbsp; <b>Q/E</b> turn &nbsp; <b>R</b> pose &nbsp; <b>F</b> or <b>Esc</b> back to walking',
-    'hint.hunt': '<b>Mouse</b> or <b>arrows</b> look around &nbsp; <b>WASD</b> move &nbsp; <b>Space</b> jump; against a wall you cling and climb, <b>S</b> down, <b>C</b> let go &nbsp; <b>Shift</b> run &nbsp; <b>Click</b> shoot',
+    'hint.hunt': '<b>Mouse</b> or <b>arrows</b> look around &nbsp; <b>WASD</b> move &nbsp; <b>Space</b> jump; against a wall you cling and climb &nbsp; <b>C</b> lie down to look underneath (or let go) &nbsp; <b>Shift</b> run &nbsp; <b>Click</b> shoot',
     'hint.walkTouch': '<b>Joystick</b> on the left to move &nbsp; <b>Drag on the right</b> to look &nbsp; <b>Jump</b> against a wall to cling and climb, joystick down to descend',
     'hint.paintTouch': '<b>Drag on the body</b> to paint &nbsp; <b>Drag outside</b> to turn the view &nbsp; <b>Walk</b> to move again',
-    'hint.huntTouch': '<b>Joystick</b> on the left to move &nbsp; <b>Drag on the right</b> to look &nbsp; <b>Shoot</b> to fire',
+    'hint.huntTouch': '<b>Joystick</b> on the left to move &nbsp; <b>Drag on the right</b> to look &nbsp; <b>Shoot</b> to fire &nbsp; <b>Lie down</b> to look underneath',
     'touch.shoot': 'Shoot',
     'touch.jump': 'Jump',
+    'touch.prone': 'Lie down',
     'touch.paint': 'Paint',
     'touch.done': 'Done',
 
@@ -321,12 +323,13 @@ export const STR = {
 
     'hint.walk': '<b>Souris</b> ou <b>flèches</b> pour regarder &nbsp; <b>WASD</b> avancer &nbsp; <b>Espace</b> sauter; contre un mur tu t’accroches et grimpes, <b>S</b> descendre, <b>C</b> lâcher &nbsp; <b>Maj</b> courir &nbsp; <b>F</b> te peindre &nbsp; <b>Entrée</b> terminé',
     'hint.paint': '<b>Glisse sur le corps</b> pour peindre &nbsp; <b>Glisse à côté</b> pour tourner la vue &nbsp; <b>Molette</b> zoom &nbsp; <b>Alt</b> ou <b>clic droit</b> pipette &nbsp; <b>B</b> pinceau &nbsp; <b>Q/E</b> tourner &nbsp; <b>R</b> pose &nbsp; <b>F</b> ou <b>Échap</b> reprendre la marche',
-    'hint.hunt': '<b>Souris</b> ou <b>flèches</b> pour regarder &nbsp; <b>WASD</b> avancer &nbsp; <b>Espace</b> sauter; contre un mur tu t’accroches et grimpes, <b>S</b> descendre, <b>C</b> lâcher &nbsp; <b>Maj</b> courir &nbsp; <b>Clic</b> tirer',
+    'hint.hunt': '<b>Souris</b> ou <b>flèches</b> pour regarder &nbsp; <b>WASD</b> avancer &nbsp; <b>Espace</b> sauter; contre un mur tu t’accroches et grimpes &nbsp; <b>C</b> t’allonger pour regarder dessous (ou lâcher) &nbsp; <b>Maj</b> courir &nbsp; <b>Clic</b> tirer',
     'hint.walkTouch': '<b>Joystick</b> à gauche pour avancer &nbsp; <b>Glisse à droite</b> pour regarder &nbsp; <b>Saut</b> contre un mur pour t’accrocher et grimper, joystick vers le bas pour descendre',
     'hint.paintTouch': '<b>Glisse sur le corps</b> pour peindre &nbsp; <b>Glisse à côté</b> pour tourner la vue &nbsp; <b>Marcher</b> pour bouger encore',
-    'hint.huntTouch': '<b>Joystick</b> à gauche pour avancer &nbsp; <b>Glisse à droite</b> pour regarder &nbsp; <b>Tirer</b> pour tirer',
+    'hint.huntTouch': '<b>Joystick</b> à gauche pour avancer &nbsp; <b>Glisse à droite</b> pour regarder &nbsp; <b>Tirer</b> pour tirer &nbsp; <b>Allonge-toi</b> pour regarder dessous',
     'touch.shoot': 'Tirer',
     'touch.jump': 'Saut',
+    'touch.prone': 'Allonge-toi',
     'touch.paint': 'Peindre',
     'touch.done': 'Terminé',
 
