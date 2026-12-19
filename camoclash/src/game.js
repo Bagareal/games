@@ -32,9 +32,11 @@ function ac() {
   if (!actx) {
     try {
       actx = new (window.AudioContext || window.webkitAudioContext)();
-      master = actx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(actx.destination);
-      sfxBus = actx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
-      musicBus = actx.createGain(); musicBus.gain.value = 0.55; musicBus.connect(master);
+      const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(actx.destination);
+      master = actx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(comp);
+      sfxBus = actx.createGain(); sfxBus.gain.value = 1.7; sfxBus.connect(master);
+      musicBus = actx.createGain(); musicBus.gain.value = 1.5; musicBus.connect(master);
+      actx.onstatechange = updateAudioBtn;
       noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { actx = null; return null; }
@@ -115,9 +117,22 @@ function startMusic() {
   if (music.on || !ac()) return;
   music.on = true; music.next = actx.currentTime + 0.1; music.timer = setInterval(musicTick, 90);
 }
-function unlockAudio() { ac(); startMusic(); }
-window.addEventListener('pointerdown', unlockAudio, { capture: true });
-window.addEventListener('keydown', unlockAudio, { capture: true });
+function updateAudioBtn() {
+  const b = $('#mute'); if (!b) return;
+  b.textContent = T(muted ? 'audio.off' : (actx && actx.state === 'running') ? 'audio.on' : 'audio.tap');
+}
+/* browsers only allow sound after a real tap/click/key: try on every kind of gesture until the context runs (iPad and Android need pointerup/touchend/click) */
+function unlockAudio() {
+  if (actx && actx.state === 'running' && music.on && actx.kicked) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
+  const a = ac(); startMusic();
+  if (a && !a.kicked) {
+    try { const src = a.createBufferSource(); src.buffer = a.createBuffer(1, 1, 22050); src.connect(a.destination); src.start(0); a.kicked = true; } catch (e) { /* ignore */ }
+  }
+  updateAudioBtn();
+}
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlockAudio, { capture: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && actx.state !== 'running' && !S.paused) actx.resume(); });
 
 /* ============================ state ============================ */
 const PCOL = ['#ff4f7b', '#35e0ff', '#ffd23f', '#7cff6b', '#b78bff', '#ff9a3c', '#4fffd0', '#ff6bd6'];
@@ -1094,7 +1109,7 @@ $('#intro-btn').onclick = () => { sfx.click(); handoverHide(0); };
 $('#rv-btn').onclick = nextReveal;
 $('#re-end').onclick = () => { sfx.click(); S.round++; finalScreen(); };
 $('#fin-again').onclick = () => { sfx.click(); startMenu(); };
-$('#mute').onclick = () => { muted = !muted; ac(); if (master) master.gain.value = muted ? 0 : 1; $('#mute').textContent = T(muted ? 'audio.off' : 'audio.on'); };
+$('#mute').onclick = () => { muted = !muted; ac(); if (master) master.gain.value = muted ? 0 : 1; updateAudioBtn(); };
 document.querySelectorAll('#toolbar .tool').forEach((b) => { b.onclick = () => { sfx.click(); setTool(b.dataset.tool); }; });
 document.querySelectorAll('#poses .pose').forEach((b) => { b.onclick = () => { sfx.click(); setPose(b.dataset.pose); }; });
 $('#rotl').onclick = () => rotateAvatar(0.3);
@@ -1157,7 +1172,7 @@ function syncTouch() {
 function refreshLang() {
   applyDom();
   document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('sel', b.dataset.lang === LANG));
-  $('#mute').textContent = T(muted ? 'audio.off' : 'audio.on');
+  updateAudioBtn();
   renderPlayers();
   const p = S.phase; if (p === 'hide' || p === 'hunt') updateHint();
 }
@@ -1224,4 +1239,6 @@ window.__dbg = {
   look(yaw, pitch) { P.yaw = yaw; P.pitch = pitch; },
   tp(x, z) { P.pos.set(x, 0, z); },
   setNoLock() { noLock = true; },
+  audio() { return actx ? { state: actx.state, t: actx.currentTime, muted, gain: master && master.gain.value, music: music.on, step: music.step } : null; },
+  rms() { if (!actx) return null; if (!window.__an) { window.__an = actx.createAnalyser(); window.__an.fftSize = 2048; master.connect(window.__an); } const d = new Float32Array(2048); window.__an.getFloatTimeDomainData(d); let s = 0; for (const v of d) s += v * v; return Math.sqrt(s / d.length); },
 };

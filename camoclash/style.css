@@ -167,7 +167,7 @@ body.touch .btn:hover{transform:none}
 }
 body.touch #mute{bottom:auto;top:96px;left:14px;right:auto}
 
-#pausebtn{position:fixed;left:20px;top:78px;z-index:11;display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(10,16,34,.7);color:var(--tx);font:inherit;font-weight:900;font-size:15px;letter-spacing:-2px;cursor:pointer;touch-action:none}
+#pausebtn{position:fixed;left:calc(50% + 102px);top:14px;z-index:11;display:none;width:64px;height:68px;border-radius:14px;border:1px solid var(--line);background:rgba(10,16,34,.7);color:var(--tx);font:inherit;font-size:22px;font-weight:900;letter-spacing:-3px;cursor:pointer;touch-action:none}
 #pausebtn.on{display:block}
 #pausebtn:hover{filter:brightness(1.3)}
 #scr-pause{z-index:30}

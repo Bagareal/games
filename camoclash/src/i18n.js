@@ -112,6 +112,7 @@ export const STR = {
 
     'audio.on': 'Audio attivo',
     'audio.off': 'Audio spento',
+    'audio.tap': 'Tocca per audio',
     'phone.title': 'Camo Clash non è per smartphone',
     'phone.text': 'Serve uno schermo grande: giocalo da computer, oppure da tablet tenuto in orizzontale.',
     'rotate.title': 'Ruota il tablet in orizzontale',
@@ -234,6 +235,7 @@ export const STR = {
 
     'audio.on': 'Audio on',
     'audio.off': 'Audio off',
+    'audio.tap': 'Tap for sound',
     'phone.title': 'Camo Clash is not for smartphones',
     'phone.text': 'It needs a big screen: play it on a computer, or on a tablet held in landscape.',
     'rotate.title': 'Turn your tablet to landscape',
@@ -356,6 +358,7 @@ export const STR = {
 
     'audio.on': 'Son activé',
     'audio.off': 'Son coupé',
+    'audio.tap': 'Touche pour le son',
     'phone.title': "Camo Clash n'est pas pour smartphone",
     'phone.text': 'Il faut un grand écran : joue sur ordinateur, ou sur tablette tenue en paysage.',
     'rotate.title': 'Mets la tablette en paysage',
