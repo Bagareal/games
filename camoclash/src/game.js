@@ -168,13 +168,13 @@ function setLevel(l) {
 }
 
 /* ============================ player / physics ============================ */
-let PRAD = 0.32, H_STAND = 1.2, H_CROUCH = 0.65, SC = 1, SPDM = 1, JUMPV = 5.9;
+let PRAD = 0.09, H_STAND = 1.2, H_CROUCH = 0.65, SC = 1, SPDM = 1, JUMPV = 5.9;
 const EPS = 0.001;
 const HUNTER_SCALE = 2; // the hunter is twice as big as a hider
 /* body size: hiders are small, the hunter is a giant who has to lie down to look under things */
 function setBody(hunter) {
   SC = hunter ? HUNTER_SCALE : 1;
-  PRAD = hunter ? 0.5 : 0.32; H_STAND = hunter ? 2.4 : 1.2; H_CROUCH = hunter ? 0.55 : 0.65;
+  PRAD = hunter ? 0.2 : 0.09; H_STAND = hunter ? 2.4 : 1.2; H_CROUCH = hunter ? 0.55 : 0.65;
   REACH = hunter ? 3.2 : 1.9; SPDM = hunter ? 1.2 : 1; JUMPV = hunter ? 6.4 : 5.9;
 }
 const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, onGround: false, crouch: false, eye: 1.05, mantle: null, vx: 0, vz: 0, climbing: false, climbT: 0, cling: null };
@@ -295,7 +295,8 @@ function movePlayer(dt) {
     }
   }
   const b = level.bounds;
-  P.pos.x = clamp(P.pos.x, b.minX, b.maxX); P.pos.z = clamp(P.pos.z, b.minZ, b.maxZ);
+  const edge = 0.2 + PRAD + EPS; // outer walls are 0.4 thick: right up to their face, not 0.4 m before it
+  P.pos.x = clamp(P.pos.x, edge, b.maxX + 0.4 - edge); P.pos.z = clamp(P.pos.z, edge, b.maxZ + 0.4 - edge);
   tpCamera();
 }
 /* third person camera, over the shoulder for the hunter */
@@ -371,7 +372,7 @@ const _ap = new THREE.Vector3();
 /* where the stickman is drawn: when hanging on a wall it is pressed against it */
 function avPos() {
   _ap.copy(P.pos);
-  if (P.cling) { _ap.x += P.cling.nx * (PRAD - 0.1 * SC); _ap.z += P.cling.nz * (PRAD - 0.1 * SC); }
+  if (P.cling) { _ap.x += P.cling.nx * (PRAD - 0.06 * SC); _ap.z += P.cling.nz * (PRAD - 0.06 * SC); }
   return _ap;
 }
 function wallYaw() { return Math.atan2(-P.cling.nx, -P.cling.nz); }
@@ -379,6 +380,28 @@ function placeAvatar(av, pos, yaw) {
   av.root.position.copy(pos);
   av.root.rotation.y = yaw;
   av.root.updateMatrixWorld(true);
+}
+/* the stickman may touch walls and objects but never sink into them: measure its real shape and nudge the player out */
+const _bb = new THREE.Box3(), _mb = new THREE.Box3();
+function avatarBox(av) {
+  _bb.makeEmpty();
+  for (const m of av.meshes) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); _mb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); _bb.union(_mb); }
+  return _bb;
+}
+function pushOutAvatar(av, yaw) {
+  const TOL = 0.012;
+  for (let it = 0; it < 8; it++) {
+    placeAvatar(av, avPos(), yaw);
+    const b = avatarBox(av); let moved = false;
+    for (const c of level.colliders) {
+      if (b.max.x <= c.minX + TOL || b.min.x >= c.maxX - TOL || b.max.z <= c.minZ + TOL || b.min.z >= c.maxZ - TOL) continue;
+      if (b.max.y <= c.minY + TOL || b.min.y >= c.maxY - 0.03) continue;
+      const d = [[b.max.x - c.minX, -1, 0], [c.maxX - b.min.x, 1, 0], [b.max.z - c.minZ, 0, -1], [c.maxZ - b.min.z, 0, 1]].sort((u, v) => u[0] - v[0])[0];
+      P.pos.x += d[1] * (d[0] + 0.004); P.pos.z += d[2] * (d[0] + 0.004); moved = true; break;
+    }
+    if (!moved) break;
+  }
+  placeAvatar(av, avPos(), yaw);
 }
 function avatarCenter(av, out = new THREE.Vector3()) { return av.parts.torso.getWorldPosition(out); }
 function setAvatarsVisible(v) { if (S.rd) for (const h of S.rd.hiders) if (h.av) h.av.root.visible = v && h.av.root.parent === scene; }
@@ -537,6 +560,7 @@ function placePoses() { $('#poses').style.bottom = ($('#toolbar').offsetHeight +
 window.addEventListener('resize', () => { if (S.rd && S.rd.mode === 'paint') placePoses(); });
 function setPose(key) {
   const cur = S.rd.cur; applyPose(cur.av, key); cur.pose = key;
+  if (S.rd.mode === 'paint') pushOutAvatar(cur.av, cur.av.yaw ?? P.yaw);
   document.querySelectorAll('#poses .pose').forEach((b) => b.classList.toggle('sel', b.dataset.pose === key));
   if (S.rd.mode === 'paint') { paintCamera(); captureBD(); }
 }
@@ -546,7 +570,7 @@ function cyclePose(d) {
 }
 function rotateAvatar(d) {
   const cur = S.rd.cur; cur.av.yaw = (cur.av.yaw ?? P.yaw) + d;
-  placeAvatar(cur.av, avPos(), cur.av.yaw);
+  pushOutAvatar(cur.av, cur.av.yaw);
   captureBD();
 }
 function enterPaint() {
@@ -555,7 +579,7 @@ function enterPaint() {
   if (cl) { av.yaw = wallYaw() + Math.PI; if (!cur.pose || cur.pose === 'stand') setPose('star'); } // back against the wall, arms spread
   else if (av.yaw === undefined) av.yaw = P.yaw;
   applyPose(av, cur.pose || 'stand');
-  placeAvatar(av, avPos(), av.yaw);
+  pushOutAvatar(av, av.yaw);
   scene.add(av.root); rd.avatarOn = true;
   rd.mode = 'paint';
   if (document.pointerLockElement) document.exitPointerLock();
@@ -701,6 +725,7 @@ function finishHide() {
   const rd = S.rd, cur = rd.cur;
   if (P.cling) { cur.av.yaw = wallYaw() + Math.PI; if (!cur.pose || cur.pose === 'stand') setPose('star'); }
   applyPose(cur.av, cur.pose || 'stand');
+  pushOutAvatar(cur.av, cur.av.yaw !== undefined ? cur.av.yaw : P.yaw);
   scene.remove(cur.av.root); rd.avatarOn = false;
   cur.pos = avPos().clone(); cur.yaw = cur.av.yaw !== undefined ? cur.av.yaw : P.yaw;
   P.cling = null;
@@ -1239,6 +1264,7 @@ window.__dbg = {
   look(yaw, pitch) { P.yaw = yaw; P.pitch = pitch; },
   tp(x, z) { P.pos.set(x, 0, z); },
   setNoLock() { noLock = true; },
+  abox() { const b = avatarBox(S.rd.cur.av); return [b.min.x, b.max.x, b.min.z, b.max.z, b.min.y, b.max.y].map((v) => +v.toFixed(3)); },
   audio() { return actx ? { state: actx.state, t: actx.currentTime, muted, gain: master && master.gain.value, music: music.on, step: music.step } : null; },
   rms() { if (!actx) return null; if (!window.__an) { window.__an = actx.createAnalyser(); window.__an.fftSize = 2048; master.connect(window.__an); } const d = new Float32Array(2048); window.__an.getFloatTimeDomainData(d); let s = 0; for (const v of d) s += v * v; return Math.sqrt(s / d.length); },
 };
