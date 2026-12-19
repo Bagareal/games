@@ -651,8 +651,17 @@ function startGame() {
   const seen = {};
   S.players = names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; return { name: seen[n] > 1 ? n + ' ' + seen[n] : n, score: 0, color: PCOL[i] }; });
   try { localStorage.setItem('camoclash', JSON.stringify({ names: S.names, hideTime: S.hideTime })); } catch (e) { /* ignore */ }
-  S.round = 0; S.themeQueue = []; S.lastTheme = null;
+  newMatch();
   startRound();
+}
+/* a match is always 4 rounds, on 4 different random maps; with 5+ players only 4 of them hunt */
+const MATCH_ROUNDS = 4;
+function newMatch() {
+  const n = S.players.length;
+  S.round = 0;
+  S.matchThemes = shuffle(THEME_LIST.slice()).slice(0, MATCH_ROUNDS);
+  const order = shuffle(S.players.map((_, i) => i));
+  S.hunters = []; for (let i = 0; i < MATCH_ROUNDS; i++) S.hunters.push(order[i % n]);
 }
 function nextTheme() {
   if (!S.themeQueue.length) {
@@ -663,10 +672,10 @@ function nextTheme() {
   return S.lastTheme;
 }
 function startRound() {
-  const n = S.players.length, hunter = S.round;
+  const n = S.players.length, hunter = S.hunters[S.round];
   const hiders = [];
   for (let k = 1; k < n; k++) hiders.push({ pi: (hunter + k) % n, av: null, pos: null, yaw: 0, pose: 'stand', found: false, foundAt: 0 });
-  const theme = nextTheme();
+  const theme = S.matchThemes[S.round];
   setLevel(buildLevel(theme, Math.floor(Math.random() * 1e9), n >= 6 ? 6 : 4)); // 4 rooms up to 5 players, 6 rooms from 6 players
   S.rd = {
     hunter, hiders, theme, hideIdx: 0, mode: 'walk', cur: null, avatarOn: false,
@@ -675,7 +684,7 @@ function startRound() {
   S.phase = 'intro';
   hud(false); updateHint(); $('#crosshair').classList.remove('on'); $('#toolbar').classList.remove('on'); $('#poses').classList.remove('on');
   const hn = S.players[hunter].name;
-  $('#intro-round').textContent = T('intro.round', { n: S.round + 1, m: n });
+  $('#intro-round').textContent = T('intro.round', { n: S.round + 1, m: MATCH_ROUNDS });
   $('#intro-map').textContent = T('theme.' + theme);
   $('#intro-text').innerHTML = T('intro.hiders', { s: S.hideTime });
   $('#intro-hunter').textContent = hn;
@@ -929,7 +938,7 @@ function roundEnd() {
     tr.innerHTML = `<td><span class="pdot" style="background:${pl.color}"></span>${esc(pl.name)}</td><td>${r.role}</td><td>${r.res}</td><td class="num">+${r.pts}</td><td class="num tot">${pl.score}</td>`;
     tb.appendChild(tr);
   }
-  const last = S.round + 1 >= S.players.length;
+  const last = S.round + 1 >= MATCH_ROUNDS;
   $('#re-title').textContent = T('re.title', { n: S.round + 1 });
   $('#re-next').textContent = last ? T('re.final') : T('re.next');
   $('#re-next').onclick = () => { sfx.click(); S.round++; last ? finalScreen() : startRound(); };
@@ -1000,7 +1009,7 @@ function armPauseButtons() {
 }
 $('#pa-resume').onclick = () => { sfx.click(); resumeGame(); };
 $('#pa-round').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); startRound(); });
-$('#pa-all').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); S.players.forEach((p) => { p.score = 0; }); S.round = 0; S.themeQueue = []; S.lastTheme = null; startRound(); });
+$('#pa-all').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); S.players.forEach((p) => { p.score = 0; }); newMatch(); startRound(); });
 $('#pa-menu').onclick = (e) => askSure(e.currentTarget, () => { teardownRound(); startMenu(); });
 $('#pausebtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); pauseGame(); });
 
@@ -1266,6 +1275,7 @@ document.getElementById('scr-rotate').classList.add('ok');
 
 window.__dbg = {
   S, P, paint, get level() { return level; }, keys,
+  loadTheme(id, n = 4) { setLevel(buildLevel(id, Math.floor(Math.random() * 1e9), n)); return level.rooms.length; },
   quick(names, hideTime) { S.names = names; S.hideTime = hideTime; startGame(); },
   enterPaint, exitPaint, finishHide, shoot, captureBD, sampleBD, strokeTo, avatarHit, paintCamera, endHunt, nextReveal, setPose, rotateAvatar,
   look(yaw, pitch) { P.yaw = yaw; P.pitch = pitch; },

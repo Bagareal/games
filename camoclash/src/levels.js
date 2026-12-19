@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { mulberry, TX, toTex, col } from './textures.js';
+import { THEME_LIST2, THEME_NAMES2, THEME_FN2 } from './themes2.js';
 
 export const C = 12, H = 4.6, WT = 0.4, DOOR_H = 2.9;
-export const THEME_LIST = ['library', 'arcade', 'candy', 'temple'];
+export const THEME_LIST = ['library', 'arcade', 'candy', 'temple', ...THEME_LIST2];
 export const THEME_NAMES = {
   library: 'Biblioteca Incantata',
   arcade: 'Sala Giochi Neon',
   candy: 'Fabbrica di Caramelle',
   temple: 'Tempio Perduto',
+  ...THEME_NAMES2,
 };
 
 const lam = (map, extra = {}) => new THREE.MeshLambertMaterial({ map, ...extra });
@@ -309,7 +311,7 @@ function themeTemple(R) {
   return { M, P, recipes, decor, light: { sky: 0xd8f0ff, ground: 0x4a5a3a, hemi: 1.2, dir: 0xfff0c0, dirI: 0.6, bg: 0x1c2a22, fog: 0x1c2a22, fogFar: 65 } };
 }
 
-const THEME_FN = { library: themeLibrary, arcade: themeArcade, candy: themeCandy, temple: themeTemple };
+const THEME_FN = { library: themeLibrary, arcade: themeArcade, candy: themeCandy, temple: themeTemple, ...THEME_FN2 };
 
 /* =====================================================================
    LEVEL BUILDER
@@ -404,6 +406,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
       cyl(rt, rb, h, x, y0, z, mat, seg = 20) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y0 + h / 2, z); return add(m); },
       sph(r, x, y, z, mat) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat); m.position.set(x, y, z); return add(m); },
       cone(r, h, x, y0, z, mat, seg = 12) { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), mat); m.position.set(x, y0 + h / 2, z); return add(m); },
+      sub(x, y, z, rx = 0, rz = 0, ry = 0) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, rz); parent.add(g); return makeL(g); },
       plane(w, h, x, y, z, mat, ry = 0, rx = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); parent.add(m); return m; },
     };
   }

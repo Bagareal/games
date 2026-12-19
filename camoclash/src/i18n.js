@@ -122,6 +122,13 @@ export const STR = {
     'theme.arcade': 'Sala Giochi Neon',
     'theme.candy': 'Fabbrica di Caramelle',
     'theme.temple': 'Tempio Perduto',
+    'theme.gothic': "Villa Gotica",
+    'theme.xmas': "Villaggio di Natale",
+    'theme.easter': "Prato di Pasqua",
+    'theme.museum': "Museo dei Capolavori",
+    'theme.jungle': "Giungla Misteriosa",
+    'theme.freeze': "Fermo Immagine",
+    'theme.zen': "Giardino Giapponese",
   },
 
   en: {
@@ -245,6 +252,13 @@ export const STR = {
     'theme.arcade': 'Neon Arcade',
     'theme.candy': 'Candy Factory',
     'theme.temple': 'Lost Temple',
+    'theme.gothic': "Gothic Manor",
+    'theme.xmas': "Christmas Village",
+    'theme.easter': "Easter Meadow",
+    'theme.museum': "Masterpiece Museum",
+    'theme.jungle': "Mystery Jungle",
+    'theme.freeze': "Freeze Frame",
+    'theme.zen': "Japanese Garden",
   },
 
   fr: {
@@ -368,6 +382,13 @@ export const STR = {
     'theme.arcade': 'Salle d\'Arcade Néon',
     'theme.candy': 'Usine de Bonbons',
     'theme.temple': 'Temple Perdu',
+    'theme.gothic': "Manoir Gothique",
+    'theme.xmas': "Village de Noël",
+    'theme.easter': "Prairie de Pâques",
+    'theme.museum': "Musée des Chefs-d’œuvre",
+    'theme.jungle': "Jungle Mystérieuse",
+    'theme.freeze': "Arrêt sur Image",
+    'theme.zen': "Jardin Japonais",
   },
 };
 
