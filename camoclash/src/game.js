@@ -304,8 +304,8 @@ function tpCamera() {
   const cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), cp = Math.cos(P.pitch), sp = Math.sin(P.pitch);
   const fx = -sy * cp, fy = sp, fz = -cy * cp;
   const hunt = S.phase === 'hunt';
-  const dist = hunt ? (P.crouch ? 3.2 : 4.6) : 2.5, side = hunt ? 1.0 : 0.0;
-  _ct.set(P.pos.x, P.pos.y + (hunt ? (P.crouch ? 0.6 : 1.95) : 0.75), P.pos.z);
+  const dist = hunt ? (P.crouch ? 2.3 : 3.1) : 2.5, side = hunt ? 0.8 : 0.0;
+  _ct.set(P.pos.x, P.pos.y + (hunt ? (P.crouch ? 0.55 : 1.75) : 0.75), P.pos.z);
   _cd.set(-fx * dist + cy * side, -fy * dist + (hunt ? 0.35 : 0.2), -fz * dist - sy * side);
   const len = _cd.length(); _cd.multiplyScalar(1 / len);
   _ray.set(_ct, _cd); _ray.far = len + 0.3;
@@ -638,7 +638,7 @@ function startRound() {
   const hiders = [];
   for (let k = 1; k < n; k++) hiders.push({ pi: (hunter + k) % n, av: null, pos: null, yaw: 0, pose: 'stand', found: false, foundAt: 0 });
   const theme = nextTheme();
-  setLevel(buildLevel(theme, Math.floor(Math.random() * 1e9)));
+  setLevel(buildLevel(theme, Math.floor(Math.random() * 1e9), n >= 6 ? 6 : 4)); // 4 rooms up to 5 players, 6 rooms from 6 players
   S.rd = {
     hunter, hiders, theme, hideIdx: 0, mode: 'walk', cur: null, avatarOn: false,
     huntTime: 60 + 25 * hiders.length, tries: 3 * hiders.length, triesLeft: 0, deadline: 0, huntStart: 0, usedSpawns: [], fx: [], revealIdx: 0, revealList: [],

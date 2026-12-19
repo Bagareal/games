@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mulberry, TX, toTex, col } from './textures.js';
 
-export const GX = 4, GZ = 3, C = 12, H = 4.6, WT = 0.4, DOOR_H = 2.9;
+export const C = 12, H = 4.6, WT = 0.4, DOOR_H = 2.9;
 export const THEME_LIST = ['library', 'arcade', 'candy', 'temple'];
 export const THEME_NAMES = {
   library: 'Biblioteca Incantata',
@@ -315,7 +315,9 @@ const THEME_FN = { library: themeLibrary, arcade: themeArcade, candy: themeCandy
    LEVEL BUILDER
    ===================================================================== */
 
-export function buildLevel(themeId, seed) {
+/* nRooms: 4 (2x2) up to 5 players, 6 (3x2) from 6 players */
+export function buildLevel(themeId, seed, nRooms = 4) {
+  const GX = nRooms >= 6 ? 3 : 2, GZ = 2;
   const R = mulberry(seed);
   const th = THEME_FN[themeId](R);
   const { M, P } = th;
