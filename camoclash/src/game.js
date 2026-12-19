@@ -214,6 +214,14 @@ function frontProbe(dx, dz) {
     for (const c of level.colliders) {
       if (px < c.minX || px > c.maxX || pz < c.minZ || pz > c.maxZ) continue;
       if (c.maxY < P.pos.y + 0.3 * SC || c.minY > P.pos.y + 0.9 * SC) continue;
+      if (dx === undefined) { // lie flat on the face that was actually reached, not along the viewing direction
+        const ex = P.pos.x < c.minX ? c.minX - P.pos.x : P.pos.x > c.maxX ? P.pos.x - c.maxX : 0;
+        const ez = P.pos.z < c.minZ ? c.minZ - P.pos.z : P.pos.z > c.maxZ ? P.pos.z - c.maxZ : 0;
+        if (ex > 0 || ez > 0) {
+          if (ex >= ez) return { c, px, pz, fx: P.pos.x < c.minX ? 1 : -1, fz: 0 };
+          return { c, px, pz, fx: 0, fz: P.pos.z < c.minZ ? 1 : -1 };
+        }
+      }
       return { c, px, pz, fx, fz };
     }
   }
@@ -276,7 +284,7 @@ function movePlayer(dt) {
       if (keys.Space && !P.crouch) {
         const fp = frontProbe();
         if (fp && tryMantle(fp)) { /* pulled up */ }
-        else if (fp && fp.c.maxY - P.pos.y > REACH) {
+        else if (fp && (!P.onGround || fp.c.maxY - P.pos.y > 1.0 * SC)) { // too high to climb onto, or no room on top: hang on the surface, whatever its height
           P.cling = { nx: fp.fx, nz: fp.fz, moving: true }; P.vy = 2.8; P.climbing = true; P.onGround = false;
         } else if (P.onGround) { P.vy = JUMPV; P.onGround = false; sfx.jump(); }
       }
@@ -378,8 +386,24 @@ const _ap = new THREE.Vector3();
 /* where the stickman is drawn: when hanging on a wall it is pressed against it */
 function avPos() {
   _ap.copy(P.pos);
-  if (P.cling) { _ap.x += P.cling.nx * (PRAD - 0.06 * SC); _ap.z += P.cling.nz * (PRAD - 0.06 * SC); }
+  if (P.cling) {
+    const d = clingGap(), off = clamp(d - 0.06 * SC, 0, 0.75);
+    _ap.x += P.cling.nx * off; _ap.z += P.cling.nz * off;
+  }
   return _ap;
+}
+/* distance from the player's axis to the real visible surface in front (round or slanted shapes are not boxes) */
+const _cr = new THREE.Raycaster(), _co = new THREE.Vector3(), _cdir = new THREE.Vector3();
+function clingGap() {
+  const cl = P.cling; let best = PRAD;
+  _cdir.set(cl.nx, 0, cl.nz); let found = false, m = 9;
+  for (const hh of [0.25, 0.65, 1.05]) {
+    _co.set(P.pos.x, P.pos.y + hh * SC, P.pos.z);
+    _cr.set(_co, _cdir); _cr.far = 1.2;
+    const h = _cr.intersectObjects(level.solids, false)[0];
+    if (h && h.distance < m) { m = h.distance; found = true; }
+  }
+  return found ? m : best;
 }
 function wallYaw() { return Math.atan2(-P.cling.nx, -P.cling.nz); }
 function placeAvatar(av, pos, yaw) {
