@@ -1,8 +1,0 @@
-{
-  "name": "fighter",
-  "private": true,
-  "description": "3D fighting game - source of the bundled script.js (the rest of the site has no build step)",
-  "scripts": { "build": "sh tools/build.sh" },
-  "dependencies": { "three": "0.187.0" },
-  "devDependencies": { "esbuild": "^0.28.2" }
-}
