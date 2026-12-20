@@ -73,6 +73,7 @@ const sfx = {
   pick() { beep(1200, 0.09, 'sine', 0.09); },
   shot() { noise(0.22, 0.9, 'lowpass', 1800); tone(220, 0.18, 'sawtooth', 0.45, 0, null, 55); },
   jump() { tone(300, 0.14, 'sine', 0.18, 0, null, 620); },
+  cling() { tone(180, 0.09, 'sine', 0.2, 0, null, 120); beep(740, 0.05, 'triangle', 0.05, 0.03); },
 };
 /* background music: tiny procedural chiptune loop */
 const music = { on: false, step: 0, next: 0, tempo: 116, timer: 0 };
@@ -177,7 +178,7 @@ function setBody(hunter) {
   PRAD = hunter ? 0.2 : 0.09; H_STAND = hunter ? 1.8 : 1.2; H_CROUCH = hunter ? 0.55 : 0.65;
   REACH = hunter ? 3.2 : 1.9; SPDM = hunter ? 1.2 : 1; JUMPV = hunter ? 6.4 : 5.9;
 }
-const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, onGround: false, crouch: false, eye: 1.05, mantle: null, vx: 0, vz: 0, climbing: false, climbT: 0, cling: null };
+const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, onGround: false, crouch: false, eye: 1.05, mantle: null, vx: 0, vz: 0, climbing: false, climbT: 0, cling: null, pop: 0 };
 const keys = {};
 let locked = false, noLock = false;
 const IS_TOUCH = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
@@ -364,11 +365,25 @@ function tpCamera() {
 /* the player's own stickman follows the player */
 function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 let animT = 0;
+/* game feel, small tier: a short squash and overshoot (visual only) plus a soft thud the moment the stickman latches on */
+const POP_DUR = 0.18;
+let wasCling = false;
+function clingPop(av, dt) {
+  const on = !!P.cling;
+  if (on && !wasCling) { P.pop = POP_DUR; sfx.cling(); }
+  wasCling = on;
+  if (P.pop > 0) {
+    P.pop = Math.max(0, P.pop - dt);
+    const m = (1 - P.pop / POP_DUR) - 1, e = 1 + 2.70158 * m * m * m + 1.70158 * m * m; // ease-out-back, 0 -> 1
+    av.root.scale.set(1.25 + (1 - 1.25) * e, 0.8 + (1 - 0.8) * e, 1.25 + (1 - 1.25) * e);
+  } else if (av.root.scale.x !== 1 || av.root.scale.y !== 1) av.root.scale.set(1, 1, 1); // snap to rest
+}
 function updatePlayerAvatar(dt) {
   const rd = S.rd; let av, kind;
   if (S.phase === 'hunt') { av = rd.hunterAv; kind = 'hunter'; }
   else if (S.phase === 'hide' && rd.mode === 'walk') { av = rd.cur.av; kind = 'hider'; }
   else return;
+  clingPop(av, dt);
   if (P.cling) {
     av.yaw = wallYaw();
     placeAvatar(av, avPos(), av.yaw);
@@ -638,6 +653,7 @@ function rotateAvatar(d) {
 }
 function enterPaint() {
   const rd = S.rd, cur = rd.cur, av = cur.av;
+  P.pop = 0; wasCling = !!P.cling; av.root.scale.set(1, 1, 1);
   const cl = P.cling;
   if (cl) { av.yaw = wallYaw() + Math.PI; if (!cur.pose || cur.pose === 'stand') setPose('star'); } // back against the wall, arms spread
   else if (av.yaw === undefined) av.yaw = P.yaw;
@@ -795,6 +811,7 @@ function beginHide(k) {
 }
 function finishHide() {
   const rd = S.rd, cur = rd.cur;
+  P.pop = 0; wasCling = false; cur.av.root.scale.set(1, 1, 1);
   if (P.cling) { cur.av.yaw = wallYaw() + Math.PI; if (!cur.pose || cur.pose === 'stand') setPose('star'); }
   applyPose(cur.av, cur.pose || 'stand');
   pushOutAvatar(cur.av, cur.av.yaw !== undefined ? cur.av.yaw : P.yaw);
@@ -1341,7 +1358,7 @@ if (IS_PHONE) { document.getElementById('scr-phone').classList.add('on'); } else
 document.getElementById('scr-rotate').classList.add('ok');
 
 window.__dbg = {
-  S, P, paint, get level() { return level; }, keys,
+  S, P, paint, get level() { return level; }, keys, movePlayer, updatePlayerAvatar,
   loadTheme(id, n = 4) { setLevel(buildLevel(id, Math.floor(Math.random() * 1e9), n)); return level.rooms.length; },
   quick(names, hideTime) { S.names = names; S.hideTime = hideTime; startGame(); },
   enterPaint, exitPaint, finishHide, shoot, captureBD, sampleBD, strokeTo, avatarHit, paintCamera, endHunt, nextReveal, setPose, rotateAvatar,

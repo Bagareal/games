@@ -214,11 +214,16 @@ function themeArcade(R) {
     dancepad: { w: 2.4, d: 2.4, h: 0.04, flat: true, build(L, R) {
       for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) L.box(0.76, 0.04, 0.76, -0.8 + x * 0.8, 0, -0.8 + z * 0.8, (x + z) % 2 ? M.dark2 : pick(R, M.glows), 1);
     } },
+    neontower: { w: 0.9, d: 0.9, h: 3.6, build(L, R) {
+      L.box(0.9, 0.3, 0.9, 0, 0, 0, M.dark2); L.box(0.4, 3.0, 0.4, 0, 0.3, 0, M.dark);
+      for (let y = 0.7; y < 3.3; y += 0.55) L.box(0.9, 0.14, 0.9, 0, y, 0, pick(R, M.glows));
+      L.cone(0.35, 0.4, 0, 3.3, 0, M.glows[0], 4);
+    }, colliders: [{ w: 0.9, h: 0.3, d: 0.9, x: 0, y0: 0, z: 0 }, { w: 0.5, h: 3.3, d: 0.5, x: 0, y0: 0.3, z: 0 }] },
   };
   const recipes = [
-    { floor: 'grid', wall: [['cabinet', 8], ['vending', 1], ['speakers', 1]], mid: [['pinball', 3], ['couch', 1], ['pillar', 2], ['dancepad', 1]] },
-    { floor: 'checker', wall: [['couch', 2], ['speakers', 2], ['cabinet', 3]], mid: [['claw', 3], ['pillar', 2], ['tires', 2], ['airhockey', 1]] },
-    { floor: 'carpet', wall: [['cabinet', 4], ['vending', 1], ['jukebox', 2]], mid: [['tires', 3], ['airhockey', 2], ['claw', 1], ['pinball', 2], ['dancepad', 1]] },
+    { floor: 'grid', wall: [['cabinet', 8], ['vending', 1], ['speakers', 1]], mid: [['pinball', 3], ['couch', 1], ['pillar', 2], ['dancepad', 1], ['neontower', 1]] },
+    { floor: 'checker', wall: [['couch', 2], ['speakers', 2], ['cabinet', 3]], mid: [['claw', 3], ['pillar', 2], ['tires', 2], ['airhockey', 1], ['neontower', 1]] },
+    { floor: 'carpet', wall: [['cabinet', 4], ['vending', 1], ['jukebox', 2]], mid: [['tires', 3], ['airhockey', 2], ['claw', 1], ['pinball', 2], ['dancepad', 1], ['neontower', 1]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 3; i++) add(pick(R, M.poster), 1.8, 1.8, 2.0 + R() * 0.7); };
   return { M, P, recipes, decor, light: { sky: 0xb8a8ff, ground: 0x30204a, hemi: 1.25, dir: 0xff9ad8, dirI: 0.5, bg: 0x07071a, fog: 0x0a0a22, fogFar: 60, amb: 0.6 } };
@@ -366,9 +371,9 @@ function themeTemple(R) {
   };
   const recipes = [
     { floor: 'stone', wall: [['statue', 3], ['torch', 3]], mid: [['pillar', 4], ['altar', 1], ['ruin', 2], ['obelisk', 1]] },
-    { floor: 'moss', wall: [['fern', 5], ['boulder', 2]], mid: [['shroom', 3], ['fern', 4], ['boulder', 3], ['ruin', 1], ['pots', 1]] },
+    { floor: 'moss', wall: [['fern', 5], ['boulder', 2]], mid: [['shroom', 3], ['fern', 4], ['boulder', 3], ['ruin', 1], ['pots', 1], ['obelisk', 1]] },
     { floor: 'sand', wall: [['torch', 2], ['sarco', 2], ['statue', 2]], mid: [['arch', 1], ['sarco', 1], ['boulder', 3], ['pillar', 2], ['obelisk', 2], ['pots', 2]] },
-    { floor: 'tile', wall: [['fern', 3], ['torch', 2]], mid: [['shroom', 2], ['statue', 2], ['arch', 1], ['fern', 3], ['pots', 1]] },
+    { floor: 'tile', wall: [['fern', 3], ['torch', 2]], mid: [['shroom', 2], ['statue', 2], ['arch', 1], ['fern', 3], ['pots', 1], ['obelisk', 1]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 4; i++) add(M.vines, 1.6, 3.2, 2.2 + R() * 0.8, true); };
   return { M, P, recipes, decor, light: { sky: 0xd8f0ff, ground: 0x4a5a3a, hemi: 1.2, dir: 0xfff0c0, dirI: 0.6, bg: 0x1c2a22, fog: 0x1c2a22, fogFar: 65 } };
@@ -390,6 +395,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
   const solids = [];
   const colliders = [];
   const rooms = [];
+  const propLog = []; // names of the props placed, per room (used by the variety check)
 
   function addWorldBox(cx, y0, cz, w, h, d, mat, tm = 3, collide = true) {
     const m = new THREE.Mesh(geoBox(w, h, d, tm), mat);
@@ -506,7 +512,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
       const g = new THREE.Group();
       g.position.set(x, 0, z); g.rotation.y = rot;
       def.build(makeL(g), R);
-      group.add(g);
+      group.add(g); propLog.push({ name, room: room.j * GX + room.i, h: def.h });
       if (!def.flat) {
         const cols = def.colliders || [{ w: def.w, h: def.h, d: def.d, x: 0, y0: 0, z: 0 }];
         const s = Math.sin(rot), c = Math.cos(rot);
@@ -599,7 +605,7 @@ export function buildLevel(themeId, seed, nRooms = 4) {
   }
 
   return {
-    themeId, name: THEME_NAMES[themeId], group, solids, colliders, spawns, rooms, light: Lg, open,
+    themeId, name: THEME_NAMES[themeId], group, solids, colliders, spawns, rooms, light: Lg, open, props: propLog,
     bounds: { minX: 0.4, maxX: GX * C - 0.4, minZ: 0.4, maxZ: GZ * C - 0.4 },
     freeAt,
   };
