@@ -209,7 +209,7 @@ function moveAxis(axis, d) {
 let REACH = 1.9;
 function frontProbe(dx, dz) {
   const fx = dx !== undefined ? dx : -Math.sin(P.yaw), fz = dz !== undefined ? dz : -Math.cos(P.yaw);
-  for (const dist of [PRAD + 0.16, PRAD + 0.45]) {
+  for (const dist of [PRAD + 0.03, PRAD + 0.16, PRAD + 0.45]) {
     const px = P.pos.x + fx * dist, pz = P.pos.z + fz * dist;
     for (const c of level.colliders) {
       if (px < c.minX || px > c.maxX || pz < c.minZ || pz > c.maxZ) continue;
@@ -226,6 +226,39 @@ function frontProbe(dx, dz) {
     }
   }
   return null;
+}
+/* E / Attach button: stick flat against the nearest volume of any height or shape, also from on top of another object */
+function nearestFace(maxGap) {
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), y0 = P.pos.y + 0.3 * SC, y1 = P.pos.y + 0.9 * SC;
+  let best = null, bs = 1e9;
+  for (const c of level.colliders) {
+    if (c.maxY < y0 || c.minY > y1) continue;
+    const ex = P.pos.x < c.minX ? c.minX - P.pos.x : P.pos.x > c.maxX ? P.pos.x - c.maxX : 0;
+    const ez = P.pos.z < c.minZ ? c.minZ - P.pos.z : P.pos.z > c.maxZ ? P.pos.z - c.maxZ : 0;
+    if (ex === 0 && ez === 0) continue;
+    if (Math.min(ex, ez) > PRAD * 0.6) continue; // diagonally past a corner: not in front of a face
+    const gap = Math.max(ex, ez) - PRAD;
+    if (gap > maxGap) continue;
+    const nx = ex >= ez ? (P.pos.x < c.minX ? 1 : -1) : 0, nz = ex >= ez ? 0 : (P.pos.z < c.minZ ? 1 : -1);
+    const score = gap - 0.2 * (nx * fx + nz * fz);
+    if (score < bs) { bs = score; best = { c, nx, nz }; }
+  }
+  return best;
+}
+function tryCling() {
+  if (P.mantle) return false;
+  const f = nearestFace(0.8 * SC);
+  if (!f) return false;
+  const ox = P.pos.x, oz = P.pos.z, { c, nx, nz } = f;
+  if (nx) P.pos.x = (nx > 0 ? c.minX : c.maxX) - nx * (PRAD + EPS * 2);
+  else P.pos.z = (nz > 0 ? c.minZ : c.maxZ) - nz * (PRAD + EPS * 2);
+  if (hitsAny()) { P.pos.x = ox; P.pos.z = oz; return false; }
+  P.cling = { nx, nz, moving: false }; P.vy = 0; P.climbing = true; P.onGround = false; P.crouch = false;
+  return true;
+}
+function toggleCling() {
+  if (P.cling) { P.cling = null; P.vy = 0; return; }
+  tryCling();
 }
 function tryMantle(fp) {
   const { c, px, pz, fx, fz } = fp;
@@ -275,7 +308,7 @@ function movePlayer(dt) {
         const tx = -cl.nz, tz = cl.nx, cr = Math.cos(P.yaw), sr = Math.sin(P.yaw);
         const sp = side * clamp((cr * tx - sr * tz) * 2, -1, 1) * 2.3;
         moveAxis('x', tx * sp * dt); moveAxis('z', tz * sp * dt);
-        P.vy = up * 2.8; P.climbing = true; P.onGround = false; cl.moving = up !== 0 || Math.abs(sp) > 0.05;
+        P.vy = up * 2.8; P.climbing = true; P.onGround = false; cl.moving = up !== 0 || Math.abs(sp) > 0.05; cl.down = up < 0;
         P.vx = 0; P.vz = 0;
       }
     } else {
@@ -299,7 +332,7 @@ function movePlayer(dt) {
           if (P.vy <= 0) { P.pos.y = c.maxY; P.vy = 0; P.onGround = true; } else { P.pos.y = c.minY - h; P.vy = 0; }
         }
       }
-      if (P.onGround && P.cling && P.vy <= 0 && !keys.Space) P.cling = null;
+      if (P.onGround && P.cling && P.cling.down) P.cling = null;
     }
   }
   const b = level.bounds;
@@ -1056,6 +1089,7 @@ window.addEventListener('keydown', (e) => {
   const rd = S.rd;
   if (S.phase === 'hide') {
     if (e.code === 'KeyC' && rd.mode === 'walk') toggleCrouch();
+    if (e.code === 'KeyE' && rd.mode === 'walk') toggleCling();
     if (e.code === 'KeyF') { if (rd.mode === 'walk') enterPaint(); else exitPaint(); }
     if (e.code === 'Escape' && rd.mode === 'paint') exitPaint();
     if (e.code === 'Enter') finishHide();
@@ -1230,6 +1264,7 @@ function syncTouch() {
   press('#tb-jump', (d) => { keys.Space = d; });
   press('#tb-shoot', (d) => { if (d) shoot(); });
   press('#tb-prone', (d) => { if (d) toggleCrouch(); });
+  press('#tb-cling', (d) => { if (d && S.phase === 'hide' && S.rd.mode === 'walk') toggleCling(); });
   press('#tb-paint', (d) => { if (d && S.phase === 'hide' && S.rd.mode === 'walk') { enterPaint(); } });
   press('#tb-done', (d) => { if (d && S.phase === 'hide') finishHide(); });
 })();

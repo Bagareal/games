@@ -107,12 +107,26 @@ function themeLibrary(R) {
       for (let i = 0; i < 5; i++) L.sph(0.3, rnd(R, -0.2, 0.2), 0.8 + R() * 0.5, rnd(R, -0.2, 0.2), pick(R, M.leaf));
     } },
     rug: { w: 3.2, d: 2.2, h: 0.03, flat: true, build(L) { L.box(3.2, 0.03, 2.2, 0, 0, 0, M.floors.carpet, 2.5); } },
+
+    lectern: { w: 0.7, d: 0.6, h: 1.3, build(L, R) {
+      L.box(0.5, 1.0, 0.45, 0, 0, 0, M.dkWood); L.box(0.74, 0.08, 0.55, 0, 1.0, 0, M.wood).rotation.x = -0.35;
+      L.box(0.42, 0.06, 0.34, 0, 1.12, 0, pick(R, M.bookCols)).rotation.x = -0.35;
+    }, colliders: [{ w: 0.6, h: 1.3, d: 0.6, x: 0, y0: 0, z: 0 }] },
+    telescope: { w: 1.2, d: 1.2, h: 2.0, build(L) {
+      for (let i = 0; i < 3; i++) { const a = i * 2.094, l = L.cyl(0.03, 0.03, 1.3, Math.cos(a) * 0.28, 0, Math.sin(a) * 0.28, M.brass, 8); l.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); }
+      const t = L.cyl(0.11, 0.15, 1.5, 0, 1.15, 0, M.brass, 14); t.rotation.z = 0.9; t.position.set(0.25, 1.65, 0);
+      L.cyl(0.15, 0.15, 0.25, 0.25, 1.2, 0, M.dkWood, 12);
+    }, colliders: [{ w: 0.7, h: 1.4, d: 0.7, x: 0, y0: 0, z: 0 }, { w: 1.2, h: 0.5, d: 0.4, x: 0.2, y0: 1.5, z: 0 }] },
+    ladder: { w: 1.0, d: 0.5, h: 2.8, build(L) {
+      L.box(0.08, 2.8, 0.08, -0.4, 0, 0, M.wood); L.box(0.08, 2.8, 0.08, 0.4, 0, 0, M.wood);
+      for (let y = 0.3; y < 2.7; y += 0.35) L.box(0.8, 0.06, 0.1, 0, y, 0, M.wood);
+    }, colliders: [{ w: 0.9, h: 2.8, d: 0.2, x: 0, y0: 0, z: 0 }] },
   };
   const recipes = [
-    { floor: 'carpet', wall: [['shelf', 5], ['clock', 1]], mid: [['island', 3], ['table', 1], ['stack', 3]] },
-    { floor: 'wood', wall: [['shelf', 3], ['clock', 1], ['plant', 2]], mid: [['rug', 1], ['table', 2], ['armchair', 3], ['globe', 1], ['plant', 1]] },
-    { floor: 'marble', wall: [['plant', 3], ['armchair', 2]], mid: [['pillar', 4], ['globe', 1], ['rug', 1], ['stack', 2]] },
-    { floor: 'wood2', wall: [['shelf', 4], ['clock', 1]], mid: [['table', 1], ['armchair', 2], ['stack', 4], ['island', 1]] },
+    { floor: 'carpet', wall: [['shelf', 5], ['clock', 1], ['ladder', 1]], mid: [['island', 3], ['table', 1], ['stack', 3], ['lectern', 1]] },
+    { floor: 'wood', wall: [['shelf', 3], ['clock', 1], ['plant', 2]], mid: [['rug', 1], ['table', 2], ['armchair', 3], ['globe', 1], ['telescope', 1]] },
+    { floor: 'marble', wall: [['plant', 3], ['armchair', 2], ['ladder', 1]], mid: [['pillar', 4], ['globe', 1], ['rug', 1], ['stack', 2], ['lectern', 1]] },
+    { floor: 'wood2', wall: [['shelf', 4], ['clock', 1]], mid: [['table', 1], ['armchair', 2], ['stack', 4], ['island', 1], ['telescope', 1]] },
   ];
   const decor = (R, room, add) => {
     for (let i = 0; i < 3; i++) add(pick(R, M.paint), 1.5, 1.05, 1.9 + R() * 0.6);
@@ -176,11 +190,35 @@ function themeArcade(R) {
     vending: { w: 1.1, d: 0.9, h: 1.95, build(L, R) {
       L.box(1.1, 1.95, 0.9, 0, 0, 0, pick(R, M.bodies)); L.plane(0.8, 1.3, -0.05, 1.05, 0.46, pick(R, M.poster));
     } },
+
+    claw: { w: 1.3, d: 1.1, h: 2.4, build(L, R) {
+      const gl = new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.38 }), c = pick(R, M.bodies);
+      L.box(1.3, 0.9, 1.1, 0, 0, 0, c); L.box(1.3, 0.12, 1.1, 0, 2.28, 0, c);
+      for (const sx of [-0.6, 0.6]) for (const sz of [-0.5, 0.5]) L.box(0.1, 1.38, 0.1, sx, 0.9, sz, M.dark2);
+      L.box(1.15, 1.38, 0.95, 0, 0.9, 0, gl);
+      for (let i = 0; i < 9; i++) L.sph(0.14, rnd(R, -0.45, 0.45), 1.05, rnd(R, -0.35, 0.35), pick(R, M.glows));
+      L.cyl(0.02, 0.02, 0.5, 0.1, 1.7, 0, M.steel); L.cone(0.12, 0.2, 0.1, 1.5, 0, M.steel, 6);
+    } },
+    airhockey: { w: 2.2, d: 1.1, h: 0.95, build(L, R) {
+      const c = pick(R, M.glows);
+      L.box(2.2, 0.8, 1.1, 0, 0, 0, M.dark2); L.box(2.0, 0.05, 0.9, 0, 0.8, 0, M.glows[1]);
+      L.box(2.2, 0.15, 0.1, 0, 0.8, 0.5, c); L.box(2.2, 0.15, 0.1, 0, 0.8, -0.5, c); L.box(0.1, 0.15, 1.1, 1.05, 0.8, 0, c); L.box(0.1, 0.15, 1.1, -1.05, 0.8, 0, c);
+      L.cyl(0.1, 0.1, 0.06, -0.5, 0.85, 0.1, M.glows[0]); L.cyl(0.14, 0.14, 0.1, 0.6, 0.85, -0.1, M.glows[2]);
+    } },
+    jukebox: { w: 1.1, d: 0.8, h: 1.9, build(L, R) {
+      const c = pick(R, M.bodies);
+      L.box(1.0, 1.4, 0.7, 0, 0, 0, c);
+      const t = L.cyl(0.5, 0.5, 0.7, 0, 1.4, 0, c); t.rotation.x = Math.PI / 2; t.position.set(0, 1.4, 0);
+      L.box(0.6, 0.8, 0.05, 0, 0.5, 0.36, M.glows[2]); L.box(0.5, 0.12, 0.05, 0, 1.45, 0.36, M.glows[1]);
+    } },
+    dancepad: { w: 2.4, d: 2.4, h: 0.04, flat: true, build(L, R) {
+      for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) L.box(0.76, 0.04, 0.76, -0.8 + x * 0.8, 0, -0.8 + z * 0.8, (x + z) % 2 ? M.dark2 : pick(R, M.glows), 1);
+    } },
   };
   const recipes = [
-    { floor: 'grid', wall: [['cabinet', 8], ['vending', 1], ['speakers', 1]], mid: [['pinball', 3], ['couch', 1], ['pillar', 2]] },
-    { floor: 'checker', wall: [['couch', 2], ['speakers', 2], ['cabinet', 3]], mid: [['crate', 4], ['pillar', 2], ['tires', 2]] },
-    { floor: 'carpet', wall: [['cabinet', 4], ['vending', 1]], mid: [['tires', 3], ['crate', 3], ['pinball', 2]] },
+    { floor: 'grid', wall: [['cabinet', 8], ['vending', 1], ['speakers', 1]], mid: [['pinball', 3], ['couch', 1], ['pillar', 2], ['dancepad', 1]] },
+    { floor: 'checker', wall: [['couch', 2], ['speakers', 2], ['cabinet', 3]], mid: [['claw', 3], ['pillar', 2], ['tires', 2], ['airhockey', 1]] },
+    { floor: 'carpet', wall: [['cabinet', 4], ['vending', 1], ['jukebox', 2]], mid: [['tires', 3], ['airhockey', 2], ['claw', 1], ['pinball', 2], ['dancepad', 1]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 3; i++) add(pick(R, M.poster), 1.8, 1.8, 2.0 + R() * 0.7); };
   return { M, P, recipes, decor, light: { sky: 0xb8a8ff, ground: 0x30204a, hemi: 1.25, dir: 0xff9ad8, dirI: 0.5, bg: 0x07071a, fog: 0x0a0a22, fogFar: 60, amb: 0.6 } };
@@ -218,11 +256,6 @@ function themeCandy(R) {
     cookie: { w: 1.9, d: 1.9, h: 0.85, build(L) {
       L.cyl(0.95, 0.95, 0.12, 0, 0.72, 0, M.cookie, 28); L.cyl(0.14, 0.2, 0.72, 0, 0, 0, M.choco);
     }, colliders: [{ w: 1.8, h: 0.85, d: 1.8, x: 0, y0: 0, z: 0 }] },
-    gift: { w: 1.1, d: 1.1, h: 1.1, build(L, R) {
-      const c = pick(R, M.cols), r = pick(R, M.cols);
-      L.box(1.1, 1.1, 1.1, 0, 0, 0, c); L.box(1.14, 1.14, 0.2, 0, -0.02, 0, r); L.box(0.2, 1.14, 1.14, 0, -0.02, 0, r);
-      L.box(0.3, 0.2, 0.3, 0, 1.1, 0, r);
-    } },
     jelly: { w: 1.9, d: 1.9, h: 1.7, build(L, R) {
       for (let x = 0; x < 2; x++) for (let z = 0; z < 2; z++) L.box(0.85, 0.85, 0.85, -0.45 + x * 0.9, 0, -0.45 + z * 0.9, pick(R, M.cols));
       L.box(0.85, 0.85, 0.85, 0, 0.86, 0, pick(R, M.cols));
@@ -239,12 +272,32 @@ function themeCandy(R) {
       L.cone(0.5, 1.2, 0, 0, 0, solidMat(0xe0a860), 16).rotation.x = Math.PI;
       L.sph(0.5, 0, 1.45, 0, pick(R, M.cols));
     } },
+
+    jar: { w: 1.3, d: 1.3, h: 1.7, build(L, R) {
+      const gl = new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.38 });
+      for (let i = 0; i < 18; i++) L.sph(0.12, rnd(R, -0.33, 0.33), 0.15 + R() * 0.95, rnd(R, -0.33, 0.33), pick(R, M.cols));
+      L.cyl(0.52, 0.52, 1.25, 0, 0, 0, gl); L.cyl(0.42, 0.42, 0.14, 0, 1.25, 0, M.trim); L.sph(0.12, 0, 1.55, 0, M.cherry);
+    }, colliders: [{ w: 1.0, h: 1.5, d: 1.0, x: 0, y0: 0, z: 0 }] },
+    cupcake: { w: 1.6, d: 1.6, h: 2.2, build(L, R) {
+      L.cyl(0.8, 0.55, 0.8, 0, 0, 0, pick(R, M.cols), 20);
+      L.sph(0.82, 0, 1.0, 0, M.white).scale.y = 0.75; L.sph(0.55, 0, 1.55, 0, pick(R, M.swirl)).scale.y = 0.8; L.sph(0.17, 0, 2.05, 0, M.cherry);
+    }, colliders: [{ w: 1.3, h: 0.8, d: 1.3, x: 0, y0: 0, z: 0 }, { w: 1.1, h: 1.4, d: 1.1, x: 0, y0: 0.8, z: 0 }] },
+    macarons: { w: 1.3, d: 1.3, h: 1.3, build(L, R) {
+      for (let i = 0; i < 4; i++) { const c = pick(R, M.cols), y = i * 0.32; L.cyl(0.55, 0.55, 0.12, 0, y, 0, c, 24); L.cyl(0.5, 0.5, 0.1, 0, y + 0.12, 0, M.white, 24); L.cyl(0.55, 0.55, 0.1, 0, y + 0.22, 0, c, 24); }
+    }, colliders: [{ w: 1.1, h: 1.28, d: 1.1, x: 0, y0: 0, z: 0 }] },
+    gummy: { w: 1.5, d: 1.2, h: 2.2, build(L, R) {
+      const c = pick(R, M.cols);
+      L.sph(0.6, 0, 0.85, 0, c).scale.set(1, 1.15, 0.8); L.sph(0.38, 0, 1.75, 0, c).scale.set(1, 0.95, 0.85);
+      L.sph(0.16, -0.3, 2.05, 0, c); L.sph(0.16, 0.3, 2.05, 0, c);
+      L.sph(0.22, -0.62, 1.1, 0, c); L.sph(0.22, 0.62, 1.1, 0, c); L.sph(0.24, -0.3, 0.25, 0, c); L.sph(0.24, 0.3, 0.25, 0, c);
+      L.sph(0.05, -0.12, 1.8, 0.3, M.choco); L.sph(0.05, 0.12, 1.8, 0.3, M.choco);
+    }, colliders: [{ w: 1.3, h: 1.4, d: 0.8, x: 0, y0: 0, z: 0 }, { w: 0.8, h: 0.8, d: 0.7, x: 0, y0: 1.4, z: 0 }] },
   };
   const recipes = [
-    { floor: 'pink', wall: [['gift', 5], ['cane', 2]], mid: [['cake', 2], ['lolli', 3], ['gumdrop', 3]] },
-    { floor: 'mint', wall: [['conveyor', 2], ['gift', 3]], mid: [['jelly', 3], ['cookie', 2], ['cone', 2], ['donut', 1]] },
-    { floor: 'choco', wall: [['lolli', 4], ['gumdrop', 3]], mid: [['cane', 3], ['donut', 2], ['gift', 3], ['cake', 1]] },
-    { floor: 'lemon', wall: [['gift', 4], ['cone', 2]], mid: [['gumdrop', 5], ['lolli', 2], ['cookie', 2]] },
+    { floor: 'pink', wall: [['jar', 4], ['cane', 2]], mid: [['cake', 2], ['lolli', 3], ['gumdrop', 3], ['cupcake', 1]] },
+    { floor: 'mint', wall: [['conveyor', 2], ['macarons', 3]], mid: [['jelly', 2], ['cookie', 2], ['cone', 2], ['donut', 1], ['gummy', 1]] },
+    { floor: 'choco', wall: [['lolli', 4], ['gumdrop', 3]], mid: [['cane', 3], ['donut', 2], ['cupcake', 2], ['cake', 1], ['gummy', 1]] },
+    { floor: 'lemon', wall: [['jar', 3], ['cone', 2]], mid: [['gumdrop', 4], ['lolli', 2], ['cookie', 2], ['macarons', 2]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 3; i++) add(pick(R, M.paint), 1.4, 1.4, 2.0 + R() * 0.5); };
   return { M, P, recipes, decor, light: { sky: 0xffffff, ground: 0xe8a8c8, hemi: 1.35, dir: 0xffffff, dirI: 0.5, bg: 0xffd6e8, fog: 0xffd6e8, fogFar: 85 } };
@@ -301,12 +354,21 @@ function themeTemple(R) {
     ruin: { w: 3.2, d: 0.6, h: 1.5, build(L, R) {
       L.box(3.2, 1.0, 0.6, 0, 0, 0, M.stone, 1.5); L.box(1.4, 0.5, 0.6, -0.7, 1.0, 0, M.stone, 1.5);
     }, colliders: [{ w: 3.2, h: 1.0, d: 0.6, x: 0, y0: 0, z: 0 }, { w: 1.4, h: 1.5, d: 0.6, x: -0.7, y0: 0, z: 0 }] },
+
+    obelisk: { w: 1.1, d: 1.1, h: 3.6, build(L) {
+      const st = solidMat(0xc8b890);
+      L.box(1.1, 0.3, 1.1, 0, 0, 0, st, 1.5); L.cone(0.62, 3.0, 0, 0.3, 0, st, 4).rotation.y = Math.PI / 4; L.cone(0.1, 0.3, 0, 3.3, 0, solidMat(0xe8c040), 4);
+    }, colliders: [{ w: 1.1, h: 0.3, d: 1.1, x: 0, y0: 0, z: 0 }, { w: 0.8, h: 3.0, d: 0.8, x: 0, y0: 0.3, z: 0 }] },
+    pots: { w: 1.6, d: 1.4, h: 1.2, build(L, R) {
+      const c = [solidMat(0xb5603a), solidMat(0x8a4a2a), solidMat(0xc9703a)];
+      for (const [x, z, r, h] of [[-0.4, 0.1, 0.38, 0.9], [0.4, -0.2, 0.3, 0.75], [0.05, 0.45, 0.25, 0.6]]) { L.cyl(r * 0.6, r * 0.55, h, x, 0, z, pick(R, c), 14); L.sph(r, x, h * 0.55, z, pick(R, c)).scale.y = 1.1; L.cyl(r * 0.45, r * 0.5, 0.15, x, h * 0.55 + r * 0.8, z, pick(R, c), 14); }
+    }, colliders: [{ w: 1.5, h: 1.0, d: 1.3, x: 0, y0: 0, z: 0 }] },
   };
   const recipes = [
-    { floor: 'stone', wall: [['statue', 3], ['torch', 3]], mid: [['pillar', 4], ['altar', 1], ['ruin', 2]] },
-    { floor: 'moss', wall: [['fern', 5], ['boulder', 2]], mid: [['shroom', 3], ['fern', 4], ['boulder', 3], ['ruin', 1]] },
-    { floor: 'sand', wall: [['torch', 2], ['sarco', 2], ['statue', 2]], mid: [['arch', 1], ['sarco', 1], ['boulder', 3], ['pillar', 2]] },
-    { floor: 'tile', wall: [['fern', 3], ['torch', 2]], mid: [['shroom', 2], ['statue', 2], ['arch', 1], ['fern', 3]] },
+    { floor: 'stone', wall: [['statue', 3], ['torch', 3]], mid: [['pillar', 4], ['altar', 1], ['ruin', 2], ['obelisk', 1]] },
+    { floor: 'moss', wall: [['fern', 5], ['boulder', 2]], mid: [['shroom', 3], ['fern', 4], ['boulder', 3], ['ruin', 1], ['pots', 1]] },
+    { floor: 'sand', wall: [['torch', 2], ['sarco', 2], ['statue', 2]], mid: [['arch', 1], ['sarco', 1], ['boulder', 3], ['pillar', 2], ['obelisk', 2], ['pots', 2]] },
+    { floor: 'tile', wall: [['fern', 3], ['torch', 2]], mid: [['shroom', 2], ['statue', 2], ['arch', 1], ['fern', 3], ['pots', 1]] },
   ];
   const decor = (R, room, add) => { for (let i = 0; i < 4; i++) add(M.vines, 1.6, 3.2, 2.2 + R() * 0.8, true); };
   return { M, P, recipes, decor, light: { sky: 0xd8f0ff, ground: 0x4a5a3a, hemi: 1.2, dir: 0xfff0c0, dirI: 0.6, bg: 0x1c2a22, fog: 0x1c2a22, fogFar: 65 } };
