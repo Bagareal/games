@@ -123,6 +123,30 @@ const UI_STRINGS = {
   },
 };
 
+// ---------- Diagnostica: si attiva solo aprendo la pagina con ?debug ----------
+// Mostra in un angolo gli ultimi eventi (inizio quadro, morte, vittoria,
+// riavvii e errori) per capire cosa succede su un dispositivo che non si può
+// provare da qui. Senza ?debug non fa niente e non pesa.
+const DEBUG = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search);
+const dbgLines = [];
+let dbgBox = null;
+function dbg(msg) {
+  if (!DEBUG) return;
+  dbgLines.push((performance.now() / 1000).toFixed(1) + ' ' + msg);
+  if (dbgLines.length > 9) dbgLines.shift();
+  if (!dbgBox) {
+    dbgBox = document.createElement('pre');
+    dbgBox.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:4px 6px;' +
+      'font:10px/1.3 monospace;color:#B6FF3D;background:rgba(0,0,0,0.7);pointer-events:none;max-width:96vw;white-space:pre-wrap';
+    document.body.appendChild(dbgBox);
+  }
+  dbgBox.textContent = dbgLines.join('\n');
+}
+if (DEBUG) {
+  window.addEventListener('error', e => dbg('ERRORE ' + e.message));
+  window.addEventListener('unhandledrejection', e => dbg('ERRORE promessa ' + (e.reason && e.reason.message || e.reason)));
+}
+
 let language = 'it';
 function t() { return UI_STRINGS[language] || UI_STRINGS.it; }
 function applyTranslations() {
@@ -347,11 +371,13 @@ function startLevel(n) {
   state.hints = def.hints || null;
   state.titleAt = performance.now();
   resetAttempt(false);
+  dbg('inizio quadro ' + n);
   saveProgress();          // a inizio livello, come in tutti i giochi del sito
   updateHUD();
 }
 
 function resetAttempt(counts) {
+  if (DEBUG) dbg('riavvio (conta=' + !!counts + ') da ' + ((new Error().stack || '').split('\n')[2] || '?').trim().replace(/^at /, '').slice(0, 60));
   if (counts) {
     const key = String(state.level);
     state.attempts[key] = (state.attempts[key] || 0) + 1;
@@ -609,6 +635,7 @@ function updateWorld(now, dt) {
 
 function die(now, hit) {
   if (state.phase !== 'play') return;
+  dbg('morto q' + state.level + ' x' + Math.round(state.player.x) + ' y' + Math.round(state.player.y) + (hit ? ' tile ' + hit.c + ',' + hit.r + '=' + tileAt(hit.c, hit.r) : ' fuori campo'));
   state.phase = 'dead';
   state.phaseAt = now;
   // La spina che ti ha ucciso esce dal terreno mentre muori e poi rientra:
@@ -632,6 +659,7 @@ function die(now, hit) {
 
 function win(now) {
   if (state.phase !== 'play') return;
+  dbg('vittoria q' + state.level);
   state.phase = 'won';
   state.phaseAt = now;
 }
@@ -930,6 +958,7 @@ function loop(now) {
 }
 
 function nextLevel() {
+  dbg('nextLevel da ' + state.level + ' (totale ' + LEVELS.length + ')');
   if (state.level >= LEVELS.length) {
     state.maxLevel = Math.max(state.maxLevel, LEVELS.length);
     saveProgress();
@@ -1055,6 +1084,7 @@ function closePanel(overlay, backToSettings) {
   else resumePlay();
 }
 function resumePlay() {
+  dbg('resumePlay');
   if (document.querySelector('.overlay.show')) return;
   if (state.level > LEVELS.length) return;
   resetAttempt(false);
