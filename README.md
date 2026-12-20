@@ -104,6 +104,14 @@ Camo Clash is **inspired by [Meccha Chameleon](https://store.steampowered.com/se
 
 **[freeforreal.app/camoclash](https://freeforreal.app/camoclash/)**
 
+### [Troll](troll/)
+
+A trap platformer in **one hundred single-screen levels**: take the glowing square from point A to point B. There are no lives and no clock — if you die, the screen starts over — and the game cheats: most traps are invisible, but they always sit in the same spot, so every death teaches you where they were. You can see the whole route at once, nothing scrolls. The hundred levels are split into **ten worlds of ten**, each with its own colours and its own new trick, then mixed with the ones before: invisible spikes, walls that lie and floors you fall through, crumbling tiles and mirror strips that flip your controls in the first world; then trampolines, conveyor belts, spikes that switch on and off in turns, bridges that blink in and out, strips that flip gravity, spikes that jump out as you come close — and a goal that runs away when you touch it. Levels get harder as you go and no two are alike. Controls: A and D (or the arrows) plus Space on a computer, a stick and a jump button on phone and tablet. The leaderboard ranks whoever got furthest.
+
+Every level from the sixth on is generated from a seed by `troll/tools/make-levels.js` and then **played by a bot** (`troll/tools/check-levels.js`) that runs the real game physics and searches for a way from A to B; a level only goes in if the bot gets there, so every screen is beatable. The tools are not part of the site. Play it at:
+
+**[freeforreal.app/troll](https://freeforreal.app/troll/)**
+
 ## Credits
 
 **Wordio**'s word lists were cleaned up using [**FrequencyWords**](https://github.com/hermitdave/FrequencyWords) by [**Hermit Dave**](https://github.com/hermitdave) — word-frequency lists built from the OpenSubtitles corpus and published openly. We use them offline, once, to decide which words the game is allowed to *ask* for: a word has to be one people actually use, or it doesn't get asked. That is how `uri`, `ima` and a pile of stray English and French words stopped showing up as Italian answers. None of that data ships with the site — only our own word list, filtered. Thank you.
@@ -113,6 +121,8 @@ Camo Clash is **inspired by [Meccha Chameleon](https://store.steampowered.com/se
 **Camo Clash** is inspired by **Meccha Chameleon**, a game where you paint a blank white body with a brush and an eyedropper so that it disappears into a 3D room, while others hunt for you. Camo Clash takes that one idea and builds its own game around it — a party game for one shared screen, its own maps, its own stickman, its own rules and scoring. Nothing is taken from that game: no code, no artwork, no sound, no text. It is named here because the idea is theirs and we want to say so. Thank you.
 
 Camo Clash also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https://github.com/mrdoob) and its contributors, released under the MIT licence, bundled into `camoclash/script.js`. Thank you.
+
+**Troll** belongs to a genre made popular by [**Syobon Action**](https://en.wikipedia.org/wiki/Syobon_Action) (known as *Cat Mario*), the 2007 freeware game by the Japanese developer **Chiku**, in which the whole point is that nothing can be trusted. Troll takes only that one idea — traps that look like nothing, learned by dying — and builds everything else its own way: a plain square instead of a character, single-screen levels, no lives, its own physics, its own hundred levels and its own tricks. Nothing is taken from that game: no code, no artwork, no sound, no text. An open-source remake, *Open Syobon Action*, also exists; we did not use it. Named here because the idea is theirs and we want to say so. Thank you.
 
 ## Building Camo Clash
 

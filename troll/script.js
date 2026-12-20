@@ -42,8 +42,8 @@ const UI_STRINGS = {
     resetBody: 'Torni al primo quadro e i tentativi ripartono da zero, anche in classifica. Non si può tornare indietro.',
     resetYes: 'Sì, ricomincia da zero',
     resetNo: 'No, lascia stare',
-    endTitle: 'Fine dei quadri',
-    endBody: 'Per ora i quadri finiscono qui. Gli altri stanno arrivando.',
+    endTitle: 'Cento su cento',
+    endBody: 'Hai finito tutti e cento i quadri. Il gioco non ti frega più: o forse sì, rigiocali.',
     replayLast: "Rigioca l'ultimo quadro",
     // scritte dipinte dentro al primo quadro, al posto del solito pannello
     hintMove: 'A e D per muoverti',
@@ -77,8 +77,8 @@ const UI_STRINGS = {
     resetBody: 'You go back to the first screen and your attempts reset to zero, on the leaderboard too. There is no undo.',
     resetYes: 'Yes, start over',
     resetNo: 'No, leave it',
-    endTitle: 'End of the screens',
-    endBody: 'The screens stop here for now. The rest are on their way.',
+    endTitle: 'One hundred out of one hundred',
+    endBody: 'You finished all one hundred screens. The game cannot cheat you anymore: or maybe it can, play them again.',
     replayLast: 'Replay the last screen',
     hintMove: 'A and D to move',
     hintMoveTouch: 'the stick moves you',
@@ -111,8 +111,8 @@ const UI_STRINGS = {
     resetBody: "Tu reviens au premier tableau et tes essais repartent de zéro, au classement aussi. On ne peut pas revenir en arrière.",
     resetYes: 'Oui, je recommence',
     resetNo: 'Non, laisse tomber',
-    endTitle: 'Fin des tableaux',
-    endBody: "Les tableaux s'arrêtent là pour l'instant. Les autres arrivent.",
+    endTitle: 'Cent sur cent',
+    endBody: "Tu as fini les cent tableaux. Le jeu ne peut plus te tromper : ou peut-être que si, rejoue-les.",
     replayLast: 'Rejouer le dernier tableau',
     hintMove: 'A et D pour te déplacer',
     hintMoveTouch: 'le manche te déplace',
@@ -164,121 +164,40 @@ const DEATH_MS = 560;   // tanto quanto basta a vedere uscire la spina
 const SPIKE_OUT_MS = 130;
 const GOAL_SLIDE_MS = 420;  // quanto ci mette l'arrivo a scappare, a vista
 const WIN_MS = 620;
+const BELT = 80;            // quanto spinge un nastro, in unità al secondo
+const TRAMP = 1.6;          // il trampolino lancia 1,6 volte un salto
+const TIMED = 0.75;         // mezzo periodo di spine e piattaforme a tempo
+const AMBUSH_X = 2.4 * TILE, AMBUSH_Y = 4.5 * TILE;  // quando scatta una spina a sorpresa
+const AMBUSH_DELAY = 0.12;  // e quanto ci mette a uscire
 
 // ---------- I quadri ----------
-// Un quadro è un disegno: una riga di testo per ogni riga di mattonelle.
-// Le righe più corte di 40 vengono completate con del vuoto, così basta
-// scrivere fino all'ultimo pezzo che conta.
-//
-//   .  vuoto              #  solido
-//   m  solido invisibile  g  sembra solido ma ci si passa attraverso
-//   ^  spina visibile     x  spina invisibile
-//   c  collassa dopo che ci sali
-//   s  portale specchio: uscendone dall'altra parte i comandi si invertono
-//   A  partenza           B  arrivo
-//
-// hints: le scritte dipinte sul fondo (solo il primo quadro, che è il manuale).
-//
-//          0123456789012345678901234567890123456789
-const LEVELS = [
-  {
-    rows: [
-      '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
-      '......................................B.',
-      '...............................c.c.c.###',
-      '......................########..........',
-      '..A...................########..........',
-      '#############..#########################',
-      '#############..#########################',
-      '#############..#########################',
-    ],
-    // una scritta per riga: sono lunghe e in tre lingue diverse, e due sulla
-    // stessa riga finiscono per sovrapporsi in almeno una delle tre
-    hints: [
-      { col: 5, row: 16.6, key: 'hintMove' },
-      { col: 12, row: 14.8, key: 'hintJump' },
-      { col: 22, row: 12.8, key: 'hintHold' },
-      { col: 33, row: 10.8, key: 'hintAlmost' },
-    ],
-  },
-  {
-    rows: [
-      '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
-      '..A.......^^.....x.........xx.....x...B.',
-      '######################..################',
-      '######################..################',
-      '######################..################',
-    ],
-  },
-  // Il muro bugiardo: pieno a vedersi, si passa in fondo. E la voragine a
-  // destra non e' una voragine.
-  {
-    rows: [
-      '', '', '', '', '', '',
-      '......................#.................',
-      '......................#.................',
-      '......................#.................',
-      '......................#.................',
-      '......................#.................',
-      '......................#.................',
-      '......................#.................',
-      '....................#.#.................',
-      '......................#.................',
-      '..................#...#.................',
-      '......................#.................',
-      '................#.....#.................',
-      '..A.........m.........g...............B.',
-      '#############################mmmmm######',
-      '#############################.....######',
-      '#############################.....######',
-    ],
-  },
-  // La scala invisibile. Il passaggio dentro alla torre sta a mezz'aria e non
-  // a terra: a terra ce l'ha gia' il quadro prima, e due volte lo stesso
-  // trucco nello stesso posto non vale.
-  {
-    rows: [
-      '', '', '', '', '',
-      '........................##..............',
-      '........................##............B.',
-      '........................##...........###',
-      '........................##..............',
-      '........................##.........mm...',
-      '........................##..............',
-      '........................##.......mm.....',
-      '........................##..............',
-      '..................#.....##.....mm.......',
-      '................x.......##..............',
-      '................#.......gg...mm.........',
-      '........................gg..............',
-      '..............#.........##.##...........',
-      '..A.....................##..............',
-      '########################################',
-      '########################################',
-      '########################################',
-    ],
-  },
-  // Lo specchio: il primo portale gira i comandi, il secondo te li ridà.
-  // In mezzo, l'arrivo che scappa.
-  {
-    rows: [
-      '', '', '', '', '', '', '', '', '', '', '', '', '', '',
-      '.............s..................s.......',
-      '.............s..................s.......',
-      '.............s..................s.......',
-      '.............s..................s.......',
-      '..A..........s...............B..s...x...',
-      '########################..##############',
-      '########################..##############',
-      '########################..##############',
-    ],
-    fleeTo: [38, 18],
-  },
-];
+// Sono in levels.js (cento quadri, dieci mondi da dieci). La legenda dei
+// simboli sta in testa a quel file.
 
-const SOLID = '#mc';
-const DEADLY = '^x';
-const LOOKS_SOLID = '#gc';
+// Simboli nuovi (oltre a quelli del primo mondo, vedi levels.js):
+//   w  trampolino            > <  nastro verso destra / sinistra
+//   t T  spine a tempo, a turno      p P  piattaforme a tempo, a turno
+//   a  fascia che rovescia la gravità
+//   u  spina a sorpresa: esce quando ti avvicini
+const SOLID = '#mc><w';
+const LOOKS_SOLID = '#gc><w';
+
+// ---------- Colori dei mondi ----------
+// Ogni dieci quadri cambia il mondo e con lui i colori del fondo e dei muri.
+// Il quadrato, il traguardo e le spine restano sempre uguali: sono quelli che
+// bisogna riconoscere al volo.
+const PALETTES = [
+  { bg: '#080C16', grid: '56,242,230', tile: '#2C3A52', top: '#47597A', accent: '#FFB02E' },
+  { bg: '#0B1410', grid: '120,255,170', tile: '#27443A', top: '#3F7A62', accent: '#FFB02E' },
+  { bg: '#140C16', grid: '255,120,230', tile: '#47284E', top: '#7A4784', accent: '#7DF9FF' },
+  { bg: '#16100A', grid: '255,190,90', tile: '#4E3926', top: '#85633F', accent: '#7DF9FF' },
+  { bg: '#0A1218', grid: '90,190,255', tile: '#244A5E', top: '#3F7F9E', accent: '#FFD23F' },
+  { bg: '#150B0B', grid: '255,110,110', tile: '#552A2A', top: '#8E4A4A', accent: '#7DF9FF' },
+  { bg: '#0F1208', grid: '200,255,90', tile: '#3C4A22', top: '#6A8040', accent: '#FF9ED2' },
+  { bg: '#0D0B18', grid: '150,130,255', tile: '#35305E', top: '#5B53A0', accent: '#FFD23F' },
+  { bg: '#131313', grid: '230,230,230', tile: '#40403F', top: '#757573', accent: '#FF9ED2' },
+  { bg: '#10040A', grid: '255,60,120', tile: '#4A1530', top: '#8A2A58', accent: '#B6FF3D' },
+];
 
 // ---------- Stato ----------
 const els = {};
@@ -292,7 +211,14 @@ const state = {
   goal: { col: 0, row: 0 },
   goalHome: { col: 0, row: 0 },
   fleeTo: null,
-  fled: false,
+  fleeStep: 0,
+  clock: 0,            // secondi di fisica del tentativo: guida spine e piattaforme a tempo
+  gs: 1,               // 1 = si cade in basso, -1 = gravità rovesciata
+  flipIn: false,
+  ambush: {},          // { idx: istante in cui la spina a sorpresa è scattata }
+  ambushList: [],
+  dynTiles: [],
+  palette: null,
   goalSlide: null,     // { fromX, fromY, at } — l'arrivo che scivola via a vista
   inverted: false,
   portals: [],         // { c0, c1, side } — le strisce specchio del quadro
@@ -407,7 +333,17 @@ function startLevel(n) {
   }
   state.baseGrid = grid;
   state.basePortals = findPortals(grid);
-  state.fleeTo = def.fleeTo || null;
+  state.fleeTo = def.fleeTo ? (typeof def.fleeTo[0] === 'number' ? [def.fleeTo] : def.fleeTo) : null;
+  state.palette = PALETTES[Math.floor((n - 1) / 10) % PALETTES.length];
+  state.ambushList = [];
+  state.dynTiles = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const ch = grid[r][c];
+      if (ch === 'u') state.ambushList.push({ c, r });
+      if ('tTpPu><'.indexOf(ch) !== -1) state.dynTiles.push({ c, r, ch });
+    }
+  }
   state.hints = def.hints || null;
   state.titleAt = performance.now();
   resetAttempt(false);
@@ -423,7 +359,11 @@ function resetAttempt(counts) {
   }
   state.grid = state.baseGrid.map(row => row.slice());
   state.goal = { col: state.goalHome.col, row: state.goalHome.row };
-  state.fled = false;
+  state.fleeStep = 0;
+  state.clock = 0;
+  state.gs = 1;
+  state.flipIn = false;
+  state.ambush = {};
   state.goalSlide = null;
   state.inverted = false;
   state.portals = state.basePortals.map(p => ({
@@ -437,7 +377,7 @@ function resetAttempt(counts) {
   state.spin = 0;
   state.player = {
     x: state.spawn.x, y: state.spawn.y,
-    vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0,
+    vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, bouncing: false,
   };
   state.phase = 'play';
   state.dirty = true;
@@ -467,7 +407,33 @@ function tileAt(c, r) {
   if (r < 0 || r >= ROWS) return '.';   // sopra è cielo aperto, sotto è il vuoto
   return state.grid[r][c];
 }
-function isSolid(c, r) { return SOLID.indexOf(tileAt(c, r)) !== -1; }
+function phaseOn() { return Math.floor(state.clock / TIMED) % 2 === 0; }
+function isSolid(c, r) {
+  const ch = tileAt(c, r);
+  if (SOLID.indexOf(ch) !== -1) return true;
+  if (ch === 'p') return phaseOn();
+  if (ch === 'P') return !phaseOn();
+  return false;
+}
+function isDeadly(c, r) {
+  const ch = tileAt(c, r);
+  if (ch === '^' || ch === 'x') return true;
+  if (ch === 't') return phaseOn();
+  if (ch === 'T') return !phaseOn();
+  if (ch === 'u') {
+    const at = state.ambush[r * COLS + c];
+    return at != null && state.clock - at > AMBUSH_DELAY;
+  }
+  return false;
+}
+function overlapsDeadly(px, py) {
+  const c0 = Math.floor(px / TILE), c1 = Math.floor((px + PSIZE - 1) / TILE);
+  const r0 = Math.floor(py / TILE), r1 = Math.floor((py + PSIZE - 1) / TILE);
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) if (isDeadly(c, r)) return { c, r };
+  }
+  return null;
+}
 
 function overlapsKind(px, py, chars) {
   const c0 = Math.floor(px / TILE), c1 = Math.floor((px + PSIZE - 1) / TILE);
@@ -483,21 +449,32 @@ function overlapsKind(px, py, chars) {
 // ---------- Passo di fisica ----------
 function stepPhysics(dt) {
   const p = state.player;
+  const gs = state.gs;
   let dir = 0;
   if (held.left) dir -= 1;
   if (held.right) dir += 1;
   if (state.inverted) dir = -dir;
 
-  p.vx = dir * RUN;
-  p.vy = Math.min(p.vy + GRAVITY * dt, MAX_FALL);
+  // il nastro spinge solo chi ci sta sopra
+  let belt = 0;
+  if (p.onGround) {
+    const fr = gs > 0 ? Math.floor((p.y + PSIZE) / TILE) : Math.floor((p.y - 1) / TILE);
+    const bt = tileAt(Math.floor((p.x + PSIZE / 2) / TILE), fr);
+    if (bt === '>') belt = BELT; else if (bt === '<') belt = -BELT;
+  }
+
+  state.clock += dt;
+  p.vx = dir * RUN + belt;
+  p.vy = Math.max(-MAX_FALL, Math.min(p.vy + GRAVITY * gs * dt, MAX_FALL));
 
   p.buffer = Math.max(0, p.buffer - dt);
   p.coyote = Math.max(0, p.coyote - dt);
   if (p.buffer > 0 && (p.onGround || p.coyote > 0)) {
-    p.vy = -JUMP_V;
-    p.buffer = 0; p.coyote = 0; p.onGround = false;
+    p.vy = -JUMP_V * gs;
+    p.buffer = 0; p.coyote = 0; p.onGround = false; p.bouncing = false;
   }
-  if (!held.jump && p.vy < -JUMP_CUT) p.vy = -JUMP_CUT;
+  if (p.bouncing && p.vy * gs >= 0) p.bouncing = false;
+  if (!held.jump && !p.bouncing && p.vy * gs < -JUMP_CUT) p.vy = -JUMP_CUT * gs;
 
   // un asse per volta, o si resta incastrati negli angoli
   p.x += p.vx * dt;
@@ -514,7 +491,8 @@ function resolveAxis(axis) {
   const p = state.player;
   const c0 = Math.floor(p.x / TILE), c1 = Math.floor((p.x + PSIZE - 1) / TILE);
   const r0 = Math.floor(p.y / TILE), r1 = Math.floor((p.y + PSIZE - 1) / TILE);
-  let fix = null;
+  let fix = null, bounce = false;
+  const gs = state.gs;
   if (axis === 'y') p.onGround = false;
 
   for (let r = r0; r <= r1; r++) {
@@ -526,17 +504,21 @@ function resolveAxis(axis) {
       } else {
         if (p.vy > 0) {
           fix = (fix == null) ? r * TILE - PSIZE : Math.min(fix, r * TILE - PSIZE);
-          p.onGround = true;
-          touchFloor(c, r);
+          if (gs > 0) { p.onGround = true; touchFloor(c, r); if (tileAt(c, r) === 'w') bounce = true; }
         } else if (p.vy < 0) {
           fix = (fix == null) ? (r + 1) * TILE : Math.max(fix, (r + 1) * TILE);
+          if (gs < 0) { p.onGround = true; touchFloor(c, r); if (tileAt(c, r) === 'w') bounce = true; }
         }
       }
     }
   }
   if (fix == null) return;
   if (axis === 'x') { p.x = fix; p.vx = 0; }
-  else { p.y = fix; p.vy = 0; }
+  else {
+    p.y = fix;
+    if (bounce) { p.vy = -JUMP_V * TRAMP * gs; p.onGround = false; p.bouncing = true; }
+    else p.vy = 0;
+  }
 }
 
 // il pavimento che collassa parte a contare appena ci si appoggia sopra
@@ -586,19 +568,35 @@ function updateWorld(now, dt) {
     if (Math.abs(target - state.spin) < 0.02) state.spin = target % (Math.PI * 2);
   }
 
+  // la fascia arancione rovescia la gravità una volta a ogni passaggio
+  const inFlip = overlapsKind(p.x, p.y, 'a');
+  if (inFlip && !state.flipIn) { state.gs = -state.gs; state.flipIn = true; p.coyote = 0; p.onGround = false; }
+  else if (!inFlip) state.flipIn = false;
+
+  // le spine a sorpresa scattano quando ti avvicini, e da lì non tornano più giù
+  const pcx = p.x + PSIZE / 2, pcy = p.y + PSIZE / 2;
+  for (let i = 0; i < state.ambushList.length; i++) {
+    const a = state.ambushList[i], idx = a.r * COLS + a.c;
+    if (state.ambush[idx] != null) continue;
+    if (Math.abs(pcx - (a.c * TILE + TILE / 2)) < AMBUSH_X && Math.abs(pcy - (a.r * TILE + TILE / 2)) < AMBUSH_Y) {
+      state.ambush[idx] = state.clock;
+    }
+  }
+
   // spine e vuoto
-  const hit = overlapsKind(p.x, p.y, DEADLY);
-  if (hit || p.y > VH + TILE) { die(now, hit); return; }
+  const hit = overlapsDeadly(p.x, p.y);
+  if (hit || p.y > VH + TILE || p.y < -4 * TILE) { die(now, hit); return; }
 
   // traguardo
   const gx = state.goal.col * TILE, gy = state.goal.row * TILE;
   if (p.x + PSIZE > gx + 2 && p.x < gx + TILE - 2 && p.y + PSIZE > gy + 2 && p.y < gy + TILE - 2) {
-    if (state.fleeTo && !state.fled) {
+    if (state.fleeTo && state.fleeStep < state.fleeTo.length) {
       // scivola via davanti agli occhi invece di teletrasportarsi: se sparisce
       // e ricompare altrove non capisci se hai sbagliato tu o se ti ha fregato
-      state.fled = true;
+      const to = state.fleeTo[state.fleeStep];
+      state.fleeStep += 1;
       state.goalSlide = { fromX: gx, fromY: gy, at: now };
-      state.goal = { col: state.fleeTo[0], row: state.fleeTo[1] };
+      state.goal = { col: to[0], row: to[1] };
     } else {
       win(now);
     }
@@ -660,9 +658,10 @@ function drawStatic() {
   const g = statCtx;
   g.clearRect(0, 0, VW, VH);
 
-  g.fillStyle = '#080C16';
+  const pal = state.palette || PALETTES[0];
+  g.fillStyle = pal.bg;
   g.fillRect(0, 0, VW, VH);
-  g.strokeStyle = 'rgba(56,242,230,0.05)';
+  g.strokeStyle = 'rgba(' + pal.grid + ',0.05)';
   g.lineWidth = 1;
   g.beginPath();
   for (let c = 4; c < COLS; c += 4) { g.moveTo(c * TILE, 0); g.lineTo(c * TILE, VH); }
@@ -675,15 +674,36 @@ function drawStatic() {
     for (let c = 0; c < COLS; c++) {
       const ch = state.grid[r][c];
       const x = c * TILE, y = r * TILE;
-      if (LOOKS_SOLID.indexOf(ch) !== -1) {
-        g.fillStyle = '#2C3A52';
+      if (ch === 'w') {
+        // trampolino: una molla arancione sopra al muro
+        g.fillStyle = pal.accent;
+        g.fillRect(x + 1, y + TILE - 5, TILE - 2, 5);
+        g.fillRect(x + 3, y + TILE - 9, TILE - 6, 2);
+        g.strokeStyle = pal.accent;
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(x + 4, y + TILE - 5); g.lineTo(x + TILE - 4, y + TILE - 7);
+        g.moveTo(x + TILE - 4, y + TILE - 5); g.lineTo(x + 4, y + TILE - 7);
+        g.stroke();
+      } else if (LOOKS_SOLID.indexOf(ch) !== -1) {
+        g.fillStyle = pal.tile;
         g.fillRect(x, y, TILE, TILE);
-        if (LOOKS_SOLID.indexOf(tileAt(c, r - 1)) === -1) {
-          g.fillStyle = '#47597A';
+        if (!lookSolid(c, r - 1)) {
+          g.fillStyle = pal.top;
           g.fillRect(x, y, TILE, 2);
         }
       } else if (ch === '^') {
-        drawSpike(g, x, y, 1);
+        drawSpike(g, x, y, 1, spikeDown(c, r));
+      } else if (ch === 'a') {
+        g.fillStyle = 'rgba(255,140,40,0.20)';
+        g.fillRect(x, y, TILE, TILE);
+        g.fillStyle = 'rgba(255,140,40,0.75)';
+        g.fillRect(x, y, 2, TILE);
+        g.fillRect(x + TILE - 2, y, 2, TILE);
+        g.beginPath();
+        g.moveTo(x + 8, y + 3); g.lineTo(x + 12, y + 7); g.lineTo(x + 4, y + 7); g.closePath();
+        g.moveTo(x + 8, y + 13); g.lineTo(x + 12, y + 9); g.lineTo(x + 4, y + 9); g.closePath();
+        g.fill();
       } else if (ch === 's') {
         // il bordo solo dove il portale finisce davvero: disegnandolo attorno
         // a ogni mattonella, un portale largo due sembrava due portali
@@ -698,15 +718,20 @@ function drawStatic() {
   state.dirty = false;
 }
 
+function lookSolid(c, r) { return LOOKS_SOLID.indexOf(tileAt(c, r)) !== -1; }
+// la spina guarda dalla parte opposta al muro a cui è attaccata
+function spikeDown(c, r) { return !lookSolid(c, r + 1) && lookSolid(c, r - 1); }
+
 // out va da 0 (dentro al terreno, invisibile) a 1 (fuori tutta)
-function drawSpike(g, x, y, out) {
+function drawSpike(g, x, y, out, down, color) {
   if (out <= 0) return;
   g.save();
   g.beginPath();
   g.rect(x, y, TILE, TILE);
   g.clip();
+  if (down) { g.translate(x, y + TILE); g.scale(1, -1); g.translate(-x, -y); }
   const dy = TILE * (1 - out);
-  g.fillStyle = '#FF2D78';
+  g.fillStyle = color || '#FF2D78';
   g.beginPath();
   g.moveTo(x + 1, y + TILE + dy);
   g.lineTo(x + TILE / 2, y + 3 + dy);
@@ -731,10 +756,72 @@ function drawHints(g) {
   g.restore();
 }
 
+// Quello che cambia col tempo: nastri, spine e piattaforme a tempo, spine a
+// sorpresa. Sono poche mattonelle per quadro, si ridisegnano a ogni fotogramma.
+function drawDynamic(now) {
+  const pal = state.palette || PALETTES[0];
+  const phase = phaseOn();
+  const left = TIMED - (state.clock % TIMED);
+  state.dynTiles.forEach(d => {
+    const x = d.c * TILE, y = d.r * TILE;
+    const ch = d.ch;
+    if (ch === 't' || ch === 'T') {
+      const on = ch === 't' ? phase : !phase;
+      let out = on ? 1 : 0;
+      if (!on && left < 0.2) out = 0.3;          // sta per uscire
+      else if (on && left < 0.1) out = 0.6;      // sta per rientrare
+      const down = spikeDown(d.c, d.r);
+      ctx.fillStyle = 'rgba(255,138,31,0.45)';
+      ctx.fillRect(x + 3, down ? y : y + TILE - 2, TILE - 6, 2);
+      drawSpike(ctx, x, y, out, down, '#FF8A1F');
+    } else if (ch === 'p' || ch === 'P') {
+      const solid = ch === 'p' ? phase : !phase;
+      ctx.save();
+      if (solid) {
+        ctx.globalAlpha = left < 0.15 && Math.floor(now / 70) % 2 ? 0.45 : 1;
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.fillRect(x, y, TILE, 2);
+      } else {
+        ctx.globalAlpha = left < 0.2 ? 0.8 : 0.28;
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+      }
+      ctx.restore();
+    } else if (ch === 'u') {
+      const at = state.ambush[d.r * COLS + d.c];
+      if (at != null) drawSpike(ctx, x, y, Math.min(1, (state.clock - at) / AMBUSH_DELAY), spikeDown(d.c, d.r));
+    } else if (ch === '>' || ch === '<') {
+      const sign = ch === '>' ? 1 : -1;
+      const off = (((now / 1000) * 24 * sign) % TILE + TILE) % TILE;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, TILE, TILE);
+      ctx.clip();
+      ctx.strokeStyle = pal.accent;
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 1.5;
+      for (let k = -1; k < 2; k++) {
+        const cx = x + off + k * TILE / 2 * 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - sign * 2, y + 3);
+        ctx.lineTo(cx + sign * 2, y + 6);
+        ctx.lineTo(cx - sign * 2, y + 9);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  });
+}
+
 function draw(now) {
   if (state.dirty) drawStatic();
   ctx.clearRect(0, 0, VW, VH);
   ctx.drawImage(statCanvas, 0, 0, VW, VH);
+  drawDynamic(now);
 
   // traguardo: pulsa, così si vede da lontano dove bisogna arrivare
   const pulse = 0.55 + 0.45 * Math.sin(now / 260);
@@ -780,7 +867,7 @@ function draw(now) {
     ctx.fillStyle = state.inverted ? '#C9A6FF' : '#38F2E6';
     ctx.fillRect(-PSIZE / 2, -PSIZE / 2, PSIZE, PSIZE);
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.fillRect(-PSIZE / 2 + 2, -PSIZE / 2 + 2, PSIZE - 4, 3);
+    ctx.fillRect(-PSIZE / 2 + 2, state.gs < 0 ? PSIZE / 2 - 5 : -PSIZE / 2 + 2, PSIZE - 4, 3);
     ctx.restore();
   } else {
     // la spina esce, resta fuori un attimo e rientra: il tempo di vederla
@@ -788,7 +875,7 @@ function draw(now) {
       const age = now - state.phaseAt;
       const out = age < SPIKE_OUT_MS ? age / SPIKE_OUT_MS
         : (age > DEATH_MS - SPIKE_OUT_MS ? Math.max(0, (DEATH_MS - age) / SPIKE_OUT_MS) : 1);
-      drawSpike(ctx, state.killer.c * TILE, state.killer.r * TILE, out);
+      drawSpike(ctx, state.killer.c * TILE, state.killer.r * TILE, out, spikeDown(state.killer.c, state.killer.r));
     }
     ctx.fillStyle = '#38F2E6';
     state.particles.forEach(q => ctx.fillRect(q.x, q.y, q.s, q.s));

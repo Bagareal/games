@@ -77,12 +77,12 @@
   const TEXT = {
     home: {
       en: {
-        title: 'Free For Real — thirteen free online games, no ads',
-        desc: 'Thirteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
+        title: 'Free For Real — fourteen free online games, no ads',
+        desc: 'Fourteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
       },
       fr: {
-        title: 'Free For Real — treize jeux gratuits en ligne, sans publicité',
-        desc: "Treize jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
+        title: 'Free For Real — quatorze jeux gratuits en ligne, sans publicité',
+        desc: "Quatorze jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
       },
     },
     wordio: {
@@ -208,11 +208,11 @@
     troll: {
       en: {
         title: 'Troll — get the square from point A to point B | Free For Real',
-        desc: 'Screens full of invisible traps: take the glowing square from point A to point B. You die, you learn, you try again. Free, no ads, in your browser.',
+        desc: 'A hundred screens full of invisible traps: take the glowing square from point A to point B. You die, you learn, you try again. Free, no ads, in your browser.',
       },
       fr: {
         title: 'Troll — amène le carré du point A au point B | Free For Real',
-        desc: "Des tableaux pleins de pièges invisibles : amène le carré lumineux du point A au point B. Tu meurs, tu apprends, tu recommences. Gratuit, sans publicité.",
+        desc: "Cent tableaux pleins de pièges invisibles : amène le carré lumineux du point A au point B. Tu meurs, tu apprends, tu recommences. Gratuit, sans publicité.",
       },
     },
     findy: {

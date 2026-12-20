@@ -1,0 +1,27 @@
+/* ============ TROLL — i quadri ============
+ *
+ * Cento quadri, dieci mondi da dieci. Ogni mondo porta un trucco nuovo e poi
+ * lo mescola con quelli di prima; i colori cambiano a ogni mondo.
+ *
+ * Un quadro è un disegno: una riga di testo per ogni riga di mattonelle
+ * (22 righe da 40). Le righe più corte di 40 vengono completate con del
+ * vuoto, quelle che mancano in fondo pure.
+ *
+ *   .  vuoto                 #  solido
+ *   m  solido invisibile     g  sembra solido ma ci si passa attraverso
+ *   ^  spina visibile        x  spina invisibile
+ *   c  collassa dopo che ci sali
+ *   s  portale specchio: uscendone dall'altra parte i comandi si invertono
+ *   w  trampolino            > <  nastro verso destra / sinistra
+ *   t T  spine a tempo, a turno      p P  piattaforme a tempo, a turno
+ *   a  fascia che rovescia la gravità
+ *   u  spina a sorpresa: esce quando ti avvicini
+ *   A  partenza              B  arrivo
+ *
+ * hints: le scritte dipinte sul fondo (solo il primo quadro, che è il manuale).
+ * fleeTo: dove scappa l'arrivo quando lo tocchi ([col,riga] o una lista).
+ *
+ * I quadri dal 6 in poi sono generati da tools/make-levels.js e provati da
+ * tools/check-levels.js, che li gioca con la stessa fisica del gioco: se non
+ * ci arriva, il quadro non entra.
+ */
