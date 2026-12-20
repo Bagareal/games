@@ -30,12 +30,12 @@ try {
 } catch (e) {
   $('scr-err').classList.add('on'); applyDom(); throw e;
 }
-const PR_MAX = touchDevice ? 1.25 : 1.5;
+const PR_MAX = touchDevice ? 1.0 : 1.5;
 let pixelRatio = Math.min(devicePixelRatio || 1, PR_MAX);
 renderer.setPixelRatio(pixelRatio);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !touchDevice; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const arena = createArena(renderer, { low: touchDevice });
 const scene = arena.scene;
@@ -49,7 +49,9 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+resize();
 
 // ---------------------------------------------------------------- assets
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -211,11 +213,12 @@ function applyHit(att, def, info, p) {
   def.takeHit({ dmg, hs: info.hs * (def.combo > 2 ? 0.8 : 1), kb: info.kb || 0.3, knock: info.knock });
   att.fury = Math.min(100, att.fury + (info.gain || 0)); def.fury = Math.min(100, def.fury + dmg * 0.8);
   const col = att.furyT > 0 ? 0xff8a30 : 0xffffff;
-  fx.hit(p.x, p.y, p.z, col, info.power);
+  fx.hit(p.x, p.y, p.z, col, info.power, att.face);
   const heavy = info.power > 1 || info.knock;
   heavy ? sfx.heavy() : sfx.hit(info.power);
-  G.hitstop = Math.max(G.hitstop, 0.045 + 0.05 * info.power);
-  G.trauma = Math.min(1, G.trauma + 0.18 + 0.22 * info.power); G.fov = 1.5 + info.power * 2;
+  G.hitstop = Math.max(G.hitstop, 0.07 + 0.07 * info.power);
+  G.trauma = Math.min(1, G.trauma + 0.3 + 0.35 * info.power); G.fov = 2.5 + info.power * 4;
+  if (heavy) screenFlash();
   const owner = G.fighters.indexOf(att);
   if (G.combo.owner === owner && G.combo.t > 0) G.combo.n++; else G.combo.n = 1;
   G.combo.owner = owner; G.combo.t = 1.5;
@@ -292,6 +295,8 @@ function updateProjectiles(dt) {
 // ---------------------------------------------------------------- HUD
 const hud = { hp0: $('hp0'), hp1: $('hp1'), g0: $('gh0'), g1: $('gh1'), f0: $('fu0'), f1: $('fu1'), time: $('time') };
 let lastTimeTxt = '';
+let sfT = 0;
+function screenFlash() { const e = $('sflash'); e.style.opacity = '0.55'; clearTimeout(sfT); sfT = setTimeout(() => { e.style.opacity = '0'; }, 70); }
 function updateHp() { /* bars are refreshed every frame in syncHud */ }
 function syncHud(force) {
   const [a, b] = G.fighters; if (!a) return;

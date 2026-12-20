@@ -218,7 +218,7 @@ export class Fighter {
       this.play(this.def.guard.clip, this.def.guard.b, this.def.guard.b, 1, 0.04); this.cur.paused = true;
       return;
     }
-    this.hp -= info.dmg; this.hitCount++;
+    this.hp -= info.dmg; this.hitCount++; this.flashT = 0.12;
     this.move = null; this.buf = null;
     if (this.hp <= 0) {
       this.hp = 0; this.state = 'ko'; this.stateT = 0; this.vx = -this.face * 4;
@@ -255,9 +255,10 @@ export class Fighter {
       if (this.bone.Spine02) this.bone.Spine02.rotation.x += b * 0.8;
     }
     // fury glow
-    const on = this.furyT > 0 || this.fury >= 100;
-    const k = this.furyT > 0 ? 0.55 + Math.sin(t * 14) * 0.2 : (this.fury >= 100 ? 0.18 + Math.sin(t * 6) * 0.08 : 0);
-    for (const m of this.mats) { if (m.emissive) { m.emissive.setHex(this.furyT > 0 ? 0xff4a10 : this.def.glow); m.emissiveIntensity = on ? k : 0; } }
+    if (this.flashT > 0) this.flashT -= dt;
+    const on = this.furyT > 0 || this.fury >= 100 || this.flashT > 0;
+    const k = this.flashT > 0 ? 1.6 : this.furyT > 0 ? 0.55 + Math.sin(t * 14) * 0.2 : (this.fury >= 100 ? 0.18 + Math.sin(t * 6) * 0.08 : 0);
+    for (const m of this.mats) { if (m.emissive) { m.emissive.setHex(this.flashT > 0 ? 0xffffff : this.furyT > 0 ? 0xff4a10 : this.def.glow); m.emissiveIntensity = on ? k : 0; } }
     this.light.intensity = on ? (this.furyT > 0 ? 22 : 6) * (0.8 + 0.2 * Math.sin(t * 17)) : 0;
     this.light.color.setHex(this.furyT > 0 ? 0xff6a20 : this.def.glow);
   }

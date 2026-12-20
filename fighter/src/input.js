@@ -3,7 +3,7 @@
 
 const KEYS = {
   KeyU: 'LP', KeyI: 'RP', KeyJ: 'LK', KeyK: 'RK', KeyZ: 'LP', KeyX: 'RP', KeyC: 'LK', KeyV: 'RK',
-  KeyO: 'MG', KeyB: 'MG', Space: 'FURY', KeyE: 'FURY',
+  KeyO: 'MG', KeyB: 'MG', KeyF: 'ATK', KeyG: 'HVY', Space: 'FURY', KeyE: 'FURY',
 };
 
 export class Input {
@@ -72,7 +72,7 @@ export class Input {
   pollPad() {
     const gp = (navigator.getGamepads ? navigator.getGamepads() : []).find((g) => g && g.connected);
     if (!gp) return { mx: 0, down: false, guard: false };
-    const map = { 2: 'LP', 3: 'RP', 0: 'LK', 1: 'RK', 5: 'MG', 7: 'FURY' };
+    const map = { 2: 'ATK', 3: 'HVY', 0: 'LK', 1: 'RK', 5: 'MG', 7: 'FURY' };
     for (const k in map) {
       const on = !!(gp.buttons[k] && gp.buttons[k].pressed);
       if (on && !this.pad.held[k]) this.presses.push(map[k]);

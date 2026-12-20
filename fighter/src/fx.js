@@ -82,10 +82,12 @@ export class FX {
     }
   }
 
-  hit(x, y, z, color, power) {
-    this.flash(x, y, z, color, 0.9 + power * 0.8, 0.16);
-    this.flash(x, y, z, 0xffffff, 0.5 + power * 0.4, 0.1);
-    this.burst(x, y, z, color, 10 + Math.floor(power * 14), 3 + power * 3, 0.45, 0.07);
+  hit(x, y, z, color, power, dirX = 0) {
+    this.flash(x, y, z, 0xffffff, 1.6 + power * 1.6, 0.12);
+    this.flash(x, y, z, color, 2.4 + power * 2.2, 0.22);
+    this.burst(x, y, z, 0xffffff, 12 + Math.floor(power * 14), 5 + power * 5, 0.32, 0.06, dirX * 0.8);
+    this.burst(x, y, z, color, 14 + Math.floor(power * 18), 3 + power * 4, 0.6, 0.1, dirX * 0.5);
+    this.ring(x, 0, color, 1.2 + power, 0.3);
   }
 
   // ---- builders for things the game moves around by itself

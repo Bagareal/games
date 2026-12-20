@@ -16,15 +16,15 @@ export const CHARS = {
     ko: { clip: 'knockdown', a: 0.35, b: 1.45 },
     fly: { clip: 'knockdown', a: 0.35, b: 1.2 },
     input: {
-      LP: 'jab', RP: 'cross', LK: 'kick', RK: 'highkick',
+      LP: 'jab', RP: 'cross', LK: 'kick', RK: 'highkick', ATK: 'jab', HVY: 'spinkick',
       fLK: 'lungekick', fRK: 'spinkick', dRK: 'sweep', dLK: 'sweep',
       MG: 'fireball', dMG: 'groundwave', FURY: 'furyblast',
     },
     moves: {
-      jab: { clip: 'jab', a: 0.30, b: 0.95, speed: 1.25, act: [0.58, 0.78], eff: ['RightHand'], rad: 0.34, dmg: 5, hs: 0.30, bs: 0.17, kb: 0.22, adv: 0.12, gain: 6, chain: { LP: 'jab2', RP: 'cross', LK: 'kick' }, power: 0.5 },
-      jab2: { clip: 'jab2', a: 0.22, b: 0.85, speed: 1.25, act: [0.46, 0.64], eff: ['LeftHand'], rad: 0.34, dmg: 5, hs: 0.30, bs: 0.17, kb: 0.22, adv: 0.12, gain: 6, chain: { RP: 'cross', LK: 'kick', RK: 'highkick' }, power: 0.5 },
-      cross: { clip: 'cross', a: 0.35, b: 1.2, speed: 1.15, act: [0.72, 0.95], eff: ['RightHand', 'LeftHand'], rad: 0.4, dmg: 8, hs: 0.38, bs: 0.2, kb: 0.4, adv: 0.3, gain: 8, chain: { LK: 'kick', RK: 'highkick' }, power: 0.8 },
-      kick: { clip: 'kick', a: 0.85, b: 1.95, speed: 1.3, act: [1.33, 1.55], eff: ['RightFoot'], rad: 0.4, dmg: 10, hs: 0.42, bs: 0.22, kb: 0.45, adv: 0.2, gain: 9, chain: { RK: 'highkick' }, power: 0.9 },
+      jab: { clip: 'jab', a: 0.30, b: 0.95, speed: 1.25, act: [0.58, 0.78], eff: ['RightHand'], rad: 0.34, dmg: 5, hs: 0.30, bs: 0.17, kb: 0.22, adv: 0.12, gain: 6, chain: { LP: 'jab2', RP: 'cross', LK: 'kick', ATK: 'jab2' }, power: 0.5 },
+      jab2: { clip: 'jab2', a: 0.22, b: 0.85, speed: 1.25, act: [0.46, 0.64], eff: ['LeftHand'], rad: 0.34, dmg: 5, hs: 0.30, bs: 0.17, kb: 0.22, adv: 0.12, gain: 6, chain: { RP: 'cross', LK: 'kick', RK: 'highkick', ATK: 'cross', HVY: 'spinkick' }, power: 0.5 },
+      cross: { clip: 'cross', a: 0.35, b: 1.2, speed: 1.15, act: [0.72, 0.95], eff: ['RightHand', 'LeftHand'], rad: 0.4, dmg: 8, hs: 0.38, bs: 0.2, kb: 0.4, adv: 0.3, gain: 8, chain: { LK: 'kick', RK: 'highkick', ATK: 'kick', HVY: 'lungekick' }, power: 0.8 },
+      kick: { clip: 'kick', a: 0.85, b: 1.95, speed: 1.3, act: [1.33, 1.55], eff: ['RightFoot'], rad: 0.4, dmg: 10, hs: 0.42, bs: 0.22, kb: 0.45, adv: 0.2, gain: 9, chain: { RK: 'highkick', ATK: 'highkick', HVY: 'spinkick' }, power: 0.9 },
       highkick: { clip: 'highkick', a: 0.65, b: 1.55, speed: 1.25, act: [1.05, 1.24], eff: ['RightFoot'], rad: 0.4, dmg: 9, hs: 0.4, bs: 0.2, kb: 0.4, adv: 0.15, gain: 8, power: 0.8 },
       lungekick: { clip: 'lungekick', a: 1.65, b: 2.7, speed: 1.3, act: [2.1, 2.34], eff: ['LeftFoot'], rad: 0.42, dmg: 14, hs: 0.5, bs: 0.26, kb: 0.9, adv: 0.9, gain: 12, knock: true, power: 1.1 },
       spinkick: { clip: 'spinkick', a: 1.0, b: 1.65, speed: 1.15, act: [1.28, 1.46], eff: ['LeftFoot'], rad: 0.42, dmg: 13, hs: 0.5, bs: 0.24, kb: 0.6, adv: 0.5, gain: 11, knock: true, power: 1.1 },
@@ -47,13 +47,13 @@ export const CHARS = {
     ko: { clip: 'knockdown', a: 0.35, b: 1.45 },
     fly: { clip: 'knockdown', a: 0.35, b: 1.2 },
     input: {
-      LP: 'slash', RP: 'thrust', LK: 'kick', RK: 'upslash',
+      LP: 'slash', RP: 'thrust', LK: 'kick', RK: 'upslash', ATK: 'slash', HVY: 'charged',
       fRP: 'charged', dRK: 'sweep', dLK: 'sweep',
       MG: 'wave', dMG: 'pillar', FURY: 'flurry',
     },
     moves: {
-      slash: { clip: 'slash', a: 0.15, b: 1.0, speed: 1.3, act: [0.48, 0.7], eff: ['sword'], rad: 0.3, dmg: 7, hs: 0.34, bs: 0.18, kb: 0.3, adv: 0.2, gain: 7, chain: { RP: 'thrust', RK: 'upslash' }, power: 0.7 },
-      thrust: { clip: 'thrust', a: 0.0, b: 0.95, speed: 1.2, act: [0.26, 0.44], eff: ['sword'], rad: 0.3, dmg: 9, hs: 0.38, bs: 0.2, kb: 0.45, adv: 0.5, gain: 8, chain: { RK: 'upslash' }, power: 0.9 },
+      slash: { clip: 'slash', a: 0.15, b: 1.0, speed: 1.3, act: [0.48, 0.7], eff: ['sword'], rad: 0.3, dmg: 7, hs: 0.34, bs: 0.18, kb: 0.3, adv: 0.2, gain: 7, chain: { RP: 'thrust', RK: 'upslash', ATK: 'thrust', HVY: 'upslash' }, power: 0.7 },
+      thrust: { clip: 'thrust', a: 0.0, b: 0.95, speed: 1.2, act: [0.26, 0.44], eff: ['sword'], rad: 0.3, dmg: 9, hs: 0.38, bs: 0.2, kb: 0.45, adv: 0.5, gain: 8, chain: { RK: 'upslash', ATK: 'upslash', HVY: 'charged' }, power: 0.9 },
       kick: { clip: 'kick', a: 0.85, b: 1.95, speed: 1.3, act: [1.33, 1.55], eff: ['RightFoot'], rad: 0.4, dmg: 10, hs: 0.42, bs: 0.22, kb: 0.45, adv: 0.2, gain: 9, power: 0.9 },
       upslash: { clip: 'upslash', a: 0.95, b: 1.9, speed: 1.25, act: [1.28, 1.5], eff: ['sword'], rad: 0.32, dmg: 11, hs: 0.5, bs: 0.22, kb: 0.4, adv: 0.3, gain: 10, knock: true, power: 1.0 },
       charged: { clip: 'charged', a: 0.75, b: 1.9, speed: 1.1, act: [1.25, 1.42], eff: ['sword'], rad: 0.34, dmg: 16, hs: 0.6, bs: 0.3, kb: 0.8, adv: 0.5, gain: 14, knock: true, power: 1.2 },
@@ -64,3 +64,7 @@ export const CHARS = {
     },
   },
 };
+
+// Snappier feel: every move plays faster (the clips from the generator are slow and floaty).
+export const MOVE_SPEED = 1.5;
+for (const c of Object.values(CHARS)) for (const m of Object.values(c.moves)) m.speed *= MOVE_SPEED;
