@@ -10,7 +10,7 @@ export class Input {
   constructor(onPause) {
     this.onPause = onPause;
     this.keys = new Set(); this.presses = []; this.touchOn = false;
-    this.joy = { id: null, ox: 0, oy: 0, mx: 0, down: false };
+    this.joy = { id: null, ox: 0, oy: 0, mx: 0, down: false, up: false };
     this.guardTouch = new Set();
     this.pad = { held: {}, };
     addEventListener('keydown', (e) => {
@@ -48,11 +48,12 @@ export class Input {
       }
       this.joy.mx = dx > 22 ? 1 : dx < -22 ? -1 : 0;
       this.joy.down = dy > 30 && Math.abs(dx) < 70;
+      this.joy.up = dy < -34;
       knob.style.transform = `translate(${dx}px,${dy}px)`;
     });
     const end = (e) => {
       if (e.pointerId !== this.joy.id) return;
-      this.joy.id = null; this.joy.mx = 0; this.joy.down = false; ring.classList.remove('on'); root.classList.remove('hide-idle');
+      this.joy.id = null; this.joy.mx = 0; this.joy.down = false; this.joy.up = false; ring.classList.remove('on'); root.classList.remove('hide-idle');
     };
     zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
 
@@ -71,7 +72,7 @@ export class Input {
 
   pollPad() {
     const gp = (navigator.getGamepads ? navigator.getGamepads() : []).find((g) => g && g.connected);
-    if (!gp) return { mx: 0, down: false, guard: false };
+    if (!gp) return { mx: 0, down: false, up: false, guard: false };
     const map = { 2: 'ATK', 3: 'HVY', 0: 'LK', 1: 'RK', 5: 'MG', 7: 'FURY' };
     for (const k in map) {
       const on = !!(gp.buttons[k] && gp.buttons[k].pressed);
@@ -83,7 +84,7 @@ export class Input {
     this.pad.held[9] = st;
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
     const left = ax < -0.4 || (gp.buttons[14] && gp.buttons[14].pressed), right = ax > 0.4 || (gp.buttons[15] && gp.buttons[15].pressed);
-    return { mx: right ? 1 : left ? -1 : 0, down: ay > 0.6 || !!(gp.buttons[13] && gp.buttons[13].pressed), guard: !!(gp.buttons[4] && gp.buttons[4].pressed) || !!(gp.buttons[6] && gp.buttons[6].pressed) };
+    return { mx: right ? 1 : left ? -1 : 0, up: ay < -0.6 || !!(gp.buttons[12] && gp.buttons[12].pressed), down: ay > 0.6 || !!(gp.buttons[13] && gp.buttons[13].pressed), guard: !!(gp.buttons[4] && gp.buttons[4].pressed) || !!(gp.buttons[6] && gp.buttons[6].pressed) };
   }
 
   cmd() {
@@ -93,9 +94,10 @@ export class Input {
     if (k.has('KeyD') || k.has('ArrowRight')) mx += 1;
     if (!mx) mx = pad.mx || this.joy.mx;
     const down = k.has('KeyS') || k.has('ArrowDown') || pad.down || this.joy.down;
+    const up = k.has('KeyW') || k.has('ArrowUp') || pad.up || this.joy.up;
     const guard = k.has('KeyL') || k.has('ShiftLeft') || pad.guard || this.guardTouch.size > 0;
     const press = this.presses; this.presses = [];
-    return { mx, down, guard, press };
+    return { mx, down, up, guard, press };
   }
 
   clear() { this.presses = []; }

@@ -175,7 +175,7 @@ G.tryMelee = function (att, def, m) {
   if (!canBeHit(def)) return;
   const pts = att.effectorPoints(m.eff, _pts);
   for (const p of pts) {
-    if (Math.abs(p.x - def.x) < m.rad + 0.26 && p.y > 0.0 && p.y < 2.1 && Math.sign(def.x - att.x) === att.face) {
+    if (Math.abs(p.x - def.x) < m.rad + 0.26 && p.y > def.yOff && p.y < def.yOff + 2.1 && Math.sign(def.x - att.x) === att.face) {
       att.hitDone = true;
       applyHit(att, def, { dmg: m.dmg, hs: m.hs, bs: m.bs, kb: m.kb, knock: m.knock, gain: m.gain, power: m.power || 1, unblockable: m.unblockable }, p);
       return;
@@ -187,7 +187,7 @@ G.tryMulti = function (att, def, m, last) {
   if (!canBeHit(def)) return;
   const pts = att.effectorPoints(m.eff, _pts);
   for (const p of pts) {
-    if (Math.abs(p.x - def.x) < m.rad + 0.35 && p.y < 2.2) {
+    if (Math.abs(p.x - def.x) < m.rad + 0.35 && p.y > def.yOff && p.y < def.yOff + 2.2) {
       att.contact = true;
       applyHit(att, def, { dmg: last ? m.lastDmg : m.dmg, hs: last ? 0.6 : 0.22, bs: m.bs, kb: last ? 0.5 : m.kb, knock: last, gain: 0, power: last ? 1.3 : 0.7, unblockable: true, multi: true }, p);
       return;
@@ -266,7 +266,7 @@ function updateProjectiles(dt) {
     if (p.kind === 'ground') { if (Math.random() < dt * 40) fx.burst(p.x, 0.1, 0, 0xb8dcff, 2, 1.5, 0.35, 0.05); }
     let dead = p.life <= 0 || Math.abs(p.x) > 9;
     const d = G.fighters.find((f) => f !== p.owner);
-    if (!dead && d && !p.hit && canBeHit(d) && Math.abs(p.x - d.x) < p.size * 0.5 + 0.38 && (p.kind === 'ground' || (p.y > 0.1 && p.y < 2.1))) {
+    if (!dead && d && !p.hit && canBeHit(d) && Math.abs(p.x - d.x) < p.size * 0.5 + 0.38 && (p.kind === 'ground' ? d.yOff < 0.35 : (p.y > d.yOff + 0.1 && p.y < d.yOff + 2.1))) {
       const pt = new THREE.Vector3(p.x, Math.max(p.y, 0.5), 0);
       applyHit(p.owner, d, { dmg: p.dmg, hs: p.hs, bs: 0.3, kb: 0.5, knock: p.knock, gain: p.gain, power: p.pierce ? 1.4 : 0.8, unblockable: p.unblockable }, pt);
       if (!p.pierce) dead = true; else p.hit = true;
@@ -282,7 +282,7 @@ function updateProjectiles(dt) {
     G.projectiles.push({ kind: 'pillar', mesh, x: q.x, y: 1, dir: 0, owner: q.owner, speed: 0, dmg: q.s.dmg, hs: q.s.hs, gain: q.s.gain, knock: true, size: 0.9, life: 0.45, age: 0, hit: false });
     sfx.blast(); fx.flash(q.x, 0.5, 0, q.color, 3, 0.3); G.trauma = Math.min(1, G.trauma + 0.35);
     const d = G.fighters.find((f) => f !== q.owner);
-    if (d && canBeHit(d) && Math.abs(d.x - q.x) < 0.75) {
+    if (d && canBeHit(d) && d.yOff < 0.5 && Math.abs(d.x - q.x) < 0.75) {
       applyHit(q.owner, d, { dmg: q.s.dmg, hs: q.s.hs, bs: 0.3, kb: 0.4, knock: true, gain: q.s.gain, power: 1.2 }, new THREE.Vector3(d.x, 1.0, 0));
     }
   }
@@ -326,7 +326,7 @@ function updateCamera(dt) {
   const targetPos = _tmp.set(mid + 1.1, 1.35 + dx * 0.03, dz);
   const k = 1 - Math.pow(0.002, dt);
   camPos.lerp(targetPos, k);
-  camLook.x += (mid - camLook.x) * k; camLook.y = 1.0; camLook.z = 0;
+  camLook.x += (mid - camLook.x) * k; camLook.y += ((1.0 + 0.55 * Math.max(a.yOff || 0, b.yOff || 0)) - camLook.y) * k; camLook.z = 0;
   G.trauma = Math.max(0, G.trauma - dt * 1.7);
   const sh = G.trauma * G.trauma, tm = performance.now() * 0.03;
   camera.position.set(camPos.x + Math.sin(tm * 1.3) * 0.2 * sh, camPos.y + Math.cos(tm * 1.7) * 0.15 * sh, camPos.z);

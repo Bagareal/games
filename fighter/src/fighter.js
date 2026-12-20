@@ -26,6 +26,7 @@ export class Fighter {
     for (const c of gltf.animations) this.actions[c.name] = this.mixer.clipAction(c);
     this.light = new THREE.PointLight(def.glow, 0, 4, 2); this.light.position.y = 1.1; this.root.add(this.light);
     if (def.sword) this.buildSword();
+    this.hip0 = 0.85; this.yOff = 0; this.jvx = 0;
     this.reset(0, 1);
   }
 
@@ -85,6 +86,13 @@ export class Fighter {
   get ct() { return this.cur ? this.cur.time : 0; }
 
   // ---- state helpers
+  startJump(mx) {
+    const fwd = mx * this.face > 0;
+    this.jvx = mx === 0 ? 0 : mx * (fwd ? this.def.walk : this.def.back) * 1.15;
+    this.state = 'jump'; this.stateT = 0; this.move = null; this.vx = 0; this.buf = null;
+    this.play('jump', 0, 1.05, 1.25, 0.06);
+  }
+
   get actionable() { return this.state === 'idle' || this.state === 'walk' || this.state === 'guard'; }
   get busy() { return this.state === 'hitstun' || this.state === 'fly' || this.state === 'down' || this.state === 'getup' || this.state === 'ko'; }
   get blocking() { return this.state === 'guard' || this.state === 'blockstun'; }
@@ -125,6 +133,7 @@ export class Fighter {
     switch (this.state) {
       case 'idle': case 'walk': case 'guard': {
         this.face = dir; this.applyFace();
+        if (cmd.up && this.actions.jump) { this.startJump(cmd.mx); break; }
         if (this.buf) {
           const f = cmd.mx * this.face > 0;
           const id = this.resolveMove(this.buf.btn, cmd, f);
@@ -148,6 +157,11 @@ export class Fighter {
         break;
       }
       case 'attack': this.updateAttack(dt, cmd, opp, dir); break;
+      case 'jump':
+        this.face = dir; this.applyFace();
+        this.vx = (this.stateT > 0.22 && this.stateT < 0.72) ? this.jvx : 0;
+        if (this.stateT >= 0.84 || this.animEnd) { this.vx = 0; this.setIdle(0.1); }
+        break;
       case 'hitstun': case 'blockstun':
         this.vx *= Math.pow(0.0005, dt);
         if (this.stateT >= this.stun) { if (this.state === 'blockstun' && (cmd.guard || cmd.mx * this.face < 0)) { this.state = 'guard'; } else this.setIdle(0.18); this.combo = 0; }
@@ -248,6 +262,9 @@ export class Fighter {
   post(dt, t) {
     this.x += this.vx * dt;
     this.root.position.x = this.x;
+    this.bone.Hips.getWorldPosition(_v); const hy = _v.y;
+    if (this.state === 'idle') this.hip0 = hy;
+    this.yOff = (this.state === 'jump') ? Math.max(0, hy - this.hip0) : 0;
     // breathing
     if (this.state === 'idle') {
       const b = Math.sin(t * 2.3) * 0.012;
