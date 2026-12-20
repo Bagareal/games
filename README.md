@@ -128,6 +128,11 @@ Camo Clash also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https:
 
 Every other game here is plain HTML/CSS/JS you can edit and reload. Camo Clash needs one step because it bundles three.js: edit the files in `camoclash/src/`, then run `cd camoclash && npm install && npm run build`, which rewrites `camoclash/script.js`. `index.html` and `style.css` are edited directly. The page text lives in `camoclash/src/i18n.js` (Italian, English, French).
 
+## Contributing
+
+The rules every game follows (originality, credits, clean words, platforms, common menu, structure, checklist) are in
+[CONTRIBUTING.md](CONTRIBUTING.md). Read it before adding or changing a game.
+
 ## Suggest a game
 
 Got an idea for a game you'd like to see here? Write to **honest.support@freeforreal.app**.
