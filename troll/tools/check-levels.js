@@ -9,7 +9,7 @@ const { load, solve } = require('./sim');
   let bad = 0;
   for (let n = from; n <= to; n++) {
     const t0 = Date.now();
-    const r = solve(api, n);
+    const r = solve(api, n, { maxExpand: 1000000 });
     console.log('livello ' + n + ': ' + (r.ok ? 'ok ' + (r.frames / 60).toFixed(1) + 's' : 'NON RISOLTO') +
       ' (' + r.expanded + ' nodi, ' + (Date.now() - t0) + ' ms)');
     if (!r.ok) bad++;

@@ -439,6 +439,39 @@ function hasMechs(lvl, mech, allowMissing) {
   return miss.length <= (allowMissing || 0);
 }
 
+// Dopo ogni portale, dalla parte dove si va verso l'arrivo, le 4 colonne
+// vicine restano senza spine (a vista, nascoste, a tempo, a sorpresa): appena
+// girati i comandi serve un tratto in cui non si muore per un errore di
+// orientamento. Le spine sul fondo delle buche restano dove sono. Non usa il
+// caso e toglie soltanto: un quadro già risolvibile resta risolvibile.
+const SAFE_COLS = 4;
+function clearPortalExits(rows, fleeTo) {
+  const g = rows.map(r => r.padEnd(COLS, '.').split(''));
+  while (g.length < ROWS) g.push('.'.repeat(COLS).split(''));
+  const touched = new Set();
+  let bx = -1;
+  g.forEach(r => r.forEach((ch, c) => { if (ch === 'B') bx = c; }));
+  // se l'arrivo scappa, quello che conta è dove finisce l'ultima volta
+  if (fleeTo && fleeTo.length) bx = Array.isArray(fleeTo[0]) ? fleeTo[fleeTo.length - 1][0] : fleeTo[0];
+  const cols = [];
+  for (let c = 0; c < COLS; c++) if (g.some(r => r[c] === 's')) cols.push(c);
+  const groups = [];
+  cols.forEach(c => {
+    const last = groups[groups.length - 1];
+    if (last && c === last.c1 + 1) last.c1 = c; else groups.push({ c0: c, c1: c });
+  });
+  groups.forEach(gp => {
+    const toRight = bx < 0 || bx > gp.c1;
+    for (let k = 1; k <= SAFE_COLS; k++) {
+      const c = toRight ? gp.c1 + k : gp.c0 - k;
+      if (c < 0 || c >= COLS) continue;
+      for (let r = 0; r < ROWS - 1; r++) if ('^xutT'.indexOf(g[r][c]) !== -1) { g[r][c] = '.'; touched.add(r); }
+    }
+  });
+  // le righe che non cambiano restano com'erano scritte, fino all'ultimo carattere
+  return rows.map((orig, r) => touched.has(r) ? g[r].join('').replace(/\.+$/, '') : orig);
+}
+
 function hazards(lvl) {
   const w = { x: 1, u: 2, t: 1, T: 1, g: 1, m: 1, c: 0.7, p: 0.7, P: 0.7, w: 1.5, '>': 0.4, '<': 0.4, a: 0.8, s: 0.8, '^': 0.2 };
   let n = 0;
@@ -458,6 +491,7 @@ async function gen(from, to) {
     for (let attempt = 0; attempt < 300 && !done; attempt++) {
       const b = build(n, attempt);
       if (!b) { fails.build++; continue; }
+      b.level.rows = clearPortalExits(b.level.rows, b.level.fleeTo);
       if (!hasMechs(b.level, b.notes.features.mech, n === 100 ? 1 : 0)) { fails.build++; continue; }
       const hz = hazards(b.level);
       const j0 = (n - 1) % 10;
@@ -486,7 +520,7 @@ function rowsToJs(rows) {
 }
 function levelToJs(l, indent) {
   let out = indent + '{\n' + indent + '  rows: [\n';
-  const rows = l.rows.slice();
+  const rows = clearPortalExits(l.rows, l.fleeTo);
   for (const r of rows) out += indent + "    '" + r + "',\n";
   out += indent + '  ],\n';
   if (l.fleeTo) out += indent + '  fleeTo: ' + JSON.stringify(l.fleeTo) + ',\n';
@@ -516,7 +550,7 @@ const WORLD_NAMES = ['si impara a morire', 'molle', 'nastri', 'spine a turno', '
   'sottosopra', 'imboscate', 'tutto un po\'', 'senza pietà', 'la fine'];
 function handToJs(l) {
   let out = '  {\n    rows: [\n';
-  l.rows.forEach(r => { out += "      '" + r + "',\n"; });
+  clearPortalExits(l.rows, l.fleeTo).forEach(r => { out += "      '" + r + "',\n"; });
   out += '    ],\n';
   if (l.hints) out += '    hints: ' + JSON.stringify(l.hints).replace(/"([a-z]+)":/g, '$1:').replace(/"/g, "'") + ',\n';
   if (l.fleeTo) out += '    fleeTo: ' + JSON.stringify(l.fleeTo) + ',\n';
@@ -530,4 +564,4 @@ if (require.main === module) {
   else if (cmd === 'build') buildFile();
   else console.log('uso: node tools/make-levels.js gen [da] [a] | build');
 }
-module.exports = { build, hazards, hasMechs };
+module.exports = { build, hazards, hasMechs, clearPortalExits };

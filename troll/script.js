@@ -193,6 +193,9 @@ const TRAMP = 1.6;          // il trampolino lancia 1,6 volte un salto
 const TIMED = 0.75;         // mezzo periodo di spine e piattaforme a tempo
 const AMBUSH_X = 2.4 * TILE, AMBUSH_Y = 4.5 * TILE;  // quando scatta una spina a sorpresa
 const AMBUSH_DELAY = 0.12;  // e quanto ci mette a uscire
+const PORTAL_MARGIN = TILE / 2;  // quanto bisogna uscire dal portale perché il giro dei comandi conti
+const PORTAL_DELAY = 0.2;        // e quanto ci mette poi a girare: intanto si continua dritti
+const TURN_TIME = 0.25;          // dopo il giro il quadrato curva, non inverte di scatto
 
 // ---------- I quadri ----------
 // Sono in levels.js (cento quadri, dieci mondi da dieci). La legenda dei
@@ -245,6 +248,9 @@ const state = {
   palette: null,
   goalSlide: null,     // { fromX, fromY, at } — l'arrivo che scivola via a vista
   inverted: false,
+  flips: [],           // istanti (state.clock) in cui scatta un giro dei comandi dopo un portale
+  holdDir: 0,          // tasto già premuto al giro: non vale finché non lo si lascia
+  turnT: 0,            // secondi che restano alla curva dopo un giro
   portals: [],         // { c0, c1, side } — le strisce specchio del quadro
   crumbling: [],       // { idx, at }
   player: { x: 0, y: 0, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0 },
@@ -392,6 +398,9 @@ function resetAttempt(counts) {
   state.ambush = {};
   state.goalSlide = null;
   state.inverted = false;
+  state.flips = [];
+  state.holdDir = 0;
+  state.turnT = 0;
   state.portals = state.basePortals.map(p => ({
     c0: p.c0, c1: p.c1,
     side: (state.spawn.x + PSIZE / 2) < p.c0 * TILE ? -1 : 1,
@@ -479,7 +488,19 @@ function stepPhysics(dt) {
   let dir = 0;
   if (held.left) dir -= 1;
   if (held.right) dir += 1;
-  if (state.inverted) dir = -dir;
+
+  // Il giro dei comandi scatta un attimo dopo l'uscita dal portale. Il tasto
+  // già premuto in quel momento non vale finché non lo si lascia: senza questo,
+  // tenendo premuto si tornava indietro da soli dentro il portale.
+  if (state.flips.length && state.clock >= state.flips[0]) {
+    state.flips.shift();
+    state.inverted = !state.inverted;
+    state.holdDir = dir;
+    state.turnT = TURN_TIME;
+  }
+  if (state.holdDir !== 0 && dir !== state.holdDir) state.holdDir = 0;
+  if (state.holdDir !== 0) dir = 0;
+  else if (state.inverted) dir = -dir;
 
   // il nastro spinge solo chi ci sta sopra
   let belt = 0;
@@ -490,7 +511,15 @@ function stepPhysics(dt) {
   }
 
   state.clock += dt;
-  p.vx = dir * RUN + belt;
+  // subito dopo un giro la velocità cambia in curva, non di scatto
+  const targetVx = dir * RUN + belt;
+  if (state.turnT > 0) {
+    state.turnT = Math.max(0, state.turnT - dt);
+    const maxStep = (2 * RUN / TURN_TIME) * dt;
+    p.vx += Math.max(-maxStep, Math.min(maxStep, targetVx - p.vx));
+  } else {
+    p.vx = targetVx;
+  }
   p.vy = Math.max(-MAX_FALL, Math.min(p.vy + GRAVITY * gs * dt, MAX_FALL));
 
   p.buffer = Math.max(0, p.buffer - dt);
@@ -568,17 +597,19 @@ function updateWorld(now, dt) {
     state.dirty = true;
   }
 
-  // Il portale gira i comandi quando ne sei USCITO dall'altra parte, non
-  // quando lo tocchi: toccandolo si veniva respinti indietro, si usciva dalla
-  // parte da cui si era entrati e il giro si annullava — un muro invalicabile.
+  // Il portale gira i comandi quando ne sei USCITO dall'altra parte (di
+  // mezza mattonella, per non farli ballare sul bordo), non quando lo tocchi:
+  // toccandolo si veniva respinti indietro, si usciva dalla parte da cui si era
+  // entrati e il giro si annullava — un muro invalicabile. Il giro vero e
+  // proprio scatta dopo PORTAL_DELAY, in stepPhysics.
   const cx = p.x + PSIZE / 2;
   state.portals.forEach(portal => {
     let side = 0;
-    if (cx < portal.c0 * TILE) side = -1;
-    else if (cx > (portal.c1 + 1) * TILE) side = 1;
+    if (cx < portal.c0 * TILE - PORTAL_MARGIN) side = -1;
+    else if (cx > (portal.c1 + 1) * TILE + PORTAL_MARGIN) side = 1;
     if (side !== 0 && side !== portal.side) {
       portal.side = side;
-      state.inverted = !state.inverted;
+      state.flips.push(state.clock + PORTAL_DELAY);
     }
   });
 

@@ -63,6 +63,7 @@ function snap(api) {
     grid: s.baseHasCrumble ? s.grid.map(r => r.slice()) : null,
     crumbling: s.crumbling.map(k => Object.assign({}, k)),
     inverted: s.inverted,
+    flips: s.flips.slice(), holdDir: s.holdDir, turnT: s.turnT,
     portals: s.portals.map(x => x.side),
     fleeStep: s.fleeStep, goal: Object.assign({}, s.goal),
     clk: s.clock, gs: s.gs, flipIn: s.flipIn,
@@ -76,6 +77,7 @@ function restore(api, z) {
   if (z.grid) s.grid = z.grid.map(r => r.slice());
   s.crumbling = z.crumbling.map(k => Object.assign({}, k));
   s.inverted = z.inverted;
+  s.flips = z.flips.slice(); s.holdDir = z.holdDir; s.turnT = z.turnT;
   s.portals.forEach((p, i) => { p.side = z.portals[i]; });
   s.fleeStep = z.fleeStep; s.goal = Object.assign({}, z.goal);
   s.goalSlide = null;
@@ -101,6 +103,9 @@ function key(api, hasClock, hasAmbush) {
   let k = Math.round(p.x) + ',' + Math.round(p.y) + ',' + Math.round(p.vy / 40) + ',' +
     (p.onGround ? 1 : 0) + (p.coyote > 0 ? 1 : 0) + (api.held.jump ? 1 : 0) + (p.bouncing ? 1 : 0) +
     (p.buffer > 0 ? 1 : 0) + (s.inverted ? 1 : 0) + s.fleeStep + (s.gs > 0 ? 1 : 0) + (s.flipIn ? 1 : 0);
+  if (s.flips.length || s.holdDir || s.turnT > 0) {
+    k += 'f' + s.flips.length + 'h' + s.holdDir + 'r' + (s.turnT > 0 ? 1 : 0);
+  }
   if (s.crumbling.length || s.baseHasCrumble) {
     k += 'c' + s.crumbling.map(c => c.idx).join('.');
     let n = 0;
