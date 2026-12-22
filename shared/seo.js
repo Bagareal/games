@@ -77,12 +77,12 @@
   const TEXT = {
     home: {
       en: {
-        title: 'Free For Real — fourteen free online games, no ads',
-        desc: 'Fourteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
+        title: 'Free For Real — fifteen free online games, no ads',
+        desc: 'Fifteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
       },
       fr: {
-        title: 'Free For Real — quatorze jeux gratuits en ligne, sans publicité',
-        desc: "Quatorze jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
+        title: 'Free For Real — quinze jeux gratuits en ligne, sans publicité',
+        desc: "Quinze jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
       },
     },
     wordio: {
@@ -213,6 +213,16 @@
       fr: {
         title: 'Troll — amène le carré du point A au point B | Free For Real',
         desc: "Cent tableaux pleins de pièges invisibles : amène le carré lumineux du point A au point B. Tu meurs, tu apprends, tu recommences. Gratuit, sans publicité.",
+      },
+    },
+    skappo: {
+      en: {
+        title: 'Skappo — run, jump and escape through ten worlds | Free For Real',
+        desc: 'A 3D run from a Japanese temple to a storm sky: grab the coins, turn, jump, slide and get away from whoever is chasing you. Ten stages, free, no ads.',
+      },
+      fr: {
+        title: 'Skappo — cours, saute et échappe-toi à travers dix mondes | Free For Real',
+        desc: "Une course en 3D du temple japonais au ciel d'orage : ramasse les pièces, tourne, saute, baisse-toi et sème ton poursuivant. Dix tableaux, gratuit, sans publicité.",
       },
     },
     findy: {
