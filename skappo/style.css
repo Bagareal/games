@@ -99,7 +99,7 @@ dd{margin:0;font:400 18px 'Dela Gothic One',sans-serif;text-align:right}
 #road>svg path{stroke:#fff5;stroke-width:8;stroke-linecap:round;stroke-dasharray:2 16;vector-effect:non-scaling-stroke}
 #road>svg path.done{stroke:var(--gold)}
 .node{position:absolute;width:150px;margin:-56px 0 0 -75px;padding:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center}
-.node i{position:relative;width:104px;height:104px;border-radius:50%;border:5px solid var(--paper);background:url(thumbs.jpg) 0 0/1000% 100% var(--ink);box-shadow:0 6px 0 #0006;font-style:normal}
+.node i{position:relative;width:104px;height:104px;border-radius:50%;border:5px solid var(--paper);background:url(thumbs.jpg) 0 0/1000% 500% var(--ink);box-shadow:0 6px 0 #0006;font-style:normal}
 .node.on i{border-color:var(--gold);box-shadow:0 0 0 6px #ffc53d66,0 6px 0 #0006}
 .node.off i{border-color:#a9a3c4;filter:saturate(.7) brightness(.85)}
 .node b{position:absolute;left:-10px;top:-6px;width:36px;height:36px;border-radius:50%;background:var(--red);font:400 17px/36px 'Dela Gothic One',sans-serif}
@@ -119,3 +119,4 @@ a.alt{color:inherit;text-decoration:none;text-align:center;line-height:32px}
 .rank em{font-style:normal;text-align:right;line-height:1.2;font-size:15px}
 .rank small{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:13px}
 .rank .koban{transform:scale(.6);margin:-6px}
+#toast.long{font-size:22px;padding:0 20px;animation-duration:3s}

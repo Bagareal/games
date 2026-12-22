@@ -217,12 +217,12 @@
     },
     skappo: {
       en: {
-        title: 'Skappo — run, jump and escape through ten worlds | Free For Real',
-        desc: 'A 3D run from a Japanese temple to a storm sky: grab the coins, turn, jump, slide and get away from whoever is chasing you. Ten stages, free, no ads.',
+        title: 'Skappo — run, jump and escape through fifty worlds | Free For Real',
+        desc: "A 3D run from a Japanese temple to the dragon's realm: grab the coins, turn, jump, slide and get away from whoever is chasing you. 50 stages, free, no ads.",
       },
       fr: {
-        title: 'Skappo — cours, saute et échappe-toi à travers dix mondes | Free For Real',
-        desc: "Une course en 3D du temple japonais au ciel d'orage : ramasse les pièces, tourne, saute, baisse-toi et sème ton poursuivant. Dix tableaux, gratuit, sans publicité.",
+        title: 'Skappo — cours, saute et échappe-toi à travers cinquante mondes | Free For Real',
+        desc: "Une course en 3D du temple japonais au royaume du dragon : ramasse les pièces, tourne, saute, baisse-toi et sème ton poursuivant. 50 tableaux, gratuit, sans publicité.",
       },
     },
     findy: {
