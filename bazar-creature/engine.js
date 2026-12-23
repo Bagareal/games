@@ -61,6 +61,8 @@
     addestratore: { evolve: 3 }
   };
   Object.keys(CHARS).forEach(function (k) { DEFS[k] = { kind: 'char', chr: k, fam: 'personaggio', art: k }; });
+  // il mercante ha la sua carta ma non si sceglie
+  DEFS.mercante = { kind: 'char', chr: 'mercante', fam: 'personaggio', art: 'mercante' };
 
   var uidCounter = 1;
   function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }

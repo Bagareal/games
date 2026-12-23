@@ -57,9 +57,9 @@
       goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
-    it: { guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
-    en: { guardiano: 'The Guardian', guaritrice: 'The Healer', condottiero: 'The Warlord', addestratore: 'The Trainer', potion: 'Potion', bolt: 'Lightning', blade: 'Sharp Blade', stone: 'Stone Shield' },
-    fr: { guardiano: 'Le Gardien', guaritrice: 'La Guérisseuse', condottiero: 'Le Chef de guerre', addestratore: 'Le Dresseur', potion: 'Potion', bolt: 'Foudre', blade: 'Lame affûtée', stone: 'Bouclier de pierre' }
+    it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
+    en: { mercante: 'Merchant', guardiano: 'The Guardian', guaritrice: 'The Healer', condottiero: 'The Warlord', addestratore: 'The Trainer', potion: 'Potion', bolt: 'Lightning', blade: 'Sharp Blade', stone: 'Stone Shield' },
+    fr: { mercante: 'Marchand', guardiano: 'Le Gardien', guaritrice: 'La Guérisseuse', condottiero: 'Le Chef de guerre', addestratore: 'Le Dresseur', potion: 'Potion', bolt: 'Foudre', blade: 'Lame affûtée', stone: 'Bouclier de pierre' }
   };
   var PW = {
     it: { ciro: function (n) { return 'Inizio scontro: infligge ' + n + (n === 1 ? ' danno' : ' danni') + ' a un nemico a caso.'; },
@@ -68,14 +68,14 @@
       maura: 'Veleno: chi colpisce, anche in difesa, subisce {n} danni in più che ignorano lo scudo.',
       andreina: function (n) { return 'Inizio scontro: intrappola il nemico più forte: salta ' + (n === 1 ? 'il primo attacco' : n + ' attacchi') + ' e intanto non contrattacca.'; },
       rina: 'Carica: il suo primo attacco di ogni scontro fa +{n} danni.',
-      guardiano: 'Subisci 1 danno in meno ogni volta che il danno passa (minimo 1).', guaritrice: 'Una volta per turno paghi 1 moneta e recuperi 2 punti vita.', condottiero: 'Una volta per turno paghi 3 monete: un mostro prende +1 attacco e +1 vita per sempre.', addestratore: 'Far evolvere un mostro costa 3 monete invece di 4.',
+      mercante: 'Ti vende mostri e magie.', guardiano: 'Subisci 1 danno in meno ogni volta che il danno passa (minimo 1).', guaritrice: 'Una volta per turno paghi 1 moneta e recuperi 2 punti vita.', condottiero: 'Una volta per turno paghi 3 monete: un mostro prende +1 attacco e +1 vita per sempre.', addestratore: 'Far evolvere un mostro costa 3 monete invece di 4.',
       potion: 'Recuperi {n} punti vita, tu o un tuo mostro.', bolt: '{n} danni a un mostro avversario.', blade: '+{n} attacco a un tuo mostro per uno scontro.', stone: '+{n} scudo a un tuo mostro per uno scontro.' },
     en: { ciro: 'Start of combat: deals {n} damage to a random enemy.', massimo: 'Start of combat: gives all other allies +{n} health.', ugo: 'When it dies: gives a random ally +{n} attack and +{n} health.', ugo4: 'When it dies: gives all allies +3 attack and +3 health.',
       franco: 'When played or leveled up: all other allies get +{n} health.', pierpaolo: 'When played or leveled up: a random ally gets +{n} attack.', tony: 'End of turn: permanently gains +{n} attack.',
       maura: 'Poison: whatever it hits, even when defending, takes {n} extra damage that ignores shield.',
       andreina: function (n) { return 'Start of combat: traps the strongest enemy: it misses ' + (n === 1 ? 'its first attack' : n + ' attacks') + ' and cannot fight back meanwhile.'; },
       rina: 'Charge: its first attack in every fight deals +{n} damage.',
-      guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 2 health.', condottiero: 'Once per turn, pay 3 coins: a monster gets +1 attack and +1 health for good.', addestratore: 'Evolving a monster costs 3 coins instead of 4.',
+      mercante: 'Sells you monsters and spells.', guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 2 health.', condottiero: 'Once per turn, pay 3 coins: a monster gets +1 attack and +1 health for good.', addestratore: 'Evolving a monster costs 3 coins instead of 4.',
       potion: 'Recover {n} health, you or one of your monsters.', bolt: '{n} damage to an enemy monster.', blade: '+{n} attack to one of your monsters for one fight.', stone: '+{n} shield to one of your monsters for one fight.' },
     fr: { ciro: function (n) { return 'Début du combat : inflige ' + n + (n === 1 ? ' dégât' : ' dégâts') + ' à un ennemi au hasard.'; },
       massimo: 'Début du combat : donne +{n} PV à tous les autres alliés.', ugo: 'Quand il meurt : donne +{n} en attaque et +{n} PV à un allié au hasard.', ugo4: 'Quand il meurt : donne +3 en attaque et +3 PV à tous ses alliés.',
@@ -83,7 +83,7 @@
       maura: 'Poison : ce qu\'elle frappe, même en défense, subit {n} dégâts de plus qui ignorent le bouclier.',
       andreina: function (n) { return 'Début du combat : piège l\'ennemi le plus fort : il rate ' + (n === 1 ? 'sa première attaque' : n + ' attaques') + ' et ne riposte pas.'; },
       rina: 'Charge : sa première attaque de chaque combat fait +{n} dégâts.',
-      guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 2 PV.', condottiero: 'Une fois par tour, paie 3 pièces : un monstre gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer un monstre coûte 3 pièces au lieu de 4.',
+      mercante: 'Il te vend des monstres et des sorts.', guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 2 PV.', condottiero: 'Une fois par tour, paie 3 pièces : un monstre gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer un monstre coûte 3 pièces au lieu de 4.',
       potion: 'Récupère {n} PV, toi ou un de tes monstres.', bolt: '{n} dégâts à un monstre adverse.', blade: '+{n} en attaque à un de tes monstres pour un combat.', stone: '+{n} de bouclier à un de tes monstres pour un combat.' }
   };
   var GP = {
@@ -139,12 +139,12 @@
       var big = { potion: '+' + d.value + ' HP', bolt: '\u2212' + d.value + ' HP', blade: '+' + d.value + ' ATK', stone: '+' + d.value + ' DEF' }[d.chr];
       foot = '<span class="foot">' + (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost)) + '</span>';
     } else {
-      var c = E.CHARS[d.chr].cost;
-      foot = '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>';
+      var ch = E.CHARS[d.chr], c = ch && ch.cost;
+      foot = ch ? '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>' : '';
     }
     var cost = o.cost ? '<span class="cost">' + o.cost + '</span>' : '';
     var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
-    var art = '<div class="art"><img src="img/' + d.art + (d.kind === 'mon' ? '.webp' : '.svg') + '" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
+    var art = '<div class="art"><img src="img/' + d.art + (d.kind === 'spell' ? '.svg' : '.webp') + '" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
     if (o.small) {
       return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + k + '.webp" alt="" draggable="false">' +
@@ -364,6 +364,7 @@
     var s = G.sel; if (!s) return null;
     if (s.z === 'pick') return { u: fresh(CHARS[s.i]), where: '' };
     if (s.z === 'col') return { u: fresh(goldId(s.i)), where: T('coll') };
+    if (s.z === 'mk') return { u: fresh('mercante'), where: '' };
     if (s.z === 'c') return { u: fresh(G.me.chr), where: T('character') };
     if (s.z === 'cf') return { u: fresh(G.ai.chr), where: T('foe') };
     if (s.z === 's') { var a = G.me.shop.m[s.i]; return a ? { u: fresh(a), where: T('inShop') } : null; }
@@ -456,8 +457,8 @@
     document.body.classList.toggle('picking', G.phase === 'pick');
     $('coll').title = T('coll'); $('coll').setAttribute('aria-label', T('coll'));
     if (m) {
-      $('porMe').src = 'img/' + D[m.chr].art + '.svg'; $('porMe').alt = NM[LANG][m.chr];
-      $('porFoe').src = 'img/' + D[a.chr].art + '.svg'; $('porFoe').alt = NM[LANG][a.chr];
+      $('porMe').src = 'img/' + D[m.chr].art + '.webp'; $('porMe').alt = NM[LANG][m.chr];
+      $('porFoe').src = 'img/' + D[a.chr].art + '.webp'; $('porFoe').alt = NM[LANG][a.chr];
     }
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : ''); };
     if (G.phase === 'pick') {
@@ -469,7 +470,7 @@
     }
     if (G.phase === 'recruit') {
       info(T('turn') + ' ' + G.turn + ' \u00b7 ' + m.tier + '\u2605', '<b class="gl">' + T('coins') + ' ' + m.gold + '/' + m.maxGold + '</b>');
-      h += lab(T('shop') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">';
+      h += lab(T('shop') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">' + cardHTML(fresh('mercante'), { small: true, z: 'mk', i: 0, sel: sel('mk', 0) });
       m.shop.m.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 's', i: i, cost: E.costOf(id), sel: sel('s', i) }); });
       m.shop.s.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 'p', i: i, cost: E.costOf(id), sel: sel('p', i) }); });
       h += '</div>' + lab(T('table') + ' (' + m.board.length + '/' + E.MAX_BOARD + ')') + '<div class="row boardrow">' + myRow('b');
@@ -538,8 +539,8 @@
       if (G.phase === 'battle' || G.phase === 'result') bn = Math.max(1, G.frames[0].a.length, G.frames[0].b.length);
       // in orizzontale ogni fila resta su una riga sola
       (land ? [7] : [7, 5, 4]).forEach(function (bc) {
-        (recruit ? (land ? [5] : [5, 3]) : [0]).forEach(function (sc) {
-          var rows = recruit ? Math.ceil(5 / sc) + Math.ceil(bn / bc) + Math.ceil(hn / bc) : 2 * Math.ceil(bn / bc) + (prep ? Math.ceil(hn / bc) : 0);
+        (recruit ? (land ? [6] : [6, 3]) : [0]).forEach(function (sc) {
+          var rows = recruit ? Math.ceil(6 / sc) + Math.ceil(bn / bc) + Math.ceil(hn / bc) : 2 * Math.ceil(bn / bc) + (prep ? Math.ceil(hn / bc) : 0);
           var maxc = Math.max(recruit ? sc : 1, Math.min(bc, Math.max(bn, prep || recruit ? hn : 1)));
           opts.push({ cw: Math.min(sw / (maxc * 1.09 + (recruit ? 0.2 : 0)), sh / (rows * 1.17), cap), bc: bc, sc: sc, rows: rows });
         });
@@ -673,7 +674,7 @@
     if ((G.phase !== 'recruit' && G.phase !== 'prep') || G.aim || (e.pointerType === 'mouse' && e.button !== 0)) return;
     var c = e.target.closest('.card'); if (!c) return;
     var z = c.getAttribute('data-z'), i = +c.getAttribute('data-i');
-    if (z === 'f' || (G.phase === 'prep' && !(z === 'h' && D[G.me.hand[i].id].kind === 'spell'))) return;
+    if (z === 'f' || z === 'mk' || (G.phase === 'prep' && !(z === 'h' && D[G.me.hand[i].id].kind === 'spell'))) return;
     drag = { z: z, i: i, el: c, x: e.clientX, y: e.clientY, on: false };
   });
   window.addEventListener('pointermove', function (e) {
@@ -800,7 +801,7 @@
   }
   var first = imagesFor([1]);
   ['g', 'i', 'm', 'w'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
-  CHARS.forEach(function (c) { first.push('img/' + c + '.svg'); });
+  CHARS.concat('mercante').forEach(function (c) { first.push('img/' + c + '.webp'); });
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.svg'); });
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

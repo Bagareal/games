@@ -10,6 +10,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `ghosts/` | Ciro and Massimo, levels 1-4. Ugo is a single sheet with all levels |
 | `monsters/` | Franco, Pierpaolo and Tony, levels 1-4 |
 | `insects/` | Maura, Andreina and Rina, levels 1-4 |
+| `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 
 | Template | Used for | Game files |
 |---|---|---|
@@ -27,6 +28,8 @@ Original, full-quality images used to build the cards. The game does not load an
 - `<name>_<level>.webp` (464x456): the creature cut out of its black background, then placed where the art window of the card is. That window is the area x 90-934, y 160-990 of the 1024x1536 frame. The creature is centred at x 512, y 578 and fits in 800x800. The four levels of a creature share the same scale, so evolutions grow visibly. Where a web or a branch leaves the original picture, its edge is faded.
 
 Names, level, description and numbers are not part of the images: the game draws them on top (see `style.css`).
+
+- `guardiano.webp`, `guaritrice.webp`, `condottiero.webp`, `addestratore.webp`, `mercante.webp` (464x456): the character portraits, cropped to the art window with the edges faded. The black background is kept.
 
 ## Adding a creature
 
