@@ -66,24 +66,30 @@
       massimo: 'Inizio scontro: dà +{n} vita a tutti gli altri alleati.', ugo: 'Quando muore: dà +{n} attacco e +{n} vita a un alleato a caso.', ugo4: 'Quando muore: dà +3 attacco e +3 vita a tutti gli alleati.',
       franco: 'Quando va sul tavolo o sale di livello: +{n} vita a tutti gli altri alleati.', pierpaolo: 'Quando va sul tavolo o sale di livello: +{n} attacco a un alleato a caso.', tony: 'Fine turno: ottiene +{n} attacco in modo permanente.',
       maura: 'Veleno: chi colpisce, anche in difesa, subisce {n} danni in più che ignorano lo scudo.',
+      andreina: function (n) { return 'Inizio scontro: intrappola il nemico più forte: salta ' + (n === 1 ? 'il primo attacco' : n + ' attacchi') + ' e intanto non contrattacca.'; },
+      rina: 'Carica: il suo primo attacco di ogni scontro fa +{n} danni.',
       guardiano: 'Subisci 1 danno in meno ogni volta che il danno passa (minimo 1).', guaritrice: 'Una volta per turno paghi 1 moneta e recuperi 2 punti vita.', condottiero: 'Una volta per turno paghi 3 monete: un mostro prende +1 attacco e +1 vita per sempre.', addestratore: 'Far evolvere un mostro costa 3 monete invece di 4.',
       potion: 'Recuperi {n} punti vita, tu o un tuo mostro.', bolt: '{n} danni a un mostro avversario.', blade: '+{n} attacco a un tuo mostro per uno scontro.', stone: '+{n} scudo a un tuo mostro per uno scontro.' },
     en: { ciro: 'Start of combat: deals {n} damage to a random enemy.', massimo: 'Start of combat: gives all other allies +{n} health.', ugo: 'When it dies: gives a random ally +{n} attack and +{n} health.', ugo4: 'When it dies: gives all allies +3 attack and +3 health.',
       franco: 'When played or leveled up: all other allies get +{n} health.', pierpaolo: 'When played or leveled up: a random ally gets +{n} attack.', tony: 'End of turn: permanently gains +{n} attack.',
       maura: 'Poison: whatever it hits, even when defending, takes {n} extra damage that ignores shield.',
+      andreina: function (n) { return 'Start of combat: traps the strongest enemy: it misses ' + (n === 1 ? 'its first attack' : n + ' attacks') + ' and cannot fight back meanwhile.'; },
+      rina: 'Charge: its first attack in every fight deals +{n} damage.',
       guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 2 health.', condottiero: 'Once per turn, pay 3 coins: a monster gets +1 attack and +1 health for good.', addestratore: 'Evolving a monster costs 3 coins instead of 4.',
       potion: 'Recover {n} health, you or one of your monsters.', bolt: '{n} damage to an enemy monster.', blade: '+{n} attack to one of your monsters for one fight.', stone: '+{n} shield to one of your monsters for one fight.' },
     fr: { ciro: function (n) { return 'Début du combat : inflige ' + n + (n === 1 ? ' dégât' : ' dégâts') + ' à un ennemi au hasard.'; },
       massimo: 'Début du combat : donne +{n} PV à tous les autres alliés.', ugo: 'Quand il meurt : donne +{n} en attaque et +{n} PV à un allié au hasard.', ugo4: 'Quand il meurt : donne +3 en attaque et +3 PV à tous ses alliés.',
       franco: 'Posé ou en montant de niveau : +{n} PV à tous les autres alliés.', pierpaolo: 'Posé ou en montant de niveau : +{n} en attaque à un allié au hasard.', tony: 'Fin du tour : gagne +{n} en attaque de façon permanente.',
       maura: 'Poison : ce qu\'elle frappe, même en défense, subit {n} dégâts de plus qui ignorent le bouclier.',
+      andreina: function (n) { return 'Début du combat : piège l\'ennemi le plus fort : il rate ' + (n === 1 ? 'sa première attaque' : n + ' attaques') + ' et ne riposte pas.'; },
+      rina: 'Charge : sa première attaque de chaque combat fait +{n} dégâts.',
       guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 2 PV.', condottiero: 'Une fois par tour, paie 3 pièces : un monstre gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer un monstre coûte 3 pièces au lieu de 4.',
       potion: 'Récupère {n} PV, toi ou un de tes monstres.', bolt: '{n} dégâts à un monstre adverse.', blade: '+{n} en attaque à un de tes monstres pour un combat.', stone: '+{n} de bouclier à un de tes monstres pour un combat.' }
   };
   var GP = {
-    it: { maura: 'Il veleno colpisce anche i due mostri accanto.', ciro: 'Il primo colpo di ogni scontro non gli fa danni.', massimo: 'Se è vivo a fine scontro, recuperi 3 punti vita.', ugo: 'La prima volta che muore in uno scontro, torna con 1 vita.', franco: 'Sul tavolo, gli altri alleati hanno +1 scudo.', pierpaolo: 'A inizio scontro il nemico con più attacco ne perde 3.', tony: 'Se uccide, attacca subito un\'altra volta (una per scontro).' },
-    en: { maura: 'The poison also hits the two monsters beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
-    fr: { maura: 'Le poison touche aussi les deux monstres à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
+    it: { andreina: 'Intrappola i due nemici più forti.', rina: 'Corazza: con un colpo non perde più di 4 vita.', maura: 'Il veleno colpisce anche i due mostri accanto.', ciro: 'Il primo colpo di ogni scontro non gli fa danni.', massimo: 'Se è vivo a fine scontro, recuperi 3 punti vita.', ugo: 'La prima volta che muore in uno scontro, torna con 1 vita.', franco: 'Sul tavolo, gli altri alleati hanno +1 scudo.', pierpaolo: 'A inizio scontro il nemico con più attacco ne perde 3.', tony: 'Se uccide, attacca subito un\'altra volta (una per scontro).' },
+    en: { andreina: 'It traps the two strongest enemies.', rina: 'Armour: one hit never takes more than 4 health.', maura: 'The poison also hits the two monsters beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
+    fr: { andreina: 'Elle piège les deux ennemis les plus forts.', rina: 'Carapace : un coup ne lui enlève jamais plus de 4 PV.', maura: 'Le poison touche aussi les deux monstres à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
   var MENU = {"it": {"title": "Impostazioni", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 20 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie in mano.", "Tre copie di livello 1 fanno salire un mostro (fino al 4). Due carte di livello 4 + 6 monete fanno la carta oro.", "Lo scontro va avanti finché una squadra resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore.", "Danno = attacco meno scudo. I danni restano sui mostri che sopravvivono.", "I mostri morti sono persi. Il livello 4 torna con 1 HP, la carta oro con tutta la vita."]}, "en": {"title": "Settings", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 20 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies level a monster up (to 4). Two level 4 cards + 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield. Wounds stay on monsters that survive.", "Dead monsters are lost. Level 4 comes back with 1 HP, the gold card with full health."]}, "fr": {"title": "Réglages", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 20 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font monter un monstre (jusqu'au 4). Deux cartes de niveau 4 + 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier. Les blessures restent sur les survivants.", "Les monstres morts sont perdus. Le niveau 4 revient avec 1 PV, la carte or avec toute sa vie."]}};
   var LV = {
@@ -118,6 +124,7 @@
     if (o.dim) cls.push('dim');
     if (d.kind === 'mon' && u.hp <= 0) cls.push('dead');
     if (d.gold) cls.push('gold');
+    if (u.web) cls.push('webbed');
     if (o.locked) cls.push('locked');
     var attrs = o.z ? ' data-z="' + o.z + '" data-i="' + o.i + '"' : '';
     if (u.uid) attrs += ' data-uid="' + u.uid + '"';
@@ -163,9 +170,9 @@
     var box = $('col');
     box.classList.toggle('show', !!G.col);
     if (!G.col) { box.innerHTML = ''; return; }
-    var short = innerWidth > innerHeight && innerHeight <= 520, cols = short ? 7 : 4;
-    var cw = Math.floor(short ? Math.max(60, Math.min((innerWidth - 120) / 7.6, (innerHeight - 140) / 1.3, 150))
-      : Math.max(70, Math.min((Math.min(innerWidth, 760) - 60) / 4.2, (innerHeight - 190) / 2.9, 210)));
+    var short = innerWidth > innerHeight && innerHeight <= 520, cols = short || innerWidth > innerHeight ? 5 : 3, rows = Math.ceil(E.MONSTERS.length / cols);
+    var cw = Math.floor(short ? Math.max(55, Math.min((innerWidth - 120) / 5.4, (innerHeight - 150) / (rows * 1.35), 150))
+      : Math.max(70, Math.min((Math.min(innerWidth, 900) - 70) / (cols + 0.2), (innerHeight - 190) / (rows * 1.45), 210)));
     var cards = E.MONSTERS.map(function (m, i) {
       var id = goldId(i), has = COLL.indexOf(D[id].chr) >= 0;
       return '<figure>' + cardHTML(fresh(id), { small: true, z: has ? 'col' : null, i: i, cw: cw, locked: !has }) + '<figcaption>' + esc(D[id].name) + '</figcaption></figure>';
@@ -215,7 +222,7 @@
   }
   function schedule() {
     var f = G.frames[G.fi];
-    var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
+    var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'ragnatela' ? 650 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
     G.timer = setTimeout(tick, d / G.speed);
   }
   function tick() {

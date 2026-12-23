@@ -240,3 +240,5 @@ body.narrow #btns button svg{display:none}
   #levels button{min-height:28px;font-size:11px}
   #lvFoe{font-size:9px}
 }
+/* intrappolato nella ragnatela di Andreina */
+.card.webbed::after{content:'';position:absolute;inset:4%;z-index:4;pointer-events:none;opacity:.75;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23e8ecf2' stroke-width='1.6'%3E%3Cpath d='M50 0V100M0 50H100M15 15L85 85M85 15L15 85M50 12L77 23L88 50L77 77L50 88L23 77L12 50L23 23ZM50 30L64 36L70 50L64 64L50 70L36 64L30 50L36 36Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}

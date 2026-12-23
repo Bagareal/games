@@ -27,6 +27,11 @@
   // gli insetti avvelenano: danni in più che ignorano lo scudo, a ogni colpo dato o reso
   hero('maura', 'Maura', 'insetto', [[1, 0, 2], [2, 0, 3], [3, 0, 4], [4, 1, 6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
 
+  // Andreina: il nemico con più attacco salta i suoi primi N attacchi, e intanto non contrattacca
+  hero('andreina', 'Andreina', 'insetto', [[1, 0, 3], [2, 0, 3], [3, 0, 4], [3, 0, 6]], function (n) { return { when: 'inizio', eff: { t: 'web', n: n }, key: 'andreina', n: n }; });
+  // Rina: il primo attacco di ogni scontro è più forte
+  hero('rina', 'Rina', 'insetto', [[1, 0, 2], [3, 0, 4], [4, 1, 5], [5, 1, 7]], function (n) { return { when: 'carica', eff: { t: 'charge', n: n + 1 }, key: 'rina', n: n + 1 }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
@@ -290,6 +295,8 @@
       if (n <= 0) return 0;
       if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; changed = true; return 0; }
       var got = Math.min(n, Math.max(0, u.hp));
+      // Rina oro: con un colpo non perde più di 4 HP
+      if (u.id === 'rina_' + GOLD_LEVEL) { n = Math.min(n, 4); got = Math.min(got, n); }
       u.hp -= n;
       changed = true;
       return got;
@@ -334,7 +341,16 @@
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: top.uid });
         }
         if (!d.inizio) return;
-        if (d.inizio.t === 'damage') {
+        if (d.inizio.t === 'web') {
+          // l'oro ne intrappola due
+          for (var w = 0; w < (d.gold ? 2 : 1); w++) {
+            var free = foe.filter(function (x) { return !x.web; });
+            if (!free.length) break;
+            var prey = free.reduce(function (a, b) { return b.atk > a.atk ? b : a; });
+            prey.web = d.inizio.n;
+            frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: prey.uid });
+          }
+        } else if (d.inizio.t === 'damage') {
           if (!foe.length) return;
           var t = pick(foe, rng), m = {};
           m[t.uid] = damage(t, d.inizio.n);
@@ -359,6 +375,8 @@
       me.board.forEach(function (u, i) { if (u.uid === uid) ai = i; });
       if (ai < 0) return false;
       var a = me.board[ai];
+      // nella ragnatela: perde il turno
+      if (a.web) { a.web--; changed = true; frame('ragnatela', { side: si, uid: a.uid }); return false; }
       if (a.atk <= 0) return false;
       // il mostro di fronte (le file sono centrate), o il più vicino
       var pos = ai - (me.board.length - 1) / 2, t = null, best = 1e9;
@@ -367,7 +385,9 @@
         if (dist < best) { best = dist; t = u; }
       });
       if (!t) return false;
-      var d1 = Math.max(0, a.atk - t.armor - aura(foe.board, t)), d2 = Math.max(0, t.atk - a.armor - aura(me.board, a));
+      var charge = DEFS[a.id].carica && !a.charged ? DEFS[a.id].carica.n : 0;
+      a.charged = true;
+      var d1 = Math.max(0, a.atk + charge - t.armor - aura(foe.board, t)), d2 = t.web ? 0 : Math.max(0, t.atk - a.armor - aura(me.board, a));
       var before = t.hp, m = {};
       // chi sta accanto, da segnare prima che qualcuno muoia
       var nearT = near(foe.board, t), nearA = near(me.board, a);
@@ -376,7 +396,7 @@
       var extra = m[t.uid] ? d1 - before : 0;
       // il veleno non passa al giocatore; se il colpo è stato schivato non entra
       if (dodT || !t.dodged) poison(a, t, nearT, m);
-      if (dodA || !a.dodged) poison(t, a, nearA, m);
+      if (!t.web && (dodA || !a.dodged)) poison(t, a, nearA, m);
       var killed = t.hp <= 0;
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);
       deaths(si);
@@ -435,7 +455,8 @@
   }
 
   // ---------- computer ----------
-  function venom(d) { return d.veleno ? d.veleno.n * 2 : 0; }
+  // quanto vale l'abilità speciale degli insetti, per le scelte del computer
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : 0; }
   function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }
   function weakest(list) {
     var w = -1, v = 1e9;
