@@ -224,3 +224,19 @@ body.narrow #btns button svg{display:none}
 }
 /* le barre del telefono (tacca, angoli tondi) */
 #col,#menu,#pv,#ov{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+/* caricamento */
+#loading{position:fixed;inset:0;z-index:120;background:#0a0a0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:900 22px/1.2 Num,Cin,Georgia,serif;color:#fff;letter-spacing:.08em;text-align:center;padding:16px;transition:opacity .25s}
+#loading.gone{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+#loading .track{width:min(70vw,320px);height:8px;border:1px solid #8d949f;border-radius:4px;overflow:hidden}
+#loading i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+/* difficolta' */
+#levels{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,460px);font-size:12px;color:var(--mut)}
+.lvs{display:flex;gap:5px;width:100%}
+#levels button,#menubox .lvs button,body.narrow #levels button{flex:1 1 0;min-width:0;min-height:34px;font-size:12px;letter-spacing:0;padding:0;border-width:7px;border-image-width:9px}
+#levels small,#menubox small{font-size:11px;color:var(--gold);text-align:center}
+#lvFoe{font-size:10px;line-height:1;color:var(--mut)}
+@media (orientation:landscape) and (max-height:520px){
+  #levels>span{display:none}
+  #levels button{min-height:28px;font-size:11px}
+  #lvFoe{font-size:9px}
+}

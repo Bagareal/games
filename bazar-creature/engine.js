@@ -48,7 +48,7 @@
   var CHARS = {
     guardiano: {},
     guaritrice: { cost: 1, heal: 2 },
-    condottiero: { cost: 2 },
+    condottiero: { cost: 3 },
     addestratore: { evolve: 3 }
   };
   Object.keys(CHARS).forEach(function (k) { DEFS[k] = { kind: 'char', chr: k, fam: 'personaggio', art: k }; });
@@ -73,7 +73,8 @@
   }
   function startTurn(side, turn, rng) {
     side.maxGold = Math.min(turn + 2, MAX_GOLD);
-    side.gold = side.maxGold;
+    // il computer di livello Leggenda ha 1 moneta in più un turno sì e uno no
+    side.gold = side.maxGold + (side.extra && turn % 2 === 0 ? 1 : 0);
     side.usedPower = false;
     if (turn > 1 && side.tier < MAX_TIER) side.upgradeCost = Math.max(0, side.upgradeCost - 1);
     if (!side.frozen) side.shop = { m: [], s: [] };
@@ -484,6 +485,105 @@
     var spells = side.shop.s.map(function (id, i) { return { id: id, i: i }; }).filter(function (x) { return side.gold >= costOf(x.id); });
     if (spells.length && side.hand.length < MAX_HAND && rng() < skill * 0.8) buy(side, 's', pick(spells, rng).i);
   }
+  // ---------- computer esperto (Difficile e Leggenda) ----------
+  function copiesOf(side, chr) { return allMons(side).filter(function (u) { return u.id === chr + '_1'; }).length; }
+  function bestOf(side, chr) {
+    var b = null;
+    allMons(side).forEach(function (u) { if (DEFS[u.id].chr === chr && (!b || DEFS[u.id].tier > DEFS[b.id].tier)) b = u; });
+    return b;
+  }
+  // quanto serve una carta del mercante
+  function want(side, id) {
+    var d = DEFS[id], top = bestOf(side, d.chr), v = d.atk + d.hp + d.armor * 2, room = side.board.length < MAX_BOARD;
+    if (!top) return room ? v + 4 : -1;
+    var t = DEFS[top.id].tier, n = copiesOf(side, d.chr);
+    if (t === 1) return v + (n >= 2 ? 40 : 14);              // due uguali: si punta al livello 2
+    if (t < MAX_LEVEL) return v + 16 + (n - (t === 1 ? 1 : 0)) * 8;
+    return room ? v + 6 : -1;                               // già al 4: serve solo come mostro in più
+  }
+  // i mostri di troppo: non servono a nessuna evoluzione
+  function spare(side, list) {
+    var w = -1, v = 1e9;
+    list.forEach(function (u, i) {
+      var d = DEFS[u.id]; if (d.kind !== 'mon' || d.tier > 1) return;
+      var top = bestOf(side, d.chr), copies = copiesOf(side, d.chr);
+      var needed = (top !== u && DEFS[top.id].tier < MAX_LEVEL) || copies >= 2;
+      if (!needed && power(u) < v) { v = power(u); w = i; }
+    });
+    return w;
+  }
+  function smartTurn(side, turn, rng) {
+    var guard = 0;
+    function evolveAll() {
+      var again = true;
+      while (again) {
+        again = false;
+        allMons(side).slice().sort(function (a, b) { return DEFS[b.id].tier - DEFS[a.id].tier || power(b) - power(a); }).some(function (u) {
+          if (side.gold >= evolveCost(side, u) && evolveParts(side, u)) { evolve(side, u.uid, rng); again = true; return true; }
+          return false;
+        });
+      }
+    }
+    function placeAll() {
+      var g = 0;
+      while (g++ < 20) {
+        var bi = -1, bv = -1;
+        side.hand.forEach(function (u, i) { if (DEFS[u.id].kind === 'mon' && power(u) > bv) { bv = power(u); bi = i; } });
+        if (bi < 0) return;
+        if (side.board.length >= MAX_BOARD) {
+          var w = weakest(side.board);
+          if (power(side.board[w]) >= bv) return;
+          sell(side, 'b', w);
+        }
+        place(side, bi, undefined, rng);
+      }
+    }
+    function usePow() {
+      if (side.chr === 'condottiero' && side.board.length) usePower(side, strongest(side.board).uid);
+      if (side.chr === 'guaritrice' && side.hp <= START_HP - 2) usePower(side);
+    }
+    placeAll(); evolveAll();
+    if (turn > 1) usePow();
+    while (guard++ < 60) {
+      placeAll(); evolveAll();
+      var best = -1, bs = 0;
+      side.shop.m.forEach(function (id, i) { var w = want(side, id); if (w > bs) { bs = w; best = i; } });
+      if (best >= 0) {
+        // con 2 monete vende un mostro di troppo per arrivare a 3
+        if (side.gold === BUY_COST - SELL_GAIN && bs >= 14) {
+          var s = spare(side, side.board); if (s >= 0 && side.board.length > 3) sell(side, 'b', s);
+        }
+        if (side.gold >= BUY_COST) {
+          if (side.hand.length >= MAX_HAND) { var h = weakest(side.hand); if (h >= 0) sell(side, 'h', h); }
+          if (buy(side, 'm', best).ok) continue;
+        }
+      }
+      // niente di utile: cerca ancora, se poi restano le monete per comprare
+      if (side.gold >= ROLL_COST + BUY_COST && (best < 0 || bs < 14)) { roll(side, rng); continue; }
+      if (best >= 0 && side.gold >= BUY_COST) continue;
+      break;
+    }
+    placeAll(); evolveAll(); usePow();
+    var sg = 0;
+    while (sg++ < 4) {
+      var spells = side.shop.s.map(function (id, i) { return { id: id, i: i }; }).filter(function (x) { return side.gold >= costOf(x.id); });
+      if (!spells.length || side.hand.length >= MAX_HAND) break;
+      spells.sort(function (a, b) { return DEFS[b.id].value - DEFS[a.id].value; });
+      buy(side, 's', spells[0].i);
+    }
+    if (side.tier < MAX_TIER && side.gold >= side.upgradeCost && turn > 2) upgrade(side);
+    // se nel mercante resta una carta che serve, lo blocca
+    if (side.shop.m.some(function (id) { return want(side, id) >= 30; })) side.frozen = true;
+    order(side);
+  }
+  function order(side) { side.board.sort(function (a, b) { return b.atk - a.atk; }); }
+  // ---------- difficoltà ----------
+  var LEVELS = ['facile', 'medio', 'difficile', 'leggenda'];
+  function aiPlay(side, turn, rng, level) {
+    if (level === 'facile') aiTurn(side, turn, rng, 0.3);
+    else if (level === 'medio') aiTurn(side, turn, rng, 1);
+    else smartTurn(side, turn, rng);
+  }
   // il computer usa le magie quando vede le due squadre
   function aiSpells(side, enemy) {
     for (var i = side.hand.length - 1; i >= 0; i--) {
@@ -527,7 +627,7 @@
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
-    aiTurn: aiTurn, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
+    aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Engine = api;

@@ -1,7 +1,9 @@
 (function () {
   'use strict';
-  var E = window.Engine, D = E.DEFS, rng = Math.random, AI_SKILL = 0.85;
+  var E = window.Engine, D = E.DEFS, rng = Math.random;
   var CHARS = Object.keys(E.CHARS);
+  var LEVEL_KEY = 'bazar-creature-level', LEVEL = 'medio';
+  try { var lv = localStorage.getItem(LEVEL_KEY); if (E.LEVELS.indexOf(lv) >= 0) LEVEL = lv; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var G = { turn: 0, me: null, ai: null, phase: 'pick', sel: null, aim: null, frames: null, res: null, fi: 0, speed: 1, timer: null, done: false, animate: false, later: [] };
   var cwNow = 64;
@@ -25,7 +27,7 @@
       help: 'Trascina i mostri dal mercante sul tavolo o in mano.', prepTitle: 'Prima dello scontro', prepHelp: 'Usa le magie che vuoi, poi inizia.', aimEnemy: 'Tocca un mostro avversario.', aimOwn: 'Tocca un tuo mostro.',
       fighting: 'Scontro', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo il computer.',
       inShop: 'Dal mercante', inHand: 'In mano', onTable: 'Sul tavolo', armor: 'Scudo {n}: ogni attacco subìto fa {n} danni in meno.',
-      roll: 'Aggiorna (1)', freeze: 'Blocca', isFrozen: 'Bloccato', fight: 'Combatti!', start: 'Inizia lo scontro', next: 'Prossimo turno', speed: 'Velocità', skip: 'Salta', heal: 'Cura (1)', boost: 'Rinforza (2)', used: 'Già usata', cancel: 'Annulla',
+      roll: 'Aggiorna (1)', freeze: 'Blocca', isFrozen: 'Bloccato', fight: 'Combatti!', start: 'Inizia lo scontro', next: 'Prossimo turno', speed: 'Velocità', skip: 'Salta', heal: 'Cura (1)', boost: 'Rinforza (3)', used: 'Già usata', cancel: 'Annulla',
       buy: 'Compra ({n})', sell: 'Vendi (+1)', place: 'Metti sul tavolo', use: 'Usa', evolve: 'Evolvi ({n})', move: 'Sposta', close: 'Chiudi', boltLater: 'Si usa prima dello scontro.',
       report: 'Danni fatti: {d} · subìti: {r}', lost: 'Mostri persi: {l}', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Il computer è sconfitto al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Mercante bloccato per il prossimo turno.', freezeOff: 'Mercante sbloccato.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
@@ -36,7 +38,7 @@
       help: 'Drag monsters from the merchant to the table or to your hand.', prepTitle: 'Before the fight', prepHelp: 'Use any spells you like, then start.', aimEnemy: 'Tap an enemy monster.', aimOwn: 'Tap one of your monsters.',
       fighting: 'Fight', youStart: 'You attack first.', foeStart: 'The computer attacks first.',
       inShop: 'At the merchant', inHand: 'In your hand', onTable: 'On the table', armor: 'Shield {n}: every attack received deals {n} less damage.',
-      roll: 'Refresh (1)', freeze: 'Freeze', isFrozen: 'Frozen', fight: 'Fight!', start: 'Start the fight', next: 'Next turn', speed: 'Speed', skip: 'Skip', heal: 'Heal (1)', boost: 'Boost (2)', used: 'Used', cancel: 'Cancel',
+      roll: 'Refresh (1)', freeze: 'Freeze', isFrozen: 'Frozen', fight: 'Fight!', start: 'Start the fight', next: 'Next turn', speed: 'Speed', skip: 'Skip', heal: 'Heal (1)', boost: 'Boost (3)', used: 'Used', cancel: 'Cancel',
       buy: 'Buy ({n})', sell: 'Sell (+1)', place: 'Play', use: 'Use', evolve: 'Evolve ({n})', move: 'Move', close: 'Close', boltLater: 'Used right before the fight.',
       report: 'Damage dealt: {d} · taken: {r}', lost: 'Monsters lost: {l}', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Merchant frozen for the next turn.', freezeOff: 'Merchant unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
@@ -47,7 +49,7 @@
       help: 'Fais glisser les monstres du marchand sur la table ou dans ta main.', prepTitle: 'Avant le combat', prepHelp: 'Utilise tes sorts, puis lance le combat.', aimEnemy: 'Touche un monstre adverse.', aimOwn: 'Touche un de tes monstres.',
       fighting: 'Combat', youStart: 'Tu attaques en premier.', foeStart: 'L\'ordi attaque en premier.',
       inShop: 'Chez le marchand', inHand: 'En main', onTable: 'Sur la table', armor: 'Bouclier {n} : chaque attaque reçue fait {n} dégâts de moins.',
-      roll: 'Actualiser (1)', freeze: 'Bloquer', isFrozen: 'Bloqué', fight: 'Au combat !', start: 'Lancer le combat', next: 'Tour suivant', speed: 'Vitesse', skip: 'Passer', heal: 'Soigner (1)', boost: 'Renforcer (2)', used: 'Déjà utilisé', cancel: 'Annuler',
+      roll: 'Actualiser (1)', freeze: 'Bloquer', isFrozen: 'Bloqué', fight: 'Au combat !', start: 'Lancer le combat', next: 'Tour suivant', speed: 'Vitesse', skip: 'Passer', heal: 'Soigner (1)', boost: 'Renforcer (3)', used: 'Déjà utilisé', cancel: 'Annuler',
       buy: 'Acheter ({n})', sell: 'Vendre (+1)', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', move: 'Déplacer', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
       report: 'Dégâts infligés : {d} · subis : {r}', lost: 'Monstres perdus : {l}', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Marchand bloqué pour le prochain tour.', freezeOff: 'Marchand débloqué.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
@@ -63,16 +65,16 @@
     it: { ciro: function (n) { return 'Inizio scontro: infligge ' + n + (n === 1 ? ' danno' : ' danni') + ' a un nemico a caso.'; },
       massimo: 'Inizio scontro: dà +{n} vita a tutti gli altri alleati.', ugo: 'Quando muore: dà +{n} attacco e +{n} vita a un alleato a caso.', ugo4: 'Quando muore: dà +3 attacco e +3 vita a tutti gli alleati.',
       franco: 'Quando va sul tavolo o sale di livello: +{n} vita a tutti gli altri alleati.', pierpaolo: 'Quando va sul tavolo o sale di livello: +{n} attacco a un alleato a caso.', tony: 'Fine turno: ottiene +{n} attacco in modo permanente.',
-      guardiano: 'Subisci 1 danno in meno ogni volta che il danno passa (minimo 1).', guaritrice: 'Una volta per turno paghi 1 moneta e recuperi 2 punti vita.', condottiero: 'Una volta per turno paghi 2 monete: un mostro prende +1 attacco e +1 vita per sempre.', addestratore: 'Far evolvere un mostro costa 3 monete invece di 4.',
+      guardiano: 'Subisci 1 danno in meno ogni volta che il danno passa (minimo 1).', guaritrice: 'Una volta per turno paghi 1 moneta e recuperi 2 punti vita.', condottiero: 'Una volta per turno paghi 3 monete: un mostro prende +1 attacco e +1 vita per sempre.', addestratore: 'Far evolvere un mostro costa 3 monete invece di 4.',
       potion: 'Recuperi {n} punti vita, tu o un tuo mostro.', bolt: '{n} danni a un mostro avversario.', blade: '+{n} attacco a un tuo mostro per uno scontro.', stone: '+{n} scudo a un tuo mostro per uno scontro.' },
     en: { ciro: 'Start of combat: deals {n} damage to a random enemy.', massimo: 'Start of combat: gives all other allies +{n} health.', ugo: 'When it dies: gives a random ally +{n} attack and +{n} health.', ugo4: 'When it dies: gives all allies +3 attack and +3 health.',
       franco: 'When played or leveled up: all other allies get +{n} health.', pierpaolo: 'When played or leveled up: a random ally gets +{n} attack.', tony: 'End of turn: permanently gains +{n} attack.',
-      guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 2 health.', condottiero: 'Once per turn, pay 2 coins: a monster gets +1 attack and +1 health for good.', addestratore: 'Evolving a monster costs 3 coins instead of 4.',
+      guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 2 health.', condottiero: 'Once per turn, pay 3 coins: a monster gets +1 attack and +1 health for good.', addestratore: 'Evolving a monster costs 3 coins instead of 4.',
       potion: 'Recover {n} health, you or one of your monsters.', bolt: '{n} damage to an enemy monster.', blade: '+{n} attack to one of your monsters for one fight.', stone: '+{n} shield to one of your monsters for one fight.' },
     fr: { ciro: function (n) { return 'Début du combat : inflige ' + n + (n === 1 ? ' dégât' : ' dégâts') + ' à un ennemi au hasard.'; },
       massimo: 'Début du combat : donne +{n} PV à tous les autres alliés.', ugo: 'Quand il meurt : donne +{n} en attaque et +{n} PV à un allié au hasard.', ugo4: 'Quand il meurt : donne +3 en attaque et +3 PV à tous ses alliés.',
       franco: 'Posé ou en montant de niveau : +{n} PV à tous les autres alliés.', pierpaolo: 'Posé ou en montant de niveau : +{n} en attaque à un allié au hasard.', tony: 'Fin du tour : gagne +{n} en attaque de façon permanente.',
-      guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 2 PV.', condottiero: 'Une fois par tour, paie 2 pièces : un monstre gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer un monstre coûte 3 pièces au lieu de 4.',
+      guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 2 PV.', condottiero: 'Une fois par tour, paie 3 pièces : un monstre gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer un monstre coûte 3 pièces au lieu de 4.',
       potion: 'Récupère {n} PV, toi ou un de tes monstres.', bolt: '{n} dégâts à un monstre adverse.', blade: '+{n} en attaque à un de tes monstres pour un combat.', stone: '+{n} de bouclier à un de tes monstres pour un combat.' }
   };
   var GP = {
@@ -80,7 +82,20 @@
     en: { ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
     fr: { ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
-  var MENU = {"it": {"title": "Impostazioni", "restart": "Nuova partita", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 20 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie in mano.", "Tre copie di livello 1 fanno salire un mostro (fino al 4). Due carte di livello 4 + 6 monete fanno la carta oro.", "Lo scontro va avanti finché una squadra resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore.", "Danno = attacco meno scudo. I danni restano sui mostri che sopravvivono.", "I mostri morti sono persi. Il livello 4 torna con 1 HP, la carta oro con tutta la vita."]}, "en": {"title": "Settings", "restart": "New game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 20 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies level a monster up (to 4). Two level 4 cards + 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield. Wounds stay on monsters that survive.", "Dead monsters are lost. Level 4 comes back with 1 HP, the gold card with full health."]}, "fr": {"title": "Réglages", "restart": "Nouvelle partie", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 20 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font monter un monstre (jusqu'au 4). Deux cartes de niveau 4 + 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier. Les blessures restent sur les survivants.", "Les monstres morts sont perdus. Le niveau 4 revient avec 1 PV, la carte or avec toute sa vie."]}};
+  var MENU = {"it": {"title": "Impostazioni", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 20 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie in mano.", "Tre copie di livello 1 fanno salire un mostro (fino al 4). Due carte di livello 4 + 6 monete fanno la carta oro.", "Lo scontro va avanti finché una squadra resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore.", "Danno = attacco meno scudo. I danni restano sui mostri che sopravvivono.", "I mostri morti sono persi. Il livello 4 torna con 1 HP, la carta oro con tutta la vita."]}, "en": {"title": "Settings", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 20 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies level a monster up (to 4). Two level 4 cards + 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield. Wounds stay on monsters that survive.", "Dead monsters are lost. Level 4 comes back with 1 HP, the gold card with full health."]}, "fr": {"title": "Réglages", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 20 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font monter un monstre (jusqu'au 4). Deux cartes de niveau 4 + 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier. Les blessures restent sur les survivants.", "Les monstres morts sont perdus. Le niveau 4 revient avec 1 PV, la carte or avec toute sa vie."]}};
+  var LV = {
+    it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: 'Leggenda: il computer ha 1 moneta in più un turno sì e uno no.', next: 'La nuova difficoltà vale dalla prossima partita.' },
+    en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: 'Legend: the computer gets 1 extra coin every other turn.', next: 'The new difficulty applies from the next game.' },
+    fr: { title: 'Difficulté', facile: 'Facile', medio: 'Moyen', difficile: 'Difficile', leggenda: 'Légende', bonus: 'Légende : l\'ordi a 1 pièce de plus un tour sur deux.', next: 'La nouvelle difficulté vaut à partir de la prochaine partie.' }
+  };
+  function levelButtons() {
+    return '<div class="lvs">' + E.LEVELS.map(function (l) { return '<button data-level="' + l + '"' + (l === LEVEL ? ' class="on"' : '') + '>' + LV[LANG][l] + '</button>'; }).join('') + '</div>' +
+      (LEVEL === 'leggenda' ? '<small>' + LV[LANG].bonus + '</small>' : '');
+  }
+  function setLevel(l) {
+    LEVEL = l;
+    try { localStorage.setItem(LEVEL_KEY, l); } catch (e) {}
+  }
   function fill(s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v[k]; }); }
   function T(k, v) { return fill(TX[LANG][k], v || {}); }
   function nameOf(id) { var d = D[id]; return d.kind === 'mon' ? d.name : NM[LANG][d.chr]; }
@@ -166,6 +181,8 @@
   function choose(chr) {
     G.me = E.newSide('me', chr);
     G.ai = E.newSide('foe', CHARS[Math.floor(rng() * CHARS.length)]);
+    G.level = LEVEL;
+    G.ai.extra = LEVEL === 'leggenda';
     G.turn = 0; nextTurn();
   }
   function nextTurn() {
@@ -173,7 +190,7 @@
     G.turn++;
     E.startTurn(G.me, G.turn, rng);
     E.startTurn(G.ai, G.turn, rng);
-    E.aiTurn(G.ai, G.turn, rng, AI_SKILL);
+    E.aiPlay(G.ai, G.turn, rng, G.level);
     G.phase = 'recruit'; G.sel = null; G.aim = null; G.frames = null; G.animate = false;
     render();
   }
@@ -370,7 +387,7 @@
         if (G.phase === 'recruit') {
           if (s.z === 'h') b += btn('place', T('place'), 'pri', m.board.length >= E.MAX_BOARD);
           if (E.evolveParts(m, u)) b += btn('evolve', T(d.tier === E.MAX_LEVEL ? 'goldBtn' : 'evolve', { n: E.evolveCost(m, u) }), 'pri', m.gold < E.evolveCost(m, u));
-          if (m.chr === 'condottiero') b += btn('boost', T(m.usedPower ? 'used' : 'boost'), '', m.usedPower || m.gold < 2);
+          if (m.chr === 'condottiero') b += btn('boost', T(m.usedPower ? 'used' : 'boost'), '', m.usedPower || m.gold < E.CHARS[m.chr].cost);
           if (s.z === 'b') b += btn('left', '\u25C0 ' + T('move')) + btn('right', T('move') + ' \u25B6');
         }
       } else if (d.chr === 'bolt' && G.phase === 'recruit') txt += '<br><span class="k">' + T('boltLater') + '</span>';
@@ -424,6 +441,7 @@
     var m = G.me, a = G.ai, st = $('stage'), h = '', f = null;
     document.documentElement.lang = LANG;
     $('nmMe').textContent = T('you'); $('nmFoe').textContent = T('foe');
+    $('lvFoe').textContent = G.phase === 'pick' ? '' : LV[LANG][G.level];
     $('gear').setAttribute('aria-label', MENU[LANG].title);
     document.body.classList.toggle('picking', G.phase === 'pick');
     $('coll').title = T('coll'); $('coll').setAttribute('aria-label', T('coll'));
@@ -434,7 +452,7 @@
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : ''); };
     if (G.phase === 'pick') {
       info('Bazar delle Creature');
-      h = lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { z: 'pick', i: i }); }).join('') + '</div>';
+      h = '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>' + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { z: 'pick', i: i }); }).join('') + '</div>';
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
       $('hpFoe').textContent = Math.max(a.hp, 0);
@@ -494,7 +512,7 @@
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
     if (G.phase === 'pick') {
-      var sh0 = st.clientHeight - 50 * u;
+      var lvBox = $('levels'), sh0 = st.clientHeight - 50 * u - (lvBox ? lvBox.getBoundingClientRect().height : 0);
       var four = Math.min(sw / 4.3, sh0 / 1.55), two = Math.min(sw / 2.15, sh0 / 3.15);
       cw = Math.floor(Math.min(320, Math.max(four, two)));
       root.setProperty('--cw', cw + 'px');
@@ -673,6 +691,8 @@
   // ---------- input ----------
   $('stage').addEventListener('click', function (e) {
     if (G.noClick || G.phase === 'battle' || G.phase === 'result') return;
+    var lb = e.target.closest('button[data-level]');
+    if (lb) { setLevel(lb.getAttribute('data-level')); render(); return; }
     var c = e.target.closest('.card');
     if (!c) { if (G.sel) { G.sel = null; render(); } return; }
     var z = c.getAttribute('data-z'), i = +c.getAttribute('data-i');
@@ -711,7 +731,9 @@
     var t = MENU[LANG], names = { it: 'Italiano', en: 'English', fr: 'Français' };
     $('menubox').innerHTML = '<h2>' + t.title + '</h2><div class="langs">' + LANGS.map(function (l) {
       return '<button data-lang="' + l + '"' + (l === LANG ? ' class="on"' : '') + '><span class="ffr-ico" data-ico="flag-' + l + '"></span>' + names[l] + '</button>';
-    }).join('') + '</div><button data-m="restart" class="pri">' + t.restart + '</button><h2>' + t.how + '</h2><ul>' +
+    }).join('') + '</div>' + (G.phase === 'pick' ? '' : '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>') +
+      '<button data-m="quit">' + t.quit + '</button><h2>' + LV[LANG].title + '</h2>' + levelButtons() +
+      (G.phase !== 'pick' && LEVEL !== G.level ? '<small>' + LV[LANG].next + '</small>' : '') + '<h2>' + t.how + '</h2><ul>' +
       t.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul><button data-m="close">' + T('close') + '</button>';
     if (window.FFR && window.FFR.icons) window.FFR.icons($('menubox'));
   }
@@ -720,22 +742,58 @@
     menuOpen = open;
     if (G.phase === 'battle') { clearTimeout(G.timer); clearLater(); if (!open) schedule(); }
     renderMenu();
+    if (open) $('menubox').scrollTop = 0;
   }
   $('gear').addEventListener('click', function () { setMenu(true); });
   $('menu').addEventListener('click', function (e) {
     if (e.target === $('menu')) { setMenu(false); return; }
     var b = e.target.closest('button'); if (!b) return;
-    var l = b.getAttribute('data-lang'), a = b.getAttribute('data-m');
+    var l = b.getAttribute('data-lang'), a = b.getAttribute('data-m'), lv = b.getAttribute('data-level');
+    if (lv) { setLevel(lv); if (G.phase === 'pick') render(); renderMenu(); return; }
     if (l) {
       LANG = l;
       try { localStorage.setItem(LANG_KEY, l); } catch (err) {}
       if ($('ov').classList.contains('show')) showEnd();
       var anim = G.animate; G.animate = false; render(); G.animate = anim; renderMenu();
     } else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); }
+    else if (a === 'again') { var chr = G.me.chr; menuOpen = false; renderMenu(); newGame(); choose(chr); }
+    else if (a === 'quit') location.href = '../';
     else if (a === 'close') setMenu(false);
   });
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
   window.__G = G; window.__newGame = newGame; window.__render = render;
+  // ---------- caricamento immagini ----------
+  // prima quello che serve subito; le carte dei livelli 2-4 arrivano mentre si gioca
+  function imagesFor(levels) {
+    var out = [];
+    E.MONSTERS.forEach(function (m) { levels.forEach(function (n) { out.push('img/' + D[m].chr + '_' + n + '.webp'); }); });
+    return out;
+  }
+  function preload(list, step, done) {
+    var left = list.length;
+    list.forEach(function (src) {
+      var im = new Image();
+      im.onload = im.onerror = function () { left--; if (step) step(1 - left / list.length); if (!left && done) done(); };
+      im.src = src;
+      preload.keep.push(im);
+    });
+  }
+  preload.keep = [];
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    $('loading').classList.add('gone');
+    fit();
+    preload(imagesFor([2, 3, 4]));
+  }
+  var first = imagesFor([1]);
+  ['g', 'm', 'w'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
+  CHARS.forEach(function (c) { first.push('img/' + c + '.svg'); });
+  ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.svg'); });
   newGame();
+  preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);
+  // con una rete molto lenta non si resta fermi sulla barra
+  setTimeout(start, 15000);
 })();
