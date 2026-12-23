@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- versione di prova: non in home, non nella sitemap -->
+<meta name="robots" content="noindex">
+<title>Bazar delle Creature | Free For Real</title>
+<meta name="description" content="Gioco di carte contro il computer: scegli un personaggio, compra fantasmi e mostri, falli evolvere fino alla carta oro.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="../icons/joystick.svg">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0e">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="info"><span>Turno 1</span></div>
+    <div class="pill hp foe"><span class="por"><img id="porFoe" alt=""></span><span class="who"><span id="nmFoe">Computer</span><b id="hpFoe">20</b></span></div>
+    <div id="tools">
+      <a id="home" href="../" aria-label="Home"><span class="ffr-ico" data-ico="back"></span></a>
+      <button id="coll" aria-label="Collezione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="17" rx="1.5"/><path d="M5 6v15h11"/><path d="M14 8l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg></button>
+      <button id="gear" aria-label="Impostazioni"><span class="ffr-ico" data-ico="gear"></span></button>
+    </div>
+  </div>
+  <div id="mid">
+    <div id="stage"></div>
+    <div id="dock">
+      <div id="band"><span class="por"><img id="porMe" alt=""></span><div id="detail"></div><div class="myhp"><b id="hpMe">20</b><span id="nmMe">Tu</span></div></div>
+      <div id="btns"></div>
+    </div>
+  </div>
+</div>
+<div id="col"></div>
+<div id="menu"><div id="menubox"></div></div>
+<div id="fx"></div>
+<div id="pv"><div id="pvcard"></div><div id="pvtxt"></div><div id="pvbtns"></div></div>
+<div id="toast"></div>
+<div id="ov"><div id="ovbox"></div></div>
+<script src="../shared/icons.js"></script>
+<script src="engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

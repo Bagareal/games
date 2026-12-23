@@ -1,0 +1,741 @@
+(function () {
+  'use strict';
+  var E = window.Engine, D = E.DEFS, rng = Math.random, AI_SKILL = 0.85;
+  var CHARS = Object.keys(E.CHARS);
+  var $ = function (id) { return document.getElementById(id); };
+  var G = { turn: 0, me: null, ai: null, phase: 'pick', sel: null, aim: null, frames: null, res: null, fi: 0, speed: 1, timer: null, done: false, animate: false, later: [] };
+  var cwNow = 64;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function toast(msg, ms) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, ms || 1900);
+  }
+  function later(fn, ms) { G.later.push(setTimeout(fn, ms)); }
+  function clearLater() { G.later.forEach(clearTimeout); G.later = []; $('fx').innerHTML = ''; }
+
+  // ---------- lingue ----------
+  var LANGS = ['it', 'en', 'fr'], LANG = 'it';
+  // la lingua e' la stessa di tutto il sito
+  var LANG_KEY = 'ffr-language', fromUrl = new URLSearchParams(location.search).get('lang');
+  try { var saved = fromUrl || localStorage.getItem(LANG_KEY); if (LANGS.indexOf(saved) >= 0) LANG = saved; } catch (e) {}
+  var TX = {
+    it: { level: 'Livello', you: 'Tu', foe: 'Computer', turn: 'Turno', coins: 'Monete', shop: 'Mercante', frozen: ' (bloccato)', table: 'Tavolo', hand: 'Mano', vs: 'contro', tavern: 'Locanda',
+      pick: 'Scegli il personaggio', choose: 'Scegli', character: 'Personaggio', perTurn: '{n} a turno', always: 'Sempre attiva', coin1: '1 moneta', coinN: '{n} monete', magic: 'Magia', ghost: 'Fantasma', monster: 'Mostro',
+      help: 'Trascina i mostri dal mercante sul tavolo o in mano.', prepTitle: 'Prima dello scontro', prepHelp: 'Usa le magie che vuoi, poi inizia.', aimEnemy: 'Tocca un mostro avversario.', aimOwn: 'Tocca un tuo mostro.',
+      fighting: 'Scontro', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo il computer.',
+      inShop: 'Dal mercante', inHand: 'In mano', onTable: 'Sul tavolo', armor: 'Scudo {n}: ogni attacco subìto fa {n} danni in meno.',
+      roll: 'Aggiorna (1)', freeze: 'Blocca', isFrozen: 'Bloccato', fight: 'Combatti!', start: 'Inizia lo scontro', next: 'Prossimo turno', speed: 'Velocità', skip: 'Salta', heal: 'Cura (1)', boost: 'Rinforza (2)', used: 'Già usata', cancel: 'Annulla',
+      buy: 'Compra ({n})', sell: 'Vendi (+1)', place: 'Metti sul tavolo', use: 'Usa', evolve: 'Evolvi ({n})', move: 'Sposta', close: 'Chiudi', boltLater: 'Si usa prima dello scontro.',
+      report: 'Danni fatti: {d} · subìti: {r}', lost: 'Mostri persi: {l}', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Il computer è sconfitto al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
+      evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Mercante bloccato per il prossimo turno.', freezeOff: 'Mercante sbloccato.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
+      none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il tavolo è pieno (7).', handFull: 'La mano è piena (7).', max: 'Livello massimo.', copies: 'Servono altre carte di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quel mostro ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e metti sul tavolo', aimHeal: 'Tocca un tuo mostro ferito, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
+      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
+    en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Merchant', frozen: ' (frozen)', table: 'Table', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
+      pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster',
+      help: 'Drag monsters from the merchant to the table or to your hand.', prepTitle: 'Before the fight', prepHelp: 'Use any spells you like, then start.', aimEnemy: 'Tap an enemy monster.', aimOwn: 'Tap one of your monsters.',
+      fighting: 'Fight', youStart: 'You attack first.', foeStart: 'The computer attacks first.',
+      inShop: 'At the merchant', inHand: 'In your hand', onTable: 'On the table', armor: 'Shield {n}: every attack received deals {n} less damage.',
+      roll: 'Refresh (1)', freeze: 'Freeze', isFrozen: 'Frozen', fight: 'Fight!', start: 'Start the fight', next: 'Next turn', speed: 'Speed', skip: 'Skip', heal: 'Heal (1)', boost: 'Boost (2)', used: 'Used', cancel: 'Cancel',
+      buy: 'Buy ({n})', sell: 'Sell (+1)', place: 'Play', use: 'Use', evolve: 'Evolve ({n})', move: 'Move', close: 'Close', boltLater: 'Used right before the fight.',
+      report: 'Damage dealt: {d} · taken: {r}', lost: 'Monsters lost: {l}', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
+      evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Merchant frozen for the next turn.', freezeOff: 'Merchant unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
+      none: 'Nothing there.', gold: 'Not enough coins.', full: 'The table is full (7).', handFull: 'Your hand is full (7).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That monster already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and play', aimHeal: 'Tap one of your wounded monsters, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
+      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Collection', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
+    fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Marchand', frozen: ' (bloqué)', table: 'Table', hand: 'Main', vs: 'contre', tavern: 'Auberge',
+      pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre',
+      help: 'Fais glisser les monstres du marchand sur la table ou dans ta main.', prepTitle: 'Avant le combat', prepHelp: 'Utilise tes sorts, puis lance le combat.', aimEnemy: 'Touche un monstre adverse.', aimOwn: 'Touche un de tes monstres.',
+      fighting: 'Combat', youStart: 'Tu attaques en premier.', foeStart: 'L\'ordi attaque en premier.',
+      inShop: 'Chez le marchand', inHand: 'En main', onTable: 'Sur la table', armor: 'Bouclier {n} : chaque attaque reçue fait {n} dégâts de moins.',
+      roll: 'Actualiser (1)', freeze: 'Bloquer', isFrozen: 'Bloqué', fight: 'Au combat !', start: 'Lancer le combat', next: 'Tour suivant', speed: 'Vitesse', skip: 'Passer', heal: 'Soigner (1)', boost: 'Renforcer (2)', used: 'Déjà utilisé', cancel: 'Annuler',
+      buy: 'Acheter ({n})', sell: 'Vendre (+1)', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', move: 'Déplacer', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
+      report: 'Dégâts infligés : {d} · subis : {r}', lost: 'Monstres perdus : {l}', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
+      evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Marchand bloqué pour le prochain tour.', freezeOff: 'Marchand débloqué.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
+      none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'La table est pleine (7).', handFull: 'Ta main est pleine (7).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Ce monstre a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche un de tes monstres blessés, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
+      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
+  };
+  var NM = {
+    it: { guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
+    en: { guardiano: 'The Guardian', guaritrice: 'The Healer', condottiero: 'The Warlord', addestratore: 'The Trainer', potion: 'Potion', bolt: 'Lightning', blade: 'Sharp Blade', stone: 'Stone Shield' },
+    fr: { guardiano: 'Le Gardien', guaritrice: 'La Guérisseuse', condottiero: 'Le Chef de guerre', addestratore: 'Le Dresseur', potion: 'Potion', bolt: 'Foudre', blade: 'Lame affûtée', stone: 'Bouclier de pierre' }
+  };
+  var PW = {
+    it: { ciro: function (n) { return 'Inizio scontro: infligge ' + n + (n === 1 ? ' danno' : ' danni') + ' a un nemico a caso.'; },
+      massimo: 'Inizio scontro: dà +{n} vita a tutti gli altri alleati.', ugo: 'Quando muore: dà +{n} attacco e +{n} vita a un alleato a caso.', ugo4: 'Quando muore: dà +3 attacco e +3 vita a tutti gli alleati.',
+      franco: 'Quando va sul tavolo o sale di livello: +{n} vita a tutti gli altri alleati.', pierpaolo: 'Quando va sul tavolo o sale di livello: +{n} attacco a un alleato a caso.', tony: 'Fine turno: ottiene +{n} attacco in modo permanente.',
+      guardiano: 'Subisci 1 danno in meno ogni volta che il danno passa (minimo 1).', guaritrice: 'Una volta per turno paghi 1 moneta e recuperi 2 punti vita.', condottiero: 'Una volta per turno paghi 2 monete: un mostro prende +1 attacco e +1 vita per sempre.', addestratore: 'Far evolvere un mostro costa 3 monete invece di 4.',
+      potion: 'Recuperi {n} punti vita, tu o un tuo mostro.', bolt: '{n} danni a un mostro avversario.', blade: '+{n} attacco a un tuo mostro per uno scontro.', stone: '+{n} scudo a un tuo mostro per uno scontro.' },
+    en: { ciro: 'Start of combat: deals {n} damage to a random enemy.', massimo: 'Start of combat: gives all other allies +{n} health.', ugo: 'When it dies: gives a random ally +{n} attack and +{n} health.', ugo4: 'When it dies: gives all allies +3 attack and +3 health.',
+      franco: 'When played or leveled up: all other allies get +{n} health.', pierpaolo: 'When played or leveled up: a random ally gets +{n} attack.', tony: 'End of turn: permanently gains +{n} attack.',
+      guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 2 health.', condottiero: 'Once per turn, pay 2 coins: a monster gets +1 attack and +1 health for good.', addestratore: 'Evolving a monster costs 3 coins instead of 4.',
+      potion: 'Recover {n} health, you or one of your monsters.', bolt: '{n} damage to an enemy monster.', blade: '+{n} attack to one of your monsters for one fight.', stone: '+{n} shield to one of your monsters for one fight.' },
+    fr: { ciro: function (n) { return 'Début du combat : inflige ' + n + (n === 1 ? ' dégât' : ' dégâts') + ' à un ennemi au hasard.'; },
+      massimo: 'Début du combat : donne +{n} PV à tous les autres alliés.', ugo: 'Quand il meurt : donne +{n} en attaque et +{n} PV à un allié au hasard.', ugo4: 'Quand il meurt : donne +3 en attaque et +3 PV à tous ses alliés.',
+      franco: 'Posé ou en montant de niveau : +{n} PV à tous les autres alliés.', pierpaolo: 'Posé ou en montant de niveau : +{n} en attaque à un allié au hasard.', tony: 'Fin du tour : gagne +{n} en attaque de façon permanente.',
+      guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 2 PV.', condottiero: 'Une fois par tour, paie 2 pièces : un monstre gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer un monstre coûte 3 pièces au lieu de 4.',
+      potion: 'Récupère {n} PV, toi ou un de tes monstres.', bolt: '{n} dégâts à un monstre adverse.', blade: '+{n} en attaque à un de tes monstres pour un combat.', stone: '+{n} de bouclier à un de tes monstres pour un combat.' }
+  };
+  var GP = {
+    it: { ciro: 'Il primo colpo di ogni scontro non gli fa danni.', massimo: 'Se è vivo a fine scontro, recuperi 3 punti vita.', ugo: 'La prima volta che muore in uno scontro, torna con 1 vita.', franco: 'Sul tavolo, gli altri alleati hanno +1 scudo.', pierpaolo: 'A inizio scontro il nemico con più attacco ne perde 3.', tony: 'Se uccide, attacca subito un\'altra volta (una per scontro).' },
+    en: { ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
+    fr: { ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
+  };
+  var MENU = {"it": {"title": "Impostazioni", "restart": "Nuova partita", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 20 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie in mano.", "Tre copie di livello 1 fanno salire un mostro (fino al 4). Due carte di livello 4 + 6 monete fanno la carta oro.", "Lo scontro va avanti finché una squadra resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore.", "Danno = attacco meno scudo. I danni restano sui mostri che sopravvivono.", "I mostri morti sono persi. Il livello 4 torna con 1 HP, la carta oro con tutta la vita."]}, "en": {"title": "Settings", "restart": "New game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 20 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies level a monster up (to 4). Two level 4 cards + 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield. Wounds stay on monsters that survive.", "Dead monsters are lost. Level 4 comes back with 1 HP, the gold card with full health."]}, "fr": {"title": "Réglages", "restart": "Nouvelle partie", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 20 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font monter un monstre (jusqu'au 4). Deux cartes de niveau 4 + 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier. Les blessures restent sur les survivants.", "Les monstres morts sont perdus. Le niveau 4 revient avec 1 PV, la carte or avec toute sa vie."]}};
+  function fill(s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v[k]; }); }
+  function T(k, v) { return fill(TX[LANG][k], v || {}); }
+  function nameOf(id) { var d = D[id]; return d.kind === 'mon' ? d.name : NM[LANG][d.chr]; }
+  function power(d) {
+    var key = d.kind === 'mon' ? d.power.key : d.chr, n = d.kind === 'mon' ? d.power.n : d.value;
+    var p = PW[LANG][key], txt = typeof p === 'function' ? p(n) : fill(p, { n: n });
+    return d.gold ? txt + ' ' + GP[LANG][d.chr] : txt;
+  }
+  function coins(n) { return n === 1 ? T('coin1') : T('coinN', { n: n }); }
+
+  // ---------- carta ----------
+  function cardHTML(u, o) {
+    o = o || {};
+    var d = D[u.id], k = d.kind !== 'mon' ? 'w' : d.fam === 'fantasma' ? 'g' : 'm', cls = ['card', d.kind, d.fam];
+    if (o.sel) cls.push('sel');
+    if (o.aim) cls.push('dt');
+    if (o.dim) cls.push('dim');
+    if (d.kind === 'mon' && u.hp <= 0) cls.push('dead');
+    if (d.gold) cls.push('gold');
+    if (o.locked) cls.push('locked');
+    var attrs = o.z ? ' data-z="' + o.z + '" data-i="' + o.i + '"' : '';
+    if (u.uid) attrs += ' data-uid="' + u.uid + '"';
+    if (o.cw) attrs += ' style="--cw:' + o.cw + 'px"';
+    var foot = '';
+    if (d.kind === 'mon') {
+      var atk = u.atk + (u.bAtk || 0), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
+      foot = '<span class="st a' + (atk > d.atk ? ' buf' : '') + '">' + atk + '</span>' +
+        '<span class="st r' + (arm > d.armor ? ' buf' : '') + '">' + arm + '</span>' +
+        '<span class="st h' + (u.hp < u.max ? ' hurt' : u.hp > d.hp ? ' buf' : '') + '">' + Math.max(u.hp, 0) + '</span>';
+    } else if (d.kind === 'spell') {
+      var big = { potion: '+' + d.value + ' HP', bolt: '\u2212' + d.value + ' HP', blade: '+' + d.value + ' ATK', stone: '+' + d.value + ' DEF' }[d.chr];
+      foot = '<span class="foot">' + (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost)) + '</span>';
+    } else {
+      var c = E.CHARS[d.chr].cost;
+      foot = '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>';
+    }
+    var cost = o.cost ? '<span class="cost">' + o.cost + '</span>' : '';
+    var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
+    var art = '<div class="art"><img src="img/' + d.art + (d.kind === 'mon' ? '.webp' : '.svg') + '" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
+    var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
+    if (o.small) {
+      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + k + '.webp" alt="" draggable="false">' +
+        art + plate + cost + evo + foot + '</div>';
+    }
+    return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/frame_' + k + '.webp" alt="" draggable="false">' +
+      art + cost + evo + '<div class="nm"><span>' + esc(nameOf(u.id)) + '</span></div>' +
+      '<div class="lv">' + (d.kind === 'char' ? T('character') : d.gold ? T('goldCard') : T('level') + ' ' + d.tier) + '</div>' +
+      '<div class="ds"><p>' + esc(power(d)) + '</p></div>' + foot + '</div>';
+  }
+  function fresh(id) { var d = D[id], u = { id: id }; if (d.kind === 'mon') { u.atk = d.atk; u.hp = d.hp; u.max = d.hp; u.armor = d.armor; } return u; }
+
+  // ---------- collezione (resta salvata su questo dispositivo) ----------
+  var COLL = [];
+  try { COLL = JSON.parse(localStorage.getItem('bazar-creature-gold') || '[]') || []; } catch (e) {}
+  function unlock(chr) {
+    if (COLL.indexOf(chr) >= 0) return;
+    COLL.push(chr);
+    try { localStorage.setItem('bazar-creature-gold', JSON.stringify(COLL)); } catch (e) {}
+  }
+  function goldId(i) { return D[E.MONSTERS[i]].chr + '_' + E.GOLD_LEVEL; }
+  function renderCollection() {
+    var box = $('col');
+    box.classList.toggle('show', !!G.col);
+    if (!G.col) { box.innerHTML = ''; return; }
+    var short = innerWidth > innerHeight && innerHeight <= 520, cols = short ? 6 : 3;
+    var cw = Math.floor(short ? Math.max(60, Math.min((innerWidth - 120) / 6.4, (innerHeight - 140) / 1.3, 150))
+      : Math.max(70, Math.min((Math.min(innerWidth, 760) - 60) / 3.2, (innerHeight - 190) / 2.9, 210)));
+    var cards = E.MONSTERS.map(function (m, i) {
+      var id = goldId(i), has = COLL.indexOf(D[id].chr) >= 0;
+      return '<figure>' + cardHTML(fresh(id), { small: true, z: has ? 'col' : null, i: i, cw: cw, locked: !has }) + '<figcaption>' + esc(D[id].name) + '</figcaption></figure>';
+    }).join('');
+    box.innerHTML = lab(T('coll') + ' ' + COLL.length + '/' + E.MONSTERS.length) + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards +
+      '</div><p>' + T('collHelp') + '</p><button id="colClose">' + T('close') + '</button>';
+  }
+
+  // ---------- fasi ----------
+  function newGame() {
+    clearTimeout(G.timer); clearLater();
+    G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.sel = null; G.aim = null; G.phase = 'pick';
+    $('ov').classList.remove('show');
+    render();
+  }
+  function choose(chr) {
+    G.me = E.newSide('me', chr);
+    G.ai = E.newSide('foe', CHARS[Math.floor(rng() * CHARS.length)]);
+    G.turn = 0; nextTurn();
+  }
+  function nextTurn() {
+    clearLater();
+    G.turn++;
+    E.startTurn(G.me, G.turn, rng);
+    E.startTurn(G.ai, G.turn, rng);
+    E.aiTurn(G.ai, G.turn, rng, AI_SKILL);
+    G.phase = 'recruit'; G.sel = null; G.aim = null; G.frames = null; G.animate = false;
+    render();
+  }
+  function fightPressed() {
+    E.endTurn(G.me, rng); E.endTurn(G.ai, rng);
+    G.sel = null; G.aim = null;
+    if (G.me.hand.some(function (u) { return D[u.id].kind === 'spell'; })) { G.phase = 'prep'; render(); }
+    else startBattle();
+  }
+  function firstSide() { return (G.turn + 1) % 2; }
+  function startBattle() {
+    var before = G.ai.hand.filter(function (u) { return D[u.id].kind === 'spell'; });
+    E.aiSpells(G.ai, G.me);
+    var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
+    G.res = E.combat(G.me, G.ai, rng, firstSide());
+    G.frames = G.res.frames; G.fi = 0; G.phase = 'battle'; G.sel = null; G.aim = null; G.animate = true;
+    render(); schedule();
+    if (used.length) toast(T('foeUses', { l: used.map(function (u) { return nameOf(u.id); }).join(', ') }), 2600);
+  }
+  function schedule() {
+    var f = G.frames[G.fi];
+    var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
+    G.timer = setTimeout(tick, d / G.speed);
+  }
+  function tick() {
+    if (G.fi < G.frames.length - 1) { G.fi++; render(); schedule(); } else finishBattle();
+  }
+  function finishBattle() {
+    clearTimeout(G.timer); clearLater();
+    G.animate = false;
+    G.fi = G.frames.length - 1;
+    G.phase = 'result';
+    render();
+    if (G.me.hp <= 0 || G.ai.hp <= 0) {
+      G.done = true;
+      later(showEnd, 900);
+    }
+  }
+  function showEnd() {
+    var won = G.ai.hp <= 0;
+    $('ovbox').innerHTML = '<h2>' + T(won ? 'won' : 'defeat') + '</h2><p>' + T(won ? 'wonT' : 'lostT', { n: G.turn }) +
+      '</p><button class="pri" id="again">' + T('again') + '</button>';
+    $('ov').classList.add('show');
+    $('again').onclick = newGame;
+  }
+
+  // ---------- effetti ----------
+  function elOf(uid) { return $('stage').querySelector('[data-uid="' + uid + '"]'); }
+  function ctr(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+  function fxAdd(cls, c, vars, ms) {
+    var d = document.createElement('div');
+    d.className = cls; d.style.left = c.x + 'px'; d.style.top = c.y + 'px';
+    Object.keys(vars || {}).forEach(function (k) { d.style.setProperty(k, vars[k]); });
+    d.style.animationDuration = (ms / 1000 / G.speed) + 's';
+    $('fx').appendChild(d);
+    setTimeout(function () { d.remove(); }, ms / G.speed + 80);
+    return d;
+  }
+  function impact(c, color, size) {
+    fxAdd('fxf', c, { '--c': color, '--s': size + 'px' }, 300);
+    fxAdd('fxr', c, { '--c': color, '--s': size * 1.1 + 'px' }, 500);
+    [-35, 25, 80].forEach(function (a) { fxAdd('fxs', c, { '--s': size + 'px', '--a': a + 'deg' }, 280); });
+    for (var i = 0; i < 9; i++) fxAdd('fxp', c, { '--c': color, '--a': (i * 40 + Math.random() * 20) + 'deg', '--d': (size * 0.5 + Math.random() * size * 0.3) + 'px' }, 500);
+  }
+  function floatText(c, txt, color, fz) {
+    var d = fxAdd('fxt', c, { '--c': color, '--fz': fz + 'px' }, 900); d.textContent = txt;
+  }
+  function shake(el, ms, px) {
+    if (!el || !el.animate) return;
+    el.animate([
+      { transform: 'translate(0,0)', filter: 'brightness(2.2) saturate(1.5)' },
+      { transform: 'translate(' + -px + 'px,' + px / 3 + 'px)', filter: 'brightness(1.5)' },
+      { transform: 'translate(' + px + 'px,' + -px / 3 + 'px)', filter: 'brightness(1.2)' },
+      { transform: 'translate(0,0)', filter: 'none' }
+    ], { duration: ms / G.speed });
+  }
+  function screenShake(px) {
+    var st = $('stage'); if (!st.animate) return;
+    st.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(0,0)' }], { duration: 260 / G.speed });
+  }
+  function hitEffects(f, prevMap) {
+    var cw = cwNow;
+    var dmg = f.dmg || {};
+    Object.keys(dmg).forEach(function (uid) {
+      var n = dmg[uid]; if (n <= 0) return;
+      var el = elOf(uid); if (!el) return;
+      var c = ctr(el);
+      shake(el, 320, Math.max(4, cw * 0.1));
+      floatText(c, '-' + n, '#ff5a4a', Math.round(cw * (n >= 6 ? 0.62 : 0.46)));
+      if (n >= 6) screenShake(Math.min(10, 3 + n / 2));
+    });
+  }
+  function animateFrame(f, prev) {
+    document.documentElement.style.setProperty('--sp', G.speed);
+    var prevMap = {};
+    if (prev) prev.a.concat(prev.b).forEach(function (u) { prevMap[u.uid] = u; });
+    if (prev) f.a.concat(f.b).forEach(function (u) {
+      var el = elOf(u.uid), p = prevMap[u.uid]; if (!el) return;
+      if (!p) el.classList.add('spawn');
+      else if (u.atk > p.atk || u.hp > p.hp) el.classList.add('buffed');
+    });
+    var sp = G.speed, cw = cwNow;
+    function hitFace(face) {
+      if (!face) return;
+      var el = $(face.side === 0 ? 'hpMe' : 'hpFoe').parentNode, c = ctr(el);
+      impact(c, '#ff5a4a', cw); shake(el, 400, 6); screenShake(Math.min(10, 3 + face.n / 2));
+      floatText({ x: c.x, y: c.y + (face.side === 0 ? -20 : 34) }, '-' + face.n, '#ff5a4a', Math.round(cw * 0.45));
+    }
+    function lunge(a, ca, ct, dur) {
+      var dx = ct.x - ca.x, dy = ct.y - ca.y, k = 0.8;
+      a.style.zIndex = 20;
+      if (a.animate) a.animate([
+        { transform: 'translate(0,0) scale(1)', offset: 0 },
+        { transform: 'translate(' + (-dx * 0.1) + 'px,' + (-dy * 0.1) + 'px) scale(1.06) rotate(' + (dx > 0 ? -4 : 4) + 'deg)', offset: 0.22 },
+        { transform: 'translate(' + dx * k + 'px,' + dy * k + 'px) scale(1.14)', offset: 0.46 },
+        { transform: 'translate(' + dx * k * 0.92 + 'px,' + dy * k * 0.92 + 'px) scale(1.1)', offset: 0.56 },
+        { transform: 'translate(0,0) scale(1)', offset: 1 }
+      ], { duration: dur, easing: 'ease-in-out' });
+    }
+    var dur = 780 / sp;
+    if (f.note === 'attacco' && f.atk && f.tgt) {
+      var a = elOf(f.atk.uid), t = elOf(f.tgt.uid);
+      if (!a || !t) return;
+      var ct = ctr(t);
+      lunge(a, ctr(a), ct, dur);
+      later(function () {
+        var big = (f.dmg && f.dmg[f.tgt.uid] >= 6);
+        impact(ct, big ? '#ff7a3a' : '#ffd25a', cw * (big ? 1.7 : 1.3));
+        hitEffects(f, prevMap); hitFace(f.face);
+      }, dur * 0.46);
+    } else if (f.note === 'faccia' && f.atk) {
+      var at = elOf(f.atk.uid); if (!at) return;
+      var pill = ctr($(f.atk.side === 0 ? 'hpFoe' : 'hpMe').parentNode);
+      lunge(at, ctr(at), pill, dur);
+      later(function () { hitFace(f.face); }, dur * 0.46);
+    } else if (f.note === 'fulmine' && f.tgt) {
+      var ft = elOf(f.tgt.uid);
+      if (ft) { impact(ctr(ft), '#ffe36a', cw * 1.6); hitEffects(f, prevMap); }
+    } else if (f.note === 'inizio' && f.atk) {
+      var cs = elOf(f.atk.uid);
+      if (cs) cs.classList.add('cast');
+      var tt = f.tgt && elOf(f.tgt.uid);
+      if (cs && tt) {
+        var c1 = ctr(cs), c2 = ctr(tt);
+        var orb = fxAdd('fxo', c1, { '--c': '#ffb13c', '--s': cw * 0.8 + 'px' }, 1000);
+        orb.style.animation = 'none';
+        if (orb.animate) orb.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320 / sp, easing: 'ease-in', fill: 'forwards' });
+        later(function () { orb.remove(); impact(c2, '#ff9a3a', cw * 1.4); hitEffects(f, prevMap); }, 330 / sp);
+      }
+    }
+  }
+
+  // ---------- disegno ----------
+  var IC = {
+    roll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 2v5h-5M6 22v-5h5"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 8h-5v10H9V11H4z"/></svg>'
+  };
+  function monAt(z, i) { return z === 'b' ? G.me.board[i] : z === 'h' ? G.me.hand[i] : null; }
+  function selCard() {
+    var s = G.sel; if (!s) return null;
+    if (s.z === 'pick') return { u: fresh(CHARS[s.i]), where: '' };
+    if (s.z === 'col') return { u: fresh(goldId(s.i)), where: T('coll') };
+    if (s.z === 'c') return { u: fresh(G.me.chr), where: T('character') };
+    if (s.z === 'cf') return { u: fresh(G.ai.chr), where: T('foe') };
+    if (s.z === 's') { var a = G.me.shop.m[s.i]; return a ? { u: fresh(a), where: T('inShop') } : null; }
+    if (s.z === 'p') { var b = G.me.shop.s[s.i]; return b ? { u: fresh(b), where: T('inShop') } : null; }
+    if (s.z === 'f') { var f = G.ai.board[s.i]; return f ? { u: f, where: T('foe') } : null; }
+    var u = monAt(s.z, s.i);
+    return u ? { u: u, where: T(s.z === 'h' ? 'inHand' : 'onTable') } : null;
+  }
+  function btn(a, label, cls, off) { return '<button data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>'; }
+  function renderPreview() {
+    var pv = $('pv'), sc = selCard();
+    if (!sc) { pv.classList.remove('show'); $('pvcard').innerHTML = ''; return; }
+    var u = sc.u, d = D[u.id], s = G.sel, m = G.me;
+    var land = innerWidth / innerHeight >= 1.5 || (innerWidth > innerHeight && innerWidth >= 700);
+    var cw = Math.floor(land ? Math.min((innerHeight - 24) / 1.5, innerWidth * 0.4) : Math.max(120, Math.min(innerWidth * 0.72, (innerHeight - 220) / 1.5, 340)));
+    $('pvcard').innerHTML = cardHTML(u, { cw: cw });
+    var txt = '<b>' + esc(nameOf(u.id)) + '</b>', kind = d.kind === 'mon' ? T(d.fam === 'fantasma' ? 'ghost' : 'monster') : d.kind === 'spell' ? T('magic') : '';
+    var sub = [kind, sc.where].filter(Boolean).join(' \u00b7 ');
+    if (sub) txt += ' <span class="k">' + sub + '</span>';
+    txt += '<br>' + esc(power(d));
+    if (d.kind === 'mon' && (u.armor || u.bArm)) txt += ' ' + T('armor', { n: (u.armor || 0) + (u.bArm || 0) });
+    if (d.kind === 'mon' && u.hp < u.max) txt += ' ' + T('hpNow', { a: u.hp, b: u.max });
+    var b = '';
+    if (s.z === 'pick') b += btn('choose', T('choose'), 'pri');
+    else if (s.z === 's') {
+      var poor = m.gold < E.costOf(u.id);
+      b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
+    } else if (s.z === 'p') b += btn('buy', T('buy', { n: coins(E.costOf(u.id)) }), 'pri', m.gold < E.costOf(u.id));
+    else if (s.z === 'h' || s.z === 'b') {
+      if (d.kind === 'mon') {
+        if (G.phase === 'recruit') {
+          if (s.z === 'h') b += btn('place', T('place'), 'pri', m.board.length >= E.MAX_BOARD);
+          if (E.evolveParts(m, u)) b += btn('evolve', T(d.tier === E.MAX_LEVEL ? 'goldBtn' : 'evolve', { n: E.evolveCost(m, u) }), 'pri', m.gold < E.evolveCost(m, u));
+          if (m.chr === 'condottiero') b += btn('boost', T(m.usedPower ? 'used' : 'boost'), '', m.usedPower || m.gold < 2);
+          if (s.z === 'b') b += btn('left', '\u25C0 ' + T('move')) + btn('right', T('move') + ' \u25B6');
+        }
+      } else if (d.chr === 'bolt' && G.phase === 'recruit') txt += '<br><span class="k">' + T('boltLater') + '</span>';
+      else b += btn('use', T('use'), 'pri');
+      if (G.phase === 'recruit') b += btn('sell', T('sell'));
+    }
+    b += btn('close', T('close'));
+    $('pvtxt').innerHTML = txt;
+    $('pvbtns').innerHTML = b;
+    pv.classList.add('show');
+  }
+  function detailHTML() {
+    if (G.phase === 'pick') return '';
+    if (G.aim) return '<b>' + T({ enemy: 'aimEnemy', own: 'aimOwn', heal: 'aimHeal' }[G.aim.side]) + '</b>';
+    if (G.phase === 'prep') return '<b>' + T('prepTitle') + '</b><br><span class="k">' + T('prepHelp') + ' ' + T(firstSide() === 0 ? 'youStart' : 'foeStart') + '</span>';
+    if (G.phase === 'battle') return '<b>' + T('fighting') + '</b><br><span class="k">' + T(firstSide() === 0 ? 'youStart' : 'foeStart') + '</span>';
+    if (G.phase === 'result') {
+      var r = G.res, l = r.lost[0].map(nameOf).join(', ') || T('none0'), last = G.frames[G.frames.length - 1];
+      var back = G.me.board.filter(function (u) { return !last.a.some(function (x) { return x.uid === u.uid; }); }).map(function (u) { return nameOf(u.id); }).join(', ');
+      return '<b>' + T('report', { d: r.dealt[1], r: r.dealt[0] }) + '</b><br><span class="k">' + T('lost', { l: esc(l) }) + (back ? ' \u00b7 ' + T('back', { l: esc(back) }) : '') + '</span>';
+    }
+    return '<b>' + esc(NM[LANG][G.me.chr]) + '</b><br><span class="k">' + esc(power(D[G.me.chr])) + '</span>' + (G.turn === 1 ? '<span class="hint"><br><span class="k">' + T('help') + '</span></span>' : '');
+  }
+  function buttonsHTML() {
+    var h = '', m = G.me;
+    if (G.phase === 'pick') return '';
+    if (G.aim) return (G.aim.side === 'heal' ? btn('self', T('self'), 'pri', m.hp >= E.START_HP) : '') + btn('cancel', T('cancel'));
+    if (G.phase === 'prep') return btn('start', T('start'), 'go');
+    if (G.phase === 'battle') return btn('speed', T('speed') + ' x' + G.speed) + btn('skip', T('skip'));
+    if (G.phase === 'result') return G.done ? '' : btn('next', T('next'), 'go');
+    h += btn('roll', IC.roll + T('roll'), '', m.gold < E.ROLL_COST);
+    h += btn('freeze', IC.lock + T(m.frozen ? 'isFrozen' : 'freeze'), m.frozen ? 'on' : '');
+    if (m.tier < E.MAX_TIER) h += btn('up', IC.up + T('tavern') + ' ' + (m.tier + 1) + ' (' + m.upgradeCost + ')', '', m.gold < m.upgradeCost);
+    if (m.chr === 'guaritrice') h += btn('heal', T(m.usedPower ? 'used' : 'heal'), '', m.usedPower || m.gold < 1 || m.hp >= E.START_HP);
+    h += btn('fight', T('fight'), 'go');
+    return h;
+  }
+  function lab(t) { return '<p class="lab">' + t + '</p>'; }
+  function isAim(side) { return !!G.aim && G.aim.side === side; }
+  function sel(z, i) { return !!(G.sel && G.sel.z === z && G.sel.i === i); }
+  function myRow(z) {
+    var m = G.me, list = z === 'b' ? m.board : m.hand;
+    return list.map(function (u, i) {
+      var d = D[u.id];
+      return cardHTML(u, { small: true, z: z, i: i, sel: sel(z, i) || (G.aim && G.aim.hi === i && z === 'h'),
+        aim: d.kind === 'mon' && (isAim('own') || (isAim('heal') && z === 'b' && u.hp < u.max)), aura: z === 'b' ? E.aura(m.board, u) : 0, dim: G.phase === 'prep' && z === 'h' && d.kind === 'mon',
+        evo: G.phase === 'recruit' && !!E.evolveParts(m, u) && m.gold >= E.evolveCost(m, u) });
+    }).join('');
+  }
+  function render() {
+    var m = G.me, a = G.ai, st = $('stage'), h = '', f = null;
+    document.documentElement.lang = LANG;
+    $('nmMe').textContent = T('you'); $('nmFoe').textContent = T('foe');
+    $('gear').setAttribute('aria-label', MENU[LANG].title);
+    document.body.classList.toggle('picking', G.phase === 'pick');
+    $('coll').title = T('coll'); $('coll').setAttribute('aria-label', T('coll'));
+    if (m) {
+      $('porMe').src = 'img/' + D[m.chr].art + '.svg'; $('porMe').alt = NM[LANG][m.chr];
+      $('porFoe').src = 'img/' + D[a.chr].art + '.svg'; $('porFoe').alt = NM[LANG][a.chr];
+    }
+    var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : ''); };
+    if (G.phase === 'pick') {
+      info('Bazar delle Creature');
+      h = lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { z: 'pick', i: i }); }).join('') + '</div>';
+    } else {
+      $('hpMe').textContent = Math.max(m.hp, 0);
+      $('hpFoe').textContent = Math.max(a.hp, 0);
+    }
+    if (G.phase === 'recruit') {
+      info(T('turn') + ' ' + G.turn + ' \u00b7 ' + m.tier + '\u2605', '<b class="gl">' + T('coins') + ' ' + m.gold + '/' + m.maxGold + '</b>');
+      h += lab(T('shop') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">';
+      m.shop.m.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 's', i: i, cost: E.costOf(id), sel: sel('s', i) }); });
+      m.shop.s.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 'p', i: i, cost: E.costOf(id), sel: sel('p', i) }); });
+      h += '</div>' + lab(T('table') + ' (' + m.board.length + '/' + E.MAX_BOARD + ')') + '<div class="row boardrow">' + myRow('b');
+      for (var i = m.board.length; i < E.MAX_BOARD; i++) h += '<div class="slot"></div>';
+      h += '</div>' + lab(T('hand') + ' (' + m.hand.length + '/' + E.MAX_HAND + ')') + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';
+    } else if (G.phase === 'prep') {
+      info(T('turn') + ' ' + G.turn);
+      h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + '<div class="row foerow">' +
+        a.board.map(function (u, i) { return cardHTML(u, { small: true, z: 'f', i: i, aim: isAim('enemy'), aura: E.aura(a.board, u) }); }).join('') + '</div><div id="vs">' + T('vs') + '</div>';
+      h += '<div class="row boardrow">' + myRow('b') + '</div>' + lab(T('hand')) + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';
+    } else if (G.phase === 'battle' || G.phase === 'result') {
+      info(T('turn') + ' ' + G.turn);
+      f = G.frames[G.fi];
+      $('hpMe').textContent = Math.max(f.hpA, 0); $('hpFoe').textContent = Math.max(f.hpB, 0);
+      var rowHTML = function (units) {
+        return '<div class="row boardrow">' + units.map(function (u) { return cardHTML(u, { small: true }); }).join('') + '</div>';
+      };
+      h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + '<div id="vs">' + T('vs') + '</div>' + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
+    }
+    st.innerHTML = h;
+    renderCollection();
+    renderPreview();
+    $('detail').innerHTML = detailHTML();
+    $('btns').innerHTML = buttonsHTML();
+    fit();
+    if (f && G.phase === 'battle' && G.animate) animateFrame(f, G.fi > 0 ? G.frames[G.fi - 1] : null);
+  }
+  function fitNames() {
+    var els = document.querySelectorAll('.nm span');
+    for (var i = 0; i < els.length; i++) {
+      var s = els[i], box = s.parentNode; s.style.transform = '';
+      var w = s.scrollWidth, bw = box.clientWidth;
+      if (w > bw * 0.94 && bw > 0) s.style.transform = 'scale(' + (bw * 0.94 / w).toFixed(3) + ')';
+    }
+  }
+  function fitDesc() {
+    var els = document.querySelectorAll('.ds');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], cwc = e.closest('.card').offsetWidth, fs = cwc * 0.056, min = cwc * (e.closest('.card').classList.contains('gold') ? 0.022 : 0.032);
+      e.style.fontSize = fs + 'px';
+      while (fs > min && (e.firstChild.offsetHeight > e.clientHeight || e.scrollWidth > e.clientWidth + 0.5)) { fs -= 0.4; e.style.fontSize = fs + 'px'; }
+    }
+  }
+  function fit() {
+    var st = $('stage'), root = document.documentElement.style;
+    root.setProperty('--H', innerHeight + 'px');
+    var land = innerWidth / innerHeight >= 1.5 || (innerWidth > innerHeight && innerWidth >= 700);
+    document.body.classList.toggle('narrow', innerWidth < 520);
+    var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
+    root.setProperty('--u', u.toFixed(2));
+    var sw = st.clientWidth - 12, best = null, opts = [], cw;
+    if (G.phase === 'pick') {
+      var sh0 = st.clientHeight - 50 * u;
+      var four = Math.min(sw / 4.3, sh0 / 1.55), two = Math.min(sw / 2.15, sh0 / 3.15);
+      cw = Math.floor(Math.min(320, Math.max(four, two)));
+      root.setProperty('--cw', cw + 'px');
+      var pr = st.querySelector('.pickrow');
+      if (pr) pr.style.maxWidth = Math.ceil((four >= two ? 4 : 2) * cw * 1.07 + 4) + 'px';
+    } else {
+      var recruit = G.phase === 'recruit', prep = G.phase === 'prep';
+      var used = 0, labs = st.querySelectorAll('.lab,#vs');
+      for (var q = 0; q < labs.length; q++) used += labs[q].getBoundingClientRect().height;
+      var sh = st.clientHeight - used - 8;
+      var cap = Math.min(land ? 220 : 190, innerHeight * 0.3 + 60);
+      var hn = Math.max(1, G.me.hand.length), bn = recruit ? E.MAX_BOARD : Math.max(1, G.me.board.length, G.ai.board.length);
+      if (G.phase === 'battle' || G.phase === 'result') bn = Math.max(1, G.frames[0].a.length, G.frames[0].b.length);
+      // in orizzontale ogni fila resta su una riga sola
+      (land ? [7] : [7, 5, 4]).forEach(function (bc) {
+        (recruit ? (land ? [5] : [5, 3]) : [0]).forEach(function (sc) {
+          var rows = recruit ? Math.ceil(5 / sc) + Math.ceil(bn / bc) + Math.ceil(hn / bc) : 2 * Math.ceil(bn / bc) + (prep ? Math.ceil(hn / bc) : 0);
+          var maxc = Math.max(recruit ? sc : 1, Math.min(bc, Math.max(bn, prep || recruit ? hn : 1)));
+          opts.push({ cw: Math.min(sw / (maxc * 1.09 + (recruit ? 0.2 : 0)), sh / (rows * 1.17), cap), bc: bc, sc: sc, rows: rows });
+        });
+      });
+      opts.forEach(function (o) { if (!best || o.cw > best.cw) best = o; });
+      opts.forEach(function (o) { if (o.cw >= best.cw * 0.85 && o.rows < best.rows) best = o; });
+      cw = Math.max(40, Math.floor(best.cw));
+      root.setProperty('--cw', cw + 'px');
+      var gap = cw * 0.07, w = function (n) { return Math.ceil(n * (cw + gap) + 4) + 'px'; };
+      var rows2 = st.querySelectorAll('.boardrow,.handrow,.foerow');
+      for (var i = 0; i < rows2.length; i++) rows2[i].style.maxWidth = w(best.bc);
+      var sr = st.querySelector('.shoprow');
+      if (sr) sr.style.maxWidth = Math.ceil(best.sc * (cw + gap) + cw * 0.16 + 4) + 'px';
+    }
+    cwNow = cw;
+    setTimeout(function () { fitNames(); fitDesc(); }, 0);
+  }
+
+  // ---------- azioni ----------
+  function fail(r) { if (!r.ok) toast(T(r.why)); return !r.ok; }
+  function doEvolve(uid) {
+    var r = E.evolve(G.me, uid, rng);
+    if (fail(r)) return;
+    var d = D[r.card.id];
+    if (d.gold) { unlock(d.chr); toast(T('goldMade', { name: d.name }), 2800); return; }
+    toast(T(G.me.board.indexOf(r.card) >= 0 ? 'evolved' : 'evolvedHand', { name: d.name, n: d.tier }));
+  }
+  function cast(hi, uid) {
+    var r = E.castSpell(G.me, hi, G.ai, uid);
+    fail(r);
+  }
+  function useSpell(hi) {
+    var u = G.me.hand[hi]; if (!u) return;
+    var k = E.spellTarget(u.id);
+    if (k === 'heal') {
+      // nessun mostro ferito: la pozione va a te
+      if (!G.me.board.some(function (x) { return x.hp < x.max; })) { cast(hi, null); return; }
+      G.aim = { side: k, hi: hi }; return;
+    }
+    if (k === 'enemy' && G.phase !== 'prep') { toast(T('boltLater')); return; }
+    if (!(k === 'enemy' ? G.ai.board : G.me.board).length) { toast(T('none')); return; }
+    G.aim = { side: k, hi: hi };
+  }
+  function aimAt(uid) {
+    if (G.aim.power) { fail(E.usePower(G.me, uid)); } else cast(G.aim.hi, uid);
+    G.aim = null;
+  }
+  function act(a) {
+    var m = G.me, s = G.sel;
+    if (a === 'speed') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; $('btns').innerHTML = buttonsHTML(); return; }
+    if (a === 'skip') { finishBattle(); return; }
+    if (a === 'next') { nextTurn(); return; }
+    if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; choose(c); return; }
+    if (a === 'fight') { fightPressed(); return; }
+    if (a === 'start') { startBattle(); return; }
+    G.sel = null;
+    if (a === 'cancel') G.aim = null;
+    else if (a === 'buy') fail(E.buy(m, s.z === 'p' ? 's' : 'm', s.i));
+    else if (a === 'buyt') fail(E.buy(m, 'm', s.i, true, undefined, rng));
+    else if (a === 'self') { cast(G.aim.hi, null); G.aim = null; }
+    else if (a === 'place') fail(E.place(m, s.i, undefined, rng));
+    else if (a === 'evolve') doEvolve(monAt(s.z, s.i).uid);
+    else if (a === 'boost') aimBoost(monAt(s.z, s.i).uid);
+    else if (a === 'use') useSpell(s.i);
+    else if (a === 'sell') E.sell(m, s.z, s.i);
+    else if (a === 'left' || a === 'right') { var j = s.i + (a === 'left' ? -1 : 1); G.sel = E.moveTo(m, s.i, j) ? { z: 'b', i: j } : s; }
+    else if (a === 'roll') fail(E.roll(m, rng));
+    else if (a === 'freeze') toast(T(E.toggleFreeze(m) ? 'freezeOn' : 'freezeOff'));
+    else if (a === 'up') { if (!fail(E.upgrade(m))) toast(T('tavernUp', { n: m.tier })); }
+    else if (a === 'heal') fail(E.usePower(m));
+    render();
+  }
+  function aimBoost(uid) { fail(E.usePower(G.me, uid)); }
+
+  // ---------- trascinamento (mouse e dito) ----------
+  var drag = null, ghost = null;
+  function inside(el, x, y, pad) { if (!el) return false; var r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+  function nearest(row, x, y) {
+    var best = -1, bd = 1e9;
+    for (var i = 0; i < row.children.length; i++) {
+      var k = row.children[i].getBoundingClientRect(), d = Math.hypot(x - (k.left + k.width / 2), y - (k.top + k.height / 2));
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function dropTarget(x, y, z, i) {
+    var st = $('stage'), br = st.querySelector('.boardrow'), sr = st.querySelector('.shoprow'), hr = st.querySelector('.handrow'), fr = st.querySelector('.foerow'), pad = cwNow * 0.15;
+    if (z === 's' || z === 'p') {
+      var onBoard = inside(br, x, y, 0) || (inside(br, x, y, pad) && !inside(hr, x, y, 0));
+      if (z === 's' && onBoard) { var n = nearest(br, x, y); return n < 0 ? null : { t: 'buyt', i: n, el: br.children[n] }; }
+      return onBoard || inside(hr, x, y, pad) ? { t: 'buy', el: hr } : null;
+    }
+    var u = monAt(z, i); if (!u) return null;
+    var k;
+    if (D[u.id].kind === 'spell') {
+      var side = E.spellTarget(u.id);
+      if (side === 'enemy' && inside(fr, x, y, pad)) { k = nearest(fr, x, y); return k >= 0 ? { t: 'cast', el: fr.children[k], uid: G.ai.board[k].uid } : null; }
+      if (side === 'own' && inside(br, x, y, pad)) { k = nearest(br, x, y); return G.me.board[k] ? { t: 'cast', el: br.children[k], uid: G.me.board[k].uid } : null; }
+      if (side === 'heal') {
+        if (inside($('band'), x, y, 0)) return { t: 'cast', el: $('band'), uid: null };
+        if (inside(br, x, y, pad)) { k = nearest(br, x, y); return G.me.board[k] ? { t: 'cast', el: br.children[k], uid: G.me.board[k].uid } : { t: 'cast', el: br, uid: null }; }
+      }
+    } else if (G.phase === 'recruit' && inside(br, x, y, pad)) {
+      k = nearest(br, x, y);
+      return k < 0 ? null : { t: z === 'h' ? 'place' : 'move', i: k, el: br.children[k] };
+    }
+    return G.phase === 'recruit' && inside(sr, x, y, pad) ? { t: 'sell', el: sr } : null;
+  }
+  function clearDT() { var o = document.querySelectorAll('.drop'); for (var i = 0; i < o.length; i++) o[i].classList.remove('drop'); }
+  function endDrag(e, cancel) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.on) return;
+    var tg = cancel ? null : dropTarget(e.clientX, e.clientY, d.z, d.i);
+    if (ghost) { ghost.remove(); ghost = null; }
+    clearDT(); d.el.style.opacity = '';
+    G.noClick = true; setTimeout(function () { G.noClick = false; }, 60);
+    var m = G.me;
+    G.sel = null; G.aim = null;
+    if (tg) {
+      if (tg.t === 'buy') fail(E.buy(m, d.z === 'p' ? 's' : 'm', d.i));
+      else if (tg.t === 'buyt') fail(E.buy(m, 'm', d.i, true, Math.min(tg.i, m.board.length), rng));
+      else if (tg.t === 'place') fail(E.place(m, d.i, Math.min(tg.i, m.board.length), rng));
+      else if (tg.t === 'move') E.moveTo(m, d.i, Math.min(tg.i, m.board.length - 1));
+      else if (tg.t === 'sell') E.sell(m, d.z, d.i);
+      else if (tg.t === 'cast') cast(d.i, tg.uid);
+    }
+    render();
+  }
+  $('stage').addEventListener('pointerdown', function (e) {
+    if ((G.phase !== 'recruit' && G.phase !== 'prep') || G.aim || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var c = e.target.closest('.card'); if (!c) return;
+    var z = c.getAttribute('data-z'), i = +c.getAttribute('data-i');
+    if (z === 'f' || (G.phase === 'prep' && !(z === 'h' && D[G.me.hand[i].id].kind === 'spell'))) return;
+    drag = { z: z, i: i, el: c, x: e.clientX, y: e.clientY, on: false };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+      drag.on = true;
+      var rc = drag.el.getBoundingClientRect();
+      ghost = drag.el.cloneNode(true);
+      ghost.className = ghost.className.replace(' sel', '');
+      ghost.style.cssText = 'position:fixed;left:0;top:0;width:' + rc.width + 'px;height:' + rc.height + 'px;margin:0;z-index:100;pointer-events:none;opacity:.92;--cw:' + rc.width + 'px';
+      ghost.__w = rc.width; ghost.__h = rc.height;
+      document.body.appendChild(ghost);
+      drag.el.style.opacity = '.3';
+    }
+    ghost.style.transform = 'translate(' + (e.clientX - ghost.__w / 2) + 'px,' + (e.clientY - ghost.__h / 2) + 'px) scale(1.12) rotate(-3deg)';
+    clearDT();
+    var tg = dropTarget(e.clientX, e.clientY, drag.z, drag.i);
+    if (tg && tg.el) tg.el.classList.add('drop');
+    e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  window.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+
+  // ---------- input ----------
+  $('stage').addEventListener('click', function (e) {
+    if (G.noClick || G.phase === 'battle' || G.phase === 'result') return;
+    var c = e.target.closest('.card');
+    if (!c) { if (G.sel) { G.sel = null; render(); } return; }
+    var z = c.getAttribute('data-z'), i = +c.getAttribute('data-i');
+    if (G.aim) {
+      var list = G.aim.side === 'enemy' ? (z === 'f' ? G.ai.board : null) : (z === 'b' ? G.me.board : null);
+      if (list && D[list[i].id].kind === 'mon') aimAt(list[i].uid); else G.aim = null;
+      render(); return;
+    }
+    G.sel = { z: z, i: i };
+    render();
+  });
+  $('band').addEventListener('click', function () {
+    if (G.aim && G.aim.side === 'heal') { cast(G.aim.hi, null); G.aim = null; render(); }
+    else if (G.phase === 'recruit' && !G.aim) { G.sel = { z: 'c', i: 0 }; render(); }
+  });
+  $('top').addEventListener('click', function (e) {
+    if (G.phase === 'recruit' && e.target.closest('.pill.hp')) { G.sel = { z: 'cf', i: 0 }; render(); }
+  });
+  $('coll').addEventListener('click', function () {
+    if (G.phase === 'battle') return;
+    G.col = !G.col; G.sel = null; render();
+  });
+  $('col').addEventListener('click', function (e) {
+    if (e.target.id === 'colClose' || e.target === $('col')) { G.col = false; render(); return; }
+    var c = e.target.closest('.card[data-z="col"]');
+    if (c) { G.sel = { z: 'col', i: +c.getAttribute('data-i') }; render(); }
+  });
+  $('btns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
+  $('pvbtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
+  $('pv').addEventListener('click', function (e) { if (e.target === $('pv')) { G.sel = null; render(); } });
+  // ---------- menu ----------
+  var menuOpen = false;
+  function renderMenu() {
+    $('menu').classList.toggle('show', menuOpen);
+    if (!menuOpen) { $('menubox').innerHTML = ''; return; }
+    var t = MENU[LANG], names = { it: 'Italiano', en: 'English', fr: 'Français' };
+    $('menubox').innerHTML = '<h2>' + t.title + '</h2><div class="langs">' + LANGS.map(function (l) {
+      return '<button data-lang="' + l + '"' + (l === LANG ? ' class="on"' : '') + '><span class="ffr-ico" data-ico="flag-' + l + '"></span>' + names[l] + '</button>';
+    }).join('') + '</div><button data-m="restart" class="pri">' + t.restart + '</button><h2>' + t.how + '</h2><ul>' +
+      t.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul><button data-m="close">' + T('close') + '</button>';
+    if (window.FFR && window.FFR.icons) window.FFR.icons($('menubox'));
+  }
+  // il menu mette in pausa lo scontro
+  function setMenu(open) {
+    menuOpen = open;
+    if (G.phase === 'battle') { clearTimeout(G.timer); clearLater(); if (!open) schedule(); }
+    renderMenu();
+  }
+  $('gear').addEventListener('click', function () { setMenu(true); });
+  $('menu').addEventListener('click', function (e) {
+    if (e.target === $('menu')) { setMenu(false); return; }
+    var b = e.target.closest('button'); if (!b) return;
+    var l = b.getAttribute('data-lang'), a = b.getAttribute('data-m');
+    if (l) {
+      LANG = l;
+      try { localStorage.setItem(LANG_KEY, l); } catch (err) {}
+      if ($('ov').classList.contains('show')) showEnd();
+      var anim = G.animate; G.animate = false; render(); G.animate = anim; renderMenu();
+    } else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); }
+    else if (a === 'close') setMenu(false);
+  });
+  window.addEventListener('resize', function () { fit(); });
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
+  window.__G = G; window.__newGame = newGame; window.__render = render;
+  newGame();
+})();

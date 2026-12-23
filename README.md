@@ -136,6 +136,8 @@ Camo Clash also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https:
 
 Skappo also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https://github.com/mrdoob) and its contributors, released under the MIT licence, included unmodified as `skappo/three.module.min.js`. Thank you.
 
+**Bazar delle Creature** (a test build at `bazar-creature/`, not yet listed above) belongs to a genre made popular by [**Hearthstone Battlegrounds**](https://en.wikipedia.org/wiki/Hearthstone) by **Blizzard Entertainment**: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own. Our rules, names, cards, graphics and code are our own; nothing is taken from that game. Its fonts, Cinzel and Alegreya Sans, are under the SIL Open Font License (texts in `bazar-creature/fonts/`). Thank you.
+
 ## Building Camo Clash
 
 Every other game here is plain HTML/CSS/JS you can edit and reload. Camo Clash needs one step because it bundles three.js: edit the files in `camoclash/src/`, then run `cd camoclash && npm install && npm run build`, which rewrites `camoclash/script.js`. `index.html` and `style.css` are edited directly. The page text lives in `camoclash/src/i18n.js` (Italian, English, French).
