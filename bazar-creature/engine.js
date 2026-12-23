@@ -24,6 +24,9 @@
   hero('pierpaolo', 'Pierpaolo', 'mostro', [[2, 0, 2], [3, 0, 3], [5, 0, 4], [7, 1, 6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: n, hp: 0 }, key: 'pierpaolo', n: n }; });
   hero('tony', 'Tony', 'mostro', [[3, 0, 1], [4, 0, 3], [5, 1, 5], [7, 1, 7]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: n, hp: 0 }, key: 'tony', n: n }; });
 
+  // gli insetti avvelenano: danni in più che ignorano lo scudo, a ogni colpo dato o reso
+  hero('maura', 'Maura', 'insetto', [[1, 0, 2], [2, 0, 3], [3, 0, 4], [4, 1, 6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
@@ -344,6 +347,13 @@
       });
     });
 
+    function near(board, u) { var i = board.indexOf(u); return [board[i - 1], board[i + 1]].filter(Boolean); }
+    // Maura avvelena chi colpisce; l'oro anche i due accanto
+    function poison(from, to, beside, m) {
+      var v = DEFS[from.id].veleno;
+      if (!v) return;
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { m[u.uid] = (m[u.uid] || 0) + damage(u, v.n); });
+    }
     function attack(si, uid) {
       var me = S[si], fi = 1 - si, foe = S[fi], ai = -1;
       me.board.forEach(function (u, i) { if (u.uid === uid) ai = i; });
@@ -359,8 +369,14 @@
       if (!t) return false;
       var d1 = Math.max(0, a.atk - t.armor - aura(foe.board, t)), d2 = Math.max(0, t.atk - a.armor - aura(me.board, a));
       var before = t.hp, m = {};
+      // chi sta accanto, da segnare prima che qualcuno muoia
+      var nearT = near(foe.board, t), nearA = near(me.board, a);
+      var dodT = t.dodged, dodA = a.dodged;
       m[t.uid] = damage(t, d1); m[a.uid] = damage(a, d2);
       var extra = m[t.uid] ? d1 - before : 0;
+      // il veleno non passa al giocatore; se il colpo è stato schivato non entra
+      if (dodT || !t.dodged) poison(a, t, nearT, m);
+      if (dodA || !a.dodged) poison(t, a, nearA, m);
       var killed = t.hp <= 0;
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);
       deaths(si);
@@ -419,7 +435,8 @@
   }
 
   // ---------- computer ----------
-  function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3; }
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : 0; }
+  function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }
   function weakest(list) {
     var w = -1, v = 1e9;
     list.forEach(function (u, i) { if (DEFS[u.id].kind === 'mon' && power(u) < v) { v = power(u); w = i; } });
@@ -464,7 +481,7 @@
         if (side.gold < BUY_COST) return;
         var d = DEFS[id], same = allMons(side).filter(function (u) { return u.id === id; }).length;
         var higher = allMons(side).some(function (u) { return DEFS[u.id].chr === d.chr && u.id !== id; });
-        var sc = d.atk + d.hp + d.armor + same * 6 + (higher ? 4 : 0) + rng() * 2 * (1.5 - skill);
+        var sc = d.atk + d.hp + d.armor + venom(d) + same * 6 + (higher ? 4 : 0) + rng() * 2 * (1.5 - skill);
         var full = side.board.length >= MAX_BOARD;
         if (full && !same && !higher) return;
         if (sc > bs) { bs = sc; best = i; }
@@ -494,7 +511,7 @@
   }
   // quanto serve una carta del mercante
   function want(side, id) {
-    var d = DEFS[id], top = bestOf(side, d.chr), v = d.atk + d.hp + d.armor * 2, room = side.board.length < MAX_BOARD;
+    var d = DEFS[id], top = bestOf(side, d.chr), v = d.atk + d.hp + d.armor * 2 + venom(d), room = side.board.length < MAX_BOARD;
     if (!top) return room ? v + 4 : -1;
     var t = DEFS[top.id].tier, n = copiesOf(side, d.chr);
     if (t === 1) return v + (n >= 2 ? 40 : 14);              // due uguali: si punta al livello 2

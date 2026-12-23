@@ -1,0 +1,35 @@
+# Source art
+
+Original, full-quality images used to build the cards. The game does not load anything from this folder: it uses the optimised files in `../img/`.
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| `templates/` | Empty card frames, 1024x1536 PNG on a black background, one colour per category |
+| `ghosts/` | Ciro and Massimo, levels 1-4. Ugo is a single sheet with all levels |
+| `monsters/` | Franco, Pierpaolo and Tony, levels 1-4 |
+| `insects/` | Maura, levels 1-4 |
+
+| Template | Used for | Game files |
+|---|---|---|
+| `ghosts-blue.png` | Ghosts | `frame_g.webp`, `small_g.webp` |
+| `monsters-green.png` | Monsters | `frame_m.webp`, `small_m.webp` |
+| `insects-orange.png` | Insects | `frame_i.webp`, `small_i.webp` |
+| `spells-characters-white.png` | Spells and characters (the three icons are covered by a plate) | `frame_w.webp`, `small_w.webp` |
+| `unused-purple.png` | Not used yet | |
+| `unused-pink.png` | Not used yet | |
+
+## How the game files are built
+
+- `frame_*.webp` (640x960): the template with everything outside the card border made transparent.
+- `small_*.webp` (488x540): three horizontal strips of the 1024x1536 frame, stacked, all from x 24 to 1000: rows 24-44, 150-985 and 1290-1514.
+- `<name>_<level>.webp` (464x456): the creature cut out of its black background, then placed where the art window of the card is. That window is the area x 90-934, y 160-990 of the 1024x1536 frame. The creature is centred at x 512, y 578 and fits in 800x800. The four levels of a creature share the same scale, so evolutions grow visibly.
+
+Names, level, description and numbers are not part of the images: the game draws them on top (see `style.css`).
+
+## Adding a creature
+
+1. Put the four originals in the folder of its category, as `name-level-1.jpg` to `name-level-4.jpg`.
+2. Build `img/name_1.webp` to `img/name_4.webp` as described above.
+3. Add it with `hero(...)` in `engine.js` and its texts (it, en, fr) in `script.js`.
