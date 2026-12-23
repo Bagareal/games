@@ -17,26 +17,27 @@
     });
     MONSTERS.push(chr + '_1');
   }
-  hero('ciro', 'Ciro', 'fantasma', [[2, 0, 2], [3, 0, 3], [4, 0, 5], [6, 1, 7]], function (n) { return { when: 'inizio', eff: { t: 'damage', n: n }, key: 'ciro', n: n }; });
-  hero('massimo', 'Massimo', 'fantasma', [[1, 1, 3], [2, 1, 5], [3, 2, 7], [4, 3, 10]], function (n) { return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: n }, key: 'massimo', n: n }; });
-  hero('ugo', 'Ugo', 'fantasma', [[2, 0, 1], [3, 0, 2], [4, 1, 4], [5, 1, 6]], function (n) { return n < 4 ? { when: 'ultimo', eff: { t: 'buffOne', atk: n, hp: n }, key: 'ugo', n: n } : { when: 'ultimo', eff: { t: 'buffAll', atk: 3, hp: 3 }, key: 'ugo4', n: 3 }; });
-  hero('franco', 'Franco', 'mostro', [[1, 0, 3], [2, 1, 4], [3, 1, 6], [4, 2, 9]], function (n) { return { when: 'grido', eff: { t: 'buffAll', atk: 0, hp: n }, key: 'franco', n: n }; });
-  hero('pierpaolo', 'Pierpaolo', 'mostro', [[2, 0, 2], [3, 0, 3], [5, 0, 4], [7, 1, 6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: n, hp: 0 }, key: 'pierpaolo', n: n }; });
-  hero('tony', 'Tony', 'mostro', [[3, 0, 1], [4, 0, 3], [5, 1, 5], [7, 1, 7]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: n, hp: 0 }, key: 'tony', n: n }; });
+  hero('ciro', 'Ciro', 'fantasma', [[2,0,2],[3,0,3],[4,0,5],[6,1,7]], function (n) { return { when: 'inizio', eff: { t: 'damage', n: n }, key: 'ciro', n: n }; });
+  hero('massimo', 'Massimo', 'fantasma', [[1,0,3],[1,1,6],[2,2,6],[3,3,10]], function (n) { var h = n < 3 ? 1 : 2; return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: h }, key: 'massimo', n: h }; });
+  hero('ugo', 'Ugo', 'fantasma', [[2,0,2],[3,0,2],[3,1,4],[4,1,10]], function (n) { return n < 4 ? { when: 'ultimo', eff: { t: 'buffOne', atk: n, hp: n }, key: 'ugo', n: n } : { when: 'ultimo', eff: { t: 'buffAll', atk: 3, hp: 3 }, key: 'ugo4', n: 3 }; });
+  hero('franco', 'Franco', 'mostro', [[2,0,2],[2,1,3],[3,1,6],[4,2,9]], function (n) { return { when: 'grido', eff: { t: 'buffAll', atk: 0, hp: n }, key: 'franco', n: n }; });
+  hero('pierpaolo', 'Pierpaolo', 'mostro', [[3,0,2],[3,0,3],[6,0,4],[7,1,6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: n, hp: 0 }, key: 'pierpaolo', n: n }; });
+  hero('tony', 'Tony', 'mostro', [[2,0,2],[4,0,3],[4,1,3],[6,1,6]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: n, hp: 0 }, key: 'tony', n: n }; });
 
   // gli insetti avvelenano: danni in più che ignorano lo scudo, a ogni colpo dato o reso
-  hero('maura', 'Maura', 'insetto', [[1, 0, 2], [2, 0, 3], [3, 0, 4], [4, 1, 6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
+  hero('maura', 'Maura', 'insetto', [[1,0,3],[2,0,3],[3,0,5],[6,1,6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
 
   // Andreina: il nemico con più attacco salta i suoi primi N attacchi, e intanto non contrattacca
-  hero('andreina', 'Andreina', 'insetto', [[1, 0, 3], [2, 0, 3], [3, 0, 4], [3, 0, 6]], function (n) { return { when: 'inizio', eff: { t: 'web', n: n }, key: 'andreina', n: n }; });
+  hero('andreina', 'Andreina', 'insetto', [[2,0,2],[2,0,3],[2,0,4],[3,0,4]], function (n) { return { when: 'inizio', eff: { t: 'web', n: n }, key: 'andreina', n: n }; });
   // Rina: il primo attacco di ogni scontro è più forte
-  hero('rina', 'Rina', 'insetto', [[1, 0, 2], [3, 0, 4], [4, 1, 5], [5, 1, 7]], function (n) { return { when: 'carica', eff: { t: 'charge', n: n + 1 }, key: 'rina', n: n + 1 }; });
+  hero('rina', 'Rina', 'insetto', [[1,0,3],[3,0,4],[4,1,4],[6,1,9]], function (n) { return { when: 'carica', eff: { t: 'charge', n: n + 1 }, key: 'rina', n: n + 1 }; });
 
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
+  var GOLD_STATS = { ciro: [7,2,9], massimo: [6,4,12], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [3,1,6], rina: [8,2,11] };
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
     for (k in four) g[k] = four[k];
-    g.tier = GOLD_LEVEL; g.gold = true; g.atk += 2; g.armor += 1; g.hp += 2;
+    g.tier = GOLD_LEVEL; g.gold = true; g.atk = GOLD_STATS[chr][0]; g.armor = GOLD_STATS[chr][1]; g.hp = GOLD_STATS[chr][2];
     DEFS[chr + '_' + GOLD_LEVEL] = g;
   });
 
