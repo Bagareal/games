@@ -34,6 +34,8 @@ Names, level, description and numbers are not part of the images: the game draws
 
 - `potion.webp`, `bolt.webp`, `blade.webp`, `stone.webp` (464x456): the spell pictures, cropped around the object with the edges faded. The black background is kept.
 
+- `face_<character>.webp` (240x288): tight crop on the face, no faded edges, for the top bar and the player panel.
+
 ## Adding a creature
 
 1. Put the four originals in the folder of its category, as `name-level-1.jpg` to `name-level-4.jpg`.
