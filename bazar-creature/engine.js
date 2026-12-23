@@ -302,6 +302,9 @@
   // attacca tutta una squadra, poi l'altra
   function combat(A, B, rng, first) {
     var real = [A, B];
+    // ognuno si ricorda la squadra che ha appena affrontato
+    if (B.board.length) A.seen = { chr: B.chr, board: B.board.map(copy) };
+    if (A.board.length) B.seen = { chr: A.chr, board: A.board.map(copy) };
     var S = real.map(function (s) {
       return { chr: s.chr, hp: s.hp, board: s.board.map(function (u) {
         var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.bAtk = 0; c.bArm = 0; return c;
@@ -675,15 +678,199 @@
     order(side);
   }
   function order(side) { side.board.sort(function (a, b) { return b.atk - a.atk; }); }
+  // ---------- computer stratega (Leggenda) ----------
+  // Sa solo quello che saprebbe un giocatore: la tua squadra dell'ultimo scontro.
+  var PLAN = { fam: 4, sim: 8, thr: 8, rolls: 6, up: 6, cry: 1, spell: 1, tries: 6, passes: 2, copy: 1, seek: 0, sgain: 0.3, sfirst: 6 };
+  function cloneSide(x, board) { return { chr: x.chr, hp: 200, board: board.map(copy) }; }
+  // quanto va bene una squadra contro un'altra: media di qualche scontro di prova
+  function rate(chr, board, foe, turn) {
+    if (!foe || !foe.board.length) return 0;
+    var seed = 1234567, total = 0, i;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (i = 0; i < PLAN.tries; i++) {
+      var A = cloneSide({ chr: chr }, board), B = cloneSide(foe, foe.board);
+      var r = combat(A, B, rnd, turn % 2 === 0 ? 0 : 1), last = r.frames[r.frames.length - 1];
+      total += r.dealt[1] - r.dealt[0] + (last.a.length - last.b.length) * 2;
+    }
+    return total / PLAN.tries;
+  }
+  // la famiglia su cui puntare: quella con più carte buone, senza cambiare idea per poco
+  function choosePlan(side) {
+    var score = {};
+    allMons(side).forEach(function (u) { var d = DEFS[u.id]; score[d.fam] = (score[d.fam] || 0) + 1 + d.tier * d.tier; });
+    side.shop.m.forEach(function (id) { var d = DEFS[id]; score[d.fam] = (score[d.fam] || 0) + 0.5; });
+    var best = side.plan, top = best ? (score[best] || 0) * 1.4 : -1;
+    Object.keys(score).forEach(function (f) { if (score[f] > top) { top = score[f]; best = f; } });
+    side.plan = best;
+  }
+  // il mostro da cedere per fare posto: debole, fuori piano e che non serve a salire
+  function loser(side) {
+    var w = -1, v = 1e9;
+    side.board.forEach(function (u, i) {
+      var d = DEFS[u.id], keep = power(u) + (d.fam === side.plan ? PLAN.fam * 2 : 0) + (copiesOf(side, d.chr) >= 2 ? 6 : 0);
+      if (keep < v) { v = keep; w = i; }
+    });
+    return w;
+  }
+  // il valore di una carta del mercante: copie, famiglia e come va negli scontri di prova
+  function worth(side, id, turn, now) {
+    var d = DEFS[id], top = bestOf(side, d.chr), copies = copiesOf(side, d.chr);
+    var board = side.board.map(copy), out = null;
+    var trial = { board: board, hand: [], chr: side.chr };
+    if (board.length >= MAX_BOARD) { var w = loser(side); out = side.board[w]; board.splice(w, 1); }
+    trial.hand.push(makeCard(id));
+    place(trial, 0, undefined, function () { return 0.37; });
+    var v = (d.atk + d.hp + d.armor * 2 + venom(d)) * 0.5;
+    if (top && DEFS[top.id].tier < MAX_LEVEL) v += (copies >= 2 ? 30 : 12 + copies * 4) * PLAN.copy;
+    else if (top) v += 2;
+    v += d.fam === side.plan ? PLAN.fam + mates(side, d) * 2 : 0;
+    if (side.seen) v += (rate(side.chr, trial.board, side.seen, turn) - now) * PLAN.sim;
+    else v += 6;
+    if (out) v -= power(out) * 0.6;
+    return v;
+  }
+  // prova a scambiare di posto i mostri finché lo scontro va meglio
+  function arrange(side, turn) {
+    order(side);
+    if (!side.seen || side.board.length < 2) return;
+    var best = rate(side.chr, side.board, side.seen, turn);
+    for (var p = 0; p < PLAN.passes; p++) {
+      var better = false;
+      for (var i = 0; i < side.board.length; i++) for (var j = i + 1; j < side.board.length; j++) {
+        var b = side.board.slice(), t = b[i]; b[i] = b[j]; b[j] = t;
+        var r = rate(side.chr, b, side.seen, turn);
+        if (r > best + 0.01) { best = r; side.board = b; better = true; }
+      }
+      if (!better) break;
+    }
+  }
+  // quanto migliora lo scontro una magia data a un bersaglio
+  function spellGain(side, enemy, id, turn) {
+    var d = DEFS[id], best = { gain: 0, uid: null }, base = rate(side.chr, side.board, enemy, turn);
+    if (d.chr === 'potion') {
+      var miss = Math.min(d.value + (has(side.board, 'fantasma') ? 2 : 0), START_HP - side.hp);
+      return { gain: miss * (side.hp <= START_HP / 2 ? 1.5 : 0.7), uid: null };
+    }
+    var list = d.chr === 'bolt' ? enemy.board : side.board;
+    list.forEach(function (u) {
+      var mine = side.board.map(copy), foe = { chr: enemy.chr, board: enemy.board.map(copy) };
+      var trial = { chr: side.chr, hp: side.hp, board: mine, hand: [makeCard(id)] };
+      castSpell(trial, 0, foe, u.uid);
+      var g = rate(side.chr, mine, foe, turn) - base;
+      if (g > best.gain) best = { gain: g, uid: u.uid };
+    });
+    return best;
+  }
+  function legendTurn(side, turn, rng) {
+    var guard = 0, rolls = 0;
+    side.brain = true; side.turn = turn;
+    function evolveAll() {
+      var again = true;
+      while (again) {
+        again = false;
+        allMons(side).slice().sort(function (a, b) { return DEFS[b.id].tier - DEFS[a.id].tier || power(b) - power(a); }).some(function (u) {
+          if (side.gold >= evolveCost(side, u) && evolveParts(side, u)) { evolve(side, u.uid, rng); again = true; return true; }
+          return false;
+        });
+      }
+    }
+    function placeAll() {
+      var g = 0;
+      while (g++ < 20) {
+        var bi = -1, bv = -1;
+        side.hand.forEach(function (u, i) { if (DEFS[u.id].kind === 'mon' && power(u) > bv) { bv = power(u); bi = i; } });
+        if (bi < 0) return;
+        if (side.board.length >= MAX_BOARD) {
+          var w = loser(side);
+          if (power(side.board[w]) >= bv) return;
+          sell(side, 'b', w);
+        }
+        place(side, bi, undefined, rng);
+      }
+    }
+    function usePow() {
+      if (side.chr === 'condottiero' && side.board.length) {
+        var mine = side.board.filter(function (u) { return DEFS[u.id].fam === side.plan; });
+        usePower(side, strongest(mine.length ? mine : side.board).uid);
+      }
+      if (side.chr === 'guaritrice' && side.hp <= START_HP - 2) usePower(side);
+    }
+    function buySpells() {
+      // magie: compra quelle che contro la tua ultima squadra cambiano di più
+      var sg = 0;
+      while (PLAN.spell && sg++ < 3 && side.hand.length < MAX_HAND) {
+        var pickAt = -1, pv = PLAN.sgain;
+        side.shop.s.forEach(function (id, i) {
+          if (side.gold < costOf(id)) return;
+          var g = side.seen ? spellGain(side, side.seen, id, turn).gain : DEFS[id].value;
+          if (g / costOf(id) > pv) { pv = g / costOf(id); pickAt = i; }
+        });
+        if (pickAt < 0) break;
+        buy(side, 's', pickAt);
+      }
+    }
+    choosePlan(side); placeAll(); evolveAll();
+    if (turn > 1) usePow();
+    // le magie decisive si prendono prima dei mostri
+    if (PLAN.sfirst && side.seen && side.board.length >= PLAN.sfirst) buySpells();
+    while (guard++ < 60) {
+      placeAll(); evolveAll(); choosePlan(side);
+      var now = side.seen ? rate(side.chr, side.board, side.seen, turn) : 0;
+      var best = -1, bs = -1e9;
+      side.shop.m.forEach(function (id, i) { var w = worth(side, id, turn, now); if (w > bs) { bs = w; best = i; } });
+      // con 2 monete cede il mostro peggiore per arrivare a 3
+      if (side.gold === BUY_COST - SELL_GAIN && bs >= 24 && side.board.length > 3) sell(side, 'b', loser(side));
+      // nessuna carta davvero buona: cerca ancora, se restano le monete per comprare
+      if (bs < PLAN.seek && side.gold >= ROLL_COST + BUY_COST && rolls < PLAN.rolls) { roll(side, rng); rolls++; continue; }
+      if (best >= 0 && side.gold >= BUY_COST && bs >= PLAN.thr) {
+        var d = DEFS[side.shop.m[best]];
+        if (side.hand.length >= MAX_HAND) { var h = weakest(side.hand); if (h >= 0) sell(side, 'h', h); }
+        // tavolo pieno e la carta non serve a salire: prima fa posto
+        var top = bestOf(side, d.chr), grows = top && DEFS[top.id].tier < MAX_LEVEL;
+        if (side.board.length >= MAX_BOARD && !grows) sell(side, 'b', loser(side));
+        if (buy(side, 'm', best).ok) continue;
+      }
+      if (side.gold >= ROLL_COST + BUY_COST && rolls < PLAN.rolls) { roll(side, rng); rolls++; continue; }
+      // combo: Franco e Pierpaolo potenziano quando entrano, poi si rivendono
+      var cry = -1;
+      side.shop.m.forEach(function (id, i) { if (DEFS[id].grido && !bestOf(side, DEFS[id].chr)) cry = i; });
+      if (PLAN.cry && cry >= 0 && side.gold >= BUY_COST && side.board.length >= 3 && side.board.length < MAX_BOARD && side.hand.length < MAX_HAND) {
+        var got = buy(side, 'm', cry);
+        if (got.ok) { place(side, side.hand.length - 1, undefined, rng); sell(side, 'b', side.board.indexOf(got.card)); continue; }
+      }
+      break;
+    }
+    placeAll(); evolveAll(); usePow();
+    buySpells();
+    if (side.tier < MAX_TIER && side.gold >= side.upgradeCost && turn >= PLAN.up) upgrade(side);
+    if (side.shop.m.some(function (id) { var d = DEFS[id], t = bestOf(side, d.chr); return t && DEFS[t.id].tier < MAX_LEVEL && copiesOf(side, d.chr) >= 2; })) side.frozen = true;
+    arrange(side, turn);
+  }
+  // prima dello scontro vede le due squadre, come te: sceglie bersaglio e magia provandoli
+  function legendSpells(side, enemy) {
+    var again = true;
+    while (again) {
+      again = false;
+      var best = null;
+      side.hand.forEach(function (c, i) {
+        if (DEFS[c.id].kind !== 'spell') return;
+        var r = spellGain(side, enemy, c.id, side.turn || 1);
+        if (r.gain > 0.2 && (!best || r.gain > best.gain)) best = { gain: r.gain, uid: r.uid, i: i };
+      });
+      if (best && castSpell(side, best.i, enemy, best.uid).ok) again = true;
+    }
+  }
   // ---------- difficoltà ----------
   var LEVELS = ['facile', 'medio', 'difficile', 'leggenda'];
   function aiPlay(side, turn, rng, level) {
     if (level === 'facile') aiTurn(side, turn, rng, 0.3);
     else if (level === 'medio') aiTurn(side, turn, rng, 1);
+    else if (level === 'leggenda') legendTurn(side, turn, rng);
     else smartTurn(side, turn, rng);
   }
   // il computer usa le magie quando vede le due squadre
   function aiSpells(side, enemy) {
+    if (side.brain) return legendSpells(side, enemy);
     for (var i = side.hand.length - 1; i >= 0; i--) {
       var c = side.hand[i];
       if (DEFS[c.id].kind !== 'spell') continue;
@@ -718,7 +905,7 @@
   }
 
   var api = {
-    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, SPELL_FAM: SPELL_FAM,
+    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM,
     SHOP_MONSTERS: SHOP_MONSTERS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,

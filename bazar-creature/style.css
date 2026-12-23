@@ -97,9 +97,13 @@ button.on{color:#fff;border-image-source:var(--plate-on)}
 .card.sm.bare .art{top:3.3%;height:92%}
 .card.sm.bare .foot{display:none}
 #pvcard img{pointer-events:none}
+#pvtxt[hidden]{display:none}
 #pvtxt{max-width:min(92vw,420px);text-align:center;font-size:13px;line-height:1.3;color:var(--ink);border:9px solid transparent;border-image:var(--plate) 20 fill/10px stretch;padding:0 6px}
 #pvtxt b{font-family:Num,Cin,Georgia,serif;color:#fff}
-#pvbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(92vw,420px)}
+#pvbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(94vw,560px)}
+#pvside{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+#pvbtns button{flex:1 1 90px;min-height:44px}
+#pvbtns button.ico{flex:0 0 56px;font-size:17px}
 body.narrow #top{font-size:12px;gap:3px;padding:4px 5px}
 body.narrow .pill{border-width:6px;border-image-width:8px;padding:0 2px}
 body.narrow #detail{font-size:12px;padding:0 4px;min-height:40px}
@@ -111,10 +115,6 @@ body.narrow button.go{min-height:48px;font-size:17px;letter-spacing:.16em;flex:1
 body.narrow .lab{height:22px;font-size:12px}
 body.narrow #dock{padding:2px 6px 6px;gap:4px}
 @media (min-aspect-ratio:3/2),(orientation:landscape) and (min-width:700px){
-  #pv.show{display:grid;grid-template-columns:auto minmax(0,360px);grid-template-rows:1fr auto;align-content:center;justify-content:center;column-gap:18px;row-gap:10px}
-  #pvcard{grid-row:1 / span 2;align-self:center}
-  #pvtxt{align-self:end;max-width:none;text-align:left}
-  #pvbtns{align-self:start;width:auto}
   #mid{flex-direction:row}
   #dock{width:clamp(230px,30vw,320px);justify-content:center;overflow:auto;padding:6px 10px}
   #detail{font-size:12px;padding:2px 6px}
@@ -249,7 +249,13 @@ body.narrow #btns button svg{display:none}
   #btns button svg{display:none}
   button.go,body.narrow button.go{min-height:38px;font-size:15px}
   #toast{top:42px;font-size:12px}
-  #pvtxt{font-size:12px}
+  #pvtxt{font-size:12px;max-width:none}
+  /* telefono coricato: carta a sinistra, tasti in colonna a destra */
+  #pv.show{flex-direction:row;flex-wrap:nowrap;gap:16px}
+  #pvside{width:clamp(170px,28vw,240px)}
+  #pvbtns{width:auto}
+  #pvbtns button{flex:1 1 100%}
+  #pvbtns button.ico{flex:1 1 0}
   #col p{font-size:11px}
   #menubox{gap:5px}
   #menubox h2{font-size:16px}
@@ -274,3 +280,10 @@ body.narrow #btns button svg{display:none}
 }
 /* intrappolato nella ragnatela di Andreina */
 .card.webbed::after{content:'';position:absolute;inset:4%;z-index:4;pointer-events:none;opacity:.75;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23e8ecf2' stroke-width='1.6'%3E%3Cpath d='M50 0V100M0 50H100M15 15L85 85M85 15L15 85M50 12L77 23L88 50L77 77L50 88L23 77L12 50L23 23ZM50 30L64 36L70 50L64 64L50 70L36 64L30 50L36 36Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* tablet: tasti della carta più grandi */
+@media (min-width:700px) and (min-height:600px){
+  #pvbtns{width:min(94vw,640px)}
+  #pvbtns button,body.narrow #pvbtns button{font-size:15px;min-height:52px}
+  #pvbtns button.ico,body.narrow #pvbtns button.ico{font-size:19px;flex-basis:64px}
+  #pvtxt{font-size:15px;max-width:640px}
+}

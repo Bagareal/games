@@ -364,15 +364,13 @@
     var pv = $('pv'), sc = selCard();
     if (!sc) { pv.classList.remove('show'); $('pvcard').innerHTML = ''; return; }
     var u = sc.u, d = D[u.id], s = G.sel, m = G.me;
-    var land = innerWidth / innerHeight >= 1.5 || (innerWidth > innerHeight && innerWidth >= 700);
-    var cw = Math.floor(land ? Math.min((innerHeight - 24) / 1.5, innerWidth * 0.4) : Math.max(120, Math.min(innerWidth * 0.72, (innerHeight - 220) / 1.5, 340)));
+    // carta grande con i tasti sotto; solo sul telefono coricato i tasti vanno di fianco
+    var side = innerWidth > innerHeight && innerHeight <= 520;
+    var cw = Math.floor(side ? Math.min((innerHeight - 20) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
     $('pvcard').innerHTML = cardHTML(u, { cw: cw });
-    var txt = '<b>' + esc(nameOf(u.id)) + '</b>', kind = d.kind === 'mon' ? T(d.fam === 'fantasma' ? 'ghost' : d.fam === 'insetto' ? 'insect' : d.fam === 'notte' ? 'night' : 'monster') : d.kind === 'spell' ? T('magic') : '';
-    var sub = [kind, sc.where].filter(Boolean).join(' \u00b7 ');
-    if (sub) txt += ' <span class="k">' + sub + '</span>';
-    txt += '<br>' + esc(power(d));
-    if (d.kind === 'mon' && (u.armor || u.bArm)) txt += ' ' + T('armor', { n: (u.armor || 0) + (u.bArm || 0) });
-    if (d.kind === 'mon' && u.hp < u.max) txt += ' ' + T('hpNow', { a: u.hp, b: u.max });
+    var info = [];
+    if (d.kind === 'mon' && (u.armor || u.bArm)) info.push(T('armor', { n: (u.armor || 0) + (u.bArm || 0) }));
+    if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
     if (s.z === 'pick') b += btn('pprev', '\u25C0') + btn('choose', T('choose'), 'pri') + btn('pnext', '\u25B6');
     else if (s.z === 's') {
@@ -385,14 +383,15 @@
           if (s.z === 'h') b += btn('place', T('place'), 'pri', m.board.length >= E.MAX_BOARD);
           if (E.evolveParts(m, u)) b += btn('evolve', T(d.tier === E.MAX_LEVEL ? 'goldBtn' : 'evolve', { n: E.evolveCost(m, u) }), 'pri', m.gold < E.evolveCost(m, u));
           if (m.chr === 'condottiero') b += btn('boost', T(m.usedPower ? 'used' : 'boost'), '', m.usedPower || m.gold < E.CHARS[m.chr].cost);
-          if (s.z === 'b') b += btn('left', '\u25C0 ' + T('move')) + btn('right', T('move') + ' \u25B6');
+          if (s.z === 'b') b += btn('left', '\u25C0', 'ico') + btn('right', '\u25B6', 'ico');
         }
-      } else if (d.chr === 'bolt' && G.phase === 'recruit') txt += '<br><span class="k">' + T('boltLater') + '</span>';
+      } else if (d.chr === 'bolt' && G.phase === 'recruit') info.push(T('boltLater'));
       else b += btn('use', T('use'), 'pri');
       if (G.phase === 'recruit') b += btn('sell', T('sell'));
     }
-    b += btn('close', T('close'));
-    $('pvtxt').innerHTML = txt;
+    b += btn('close', '\u2715', 'ico');
+    $('pvtxt').innerHTML = info.join(' ');
+    $('pvtxt').hidden = !info.length;
     $('pvbtns').innerHTML = b;
     pv.classList.add('show');
   }
