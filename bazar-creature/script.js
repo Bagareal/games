@@ -144,7 +144,7 @@
     }
     var cost = o.cost ? '<span class="cost">' + o.cost + '</span>' : '';
     var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
-    var art = '<div class="art"><img src="img/' + d.art + (d.kind === 'spell' ? '.svg' : '.webp') + '" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
+    var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
     if (o.small) {
       return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + k + '.webp" alt="" draggable="false">' +
@@ -802,7 +802,7 @@
   var first = imagesFor([1]);
   ['g', 'i', 'm', 'w'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
   CHARS.concat('mercante').forEach(function (c) { first.push('img/' + c + '.webp'); });
-  ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.svg'); });
+  ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);
   // con una rete molto lenta non si resta fermi sulla barra
