@@ -82,11 +82,10 @@
     while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(pick(MONSTERS, rng));
     while (side.shop.s.length < SHOP_SPELLS) side.shop.s.push(pick(SPELLS, rng) + '_' + side.tier);
   }
-  var COMP_PER_LOSS = 2, MAX_COMP = 5;
   function startTurn(side, turn, rng) {
     side.maxGold = Math.min(turn + 2, MAX_GOLD);
     // il computer di livello Leggenda ha 1 moneta in più un turno sì e uno no
-    side.gold = side.maxGold + (side.extra && turn % 2 === 0 ? 1 : 0) + (side.comp || 0);
+    side.gold = side.maxGold + (side.extra && turn % 2 === 0 ? 1 : 0);
     side.usedPower = false;
     if (turn > 1 && side.tier < MAX_TIER) side.upgradeCost = Math.max(0, side.upgradeCost - 1);
     if (!side.frozen) side.shop = { m: [], s: [] };
@@ -244,25 +243,22 @@
   }
 
   // ---------- magie ----------
-  // pozione: su di te o su un tuo mostro; lama e scudo: su un tuo mostro; fulmine: su un mostro avversario
+  // pozione: solo su di te; lama e scudo: su un tuo mostro; fulmine: su un mostro avversario
   function spellTarget(id) { var k = DEFS[id].chr; return k === 'potion' ? 'heal' : k === 'bolt' ? 'enemy' : 'own'; }
   // targetUid null con la pozione = cura il giocatore
   function castSpell(side, hi, enemy, targetUid) {
     var card = side.hand[hi];
     if (!card || DEFS[card.id].kind !== 'spell') return { ok: false, why: 'none' };
     var d = DEFS[card.id], res = { ok: true, key: d.chr, n: d.value };
-    if (d.chr === 'potion' && !targetUid) {
+    if (d.chr === 'potion') {
       if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
       res.n = heal(side, d.value);
     } else {
-      var list = d.chr === 'bolt' ? (enemy ? enemy.board : []) : d.chr === 'potion' ? allMons(side) : side.board;
+      var list = d.chr === 'bolt' ? (enemy ? enemy.board : []) : side.board;
       var u = list.filter(function (x) { return x.uid === targetUid; })[0];
       if (!u) return { ok: false, why: 'target' };
       res.uid = u.uid;
-      if (d.chr === 'potion') {
-        if (u.hp >= u.max) return { ok: false, why: 'fullMon' };
-        res.n = Math.min(d.value, u.max - u.hp); u.hp += res.n;
-      } else if (d.chr === 'blade') u.bAtk += d.value;
+      if (d.chr === 'blade') u.bAtk += d.value;
       else if (d.chr === 'stone') u.bArm += d.value;
       else u.dmg = (u.dmg || 0) + d.value;   // il fulmine colpisce all'inizio dello scontro
     }
@@ -437,25 +433,11 @@
     });
     frame('fine');
 
-    // sul tavolo vero: i danni restano (i bonus di uno scontro li assorbono per primi);
-    // chi muore si perde, tranne livello 4 e oro che tornano
-    var lost = [[], []];
-    real.forEach(function (s, si) {
-      var alive = {};
-      S[si].board.forEach(function (u) { alive[u.uid] = u; });
-      s.board = s.board.filter(function (u) {
-        var c = alive[u.uid];
-        if (c) { u.hp = Math.min(u.hp, c.hp); return true; }
-        // l'oro torna con tutta la vita, il livello 4 torna con 1 HP
-        if (DEFS[u.id].gold) { u.hp = u.max; return true; }
-        if (DEFS[u.id].tier === MAX_LEVEL) { u.hp = 1; return true; }
-        lost[si].push(u.id); return false;
-      });
-      s.board.forEach(function (u) { u.bAtk = 0; u.bArm = 0; delete u.dmg; });
-      // consolazione: 2 monete per ogni mostro perso (massimo 5), da usare al turno dopo
-      s.comp = Math.min(MAX_COMP, lost[si].length * COMP_PER_LOSS);
+    // sul tavolo vero non si perde niente: la squadra torna intera, con tutta la vita
+    real.forEach(function (s) {
+      s.board.forEach(function (u) { u.hp = u.max; u.bAtk = 0; u.bArm = 0; delete u.dmg; });
     });
-    var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp], lost: lost };
+    var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp] };
     A.hp = S[0].hp; B.hp = S[1].hp;
     return res;
   }
@@ -635,10 +617,7 @@
       if (DEFS[c.id].kind !== 'spell') continue;
       var k = spellTarget(c.id), t = null;
       if (k === 'heal') {
-        var hurtMon = side.board.filter(function (u) { return u.max - u.hp >= 2; }).sort(function (a, b) { return (b.max - b.hp) - (a.max - a.hp); })[0];
-        if (side.hp <= START_HP / 2) castSpell(side, i, enemy, null);
-        else if (hurtMon) castSpell(side, i, enemy, hurtMon.uid);
-        else if (side.hp <= START_HP - DEFS[c.id].value) castSpell(side, i, enemy, null);
+        if (side.hp <= START_HP / 2 || side.hp <= START_HP - DEFS[c.id].value) castSpell(side, i, enemy, null);
         continue;
       }
       t = strongest(k === 'enemy' ? enemy.board : side.board);
