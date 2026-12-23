@@ -82,10 +82,11 @@
     while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(pick(MONSTERS, rng));
     while (side.shop.s.length < SHOP_SPELLS) side.shop.s.push(pick(SPELLS, rng) + '_' + side.tier);
   }
+  var COMP_PER_LOSS = 2, MAX_COMP = 5;
   function startTurn(side, turn, rng) {
     side.maxGold = Math.min(turn + 2, MAX_GOLD);
     // il computer di livello Leggenda ha 1 moneta in più un turno sì e uno no
-    side.gold = side.maxGold + (side.extra && turn % 2 === 0 ? 1 : 0);
+    side.gold = side.maxGold + (side.extra && turn % 2 === 0 ? 1 : 0) + (side.comp || 0);
     side.usedPower = false;
     if (turn > 1 && side.tier < MAX_TIER) side.upgradeCost = Math.max(0, side.upgradeCost - 1);
     if (!side.frozen) side.shop = { m: [], s: [] };
@@ -451,6 +452,8 @@
         lost[si].push(u.id); return false;
       });
       s.board.forEach(function (u) { u.bAtk = 0; u.bArm = 0; delete u.dmg; });
+      // consolazione: 2 monete per ogni mostro perso (massimo 5), da usare al turno dopo
+      s.comp = Math.min(MAX_COMP, lost[si].length * COMP_PER_LOSS);
     });
     var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp], lost: lost };
     A.hp = S[0].hp; B.hp = S[1].hp;
