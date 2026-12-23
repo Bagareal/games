@@ -126,6 +126,7 @@
     if (d.gold) cls.push('gold');
     if (u.web) cls.push('webbed');
     if (o.locked) cls.push('locked');
+    if (o.bare) cls.push('bare');
     var attrs = o.z ? ' data-z="' + o.z + '" data-i="' + o.i + '"' : '';
     if (u.uid) attrs += ' data-uid="' + u.uid + '"';
     if (o.cw) attrs += ' style="--cw:' + o.cw + 'px"';
@@ -140,14 +141,14 @@
       foot = '<span class="foot">' + (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost)) + '</span>';
     } else {
       var ch = E.CHARS[d.chr], c = ch && ch.cost;
-      foot = ch ? '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>' : '';
+      foot = ch && !o.bare ? '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>' : '';
     }
     var cost = o.cost ? '<span class="cost">' + o.cost + '</span>' : '';
     var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
     var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
     if (o.small) {
-      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + k + '.webp" alt="" draggable="false">' +
+      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + (o.bare ? 'c' : k) + '.webp" alt="" draggable="false">' +
         art + plate + cost + evo + foot + '</div>';
     }
     return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/frame_' + k + '.webp" alt="" draggable="false">' +
@@ -387,7 +388,7 @@
     if (d.kind === 'mon' && (u.armor || u.bArm)) txt += ' ' + T('armor', { n: (u.armor || 0) + (u.bArm || 0) });
     if (d.kind === 'mon' && u.hp < u.max) txt += ' ' + T('hpNow', { a: u.hp, b: u.max });
     var b = '';
-    if (s.z === 'pick') b += btn('choose', T('choose'), 'pri');
+    if (s.z === 'pick') b += btn('pprev', '\u25C0') + btn('choose', T('choose'), 'pri') + btn('pnext', '\u25B6');
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
       b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
@@ -481,7 +482,7 @@
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : ''); };
     if (G.phase === 'pick') {
       info('Bazar delle Creature');
-      h = '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>' + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { z: 'pick', i: i }); }).join('') + '</div>';
+      h = '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>' + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { small: true, bare: true, z: 'pick', i: i }); }).join('') + '</div>';
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
       $('hpFoe').textContent = Math.max(a.hp, 0);
@@ -543,7 +544,7 @@
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
     if (G.phase === 'pick') {
       var lvBox = $('levels'), sh0 = st.clientHeight - 50 * u - (lvBox ? lvBox.getBoundingClientRect().height : 0);
-      var four = Math.min(sw / 4.3, sh0 / 1.55), two = Math.min(sw / 2.15, sh0 / 3.15);
+      var four = Math.min(sw / 4.3, sh0 / 1.0), two = Math.min(sw / 2.15, sh0 / 2.0);
       cw = Math.floor(Math.min(320, Math.max(four, two)));
       root.setProperty('--cw', cw + 'px');
       var pr = st.querySelector('.pickrow');
@@ -607,11 +608,34 @@
     if (G.aim.power) { fail(E.usePower(G.me, uid)); } else cast(G.aim.hi, uid);
     G.aim = null;
   }
+  // scorre i personaggi nella carta ingrandita: swipe, frecce o tastiera
+  function browse(dir) {
+    if (!G.sel || G.sel.z !== 'pick') return;
+    G.sel = { z: 'pick', i: (G.sel.i + dir + CHARS.length) % CHARS.length };
+    render();
+    var c = $('pvcard').firstElementChild;
+    if (c && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  }
+  var swipe = null, swiped = 0;
+  $('pv').addEventListener('pointerdown', function (e) { swipe = G.sel && G.sel.z === 'pick' ? { x: e.clientX, y: e.clientY } : null; });
+  $('pv').addEventListener('pointerup', function (e) {
+    if (!swipe) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    // dito verso sinistra: avanti
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = Date.now(); browse(dx < 0 ? 1 : -1); }
+  });
+  $('pv').addEventListener('pointercancel', function () { swipe = null; });
+  // il click che segue uno swipe non deve chiudere ne' premere niente
+  $('pv').addEventListener('click', function (e) { if (Date.now() - swiped < 350) { swiped = 0; e.stopPropagation(); } }, true);
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') browse(-1); else if (e.key === 'ArrowRight') browse(1);
+  });
   function act(a) {
     var m = G.me, s = G.sel;
     if (a === 'speed') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; $('btns').innerHTML = buttonsHTML(); return; }
     if (a === 'skip') { finishBattle(); return; }
     if (a === 'next') { nextTurn(); return; }
+    if (a === 'pprev' || a === 'pnext') { browse(a === 'pnext' ? 1 : -1); return; }
     if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; choose(c); return; }
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
@@ -822,6 +846,7 @@
   ['g', 'i', 'm', 'w'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
+  first.push('img/small_c.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

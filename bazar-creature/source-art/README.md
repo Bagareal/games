@@ -25,6 +25,7 @@ Original, full-quality images used to build the cards. The game does not load an
 ## How the game files are built
 
 - `frame_*.webp` (640x960): the template with everything outside the card border made transparent.
+- `small_c.webp` (488x452): the character frame without the bottom plate, for the selection screen.
 - `small_*.webp` (488x540): three horizontal strips of the 1024x1536 frame, stacked, all from x 24 to 1000: rows 24-44, 150-985 and 1290-1514.
 - `<name>_<level>.webp` (464x456): the creature cut out of its black background, then placed where the art window of the card is. That window is the area x 90-934, y 160-990 of the 1024x1536 frame. The creature is centred at x 512, y 578 and fits in 800x800. The four levels of a creature share the same scale, so evolutions grow visibly. Where a web or a branch leaves the original picture, its edge is faded.
 

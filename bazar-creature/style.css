@@ -91,6 +91,12 @@ button.on{color:#fff;border-image-source:var(--plate-on)}
 #pv.show{display:flex}
 #pvcard{display:flex;justify-content:center}
 #pvcard .card{cursor:default;transform:none}
+#pv{touch-action:none}
+/* personaggi da scegliere: solo il disegno nella cornice */
+.card.sm.bare{height:calc(var(--cw)*.925)}
+.card.sm.bare .art{top:3.3%;height:92%}
+.card.sm.bare .foot{display:none}
+#pvcard img{pointer-events:none}
 #pvtxt{max-width:min(92vw,420px);text-align:center;font-size:13px;line-height:1.3;color:var(--ink);border:9px solid transparent;border-image:var(--plate) 20 fill/10px stretch;padding:0 6px}
 #pvtxt b{font-family:Num,Cin,Georgia,serif;color:#fff}
 #pvbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(92vw,420px)}
