@@ -10,6 +10,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `ghosts/` | Ciro and Massimo, levels 1-4. Ugo is a single sheet with all levels |
 | `monsters/` | Franco, Pierpaolo and Tony, levels 1-4 |
 | `insects/` | Maura, Andreina and Rina, levels 1-4 |
+| `night/` | Mauro, Palmiro and Daniele, levels 1-4 |
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 
@@ -19,7 +20,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `monsters-green.png` | Monsters | `frame_m.webp`, `small_m.webp` |
 | `insects-orange.png` | Insects | `frame_i.webp`, `small_i.webp` |
 | `spells-characters-white.png` | Spells and characters (the three icons are covered by a plate) | `frame_w.webp`, `small_w.webp` |
-| `unused-purple.png` | Not used yet | |
+| `night-purple.png` | Night creatures | `frame_n.webp`, `small_n.webp` |
 | `unused-pink.png` | Not used yet | |
 
 ## How the game files are built
