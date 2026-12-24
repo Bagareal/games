@@ -32,7 +32,7 @@
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Mercante bloccato per il prossimo turno.', freezeOff: 'Mercante sbloccato.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
       none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il tavolo è pieno (7).', handFull: 'La mano è piena (7).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quel mostro ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e metti sul tavolo', aimHeal: 'Tocca un tuo mostro ferito, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
-      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
+      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
     en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Merchant', frozen: ' (frozen)', table: 'Table', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
       pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster', insect: 'Insect', night: 'Night',
       help: 'Drag monsters from the merchant to the table or to your hand.', prepTitle: 'Before the fight', prepHelp: 'Use any spells you like, then start.', aimEnemy: 'Tap an enemy monster.', aimOwn: 'Tap one of your monsters.',
@@ -43,7 +43,7 @@
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Merchant frozen for the next turn.', freezeOff: 'Merchant unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
       none: 'Nothing there.', gold: 'Not enough coins.', full: 'The table is full (7).', handFull: 'Your hand is full (7).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That monster already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and play', aimHeal: 'Tap one of your wounded monsters, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
-      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Collection', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
+      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
     fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Marchand', frozen: ' (bloqué)', table: 'Table', hand: 'Main', vs: 'contre', tavern: 'Auberge',
       pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre', insect: 'Insecte', night: 'Nuit',
       help: 'Fais glisser les monstres du marchand sur la table ou dans ta main.', prepTitle: 'Avant le combat', prepHelp: 'Utilise tes sorts, puis lance le combat.', aimEnemy: 'Touche un monstre adverse.', aimOwn: 'Touche un de tes monstres.',
@@ -54,7 +54,7 @@
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Marchand bloqué pour le prochain tour.', freezeOff: 'Marchand débloqué.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
       none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'La table est pleine (7).', handFull: 'Ta main est pleine (7).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Ce monstre a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche un de tes monstres blessés, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
-      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
+      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
     it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
@@ -185,6 +185,36 @@
     }).join('');
     box.innerHTML = lab(T('coll') + ' ' + COLL.length + '/' + E.MONSTERS.length) + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards +
       '</div><p>' + T('collHelp') + '</p><button id="colClose">' + T('close') + '</button>';
+  }
+
+  // ---------- carte: una per categoria, poi tutte ----------
+  var CATS = [['fantasma', 'ghosts'], ['mostro', 'monsters'], ['insetto', 'insects'], ['notte', 'nights'], ['spell', 'spells']];
+  function family(f) { return f === 'spell' ? ['potion_1', 'bolt_1', 'blade_1', 'stone_1'] : E.MONSTERS.filter(function (m) { return D[m].fam === f; }); }
+  // tutte le carte di una categoria: una riga per creatura, dal livello 1 in su
+  function bookCards(f) {
+    var out = [];
+    family(f).forEach(function (m) { for (var n = 1; n <= E.MAX_LEVEL; n++) out.push(D[m].chr + '_' + n); });
+    return out;
+  }
+  function renderBook() {
+    var box = $('book'), f = G.book;
+    box.classList.toggle('show', !!f);
+    if (!f) { box.innerHTML = ''; box.removeAttribute('data-page'); return; }
+    var top = box.getAttribute('data-page') === f ? box.scrollTop : 0, name = 'cards', body;
+    if (f === 'home') {
+      var cw = Math.floor(Math.max(70, Math.min((innerWidth - 80) / 5.2, (innerHeight - 150) / 1.5, 230)));
+      body = '<div class="cats">' + CATS.map(function (c) {
+        var list = family(c[0]);
+        return '<figure data-cat="' + c[0] + '">' + cardHTML(fresh(list[0]), { cw: cw }) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>';
+      }).join('') + '</div>';
+    } else {
+      name = CATS.filter(function (c) { return c[0] === f; })[0][1];
+      var w = Math.floor(Math.max(70, Math.min((Math.min(innerWidth, 1000) - 70) / 4.3, 220)));
+      body = '<div class="grid" style="grid-template-columns:repeat(4,' + w + 'px)">' + bookCards(f).map(function (id, i) { return cardHTML(fresh(id), { cw: w, z: 'book', i: i }); }).join('') + '</div>';
+    }
+    box.innerHTML = '<div class="bhead"><button id="bookBack">' + T('bookBack') + '</button><h2>' + T(name) + '</h2></div>' + body;
+    box.setAttribute('data-page', f);
+    box.scrollTop = top;
   }
 
   // ---------- online ----------
@@ -446,7 +476,7 @@
   function newGame() {
     clearTimeout(G.timer); clearLater();
     stopOnline(true); evolveEnd();
-    G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.sel = null; G.aim = null; G.phase = 'mode';
+    G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.book = null; G.sel = null; G.aim = null; G.phase = 'mode';
     overlay(null);
     render();
   }
@@ -632,6 +662,7 @@
     var s = G.sel; if (!s) return null;
     if (s.z === 'pick') return { u: fresh(CHARS[s.i]), where: '' };
     if (s.z === 'col') return { u: fresh(goldId(s.i)), where: T('coll') };
+    if (s.z === 'book') return { u: fresh(bookCards(G.book)[s.i]), where: T('cards') };
     if (s.z === 'c') return { u: fresh(G.me.chr), where: T('character') };
     if (s.z === 'cf') return { u: fresh(G.ai.chr), where: foeName() };
     if (s.z === 's') { var a = G.me.shop.m[s.i]; return a ? { u: fresh(a), where: T('inShop') } : null; }
@@ -654,7 +685,7 @@
     if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
     if (s.z === 'pick') b += btn('pprev', '\u25C0') + btn('choose', T('choose'), 'pri') + btn('pnext', '\u25B6');
-    else if (s.z === 'col') b += btn('pprev', '\u25C0') + btn('pnext', '\u25B6');
+    else if (s.z === 'col' || s.z === 'book') b += btn('pprev', '\u25C0') + btn('pnext', '\u25B6');
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
       b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
@@ -740,7 +771,6 @@
     $('lvFoe').textContent = !m || N || shopping ? '' : LV[LANG][G.level];
     $('gear').setAttribute('aria-label', MENU[LANG].title);
     document.body.classList.toggle('picking', G.phase === 'pick' || G.phase === 'mode');
-    $('coll').title = T('coll'); $('coll').setAttribute('aria-label', T('coll'));
     if (m) {
       $('porMe').src = 'img/face_' + m.chr + '.webp'; $('porMe').alt = NM[LANG][m.chr];
       $('nmMe').textContent = NM[LANG][m.chr];
@@ -749,13 +779,18 @@
     }
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : '') + (N && N.matched ? '<span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : ''); };
     if (G.phase === 'mode') {
-      info('Bazar delle Creature');
-      h = '<div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
+      info(T('title'));
+      var fan = function (ids) { return '<span class="fan">' + ids.map(function (id) { return '<span>' + cardHTML(fresh(id), { cw: 76 }) + '</span>'; }).join('') + '</span>'; };
+      var tile = function (mode, ids, name, sub) { return '<button class="tile" data-mode="' + mode + '">' + fan(ids) + '<b>' + name + '</b><small>' + sub + '</small></button>'; };
+      h = '<div id="mm"><div class="mmrow"><div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
         var sub = k === 'cpu' ? O('cpuSub') : k === 'online' ? '<span id="onlineCount">' + onlineText() + '</span>' : S.summary() || O('inviteSub');
         return '<button class="go" data-mode="' + k + '">' + O(k) + '<small>' + sub + '</small></button>';
-      }).join('') + '<div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
+      }).join('') + '</div><div class="side">' +
+        tile('book', ['franco_1', 'maura_1', 'ciro_1'], T('cards'), T('allCards')) +
+        tile('gold', ['franco_' + E.GOLD_LEVEL, 'maura_' + E.GOLD_LEVEL, 'ugo_' + E.GOLD_LEVEL], T('coll'), T('unlocked', { n: COLL.length, m: E.MONSTERS.length })) +
+        '</div></div><div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
     } else if (G.phase === 'pick') {
-      info('Bazar delle Creature');
+      info(T('title'));
       h = (N ? lab(esc(O('against', { name: N.name }))) : '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>') + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { small: true, bare: true, z: 'pick', i: i }); }).join('') + '</div>';
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
@@ -789,6 +824,7 @@
     }
     st.innerHTML = h;
     renderCollection();
+    renderBook();
     renderPreview();
     $('detail').innerHTML = detailHTML();
     renderCoins();
@@ -819,7 +855,11 @@
     document.body.classList.toggle('narrow', innerWidth < 520);
     // telefono coricato: la barra in alto passa nella colonna di destra
     document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick' && G.phase !== 'mode');
-    if (G.phase === 'mode') { setTimeout(function () { fitNames(); fitDesc(); }, 0); return; }
+    if (G.phase === 'mode') {
+      var mm = $('mm');
+      if (mm) { mm.style.zoom = 1; mm.style.zoom = Math.min(1.4, (Math.min(st.clientWidth, innerWidth) - 16) / mm.offsetWidth, (st.clientHeight - 12) / mm.offsetHeight).toFixed(3); }
+      setTimeout(function () { fitNames(); fitDesc(); }, 0); return;
+    }
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
@@ -952,7 +992,7 @@
   }
   // scorre i personaggi nella carta ingrandita: swipe, frecce o tastiera
   function browse(dir) {
-    var z = G.sel && G.sel.z, n = z === 'pick' ? CHARS.length : z === 'col' ? E.MONSTERS.length : 0;
+    var z = G.sel && G.sel.z, n = z === 'pick' ? CHARS.length : z === 'col' ? E.MONSTERS.length : z === 'book' ? bookCards(G.book).length : 0;
     if (!n) return;
     G.sel = { z: z, i: (G.sel.i + dir + n) % n };
     render();
@@ -960,7 +1000,7 @@
     if (c && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
   }
   var swipe = null, swiped = 0;
-  $('pv').addEventListener('pointerdown', function (e) { swipe = G.sel && (G.sel.z === 'pick' || G.sel.z === 'col') ? { x: e.clientX, y: e.clientY } : null; });
+  $('pv').addEventListener('pointerdown', function (e) { swipe = G.sel && (G.sel.z === 'pick' || G.sel.z === 'col' || G.sel.z === 'book') ? { x: e.clientX, y: e.clientY } : null; });
   $('pv').addEventListener('pointerup', function (e) {
     if (!swipe) return;
     var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
@@ -1093,7 +1133,7 @@
     if (mb) {
       var mode = mb.getAttribute('data-mode');
       if (PHONE && (mode === 'cpu' || mode === 'online')) goFull();
-      if (mode === 'cpu') { G.phase = 'pick'; render(); } else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else S.show();
+      if (mode === 'cpu') { G.phase = 'pick'; render(); } else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else S.show();
       return;
     }
     if (G.noClick || G.phase === 'battle' || G.phase === 'result' || G.phase === 'wait') return;
@@ -1117,9 +1157,12 @@
   $('top').addEventListener('click', function (e) {
     if ((G.phase === 'prep' || G.phase === 'result') && e.target.closest('.pill.hp')) { G.sel = { z: 'cf', i: 0 }; render(); }
   });
-  $('coll').addEventListener('click', function () {
-    if (G.phase === 'battle') return;
-    G.col = !G.col; G.sel = null; render();
+  $('book').addEventListener('click', function (e) {
+    if (e.target.closest('#bookBack')) { G.book = G.book === 'home' ? null : 'home'; render(); return; }
+    var f = e.target.closest('figure[data-cat]');
+    if (f) { G.book = f.getAttribute('data-cat'); render(); return; }
+    var c = e.target.closest('.card[data-z="book"]');
+    if (c) { G.sel = { z: 'book', i: +c.getAttribute('data-i') }; render(); }
   });
   $('col').addEventListener('click', function (e) {
     if (e.target.id === 'colClose' || e.target === $('col')) { G.col = false; render(); return; }
@@ -1247,6 +1290,7 @@
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/small_c.webp', 'img/vs.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
+  $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);
   // con una rete molto lenta non si resta fermi sulla barra

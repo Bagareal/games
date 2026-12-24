@@ -2,7 +2,9 @@
 
 A card game against the computer or another player: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own.
 
-It is a test build: it opens at `freeforreal.app/bazar-creature/`, is not listed on the home page and is marked `noindex`. Texts are in Italian, English and French.
+It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
+
+The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4) and the **Gold collection**.
 
 ## Run it
 

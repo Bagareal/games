@@ -366,3 +366,33 @@ body.side #band .por{width:52px;height:64px}
 .lb li span{display:inline-block;min-width:120px}
 .lb li small{color:var(--mut);margin-right:10px}
 .lb li.mine{color:var(--gold)}
+
+/* menu principale: le tre modalita' e, di fianco, carte e collezione oro */
+#mm{margin:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:756px}
+.mmrow{display:flex;gap:22px;align-items:flex-start;justify-content:center}
+#mm #modes{margin:0;width:340px;gap:6px}
+#mm #modes>button{min-height:56px}
+#mm .side{display:flex;gap:14px;padding-top:21px}
+#mm button.tile{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;width:190px;height:180px;padding:6px 0 0;border:1px solid #ffffff26;border-image:none;border-radius:14px;background:#ffffff0a;color:#fff}
+.tile .fan{display:block;position:relative;width:150px;height:136px;pointer-events:none}
+.tile .fan>span{position:absolute;top:7px;left:4px;transform:rotate(-14deg);z-index:1}
+.tile .fan>span:nth-child(2){left:70px;transform:rotate(14deg)}
+.tile .fan>span:nth-child(3){left:37px;transform:none;z-index:2}
+.tile b{font:900 14px/20px Cin,Georgia,serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.tile small{margin-top:2px;font:700 11px/1.2 Alegreya,Georgia,serif;letter-spacing:0;text-transform:none;opacity:.8}
+#mm .acc{display:flex;align-items:center;justify-content:center;gap:16px;font-size:13px;color:var(--mut)}
+#mm .acc button{flex:none;min-height:34px;font-size:12px;padding:0 6px}
+@media (orientation:portrait){#mm{width:404px}.mmrow{flex-direction:column;align-items:center;gap:10px}}
+
+/* pagina delle carte */
+#book{position:absolute;inset:0;z-index:67;background:#0a0a0e;display:none;flex-direction:column;align-items:center;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left));overflow:auto}
+#book.show{display:flex}
+#book .bhead{display:flex;align-items:center;gap:14px;width:100%;max-width:900px;flex:none}
+#book .bhead button{flex:none;min-height:38px;font-size:12px}
+#book h2{margin:0;font:900 19px Cin,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+#book .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:auto}
+#book figure{margin:0;text-align:center;cursor:pointer}
+#book figcaption{margin-top:8px;font:900 14px Cin,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+#book figcaption small{display:block;font:700 11px Alegreya,Georgia,serif;letter-spacing:0;text-transform:none;color:var(--mut)}
+#book .grid{display:grid;gap:12px;justify-content:center;flex:none}
+#book .card{cursor:pointer}
