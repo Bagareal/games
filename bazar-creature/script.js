@@ -719,32 +719,37 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       setTimeout(function () { d.remove(); }, 1100 / sp);
       return d;
     }
+    function pic(name, x, y, bw, bh) { return box('spx', x, y, bw, bh, '<img src="img/fx_' + name + '.webp" alt="">'); }
     if (key === 'bolt') {
-      var bh = c.y, bw = w * 1.2, pts = [[50, 0]];
-      for (var i = 1; i < 7; i++) pts.push([50 + (i % 2 ? -1 : 1) * (12 + Math.random() * 18), i * 100 / 7]);
-      pts.push([50, 100]);
-      var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
-      var z = box('spx zap', c.x - bw / 2, 0, bw, bh, '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' +
-        [['#ffd21f', 9], ['#fff', 3]].map(function (s) { return '<polyline points="' + line + '" fill="none" stroke="' + s[0] + '" stroke-width="' + s[1] + '" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/>'; }).join('') + '</svg>');
-      z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { opacity: .2, offset: 0.4 }, { opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 700 / sp, fill: 'forwards' });
-      later(function () { impact(c, '#ffe36a', w * 1.6); shake(elOf(uid), 320, Math.max(4, w * 0.1)); }, 170 / sp);
+      // la saetta scende dall'alto e finisce con la punta sulla carta
+      // tutta intera tra il bordo in alto e la carta, anche per le carte in cima allo schermo
+      var hb = c.y + h * 0.3, wb = Math.max(hb * 0.424, w * 1.1);
+      var z = pic('bolt', c.x - wb / 2, 0, wb, hb);
+      z.firstChild.style.objectFit = 'fill';
+      z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 750 / sp, fill: 'forwards' });
+      later(function () { impact(c, '#5ab8ff', w * 1.6); shake(elOf(uid), 320, Math.max(4, w * 0.1)); }, 180 / sp);
     } else if (key === 'stone') {
-      var sw = w * 0.9, sh = sw * 1.15;
-      var sv = box('spx', c.x - sw / 2, c.y - sh / 2, sw, sh, '<svg viewBox="0 0 100 115"><path d="M50 4L94 19V56C94 84 75 101 50 111C25 101 6 84 6 56V19Z" fill="#6f7480" fill-opacity=".88" stroke="#eef1f5" stroke-width="5"/><path d="M50 16L83 27V56C83 77 70 90 50 99C30 90 17 77 17 56V27Z" fill="#9aa0ab" stroke="#3c4048" stroke-width="3"/><path d="M50 30V84M30 52H70" stroke="#eef1f5" stroke-width="7" stroke-linecap="round"/></svg>');
+      var sw = w * 0.95, sh = sw * 1.45;
+      var sv = pic('stone', c.x - sw / 2, c.y - sh / 2, sw, sh);
       sv.animate([{ transform: 'scale(1.9)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.22 }, { transform: 'scale(1)', opacity: 1, offset: 0.34 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
     } else if (key === 'blade') {
-      [[1, 0], [-1, 230]].forEach(function (cut) {
+      // due fendenti: la nostra spada passa sulla carta, da un lato e poi dall'altro
+      var bh = h * 1.15, bw = bh * 0.705;
+      [[1, 0], [-1, 330]].forEach(function (cut) {
         later(function () {
-          var t = box('spx', c.x - w * 0.75, c.y - h * 0.55, w * 1.5, h * 1.1, '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 6Q56 44 94 94Q44 56 6 6Z" fill="#fff" stroke="#ff5a4a" stroke-width="2.5"/></svg>');
-          var flip = cut[0] < 0 ? 'scaleX(-1)' : 'none';
-          t.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1, transform: flip }, { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: flip, offset: 0.35 }, { clipPath: 'inset(0 0 0 0)', opacity: 0, transform: flip }], { duration: 520 / sp, fill: 'forwards' });
-          shake(elOf(uid), 200, Math.max(3, w * 0.06));
+          var k = 'scaleX(' + cut[0] + ') ', t = pic('blade', c.x - bw / 2, c.y - bh / 2, bw, bh);
+          t.animate([{ transform: k + 'translate(35%,-35%) rotate(35deg)', opacity: 0 }, { transform: k + 'translate(18%,-18%) rotate(20deg)', opacity: 1, offset: 0.25 }, { transform: k + 'translate(-25%,25%) rotate(-55deg)', opacity: 1, offset: 0.7 }, { transform: k + 'translate(-35%,35%) rotate(-65deg)', opacity: 0 }], { duration: 430 / sp, easing: 'ease-in', fill: 'forwards' });
+          later(function () {
+            var mark = box('spx', c.x - w * 0.6, c.y - h * 0.5, w * 1.2, h, '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 6Q56 44 94 94Q44 56 6 6Z" fill="#fff" stroke="#ff5a4a" stroke-width="2.5"/></svg>');
+            mark.animate([{ opacity: 1, transform: k }, { opacity: 0, transform: k }], { duration: 450 / sp, fill: 'forwards' });
+            shake(elOf(uid), 200, Math.max(3, w * 0.06));
+          }, 220 / sp);
         }, cut[1] / sp);
       });
     }
   }
   // dopo che la carta è stata ridisegnata
-  function fxLater(r) { if (r.ok && r.uid !== undefined) later(function () { spellFx(r.key, r.uid); }, 30); return r; }
+  function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt') later(function () { spellFx(r.key, r.uid); }, 30); return r; }
   function hitEffects(f, prevMap) {
     var cw = cwNow;
     var dmg = f.dmg || {};
@@ -1508,6 +1513,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/small_c.webp', 'img/vs.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
+  ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

@@ -48,6 +48,10 @@ Names, level, description and numbers are not part of the images: the game draws
 
 - `face_<character>.webp` (240x288): tight crop on the face, no faded edges, for the top bar and the player panel.
 
+## Spell effects
+
+`img/fx_stone.webp` and `img/fx_blade.webp` are `spells/stone-shield.jpg` and `spells/sharp-blade.jpg` with the background removed. `img/fx_bolt.webp` is `spells/bolt-strike.png` (already transparent), cropped. The game animates them on the card that receives the spell.
+
 ## Adding a creature
 
 1. Put the four originals in the folder of its category, as `name-level-1.jpg` to `name-level-4.jpg`.
