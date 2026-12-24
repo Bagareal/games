@@ -23,6 +23,10 @@ Original, full-quality images used to build the cards. The game does not load an
 | `spells-characters-white.png` | Spells and characters (the three icons are covered by a plate) | `frame_w.webp`, `small_w.webp` |
 | `night-purple.png` | Night creatures | `frame_n.webp`, `small_n.webp` |
 | `gold.png` | Gold cards of all creatures (level 4 picture) | `frame_y.webp`, `small_y.webp` |
+| `red.png` | Free, for a future category (recoloured from the blue one) | `frame_r.webp`, `small_r.webp` |
+| `yellow.png` | Free, for a future category (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
+| `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
+| `turquoise.png` | Free, for a future category (recoloured from the blue one) | `frame_t.webp`, `small_t.webp` |
 | `unused-pink.png` | Not used yet | |
 
 ## How the game files are built
