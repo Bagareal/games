@@ -13,6 +13,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `night/` | Mauro, Palmiro and Daniele, levels 1-4 |
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
+| `ui/` | Interface art: the VS emblem shown between the two teams |
 
 | Template | Used for | Game files |
 |---|---|---|
@@ -36,6 +37,10 @@ Names, level, description and numbers are not part of the images: the game draws
 - `guardiano.webp`, `guaritrice.webp`, `condottiero.webp`, `addestratore.webp`, `mercante.webp` (464x456): the character portraits, cropped to the art window with the edges faded. The black background is kept.
 
 - `potion.webp`, `bolt.webp`, `blade.webp`, `stone.webp` (464x456): the spell pictures, cropped around the object with the edges faded. The black background is kept.
+
+- `vs.webp` (320x295): `ui/vs.jpg` with the black background made transparent.
+
+- Gold cards have no pictures of their own: the game draws the level 4 picture inside `frame_y.webp` / `small_y.webp`.
 
 - `face_<character>.webp` (240x288): tight crop on the face, no faded edges, for the top bar and the player panel.
 
