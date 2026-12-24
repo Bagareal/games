@@ -70,6 +70,8 @@
   DEFS.mercante = { kind: 'char', chr: 'mercante', fam: 'personaggio', art: 'mercante' };
 
   var uidCounter = 1;
+  // partita ripresa da un salvataggio: le carte nuove non devono riusare i numeri di quelle salvate
+  function reserveUid(n) { uidCounter = Math.max(uidCounter, n + 1); }
   function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
   function makeCard(id) {
     var d = DEFS[id];
@@ -905,7 +907,7 @@
 
   var api = {
     MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM,
-    SHOP_MONSTERS: SHOP_MONSTERS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
+    reserveUid: reserveUid, SHOP_MONSTERS: SHOP_MONSTERS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,

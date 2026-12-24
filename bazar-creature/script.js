@@ -32,7 +32,7 @@
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Mercante bloccato per il prossimo turno.', freezeOff: 'Mercante sbloccato.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
       none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il tavolo è pieno (7).', handFull: 'La mano è piena (7).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quel mostro ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e metti sul tavolo', aimHeal: 'Tocca un tuo mostro ferito, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
-      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
+      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
     en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Merchant', frozen: ' (frozen)', table: 'Table', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
       pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster', insect: 'Insect', night: 'Night',
       help: 'Drag monsters from the merchant to the table or to your hand.', prepTitle: 'Before the fight', prepHelp: 'Use any spells you like, then start.', aimEnemy: 'Tap an enemy monster.', aimOwn: 'Tap one of your monsters.',
@@ -43,7 +43,7 @@
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Merchant frozen for the next turn.', freezeOff: 'Merchant unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
       none: 'Nothing there.', gold: 'Not enough coins.', full: 'The table is full (7).', handFull: 'Your hand is full (7).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That monster already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and play', aimHeal: 'Tap one of your wounded monsters, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
-      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
+      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
     fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Marchand', frozen: ' (bloqué)', table: 'Table', hand: 'Main', vs: 'contre', tavern: 'Auberge',
       pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre', insect: 'Insecte', night: 'Nuit',
       help: 'Fais glisser les monstres du marchand sur la table ou dans ta main.', prepTitle: 'Avant le combat', prepHelp: 'Utilise tes sorts, puis lance le combat.', aimEnemy: 'Touche un monstre adverse.', aimOwn: 'Touche un de tes monstres.',
@@ -54,7 +54,7 @@
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Marchand bloqué pour le prochain tour.', freezeOff: 'Marchand débloqué.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
       none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'La table est pleine (7).', handFull: 'Ta main est pleine (7).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Ce monstre a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche un de tes monstres blessés, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
-      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
+      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
     it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
@@ -205,17 +205,55 @@
       var cw = Math.floor(Math.max(70, Math.min((innerWidth - 80) / 5.2, (innerHeight - 150) / 1.5, 230)));
       body = '<div class="cats">' + CATS.map(function (c) {
         var list = family(c[0]);
-        return '<figure data-cat="' + c[0] + '">' + cardHTML(fresh(list[0]), { cw: cw }) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>';
+        return '<figure data-cat="' + c[0] + '">' + cardHTML(fresh(list[0]), { small: true, cw: cw }) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>';
       }).join('') + '</div>';
     } else {
       name = CATS.filter(function (c) { return c[0] === f; })[0][1];
       var w = Math.floor(Math.max(70, Math.min((Math.min(innerWidth, 1000) - 70) / 4.3, 220)));
-      body = '<div class="grid" style="grid-template-columns:repeat(4,' + w + 'px)">' + bookCards(f).map(function (id, i) { return cardHTML(fresh(id), { cw: w, z: 'book', i: i }); }).join('') + '</div>';
+      body = '<div class="grid" style="grid-template-columns:repeat(4,' + w + 'px)">' + bookCards(f).map(function (id, i) { return '<figure>' + cardHTML(fresh(id), { small: true, cw: w, z: 'book', i: i }) + '<figcaption>' + esc(nameOf(id)) + '</figcaption></figure>'; }).join('') + '</div>';
     }
     box.innerHTML = '<div class="bhead"><button id="bookBack">' + T('bookBack') + '</button><h2>' + T(name) + '</h2></div>' + body;
     box.setAttribute('data-page', f);
     box.scrollTop = top;
   }
+
+  // ---------- partita contro la CPU lasciata a meta' (su questo dispositivo) ----------
+  var SAVE_KEY = 'bazar-creature-save';
+  function savedGame() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      return s && s.me && s.ai && s.turn > 0 ? s : null;
+    } catch (e) { return null; }
+  }
+  function dropSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  // uno scontro gia' iniziato si riprende dal suo risultato, cosi' non si rifa'
+  function saveGame() {
+    var fought = G.phase === 'battle' || G.phase === 'result';
+    var s = { me: G.me, ai: G.ai, turn: G.turn, level: G.level, phase: fought ? 'result' : G.phase };
+    if (fought) s.res = G.res;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+  }
+  function resumeGame() {
+    var s = savedGame(); if (!s) return;
+    dropSave();
+    var top = 0;
+    JSON.stringify(s, function (k, v) { if (k === 'uid' && v > top) top = v; return v; });
+    E.reserveUid(top);
+    newGame();
+    G.me = s.me; G.ai = s.ai; G.turn = s.turn; G.level = s.level; G.phase = s.phase;
+    if (s.phase === 'result') { G.res = s.res; G.frames = s.res.frames; G.fi = G.frames.length - 1; }
+    render();
+    if (s.phase === 'result' && (G.me.hp <= 0 || G.ai.hp <= 0)) { G.done = true; later(showEnd, 600); }
+  }
+  function startCpu() {
+    function fresh_() { overlay(null); dropSave(); G.phase = 'pick'; render(); }
+    if (!savedGame()) { fresh_(); return; }
+    overlay(function () {
+      return { title: T('savedTitle'), text: T('savedText', { n: savedGame() ? savedGame().turn : 0 }), buttons: [
+        [T('resume'), function () { overlay(null); resumeGame(); }], [T('newOne'), fresh_], [O('cancel'), function () { overlay(null); }]] };
+    });
+  }
+  function toMain() { menuOpen = false; renderMenu(); newGame(); }
 
   // ---------- online ----------
   // tempi in secondi: scelta del personaggio, acquisti, magie, passaggio al turno dopo
@@ -678,14 +716,16 @@
     var u = sc.u, d = D[u.id], s = G.sel, m = G.me;
     // carta grande con i tasti sotto; solo sul telefono coricato i tasti vanno di fianco
     var side = innerWidth > innerHeight && innerHeight <= 520;
-    var cw = Math.floor(side ? Math.min((innerHeight - 20) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
+    var cw = Math.floor(side ? Math.min((innerHeight - 36) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
     $('pvcard').innerHTML = cardHTML(u, { cw: cw, locked: s.z === 'col' && COLL.indexOf(d.chr) < 0 });
     var info = [];
     if (d.kind === 'mon' && (u.armor || u.bArm)) info.push(T('armor', { n: (u.armor || 0) + (u.bArm || 0) }));
     if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
-    if (s.z === 'pick') b += btn('pprev', '\u25C0') + btn('choose', T('choose'), 'pri') + btn('pnext', '\u25B6');
-    else if (s.z === 'col' || s.z === 'book') b += btn('pprev', '\u25C0') + btn('pnext', '\u25B6');
+    var browsing = s.z === 'pick' || s.z === 'col' || s.z === 'book';
+    pv.classList.toggle('browse', browsing);
+    if (s.z === 'pick') b += btn('choose', T('choose'), 'pri');
+    else if (browsing) b += '';
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
       b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
@@ -702,11 +742,12 @@
       else b += btn('use', T('use'), 'pri');
       if (G.phase === 'recruit') b += btn('sell', T('sell'));
     }
-    b += btn('close', '\u2715', 'ico');
+    if (!browsing) b += btn('close', '\u2715', 'ico');
     $('pvtxt').innerHTML = info.join(' ');
     $('pvtxt').hidden = !info.length;
     $('pvbtns').innerHTML = b;
     pv.classList.add('show');
+    fitNames(); fitDesc();
   }
   function startText() { return !N ? T(firstSide() === 0 ? 'youStart' : 'foeStart') : O(firstSide() === 0 ? 'youStart' : 'foeStart', { name: N.name }); }
   function detailHTML() {
@@ -780,7 +821,7 @@
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : '') + (N && N.matched ? '<span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : ''); };
     if (G.phase === 'mode') {
       info(T('title'));
-      var fan = function (ids) { return '<span class="fan">' + ids.map(function (id) { return '<span>' + cardHTML(fresh(id), { cw: 76 }) + '</span>'; }).join('') + '</span>'; };
+      var fan = function (ids) { return '<span class="fan">' + ids.map(function (id) { return '<span>' + cardHTML(fresh(id), { small: true, cw: 92 }) + '</span>'; }).join('') + '</span>'; };
       var tile = function (mode, ids, name, sub) { return '<button class="tile" data-mode="' + mode + '">' + fan(ids) + '<b>' + name + '</b><small>' + sub + '</small></button>'; };
       h = '<div id="mm"><div class="mmrow"><div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
         var sub = k === 'cpu' ? O('cpuSub') : k === 'online' ? '<span id="onlineCount">' + onlineText() + '</span>' : S.summary() || O('inviteSub');
@@ -1133,7 +1174,7 @@
     if (mb) {
       var mode = mb.getAttribute('data-mode');
       if (PHONE && (mode === 'cpu' || mode === 'online')) goFull();
-      if (mode === 'cpu') { G.phase = 'pick'; render(); } else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else S.show();
+      if (mode === 'cpu') startCpu(); else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else S.show();
       return;
     }
     if (G.noClick || G.phase === 'battle' || G.phase === 'result' || G.phase === 'wait') return;
@@ -1170,6 +1211,7 @@
     if (c) { G.sel = { z: 'col', i: +c.getAttribute('data-i') }; render(); }
   });
   $('btns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
+  ['pvprev', 'pvnext', 'pvx'].forEach(function (id) { $(id).addEventListener('click', function () { act(id === 'pvx' ? 'close' : id === 'pvprev' ? 'pprev' : 'pnext'); }); });
   $('pvbtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
   $('pv').addEventListener('click', function (e) { if (e.target === $('pv')) { G.sel = null; render(); } });
   // ---------- schermo intero ----------
@@ -1198,14 +1240,26 @@
   turnText();
   $('turnme').addEventListener('click', goFull);
   // ---------- menu ----------
-  var menuOpen = false;
+  var menuOpen = false, menuAsk = false;
+  // una partita cominciata chiede prima cosa farne
+  function running() { return !G.done && (N ? !!N.matched : !!G.me && G.turn > 0); }
+  function mainButtons(t) {
+    var again = !N && G.phase !== 'mode' && G.phase !== 'pick' ? '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>' : '';
+    return again + (N || G.phase !== 'mode' || G.book || G.col ? '<button data-m="home">' + T('mainMenu') + '</button>' : '');
+  }
   function renderMenu() {
     $('menu').classList.toggle('show', menuOpen);
     if (!menuOpen) { $('menubox').innerHTML = ''; return; }
     var t = MENU[LANG], names = { it: 'Italiano', en: 'English', fr: 'Français' };
+    if (menuAsk) {
+      $('menubox').innerHTML = '<h2>' + T('mainMenu') + '</h2><p>' + (N ? T('leaveOnline') : T('leaveCpu')) + '</p>' +
+        (N ? '<button data-m="drop" class="pri">' + O('leave') + '</button>' : '<button data-m="save" class="pri">' + T('saveExit') + '</button><button data-m="drop">' + T('drop') + '</button>') +
+        '<button data-m="back">' + O('cancel') + '</button>';
+      return;
+    }
     $('menubox').innerHTML = '<h2>' + t.title + '</h2><div class="langs">' + LANGS.map(function (l) {
       return '<button data-lang="' + l + '"' + (l === LANG ? ' class="on"' : '') + '><span class="ffr-ico" data-ico="flag-' + l + '"></span>' + names[l] + '</button>';
-    }).join('') + '</div>' + (N ? '<button data-m="mode" class="pri">' + O('leave') + '</button>' : G.phase === 'mode' ? '' : (G.phase === 'pick' ? '' : '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>') + '<button data-m="mode">' + O('change') + '</button>') +
+    }).join('') + '</div>' + mainButtons(t) +
       (N ? '' : '<button data-m="board">' + S.text('board') + '</button>') + (FULL ? '<button data-m="full">' + t[isFull() ? 'unfull' : 'full'] + '</button>' : '') +
       '<button data-m="quit">' + t.quit + '</button>' + (FULL || !PHONE || navigator.standalone ? '' : '<small>' + t.addHome + '</small>') + (N ? '' : '<h2>' + LV[LANG].title + '</h2>' + levelButtons() +
       (G.me && LEVEL !== G.level ? '<small>' + LV[LANG].next + '</small>' : '')) + '<h2>' + t.how + '</h2><ul>' +
@@ -1214,7 +1268,7 @@
   }
   // il menu mette in pausa lo scontro
   function setMenu(open) {
-    menuOpen = open;
+    menuOpen = open; menuAsk = false;
     if (G.phase === 'battle') { clearTimeout(G.timer); clearLater(); if (!open) schedule(); }
     renderMenu();
     if (open) $('menubox').scrollTop = 0;
@@ -1230,7 +1284,10 @@
       try { localStorage.setItem(LANG_KEY, l); } catch (err) {}
       if (G.ovFn) overlay(G.ovFn);
       var anim = G.animate; G.animate = false; render(); G.animate = anim; renderMenu();
-    } else if (a === 'mode') { menuOpen = false; renderMenu(); newGame(); }
+    } else if (a === 'home') { if (running()) { menuAsk = true; renderMenu(); } else toMain(); }
+    else if (a === 'save') { if (saveGame()) toMain(); else toast(T('saveFail')); }
+    else if (a === 'drop') toMain();
+    else if (a === 'back') setMenu(false);
     else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); G.phase = 'pick'; render(); }
     else if (a === 'again') { var chr = G.me.chr; menuOpen = false; renderMenu(); newGame(); choose(chr); }
     else if (a === 'board') { setMenu(false); S.leaderboard(); }

@@ -4,7 +4,9 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4) and the **Gold collection**.
+The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4) and the **Gold collection**. Card lists show thumbnails; tapping one opens the full card, with arrows at its sides to browse.
+
+The gear has a **Main menu** button. Against the CPU a running game can be saved (one slot, on this device) or given up; online, leaving means losing.
 
 ## Run it
 
