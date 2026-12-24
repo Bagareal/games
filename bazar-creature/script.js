@@ -153,10 +153,10 @@
     var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
     if (o.small) {
-      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + (o.bare ? 'c' : k) + '.webp" alt="" draggable="false">' +
+      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + (o.bare ? 'c' : d.gold ? 'y' : k) + '.webp" alt="" draggable="false">' +
         art + plate + cost + evo + foot + '</div>';
     }
-    return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/frame_' + k + '.webp" alt="" draggable="false">' +
+    return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/frame_' + (d.gold ? 'y' : k) + '.webp" alt="" draggable="false">' +
       art + cost + evo + '<div class="nm"><span>' + esc(nameOf(u.id)) + '</span></div>' +
       '<div class="lv">' + (d.kind === 'char' ? T('character') : d.gold ? T('goldCard') : T('level') + ' ' + d.tier) + '</div>' +
       '<div class="ds"><p>' + esc(power(d)) + '</p></div>' + foot + '</div>';
@@ -501,7 +501,7 @@
     } else if (G.phase === 'prep') {
       info(T('turn') + ' ' + G.turn);
       h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + '<div class="row foerow">' +
-        a.board.map(function (u, i) { return cardHTML(u, { small: true, z: 'f', i: i, aim: isAim('enemy'), aura: E.aura(a.board, u) }); }).join('') + '</div><div id="vs">' + T('vs') + '</div>';
+        a.board.map(function (u, i) { return cardHTML(u, { small: true, z: 'f', i: i, aim: isAim('enemy'), aura: E.aura(a.board, u) }); }).join('') + '</div>' + vsHTML();
       h += '<div class="row boardrow">' + myRow('b') + '</div>' + lab(T('hand')) + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';
     } else if (G.phase === 'battle' || G.phase === 'result') {
       info(T('turn') + ' ' + G.turn);
@@ -510,7 +510,7 @@
       var rowHTML = function (units) {
         return '<div class="row boardrow">' + units.map(function (u) { return cardHTML(u, { small: true }); }).join('') + '</div>';
       };
-      h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + '<div id="vs">' + T('vs') + '</div>' + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
+      h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + vsHTML() + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
     }
     st.innerHTML = h;
     renderCollection();
@@ -587,12 +587,77 @@
   // ---------- azioni ----------
   function fail(r) { if (!r.ok) toast(T(r.why)); return !r.ok; }
   function doEvolve(uid) {
+    var u = G.me.board.concat(G.me.hand).filter(function (x) { return x.uid === uid; })[0];
+    var parts = u && E.evolveParts(G.me, u);
+    // dove stanno ora le carte che si fondono, prima che spariscano
+    var from = (parts || []).map(function (p) {
+      var el = $('stage').querySelector('.card[data-uid="' + p.uid + '"]');
+      return { html: cardHTML(p, { small: true }), box: el && el.getBoundingClientRect() };
+    });
     var r = E.evolve(G.me, uid, rng);
     if (fail(r)) return;
     var d = D[r.card.id];
-    if (d.gold) { unlock(d.chr); toast(T('goldMade', { name: d.name }), 2800); return; }
-    toast(T(G.me.board.indexOf(r.card) >= 0 ? 'evolved' : 'evolvedHand', { name: d.name, n: d.tier }));
+    if (d.gold) unlock(d.chr);
+    evolveShow(from, r.card, d.gold ? T('goldMade', { name: d.name }) : T(G.me.board.indexOf(r.card) >= 0 ? 'evolved' : 'evolvedHand', { name: d.name, n: d.tier }));
   }
+  function vsHTML() { return '<div id="vs"><img src="img/vs.webp" alt="' + T('vs') + '" draggable="false"></div>'; }
+  // ---------- animazione dell'evoluzione ----------
+  // le carte si staccano, diventano bianche, girano, si uniscono ed esce quella nuova
+  var evo = null;
+  function evolveShow(from, card, text) {
+    evolveEnd();
+    var box = $('evo'), W = innerWidth, H = innerHeight;
+    var cw = Math.round(Math.max(60, Math.min(120, Math.min(W, H) * 0.2))), R = Math.min(W, H) * 0.27;
+    box.className = 'on' + (D[card.id].gold ? ' gold' : '');
+    box.innerHTML = '';
+    var cards = from.map(function (f) {
+      var el = document.createElement('div');
+      el.className = 'ec';
+      el.innerHTML = f.html + '<i></i>';
+      el.style.setProperty('--cw', cw + 'px');
+      box.appendChild(el);
+      var b = f.box;
+      return { el: el, x: b ? b.left + b.width / 2 : W / 2, y: b ? b.top + b.height / 2 : H, s: b ? b.width / cw : 1 };
+    });
+    evo = { raf: 0, timer: 0, shown: false, card: card, text: text };
+    var me = evo, t0 = null, GATHER = 500, SPIN = 1400;
+    function step(now) {
+      if (evo !== me) return;
+      if (t0 === null) t0 = now;
+      var t = now - t0, g = Math.min(1, t / GATHER), k = Math.max(0, Math.min(1, (t - GATHER) / SPIN));
+      var ease = g * g * (3 - 2 * g), turn = k * k * 4 * Math.PI * 2;
+      cards.forEach(function (c, i) {
+        var a = i / cards.length * Math.PI * 2 - Math.PI / 2 + turn, r = R * (1 - k * k * k);
+        var x = c.x + (W / 2 + Math.cos(a) * r - c.x) * ease, y = c.y + (H / 2 + Math.sin(a) * r - c.y) * ease;
+        var s = (c.s + (1 - c.s) * ease) * (1 - k * k * 0.35);
+        c.el.style.transform = 'translate(' + (x - cw / 2) + 'px,' + (y - cw * 0.5535) + 'px) scale(' + s + ')';
+        c.el.lastChild.style.opacity = g;
+      });
+      if (k < 1) me.raf = requestAnimationFrame(step); else evolveReveal();
+    }
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) evolveReveal();
+    else { step(performance.now()); }
+  }
+  function evolveReveal() {
+    if (!evo || evo.shown) return;
+    evo.shown = true;
+    cancelAnimationFrame(evo.raf);
+    var box = $('evo'), cw = Math.floor(Math.min(innerWidth * 0.8, (innerHeight - 76) / 1.5, 360));
+    box.innerHTML = '<span class="flash"></span><div class="new">' + cardHTML(evo.card, { cw: cw }) + '<p>' + esc(evo.text) + '</p></div>';
+    fitNames(); fitDesc();
+    // si chiude da sola, o prima con un tocco
+    evo.timer = setTimeout(evolveEnd, 3500);
+  }
+  function evolveEnd() {
+    if (evo) { cancelAnimationFrame(evo.raf); clearTimeout(evo.timer); evo = null; }
+    $('evo').className = ''; $('evo').innerHTML = '';
+  }
+  // primo tocco: salta alla carta nuova; secondo: chiude
+  $('evo').addEventListener('click', function () {
+    if (!evo) return;
+    if (!evo.shown) evolveReveal();
+    else evolveEnd();
+  });
   function cast(hi, uid) {
     var r = E.castSpell(G.me, hi, G.ai, uid);
     fail(r);
@@ -871,10 +936,10 @@
     preload(imagesFor([2, 3, 4]));
   }
   var first = imagesFor([1]);
-  ['g', 'i', 'm', 'n', 'w'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
+  ['g', 'i', 'm', 'n', 'w', 'y'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
-  first.push('img/small_c.webp');
+  first.push('img/small_c.webp', 'img/vs.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

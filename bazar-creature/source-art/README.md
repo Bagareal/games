@@ -21,6 +21,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `insects-orange.png` | Insects | `frame_i.webp`, `small_i.webp` |
 | `spells-characters-white.png` | Spells and characters (the three icons are covered by a plate) | `frame_w.webp`, `small_w.webp` |
 | `night-purple.png` | Night creatures | `frame_n.webp`, `small_n.webp` |
+| `gold.png` | Gold cards of all creatures (level 4 picture) | `frame_y.webp`, `small_y.webp` |
 | `unused-pink.png` | Not used yet | |
 
 ## How the game files are built

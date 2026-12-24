@@ -51,7 +51,9 @@ html,body{margin:0;height:var(--H);background:radial-gradient(90% 55% at 50% 0,#
 .card.spawn{animation:spawn calc(.45s/var(--sp,1)) ease-out}
 .card.buffed{animation:buffed calc(.6s/var(--sp,1)) ease-out}
 .card.cast{animation:cast calc(.5s/var(--sp,1)) ease-out}
-#vs{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut);height:20px}
+#vs{display:flex;align-items:center;justify-content:center;height:50px;margin:2px 0;position:relative;z-index:6;pointer-events:none}
+#vs img{height:68px;flex:none;filter:brightness(1.2) drop-shadow(0 0 6px #fff5)}
+@media (min-width:700px) and (min-height:600px){#vs{height:74px}#vs img{height:104px}}
 /* effetti */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 #fx div,#fx span{position:absolute}
@@ -189,8 +191,6 @@ body.narrow .gl{font-size:13px}
 .st.hurt{color:#ff7b6b}
 /* carte oro */
 .card.gold{filter:drop-shadow(0 0 5px #ffcf4acc) drop-shadow(0 2px 3px #000a)}
-.card.gold .tpl{filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(-6deg) brightness(1.08)}
-.card.gold .art img{filter:sepia(.55) saturate(1.7) brightness(1.08)}
 .card.gold .plv{color:#ffd65c}
 .evo.gd{background:#3a2a08;border-color:#ffd65c;box-shadow:0 0 8px #ffb51f;color:#ffe9a8}
 .card.locked{filter:grayscale(1) brightness(.5);cursor:default}
@@ -307,3 +307,17 @@ body.side #band .por{width:52px;height:64px}
 #turnme p{margin:0;opacity:.8}
 #turnme button{flex:none;min-height:48px;padding:0 22px;font-size:16px}
 @media (orientation:portrait){body.phone #turnme{display:flex}}
+/* evoluzione */
+#evo{display:none;position:fixed;inset:0;z-index:90;background:#05060ae8;overflow:hidden;cursor:pointer;--glow:#cfe4ff}
+#evo.on{display:block}
+#evo.gold{--glow:#ffcf4a}
+#evo .ec{position:absolute;left:0;top:0;will-change:transform}
+#evo .ec .card{pointer-events:none}
+#evo .ec i{position:absolute;inset:0;border-radius:9%;background:#fff;opacity:0;box-shadow:0 0 18px 6px var(--glow),0 0 44px 16px var(--glow)}
+#evo.gold .ec i{background:#fff4cc}
+#evo .flash{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--glow) 12%,transparent 45%);pointer-events:none;animation:flash .8s ease-out forwards}
+#evo .new{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:born .5s cubic-bezier(.2,1.5,.4,1) both}
+#evo .new .card{pointer-events:none;filter:drop-shadow(0 0 16px var(--glow))}
+#evo .new>p{margin:0;color:#f3f1ea;font:700 17px Cin,Georgia,serif;text-align:center;padding:0 12px}
+@keyframes flash{0%{transform:scale(0);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes born{0%{transform:scale(.15);opacity:0}100%{transform:scale(1);opacity:1}}
