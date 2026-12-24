@@ -1,0 +1,110 @@
+# Bazar delle Creature
+
+A card game against the computer: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own.
+
+It is a test build: it opens at `freeforreal.app/bazar-creature/`, is not listed on the home page and is marked `noindex`. Texts are in Italian, English and French.
+
+## Run it
+
+Plain HTML, CSS and JavaScript, with no build step. From the repository root:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live through GitHub Pages after a few minutes.
+
+## Rules
+
+### A match
+
+- You and the computer each pick one of four characters and start with **30 health**. The first to reach zero loses.
+- You get 3 coins on turn 1, then one more each turn, up to 10. Unspent coins are lost.
+- Each turn: shop, level up, arrange your team, then the two teams fight.
+
+### Merchant, hand and table
+
+- The merchant offers **4 creatures and 2 spells**.
+- A creature costs 3 coins and sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
+- Creatures are always bought at level 1.
+- Hand and table hold 7 cards each. A creature can be bought into the hand or straight onto the table.
+- Upgrading the tavern unlocks stronger spells only. The base price is 4, 6 and 8 coins, and it drops by 1 each turn.
+
+### Levelling up
+
+| To reach | Cards used | Level 1 copies in total | Coins |
+|---|---|---|---|
+| Level 2 | 3 level 1 | 3 | 2 |
+| Level 3 | level 2 + 2 level 1 | 5 | 2 |
+| Level 4 | level 3 + 2 level 1 | 7 | 2 |
+| Gold | level 4 + 2 level 1 | 9 | 6 |
+
+Cards can come from the hand or the table. Permanent bonuses are kept. A gold card has its normal ability plus an extra one, and stays in your collection (saved in the browser) after the match.
+
+### Combat
+
+- Attacks go in rounds until one team has no creatures left: one whole team attacks, left to right, then the other. Who starts alternates each turn.
+- Then every surviving creature hits the opposing player once.
+- Damage is attack minus shield. The defender hits back, even if it dies.
+- Excess damage on a killed defender goes to its player.
+- After the fight **the whole team comes back** with full health. No creature is lost.
+
+### Families
+
+Creatures of the same family help each other, and each spell is stronger with one family.
+
+| Family | Creatures | Spell | Bonus |
+|---|---|---|---|
+| Ghosts (blue) | Ciro, Massimo, Ugo | Potion (heals you) | +2 with a Ghost on the table |
+| Monsters (green) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
+| Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
+| Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the table |
+
+### Characters
+
+| Character | Ability |
+|---|---|
+| Guardian | Takes 1 less damage each time (minimum 1) |
+| Healer | Once per turn, pay 1 coin to recover 2 health |
+| Warlord | Once per turn, pay 3 coins to give a creature +1 attack and +1 health for good |
+| Trainer | Levelling up costs 1 coin instead of 2 (gold still costs 6) |
+
+The exact values and ability of every card are in `engine.js`; the texts players read are in `script.js`.
+
+## Difficulty
+
+| Level | How it plays | Extra coins per turn |
+|---|---|---|
+| Easy | Simple buying and levelling | 0 |
+| Medium (default) | Looks for the copies it needs, freezes the merchant, sells spare creatures | 1 |
+| Hard | Plays a strategy: picks a family, tries fights against your last team, orders its own, aims its spells | 1 |
+| Legend | Same as Hard | 2 |
+
+The computer sees only what a player would see. The levels were tuned with simulated games, not with real players.
+
+## On screen
+
+- On phones the game is played in landscape only. In portrait it asks you to turn the phone, and goes full screen where the browser allows it.
+- Tap a card to open it, or drag it to buy, place, move, cast or sell.
+- Levelling up plays an animation; a tap skips it, another tap closes it.
+
+## Files
+
+| File | Content |
+|---|---|
+| `index.html` | Page structure |
+| `engine.js` | Rules, cards and computer player. No DOM: it also runs in Node |
+| `script.js` | Interface, texts, animations, collection |
+| `style.css` | Layout for phones, tablets and computers |
+| `manifest.webmanifest` | Full screen landscape when added to the home screen |
+| `img/` | Images the game loads |
+| `source-art/` | Original pictures and how the game images are built: see [`source-art/README.md`](source-art/README.md) |
+| `fonts/` | Cinzel and Alegreya Sans, with their licences |
+
+## Changing things
+
+- **Numbers:** the constants at the top of `engine.js` (health, coins, shop size, level up costs).
+- **A new creature:** follow "Adding a creature" in [`source-art/README.md`](source-art/README.md). If you add a family, also add its frame, colour, spell bonus and texts.
+- **Texts:** `script.js`, always in all three languages. Long ability texts shrink to fit the card, so check them on a small screen.
+- **After a rule change:** update the rules shown in the game ("Come si gioca" in the settings menu) and this file.
+- **Balance:** `engine.js` can be loaded with `require()` in Node to play many games without the interface.
