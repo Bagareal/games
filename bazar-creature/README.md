@@ -1,6 +1,6 @@
 # Bazar delle Creature
 
-A card game against the computer: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own.
+A card game against the computer or another player: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own.
 
 It is a test build: it opens at `freeforreal.app/bazar-creature/`, is not listed on the home page and is marked `noindex`. Texts are in Italian, English and French.
 
@@ -14,11 +14,21 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live through GitHub Pages after a few minutes.
 
+## Opponents
+
+- **CPU:** against the computer, with four difficulty levels.
+- **Online:** a random player who is searching at the same time. After 20 seconds alone, the game offers the CPU.
+- **Invite a friend:** creates a room and a link (`?room=CODE`) that the friend just opens.
+
+Online, each player picks a character (30 seconds), then every turn has 60 seconds to shop and 20 to use spells. Being
+disconnected for more than 30 seconds loses the game. No account is needed; a logged in player appears with their
+nickname. There is no leaderboard.
+
 ## Rules
 
 ### A match
 
-- You and the computer each pick one of four characters and start with **30 health**. The first to reach zero loses.
+- You and your opponent each pick one of four characters and start with **30 health**. The first to reach zero loses.
 - You get 3 coins on turn 1, then one more each turn, up to 10. Unspent coins are lost.
 - Each turn: shop, level up, arrange your team, then the two teams fight.
 
@@ -94,12 +104,24 @@ The computer sees only what a player would see. The levels were tuned with simul
 |---|---|
 | `index.html` | Page structure |
 | `engine.js` | Rules, cards and computer player. No DOM: it also runs in Node |
-| `script.js` | Interface, texts, animations, collection |
+| `online.js` | Matchmaking and two player rooms |
+| `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `manifest.webmanifest` | Full screen landscape when added to the home screen |
 | `img/` | Images the game loads |
 | `source-art/` | Original pictures and how the game images are built: see [`source-art/README.md`](source-art/README.md) |
 | `fonts/` | Cinzel and Alegreya Sans, with their licences |
+
+## How online play works
+
+It uses Supabase Realtime (broadcast and presence) on the project the site already uses: no tables, no migrations. The
+library is loaded only when someone chooses to play online. The two browsers exchange their teams and each computes the
+same fight from a shared random seed, so a rule change in `engine.js` needs both players on the same version.
+
+There is no server check: a modified client can cheat. Add one before any online ranking.
+
+To test without Supabase, define `window.BazarTransport(name, id, since, handlers)` before the scripts load (for
+example on top of `BroadcastChannel`).
 
 ## Changing things
 

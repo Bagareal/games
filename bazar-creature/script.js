@@ -5,7 +5,7 @@
   var LEVEL_KEY = 'bazar-creature-level', LEVEL = 'medio';
   try { var lv = localStorage.getItem(LEVEL_KEY); if (E.LEVELS.indexOf(lv) >= 0) LEVEL = lv; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
-  var G = { turn: 0, me: null, ai: null, phase: 'pick', sel: null, aim: null, frames: null, res: null, fi: 0, speed: 1, timer: null, done: false, animate: false, later: [] };
+  var G = { turn: 0, me: null, ai: null, phase: 'mode', sel: null, aim: null, frames: null, res: null, fi: 0, speed: 1, timer: null, done: false, animate: false, later: [] };
   var cwNow = 64;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -96,7 +96,7 @@
     en: { mauro: 'Night creatures ignore enemy shield.', palmiro: 'On a kill it recovers all its health.', daniele: 'The first deadly hit leaves it with 1 health.', andreina: 'It traps the two strongest enemies; Insects deal them +2.', rina: 'Armour: one hit never takes more than 4 health.', maura: 'The poison also hits the two monsters beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
     fr: { mauro: 'Les créatures de la Nuit ignorent le bouclier ennemi.', palmiro: 'S\'il tue, il récupère tous ses PV.', daniele: 'Le premier coup mortel le laisse avec 1 PV.', andreina: 'Elle piège les deux ennemis les plus forts ; les Insectes font +2.', rina: 'Carapace : un coup ne lui enlève jamais plus de 4 PV.', maura: 'Le poison touche aussi les deux monstres à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
-  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 30 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie vanno in mano.", "Con tre carte uguali di livello 1 un mostro passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, altre 2 copie e 6 monete fanno la carta oro.", "Lo scontro continua finché una delle due squadre resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore avversario.", "Un colpo fa tanti danni quanto l'attacco, meno lo scudo di chi lo riceve.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessun mostro.", "I mostri della stessa categoria (Fantasmi, Mostri, Insetti, Notte) si aiutano tra loro: conviene metterli insieme.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 30 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies take a monster to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 2 more copies and 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects and Night creatures help their own kind: grouping one category pays off.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 30 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font passer un monstre au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 2 copies de plus et 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes et Nuit s'entraident : réunir la même catégorie rapporte.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit."]}};
+  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie vanno in mano.", "Con tre carte uguali di livello 1 un mostro passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, altre 2 copie e 6 monete fanno la carta oro.", "Lo scontro continua finché una delle due squadre resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore avversario.", "Un colpo fa tanti danni quanto l'attacco, meno lo scudo di chi lo riceve.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessun mostro.", "I mostri della stessa categoria (Fantasmi, Mostri, Insetti, Notte) si aiutano tra loro: conviene metterli insieme.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies take a monster to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 2 more copies and 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects and Night creatures help their own kind: grouping one category pays off.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font passer un monstre au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 2 copies de plus et 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes et Nuit s'entraident : réunir la même catégorie rapporte.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
   var LV = {
     it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: { medio: 'Il computer ha 1 moneta in più a ogni turno.', difficile: 'Il computer ha 1 moneta in più a ogni turno.', leggenda: 'Il computer ha 2 monete in più a ogni turno.' }, next: 'La nuova difficoltà vale dalla prossima partita.' },
     en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: { medio: 'The computer gets 1 extra coin every turn.', difficile: 'The computer gets 1 extra coin every turn.', leggenda: 'The computer gets 2 extra coins every turn.' }, next: 'The new difficulty applies from the next game.' },
@@ -187,11 +187,259 @@
       '</div><p>' + T('collHelp') + '</p><button id="colClose">' + T('close') + '</button>';
   }
 
+  // ---------- online ----------
+  // tempi in secondi: scelta del personaggio, acquisti, magie, passaggio al turno dopo
+  var SEC = { pick: 30, recruit: 60, prep: 20, result: 8 }, AWAY = 30, SEARCH_OFFER = 20;
+  var ROOM_KEY = 'bazar-creature-room';
+  var ON = {
+    it: { vsTitle: 'Gioca contro', cpu: 'CPU', online: 'Online', invite: 'Invita amico', searching: 'Cerco un avversario…', nobody: 'Non c’è nessuno online in questo momento.', playCpu: 'Gioca contro la CPU', keep: 'Continua a cercare', cancel: 'Annulla', ready: 'Stanza pronta', sendHelp: 'Manda il link a un amico e aspetta qui.', send: 'Invia il link', copied: 'Link copiato.', joining: 'Entro nella stanza…', noRoom: 'Questa stanza non c’è più o è già piena.', netFail: 'Non riesco a collegarmi. Controlla la rete e riprova.', back: 'Indietro', waitFor: 'Aspetto {name}…', against: 'Contro {name}', opp: 'Avversario', left: '{name} ha lasciato la partita.', meLeft: 'Sei rimasto scollegato troppo a lungo.', goneIn: '{name} si è scollegato: {n}', meGone: 'Connessione persa: {n}', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo {name}.', uses: '{name} usa: {l}', wonT: 'Hai battuto {name} al turno {n}.', lostT: '{name} ti ha battuto al turno {n}.', draw: 'Pareggio', drawT: 'Siete caduti insieme al turno {n}.', menu: 'Torna al menu', leave: 'Abbandona la partita', change: 'Cambia avversario', invText: 'Sfidami al Bazar delle Creature' },
+    en: { vsTitle: 'Play against', cpu: 'CPU', online: 'Online', invite: 'Invite a friend', searching: 'Looking for an opponent…', nobody: 'Nobody is online right now.', playCpu: 'Play against the CPU', keep: 'Keep looking', cancel: 'Cancel', ready: 'Room ready', sendHelp: 'Send the link to a friend and wait here.', send: 'Send the link', copied: 'Link copied.', joining: 'Joining the room…', noRoom: 'This room is gone or already full.', netFail: 'Cannot connect. Check your network and try again.', back: 'Back', waitFor: 'Waiting for {name}…', against: 'Against {name}', opp: 'Opponent', left: '{name} left the game.', meLeft: 'You were disconnected for too long.', goneIn: '{name} disconnected: {n}', meGone: 'Connection lost: {n}', youStart: 'You attack first.', foeStart: '{name} attacks first.', uses: '{name} uses: {l}', wonT: 'You beat {name} on turn {n}.', lostT: '{name} beat you on turn {n}.', draw: 'Draw', drawT: 'You both fell on turn {n}.', menu: 'Back to menu', leave: 'Leave the game', change: 'Change opponent', invText: 'Challenge me at the Creature Bazaar' },
+    fr: { vsTitle: 'Jouer contre', cpu: 'CPU', online: 'En ligne', invite: 'Inviter un ami', searching: 'Recherche d’un adversaire…', nobody: 'Personne n’est en ligne pour le moment.', playCpu: 'Jouer contre la CPU', keep: 'Continuer à chercher', cancel: 'Annuler', ready: 'Salle prête', sendHelp: 'Envoie le lien à un ami et attends ici.', send: 'Envoyer le lien', copied: 'Lien copié.', joining: 'Entrée dans la salle…', noRoom: 'Cette salle n’existe plus ou est déjà pleine.', netFail: 'Connexion impossible. Vérifie le réseau et réessaie.', back: 'Retour', waitFor: 'En attente de {name}…', against: 'Contre {name}', opp: 'Adversaire', left: '{name} a quitté la partie.', meLeft: 'Tu es resté déconnecté trop longtemps.', goneIn: '{name} est déconnecté : {n}', meGone: 'Connexion perdue : {n}', youStart: 'Tu attaques en premier.', foeStart: '{name} attaque en premier.', uses: '{name} utilise : {l}', wonT: 'Tu as battu {name} au tour {n}.', lostT: '{name} t’a battu au tour {n}.', draw: 'Égalité', drawT: 'Vous êtes tombés ensemble au tour {n}.', menu: 'Retour au menu', leave: 'Abandonner la partie', change: 'Changer d’adversaire', invText: 'Défie-moi au Bazar des Créatures' }
+  };
+  function O(k, v) { return fill(ON[LANG][k], v || {}); }
+  var N = null; // la sfida in corso, null quando si gioca contro la CPU
+  function foeName() { return N ? N.name : T('foe'); }
+  function myName() {
+    var n = null; try { n = localStorage.getItem('ffr-nickname'); } catch (e) {}
+    return n && /^[A-Za-z0-9_]{3,20}$/.test(n) ? n : 'Player_' + (1000 + Math.floor(rng() * 9000));
+  }
+  function inviteLink(code) { return location.origin + location.pathname + '?room=' + code; }
+  function forgetRoom() { try { sessionStorage.removeItem(ROOM_KEY); } catch (e) {} }
+
+  // finestra sopra il gioco; si ridisegna se cambia la lingua
+  function overlay(fn) {
+    G.ovFn = fn;
+    if (!fn) { $('ov').classList.remove('show'); $('ovbox').innerHTML = ''; return; }
+    var v = fn();
+    $('ovbox').innerHTML = '<h2>' + v.title + '</h2>' + (v.text ? '<p>' + v.text + '</p>' : '') + '<div class="ovbtns">' +
+      (v.buttons || []).map(function (b, i) { return '<button' + (i === 0 && v.buttons.length > 1 ? ' class="pri"' : '') + '>' + b[0] + '</button>'; }).join('') + '</div>';
+    [].forEach.call($('ovbox').querySelectorAll('button'), function (el, i) { el.onclick = v.buttons[i][1]; });
+    $('ov').classList.add('show');
+  }
+  function stopOnline(bye) {
+    if (!N) return;
+    clearInterval(N.tick); clearTimeout(N.offer); clearTimeout(N.giveUp);
+    if (N.search) N.search.stop();
+    if (N.room) N.room.leave(bye);
+    N = null; forgetRoom();
+  }
+  function netError(key) { stopOnline(); newGame(); overlay(function () { return { title: O(key), buttons: [[O('back'), function () { overlay(null); }]] }; }); }
+
+  function findOpponent() {
+    stopOnline(); N = { name: '' };
+    var me = N;
+    function screen(late) {
+      overlay(function () {
+        return late ? { title: O('searching'), text: O('nobody'), buttons: [[O('playCpu'), function () { newGame(); G.phase = 'pick'; render(); }], [O('keep'), function () { screen(false); arm(); }], [O('cancel'), function () { newGame(); }]] }
+          : { title: O('searching'), buttons: [[O('cancel'), function () { newGame(); }]] };
+      });
+    }
+    function arm() { clearTimeout(me.offer); me.offer = setTimeout(function () { if (N === me && !me.room) screen(true); }, SEARCH_OFFER * 1000); }
+    function go() {
+      me.search = window.BazarOnline.search(function (code, isHost) {
+        me.search = null; clearTimeout(me.offer);
+        enterRoom(code, isHost);
+        // se l'altro non entra, si torna a cercare
+        me.giveUp = setTimeout(function () {
+          if (N !== me || me.matched) return;
+          me.room.leave(); me.room = null; screen(false); arm(); go();
+        }, 8000);
+      }, function () { if (N === me) netError('netFail'); });
+    }
+    screen(false); arm(); go();
+  }
+  function inviteFriend(code) {
+    stopOnline(); N = { name: '' };
+    code = code || window.BazarOnline.randomCode();
+    try { sessionStorage.setItem(ROOM_KEY, code); } catch (e) {}
+    var link = inviteLink(code);
+    function send() {
+      if (navigator.share) navigator.share({ text: O('invText'), url: link }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { toast(O('copied')); });
+    }
+    overlay(function () { return { title: O('ready'), text: O('sendHelp') + '<br><span class="link">' + esc(link) + '</span>', buttons: [[O('send'), send], [O('cancel'), function () { newGame(); }]] }; });
+    enterRoom(code, true);
+  }
+  function joinFriend(code) {
+    stopOnline(); N = { name: '' };
+    var me = N;
+    overlay(function () { return { title: O('joining'), buttons: [[O('cancel'), function () { newGame(); }]] }; });
+    enterRoom(code, false);
+    me.giveUp = setTimeout(function () { if (N === me && !me.matched) netError('noRoom'); }, 20000);
+  }
+  function enterRoom(code, isHost) {
+    var me = N;
+    me.isHost = isHost;
+    me.room = window.BazarOnline.room(code, isHost, {
+      data: function () { if (N === me) progress(); },
+      presence: function (up, there) {
+        if (N !== me || !me.matched) return;
+        me.meGone = up ? 0 : me.meGone || Date.now();
+        me.gone = up && !there ? me.gone || Date.now() : 0;
+      },
+      bye: function () { if (N === me && me.matched && !G.done) endByLeave(true); else if (N === me && !me.matched) netError('noRoom'); },
+      full: function () { if (N === me) netError('noRoom'); },
+      fail: function () { if (N === me) netError('netFail'); }
+    });
+    var hi = { name: myName() };
+    if (isHost) hi.seed = Math.floor(rng() * 4294967296);
+    me.room.put('hi', hi);
+  }
+  function setClock(sec) { N.deadline = sec ? Date.now() + sec * 1000 : 0; }
+  // controlla quello che e' arrivato dall'altro e passa alla fase dopo
+  function progress() {
+    if (!N || !N.room) return;
+    var th = N.room.theirs, mine = N.room.mine, k;
+    if (!N.matched) {
+      if (!th.hi) return;
+      N.matched = true; clearTimeout(N.offer); clearTimeout(N.giveUp); forgetRoom();
+      var nm = String(th.hi.name || '');
+      N.name = /^[A-Za-z0-9_]{3,20}$/.test(nm) ? nm : O('opp');
+      N.seed = (N.isHost ? mine.hi.seed : th.hi.seed) >>> 0;
+      overlay(null);
+      G.phase = 'pick'; G.sel = null; setClock(SEC.pick); N.since = Date.now();
+      N.tick = setInterval(onlineTick, 250);
+      toast(O('against', { name: N.name }), 2600);
+      render();
+    }
+    if (G.done) return;
+    if (N.waiting === 'pick' && th.pick) {
+      if (CHARS.indexOf(th.pick.chr) < 0) return;
+      N.waiting = null; overlay(null);
+      G.me = E.newSide('me', mine.pick.chr); G.ai = E.newSide('foe', th.pick.chr);
+      G.turn = 0; nextTurn();
+    } else if (N.waiting === 'ready' && th[k = 'ready' + G.turn]) {
+      N.waiting = null;
+      G.ai.board = cleanBoard(th[k].board); G.ai.hp = num(th[k].hp);
+      if (G.me.hand.some(function (u) { return D[u.id].kind === 'spell'; })) { G.phase = 'prep'; G.sel = null; N.spells = mySpells(); setClock(SEC.prep); render(); }
+      else sendGo();
+    } else if (N.waiting === 'go' && th['go' + G.turn]) {
+      N.waiting = null; onlineBattle();
+    } else if (N.waiting === 'next' && th['next' + G.turn]) {
+      N.waiting = null; nextTurn();
+    }
+  }
+  function wait(what) { N.waiting = what; N.since = Date.now(); setClock(0); progress(); }
+  function num(v) { v = +v; return isFinite(v) ? Math.max(-999, Math.min(9999, Math.floor(v))) : 0; }
+  // dell'avversario si prendono solo carte che esistono e numeri
+  function cleanBoard(list) {
+    return (Array.isArray(list) ? list : []).slice(0, E.MAX_BOARD).filter(function (u) { return u && Object.prototype.hasOwnProperty.call(D, u.id) && D[u.id].kind === 'mon'; }).map(function (u) {
+      var o = { id: u.id };
+      ['uid', 'atk', 'hp', 'max', 'armor', 'bAtk', 'bArm'].forEach(function (f) { o[f] = num(u[f]); });
+      return o;
+    });
+  }
+  function snapshot(board) { return board.map(function (u) { return { id: u.id, uid: u.uid, atk: u.atk, hp: u.hp, max: u.max, armor: u.armor, bAtk: u.bAtk || 0, bArm: u.bArm || 0 }; }); }
+  // chiude quello che e' aperto quando il tempo decide al posto del giocatore
+  function dropAll() {
+    drag = null; if (ghost) { ghost.remove(); ghost = null; }
+    clearDT(); evolveEnd(); G.sel = null; G.aim = null; G.col = false;
+  }
+  function onlineReady() {
+    dropAll();
+    E.endTurn(G.me, rng);
+    G.phase = 'wait';
+    N.room.put('ready' + G.turn, { board: snapshot(G.me.board), hp: G.me.hp });
+    render(); wait('ready');
+  }
+  function mySpells() { return G.me.hand.filter(function (u) { return D[u.id].kind === 'spell'; }); }
+  function sendGo() {
+    dropAll();
+    var had = N.spells || [], left = mySpells();
+    var used = had.filter(function (u) { return left.indexOf(u) < 0; }).map(function (u) { return u.id; });
+    var bolts = G.ai.board.filter(function (u) { return u.dmg; }).map(function (u) { return { uid: u.uid, dmg: u.dmg }; });
+    G.ai.board.forEach(function (u) { delete u.dmg; });
+    G.phase = 'wait';
+    N.room.put('go' + G.turn, { board: snapshot(G.me.board), hp: G.me.hp, bolts: bolts, used: used });
+    render(); wait('go');
+  }
+  // generatore con seme: i due telefoni calcolano la stessa identica battaglia
+  function seeded(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function onlineBattle() {
+    var key = 'go' + G.turn, mine = N.room.mine[key], th = N.room.theirs[key], FAR = 1000000;
+    var data = N.isHost ? [mine, th] : [th, mine], chr = N.isHost ? [G.me.chr, G.ai.chr] : [G.ai.chr, G.me.chr];
+    var sides = data.map(function (d, si) {
+      var board = cleanBoard(d.board);
+      board.forEach(function (u) { if (si) u.uid += FAR; });
+      return { chr: chr[si], hp: num(d.hp), board: board };
+    });
+    data.forEach(function (d, si) {
+      (Array.isArray(d.bolts) ? d.bolts : []).slice(0, E.MAX_HAND).forEach(function (b) {
+        sides[1 - si].board.forEach(function (u) { if (u.uid === num(b.uid) + (si ? 0 : FAR)) u.dmg = (u.dmg || 0) + num(b.dmg); });
+      });
+    });
+    var res = E.combat(sides[0], sides[1], seeded((N.seed + Math.imul(G.turn, 2654435761)) | 0), (G.turn + 1) % 2);
+    if (!N.isHost) {
+      // ognuno vede la propria squadra sotto
+      var flip = function (x) { if (!x) return x; var o = {}, k; for (k in x) o[k] = x[k]; o.side = 1 - o.side; return o; };
+      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face) }; });
+      res.dealt.reverse();
+    }
+    G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
+    G.me.board.forEach(function (u) { u.hp = u.max; u.bAtk = 0; u.bArm = 0; });
+    var used = (Array.isArray(th.used) ? th.used : []).filter(function (id) { return Object.prototype.hasOwnProperty.call(D, id) && D[id].kind === 'spell'; });
+    G.res = res; G.frames = res.frames; G.fi = 0; G.phase = 'battle'; G.sel = null; G.aim = null; G.animate = true; setClock(0);
+    render(); schedule();
+    if (used.length) toast(O('uses', { name: N.name, l: used.map(nameOf).join(', ') }), 2600);
+  }
+  function onlineNext() {
+    if (N.waiting === 'next') return;
+    N.room.put('next' + G.turn, 1);
+    wait('next');
+    if (G.phase === 'result') render();
+  }
+  function endByLeave(won) {
+    G.done = true; dropAll(); clearTimeout(G.timer); clearLater(); setClock(0);
+    var name = N.name;
+    stopOnline(won === false); // chi resta lo deve sapere
+    overlay(function () { return { title: T(won ? 'won' : 'defeat'), text: won ? O('left', { name: name }) : O('meLeft'), buttons: [[O('menu'), function () { newGame(); }]] }; });
+  }
+  function clockText(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function onlineTick() {
+    if (!N || !N.matched || G.done) return;
+    var now = Date.now(), left = N.deadline ? Math.max(0, Math.ceil((N.deadline - now) / 1000)) : 0;
+    var away = N.meGone || N.gone, rest = away ? AWAY - Math.floor((now - away) / 1000) : 0;
+    if (away && rest <= 0) { endByLeave(!N.meGone); return; }
+    var el = $('clock');
+    if (el) el.textContent = away ? O(N.meGone ? 'meGone' : 'goneIn', { name: N.name, n: rest }) : N.deadline ? clockText(left) : '';
+    // l'altro e' collegato ma fermo da troppo tempo
+    var max = { pick: 60, ready: 100, go: 60, next: 180 }[N.waiting];
+    if (max && now - N.since > max * 1000) { endByLeave(true); return; }
+    if (!N.deadline || left > 0) return;
+    setClock(0);
+    if (G.phase === 'pick') onlineChoose(CHARS[Math.floor(rng() * CHARS.length)]);
+    else if (G.phase === 'recruit') onlineReady();
+    else if (G.phase === 'prep') sendGo();
+    else if (G.phase === 'result') onlineNext();
+  }
+  function onlineChoose(chr) {
+    if (N.waiting) return;
+    G.sel = null; N.room.put('pick', { chr: chr }); setClock(0);
+    render();
+    overlay(function () { return { title: O('waitFor', { name: N.name }), buttons: [[O('leave'), function () { newGame(); }]] }; });
+    wait('pick');
+  }
+  // chi mette via il telefono troppo a lungo ha abbandonato
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (N && N.matched && !G.done && hiddenAt && Date.now() - hiddenAt > AWAY * 1000) endByLeave(false);
+    hiddenAt = 0;
+  });
+
   // ---------- fasi ----------
   function newGame() {
     clearTimeout(G.timer); clearLater();
-    G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.sel = null; G.aim = null; G.phase = 'pick';
-    $('ov').classList.remove('show');
+    stopOnline(true); evolveEnd();
+    G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.sel = null; G.aim = null; G.phase = 'mode';
+    overlay(null);
     render();
   }
   function choose(chr) {
@@ -205,19 +453,23 @@
     clearLater();
     G.turn++;
     E.startTurn(G.me, G.turn, rng);
-    E.startTurn(G.ai, G.turn, rng);
-    E.aiPlay(G.ai, G.turn, rng, G.level);
+    if (!N) {
+      E.startTurn(G.ai, G.turn, rng);
+      E.aiPlay(G.ai, G.turn, rng, G.level);
+    } else setClock(SEC.recruit);
     G.phase = 'recruit'; G.sel = null; G.aim = null; G.frames = null; G.animate = false;
     render();
   }
   function fightPressed() {
+    if (N) { onlineReady(); return; }
     E.endTurn(G.me, rng); E.endTurn(G.ai, rng);
     G.sel = null; G.aim = null;
     if (G.me.hand.some(function (u) { return D[u.id].kind === 'spell'; })) { G.phase = 'prep'; render(); }
     else startBattle();
   }
-  function firstSide() { return (G.turn + 1) % 2; }
+  function firstSide() { var f = (G.turn + 1) % 2; return N && !N.isHost ? 1 - f : f; }
   function startBattle() {
+    if (N) { sendGo(); return; }
     var before = G.ai.hand.filter(function (u) { return D[u.id].kind === 'spell'; });
     E.aiSpells(G.ai, G.me);
     var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
@@ -243,14 +495,15 @@
     if (G.me.hp <= 0 || G.ai.hp <= 0) {
       G.done = true;
       later(showEnd, 900);
-    }
+    } else if (N) { setClock(SEC.result); }
   }
   function showEnd() {
-    var won = G.ai.hp <= 0;
-    $('ovbox').innerHTML = '<h2>' + T(won ? 'won' : 'defeat') + '</h2><p>' + T(won ? 'wonT' : 'lostT', { n: G.turn }) +
-      '</p><button class="pri" id="again">' + T('again') + '</button>';
-    $('ov').classList.add('show');
-    $('again').onclick = newGame;
+    var won = G.ai.hp <= 0, draw = !!N && won && G.me.hp <= 0, turn = G.turn, online = !!N, name = foeName();
+    overlay(function () {
+      var title = draw ? O('draw') : T(won ? 'won' : 'defeat');
+      var text = draw ? O('drawT', { n: turn }) : online ? O(won ? 'wonT' : 'lostT', { name: name, n: turn }) : T(won ? 'wonT' : 'lostT', { n: turn });
+      return { title: title, text: text, buttons: [[online ? O('menu') : T('again'), function () { newGame(); if (!online) { G.phase = 'pick'; render(); } }]] };
+    });
   }
 
   // ---------- effetti ----------
@@ -371,7 +624,7 @@
     if (s.z === 'pick') return { u: fresh(CHARS[s.i]), where: '' };
     if (s.z === 'col') return { u: fresh(goldId(s.i)), where: T('coll') };
     if (s.z === 'c') return { u: fresh(G.me.chr), where: T('character') };
-    if (s.z === 'cf') return { u: fresh(G.ai.chr), where: T('foe') };
+    if (s.z === 'cf') return { u: fresh(G.ai.chr), where: foeName() };
     if (s.z === 's') { var a = G.me.shop.m[s.i]; return a ? { u: fresh(a), where: T('inShop') } : null; }
     if (s.z === 'p') { var b = G.me.shop.s[s.i]; return b ? { u: fresh(b), where: T('inShop') } : null; }
     if (s.z === 'f') { var f = G.ai.board[s.i]; return f ? { u: f, where: T('foe') } : null; }
@@ -414,11 +667,13 @@
     $('pvbtns').innerHTML = b;
     pv.classList.add('show');
   }
+  function startText() { return !N ? T(firstSide() === 0 ? 'youStart' : 'foeStart') : O(firstSide() === 0 ? 'youStart' : 'foeStart', { name: N.name }); }
   function detailHTML() {
-    if (G.phase === 'pick') return '';
+    if (G.phase === 'pick' || G.phase === 'mode') return '';
     if (G.aim) return '<b>' + T({ enemy: 'aimEnemy', own: 'aimOwn', heal: 'aimHeal' }[G.aim.side]) + '</b>';
-    if (G.phase === 'prep') return '<b>' + T('prepTitle') + '</b><br><span class="k">' + T('prepHelp') + ' ' + T(firstSide() === 0 ? 'youStart' : 'foeStart') + '</span>';
-    if (G.phase === 'battle') return '<b>' + T('fighting') + '</b><br><span class="k">' + T(firstSide() === 0 ? 'youStart' : 'foeStart') + '</span>';
+    if (G.phase === 'prep') return '<b>' + T('prepTitle') + '</b><br><span class="k">' + T('prepHelp') + ' ' + startText() + '</span>';
+    if (G.phase === 'wait') return '<b>' + O('waitFor', { name: esc(N.name) }) + '</b>';
+    if (G.phase === 'battle') return '<b>' + T('fighting') + '</b><br><span class="k">' + startText() + '</span>';
     if (G.phase === 'result') {
       var r = G.res;
       return '<b>' + T('report', { d: r.dealt[1], r: r.dealt[0] }) + '</b><br><span class="k">' + T('teamBack') + '</span>';
@@ -442,11 +697,11 @@
   }
   function buttonsHTML() {
     var h = '', m = G.me;
-    if (G.phase === 'pick') return '';
+    if (G.phase === 'pick' || G.phase === 'mode' || G.phase === 'wait') return '';
     if (G.aim) return (G.aim.side === 'heal' ? btn('self', T('self'), 'pri', m.hp >= E.START_HP) : '') + btn('cancel', T('cancel'));
     if (G.phase === 'prep') return btn('start', T('start'), 'go');
     if (G.phase === 'battle') return btn('speed', T('speed') + ' x' + G.speed) + btn('skip', T('skip'));
-    if (G.phase === 'result') return G.done ? '' : btn('next', T('next'), 'go');
+    if (G.phase === 'result') return G.done ? '' : btn('next', T('next'), 'go', !!N && N.waiting === 'next');
     h += btn('roll', IC.roll + T('roll'), '', m.gold < E.ROLL_COST);
     h += btn('freeze', IC.lock + T(m.frozen ? 'isFrozen' : 'freeze'), m.frozen ? 'on' : '');
     h += m.tier < E.MAX_TIER ? btn('up', IC.up + T('tavern') + ' ' + m.tier + ' \u2192 ' + (m.tier + 1) + ' (' + m.upgradeCost + ')', '', m.gold < m.upgradeCost) : btn('up', T('tavern') + ' ' + m.tier, '', true);
@@ -470,11 +725,11 @@
     var m = G.me, a = G.ai, st = $('stage'), h = '', f = null;
     document.documentElement.lang = LANG;
     var shopping = !!m && G.phase === 'recruit';
-    $('nmFoe').textContent = shopping ? '' : T('foe');
+    $('nmFoe').textContent = shopping ? '' : foeName();
     $('foePill').classList.toggle('keeper', shopping);
-    $('lvFoe').textContent = G.phase === 'pick' || shopping ? '' : LV[LANG][G.level];
+    $('lvFoe').textContent = !m || N || shopping ? '' : LV[LANG][G.level];
     $('gear').setAttribute('aria-label', MENU[LANG].title);
-    document.body.classList.toggle('picking', G.phase === 'pick');
+    document.body.classList.toggle('picking', G.phase === 'pick' || G.phase === 'mode');
     $('coll').title = T('coll'); $('coll').setAttribute('aria-label', T('coll'));
     if (m) {
       $('porMe').src = 'img/face_' + m.chr + '.webp'; $('porMe').alt = NM[LANG][m.chr];
@@ -482,15 +737,22 @@
       var who = shopping ? 'mercante' : a.chr;
       $('porFoe').src = 'img/face_' + who + '.webp'; $('porFoe').alt = NM[LANG][who];
     }
-    var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : ''); };
-    if (G.phase === 'pick') {
+    var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : '') + (N && N.matched ? '<span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : ''); };
+    if (G.phase === 'mode') {
       info('Bazar delle Creature');
-      h = '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>' + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { small: true, bare: true, z: 'pick', i: i }); }).join('') + '</div>';
+      h = '<div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) { return '<button class="go" data-mode="' + k + '">' + O(k) + '</button>'; }).join('') + '</div>';
+    } else if (G.phase === 'pick') {
+      info('Bazar delle Creature');
+      h = (N ? lab(esc(O('against', { name: N.name }))) : '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>') + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { small: true, bare: true, z: 'pick', i: i }); }).join('') + '</div>';
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
       $('hpFoe').textContent = Math.max(a.hp, 0);
     }
-    if (G.phase === 'recruit') {
+    if (G.phase === 'wait') {
+      info(T('turn') + ' ' + G.turn);
+      var still = function (list) { return list.map(function (u) { return cardHTML(u, { small: true }); }).join('') || '<div class="slot"></div>'; };
+      h += lab(T('table')) + '<div class="row boardrow">' + still(m.board) + '</div>' + lab(T('hand')) + '<div class="row handrow">' + still(m.hand) + '</div>';
+    } else if (G.phase === 'recruit') {
       info(T('turn') + ' ' + G.turn);
       h += lab(T('shop') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">';
       m.shop.m.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 's', i: i, cost: E.costOf(id), sel: sel('s', i) }); });
@@ -500,7 +762,7 @@
       h += '</div>' + lab(T('hand') + ' (' + m.hand.length + '/' + E.MAX_HAND + ')') + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';
     } else if (G.phase === 'prep') {
       info(T('turn') + ' ' + G.turn);
-      h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + '<div class="row foerow">' +
+      h += lab(foeName() + ' \u00b7 ' + NM[LANG][a.chr]) + '<div class="row foerow">' +
         a.board.map(function (u, i) { return cardHTML(u, { small: true, z: 'f', i: i, aim: isAim('enemy'), aura: E.aura(a.board, u) }); }).join('') + '</div>' + vsHTML();
       h += '<div class="row boardrow">' + myRow('b') + '</div>' + lab(T('hand')) + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';
     } else if (G.phase === 'battle' || G.phase === 'result') {
@@ -510,7 +772,7 @@
       var rowHTML = function (units) {
         return '<div class="row boardrow">' + units.map(function (u) { return cardHTML(u, { small: true }); }).join('') + '</div>';
       };
-      h += lab(T('foe') + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + vsHTML() + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
+      h += lab(foeName() + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + vsHTML() + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
     }
     st.innerHTML = h;
     renderCollection();
@@ -543,7 +805,8 @@
     var land = innerWidth / innerHeight >= 1.5 || (innerWidth > innerHeight && innerWidth >= 700);
     document.body.classList.toggle('narrow', innerWidth < 520);
     // telefono coricato: la barra in alto passa nella colonna di destra
-    document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick');
+    document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick' && G.phase !== 'mode');
+    if (G.phase === 'mode') return;
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
@@ -700,11 +963,12 @@
     var m = G.me, s = G.sel;
     if (a === 'speed') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; $('btns').innerHTML = buttonsHTML(); return; }
     if (a === 'skip') { finishBattle(); return; }
-    if (a === 'next') { nextTurn(); return; }
+    if (a === 'next') { if (N) onlineNext(); else nextTurn(); return; }
     if (a === 'pprev' || a === 'pnext') { browse(a === 'pnext' ? 1 : -1); return; }
-    if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; if (PHONE) goFull(); choose(c); return; }
+    if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; if (PHONE) goFull(); if (N) onlineChoose(c); else choose(c); return; }
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
+    if (!m) return;
     G.sel = null;
     if (a === 'cancel') G.aim = null;
     else if (a === 'buy') fail(E.buy(m, s.z === 'p' ? 's' : 'm', s.i));
@@ -810,7 +1074,14 @@
 
   // ---------- input ----------
   $('stage').addEventListener('click', function (e) {
-    if (G.noClick || G.phase === 'battle' || G.phase === 'result') return;
+    var mb = e.target.closest('button[data-mode]');
+    if (mb) {
+      var mode = mb.getAttribute('data-mode');
+      if (PHONE && mode !== 'invite') goFull();
+      if (mode === 'cpu') { G.phase = 'pick'; render(); } else if (mode === 'online') findOpponent(); else inviteFriend();
+      return;
+    }
+    if (G.noClick || G.phase === 'battle' || G.phase === 'result' || G.phase === 'wait') return;
     var lb = e.target.closest('button[data-level]');
     if (lb) { setLevel(lb.getAttribute('data-level')); render(); return; }
     var c = e.target.closest('.card');
@@ -876,10 +1147,10 @@
     var t = MENU[LANG], names = { it: 'Italiano', en: 'English', fr: 'Français' };
     $('menubox').innerHTML = '<h2>' + t.title + '</h2><div class="langs">' + LANGS.map(function (l) {
       return '<button data-lang="' + l + '"' + (l === LANG ? ' class="on"' : '') + '><span class="ffr-ico" data-ico="flag-' + l + '"></span>' + names[l] + '</button>';
-    }).join('') + '</div>' + (G.phase === 'pick' ? '' : '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>') +
+    }).join('') + '</div>' + (N ? '<button data-m="mode" class="pri">' + O('leave') + '</button>' : G.phase === 'mode' ? '' : (G.phase === 'pick' ? '' : '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>') + '<button data-m="mode">' + O('change') + '</button>') +
       (FULL ? '<button data-m="full">' + t[isFull() ? 'unfull' : 'full'] + '</button>' : '') +
-      '<button data-m="quit">' + t.quit + '</button>' + (FULL || !PHONE || navigator.standalone ? '' : '<small>' + t.addHome + '</small>') + '<h2>' + LV[LANG].title + '</h2>' + levelButtons() +
-      (G.phase !== 'pick' && LEVEL !== G.level ? '<small>' + LV[LANG].next + '</small>' : '') + '<h2>' + t.how + '</h2><ul>' +
+      '<button data-m="quit">' + t.quit + '</button>' + (FULL || !PHONE || navigator.standalone ? '' : '<small>' + t.addHome + '</small>') + (N ? '' : '<h2>' + LV[LANG].title + '</h2>' + levelButtons() +
+      (G.me && LEVEL !== G.level ? '<small>' + LV[LANG].next + '</small>' : '')) + '<h2>' + t.how + '</h2><ul>' +
       t.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul><button data-m="close">' + T('close') + '</button>';
     if (window.FFR && window.FFR.icons) window.FFR.icons($('menubox'));
   }
@@ -899,12 +1170,13 @@
     if (l) {
       LANG = l; turnText();
       try { localStorage.setItem(LANG_KEY, l); } catch (err) {}
-      if ($('ov').classList.contains('show')) showEnd();
+      if (G.ovFn) overlay(G.ovFn);
       var anim = G.animate; G.animate = false; render(); G.animate = anim; renderMenu();
-    } else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); }
+    } else if (a === 'mode') { menuOpen = false; renderMenu(); newGame(); }
+    else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); G.phase = 'pick'; render(); }
     else if (a === 'again') { var chr = G.me.chr; menuOpen = false; renderMenu(); newGame(); choose(chr); }
     else if (a === 'full') { if (isFull()) leaveFull(); else goFull(); setMenu(false); }
-    else if (a === 'quit') location.href = '../';
+    else if (a === 'quit') { stopOnline(true); location.href = '../'; }
     else if (a === 'close') setMenu(false);
   });
   window.addEventListener('resize', function () { fit(); });
@@ -934,6 +1206,13 @@
     $('loading').classList.add('gone');
     fit();
     preload(imagesFor([2, 3, 4]));
+    // chi apre il link di un amico entra subito nella sua stanza
+    var code = new URLSearchParams(location.search).get('room'), own = null;
+    try { own = sessionStorage.getItem(ROOM_KEY); } catch (e) {}
+    if (/^[A-Z0-9]{8}$/.test(code || '')) {
+      history.replaceState(null, '', location.pathname);
+      joinFriend(code);
+    } else if (/^[A-Z0-9]{8}$/.test(own || '')) inviteFriend(own);
   }
   var first = imagesFor([1]);
   ['g', 'i', 'm', 'n', 'w', 'y'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });

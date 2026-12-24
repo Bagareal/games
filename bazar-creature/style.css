@@ -321,3 +321,18 @@ body.side #band .por{width:52px;height:64px}
 #evo .new>p{margin:0;color:#f3f1ea;font:700 17px Cin,Georgia,serif;text-align:center;padding:0 12px}
 @keyframes flash{0%{transform:scale(0);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes born{0%{transform:scale(.15);opacity:0}100%{transform:scale(1);opacity:1}}
+/* scelta dell'avversario e finestre online */
+#modes{margin:auto;display:flex;flex-direction:column;gap:12px;width:min(100%,360px)}
+#modes .lab{text-align:center}
+#modes button{flex:none}
+.ovbtns{display:flex;flex-direction:column;gap:6px;min-width:220px}
+.ovbtns button{flex:none}
+#ovbox{max-height:100%;overflow:auto}
+#ovbox .link{display:block;margin-top:6px;font-size:12px;color:var(--mut);word-break:break-all;user-select:all;-webkit-user-select:all}
+@media (orientation:landscape) and (max-height:520px){
+  #modes{gap:6px}
+  #modes button{min-height:46px;font-size:17px}
+  #ovbox{padding:4px 18px}
+  #ovbox h2{font-size:19px}
+  #ovbox p{margin:2px 0 8px}
+}
