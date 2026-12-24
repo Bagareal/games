@@ -31,7 +31,7 @@
       buy: 'Compra ({n})', sell: 'Vendi (+1)', place: 'Metti sul tavolo', use: 'Usa', evolve: 'Evolvi ({n})', move: 'Sposta', close: 'Chiudi', boltLater: 'Si usa subito prima dello scontro.',
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Mercante bloccato per il prossimo turno.', freezeOff: 'Mercante sbloccato.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
-      none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il tavolo è pieno (7).', handFull: 'La mano è piena (7).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quel mostro ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e metti sul tavolo', aimHeal: 'Tocca un tuo mostro ferito, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
+      none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il tavolo è pieno (5).', handFull: 'La mano è piena (5).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quel mostro ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e metti sul tavolo', aimHeal: 'Tocca un tuo mostro ferito, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
       goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', lights: 'Luce', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', badges: 'Badge', earned: '{n} di {m} vinti', newBadge: 'Nuovo badge!', bCpu: 'Contro la CPU', bOnline: 'Online', bStreak: 'Di fila online', bWins: 'Vittorie: {n}', bBest: 'Record: {n}', win1: '1 vittoria', winN: '{n} vittorie', inRow: '{n} di fila', useNow: 'Usa subito ({n})', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
     en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Merchant', frozen: ' (frozen)', table: 'Table', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
       pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster', insect: 'Insect', night: 'Night',
@@ -42,7 +42,7 @@
       buy: 'Buy ({n})', sell: 'Sell (+1)', place: 'Play', use: 'Use', evolve: 'Evolve ({n})', move: 'Move', close: 'Close', boltLater: 'Used right before the fight.',
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Merchant frozen for the next turn.', freezeOff: 'Merchant unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
-      none: 'Nothing there.', gold: 'Not enough coins.', full: 'The table is full (7).', handFull: 'Your hand is full (7).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That monster already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and play', aimHeal: 'Tap one of your wounded monsters, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
+      none: 'Nothing there.', gold: 'Not enough coins.', full: 'The table is full (5).', handFull: 'Your hand is full (5).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That monster already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and play', aimHeal: 'Tap one of your wounded monsters, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
       goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', lights: 'Light', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', badges: 'Badges', earned: '{n} of {m} earned', newBadge: 'New badge!', bCpu: 'Against the CPU', bOnline: 'Online', bStreak: 'Online streak', bWins: 'Wins: {n}', bBest: 'Best: {n}', win1: '1 win', winN: '{n} wins', inRow: '{n} in a row', useNow: 'Use now ({n})', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
     fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Marchand', frozen: ' (bloqué)', table: 'Table', hand: 'Main', vs: 'contre', tavern: 'Auberge',
       pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre', insect: 'Insecte', night: 'Nuit',
@@ -53,7 +53,7 @@
       buy: 'Acheter ({n})', sell: 'Vendre (+1)', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', move: 'Déplacer', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Marchand bloqué pour le prochain tour.', freezeOff: 'Marchand débloqué.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
-      none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'La table est pleine (7).', handFull: 'Ta main est pleine (7).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Ce monstre a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche un de tes monstres blessés, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
+      none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'La table est pleine (5).', handFull: 'Ta main est pleine (5).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Ce monstre a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche un de tes monstres blessés, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
       goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', lights: 'Lumière', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', badges: 'Badges', earned: '{n} sur {m} gagnés', newBadge: 'Nouveau badge !', bCpu: 'Contre la CPU', bOnline: 'En ligne', bStreak: 'Série en ligne', bWins: 'Victoires : {n}', bBest: 'Record : {n}', win1: '1 victoire', winN: '{n} victoires', inRow: '{n} d’affilée', useNow: 'Utiliser ({n})', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
@@ -101,7 +101,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     en: { gennaro: 'Start of combat: 2 damage to all enemies.', peppe: 'When it dies, your other monsters recover all their health.', adalberto: 'Leftover damage to the player is doubled.', mauro: 'Night creatures ignore enemy shield.', palmiro: 'On a kill it recovers all its health.', daniele: 'The first deadly hit leaves it with 1 health.', andreina: 'It traps the two strongest enemies; Insects deal them +2.', rina: 'Armour: one hit never takes more than 4 health.', maura: 'The poison also hits the two monsters beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
     fr: { gennaro: 'Début du combat : 2 dégâts à tous les ennemis.', peppe: 'À sa mort, tes autres monstres récupèrent tous leurs PV.', adalberto: 'Les dégâts en trop sur le joueur sont doublés.', mauro: 'Les créatures de la Nuit ignorent le bouclier ennemi.', palmiro: 'S\'il tue, il récupère tous ses PV.', daniele: 'Le premier coup mortel le laisse avec 1 PV.', andreina: 'Elle piège les deux ennemis les plus forts ; les Insectes font +2.', rina: 'Carapace : un coup ne lui enlève jamais plus de 4 PV.', maura: 'Le poison touche aussi les deux monstres à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
-  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano; le magie si usano subito o si tengono in mano (il Fulmine va sempre in mano).", "Con tre carte uguali di livello 1 un mostro passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, altre 2 copie e 6 monete fanno la carta oro.", "Lo scontro continua finché una delle due squadre resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore avversario.", "Un colpo fa tanti danni quanto l'attacco, meno lo scudo di chi lo riceve.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessun mostro.", "I mostri della stessa categoria (Fantasmi, Mostri, Insetti, Notte, Luce) si aiutano tra loro: conviene metterli insieme. Dopo lo scontro ogni creatura della Luce rimasta ti ridà 1 punto vita.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy from the merchant: monsters go to the table or your hand; spells are used right away or kept in hand (the Bolt always goes to your hand).", "Three level 1 copies take a monster to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 2 more copies and 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects, Night and Light creatures help their own kind: grouping one category pays off. After the fight, each surviving Light creature gives you back 1 health.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète au marchand : les monstres vont sur la table ou en main ; les sorts s’utilisent tout de suite ou se gardent en main (la Foudre va toujours en main).", "Trois copies de niveau 1 font passer un monstre au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 2 copies de plus et 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes, Nuit et Lumière s'entraident : réunir la même catégorie rapporte. Après le combat, chaque créature de Lumière encore debout te rend 1 PV.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
+  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano; le magie si usano subito o si tengono in mano (il Fulmine va sempre in mano).", "Sul tavolo e in mano tieni al massimo 5 carte. Migliorando la locanda il mercante offre ogni tanto anche mostri già di livello 2 (locanda 2), 3 (locanda 3) e 4 (locanda 4): più sono forti, più sono rari. Costano 3, 5, 7 e 9 monete secondo il livello.", "Con tre carte uguali di livello 1 un mostro passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, altre 2 copie e 6 monete fanno la carta oro.", "Lo scontro continua finché una delle due squadre resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore avversario.", "Un colpo fa tanti danni quanto l'attacco, meno lo scudo di chi lo riceve.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessun mostro.", "I mostri della stessa categoria (Fantasmi, Mostri, Insetti, Notte, Luce) si aiutano tra loro: conviene metterli insieme. Dopo lo scontro ogni creatura della Luce rimasta ti ridà 1 punto vita.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy from the merchant: monsters go to the table or your hand; spells are used right away or kept in hand (the Bolt always goes to your hand).", "You hold at most 5 cards on the table and 5 in hand. As the tavern improves, the merchant sometimes offers monsters already at level 2 (tavern 2), 3 (tavern 3) and 4 (tavern 4): the stronger, the rarer. They cost 3, 5, 7 and 9 coins by level.", "Three level 1 copies take a monster to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 2 more copies and 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects, Night and Light creatures help their own kind: grouping one category pays off. After the fight, each surviving Light creature gives you back 1 health.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète au marchand : les monstres vont sur la table ou en main ; les sorts s’utilisent tout de suite ou se gardent en main (la Foudre va toujours en main).", "Tu gardes au plus 5 cartes sur la table et 5 en main. Avec une meilleure auberge, le marchand propose parfois des monstres déjà de niveau 2 (auberge 2), 3 (auberge 3) et 4 (auberge 4) : plus ils sont forts, plus ils sont rares. Ils coûtent 3, 5, 7 et 9 pièces selon le niveau.", "Trois copies de niveau 1 font passer un monstre au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 2 copies de plus et 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes, Nuit et Lumière s'entraident : réunir la même catégorie rapporte. Après le combat, chaque créature de Lumière encore debout te rend 1 PV.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
   var LV = {
     it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: { medio: 'Il computer ha 1 moneta in più a ogni turno.', difficile: 'Il computer ha 1 moneta in più a ogni turno.', leggenda: 'Il computer ha 2 monete in più a ogni turno.' }, next: 'La nuova difficoltà vale dalla prossima partita.' },
     en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: { medio: 'The computer gets 1 extra coin every turn.', difficile: 'The computer gets 1 extra coin every turn.', leggenda: 'The computer gets 2 extra coins every turn.' }, next: 'The new difficulty applies from the next game.' },
@@ -246,6 +246,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     JSON.stringify(s, function (k, v) { if (k === 'uid' && v > top) top = v; return v; });
     E.reserveUid(top);
     newGame();
+    [s.me, s.ai].forEach(function (x) {
+      var over = x.board.splice(E.MAX_BOARD).concat(x.hand.splice(E.MAX_HAND));
+      over.forEach(function (u) { if (x.hand.length < E.MAX_HAND) x.hand.push(u); else x.gold += E.SELL_GAIN; });
+    });
     G.me = s.me; G.ai = s.ai; G.turn = s.turn; G.level = s.level; G.phase = s.phase;
     if (s.phase === 'result') { G.res = s.res; G.frames = s.res.frames; G.fi = G.frames.length - 1; }
     render();
@@ -509,6 +513,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         sides[1 - si].board.forEach(function (u) { if (u.uid === num(b.uid) + (si ? 0 : FAR)) u.dmg = (u.dmg || 0) + num(b.dmg); });
       });
     });
+    G.openFx = foeFx(sides[N.isHost ? 1 : 0].board);
     var res = E.combat(sides[0], sides[1], seeded((N.seed + Math.imul(G.turn, 2654435761)) | 0), (G.turn + 1) % 2);
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
@@ -603,11 +608,17 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (G.me.hand.some(function (u) { return D[u.id].kind === 'spell'; })) { G.phase = 'prep'; render(); }
     else startBattle();
   }
+  function foeFx(board) {
+    var out = [];
+    board.forEach(function (u) { if (u.bArm) out.push(['stone', u.uid]); if (u.bAtk) out.push(['blade', u.uid]); });
+    return out;
+  }
   function firstSide() { var f = (G.turn + 1) % 2; return N && !N.isHost ? 1 - f : f; }
   function startBattle() {
     if (N) { sendGo(); return; }
     var before = G.ai.hand.filter(function (u) { return D[u.id].kind === 'spell'; });
     E.aiSpells(G.ai, G.me);
+    G.openFx = foeFx(G.ai.board);
     var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
     G.res = E.combat(G.me, G.ai, rng, firstSide());
     G.frames = G.res.frames; G.fi = 0; G.phase = 'battle'; G.sel = null; G.aim = null; G.animate = true;
@@ -679,6 +690,43 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var st = $('stage'); if (!st.animate) return;
     st.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(0,0)' }], { duration: 260 / G.speed });
   }
+  // effetto sulla carta che riceve una magia: saetta, scudo o due tagli
+  function spellFx(key, uid) {
+    var el = elOf(uid); if (!el || !el.animate) return;
+    var c = ctr(el), sp = G.speed, w = c.w, h = c.h;
+    function box(cls, x, y, bw, bh, html) {
+      var d = document.createElement('div');
+      d.className = cls; d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + bw + 'px;height:' + bh + 'px';
+      d.innerHTML = html; $('fx').appendChild(d);
+      setTimeout(function () { d.remove(); }, 1100 / sp);
+      return d;
+    }
+    if (key === 'bolt') {
+      var bh = c.y, bw = w * 1.2, pts = [[50, 0]];
+      for (var i = 1; i < 7; i++) pts.push([50 + (i % 2 ? -1 : 1) * (12 + Math.random() * 18), i * 100 / 7]);
+      pts.push([50, 100]);
+      var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+      var z = box('spx zap', c.x - bw / 2, 0, bw, bh, '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' +
+        [['#ffd21f', 9], ['#fff', 3]].map(function (s) { return '<polyline points="' + line + '" fill="none" stroke="' + s[0] + '" stroke-width="' + s[1] + '" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/>'; }).join('') + '</svg>');
+      z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { opacity: .2, offset: 0.4 }, { opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 700 / sp, fill: 'forwards' });
+      later(function () { impact(c, '#ffe36a', w * 1.6); shake(elOf(uid), 320, Math.max(4, w * 0.1)); }, 170 / sp);
+    } else if (key === 'stone') {
+      var sw = w * 0.9, sh = sw * 1.15;
+      var sv = box('spx', c.x - sw / 2, c.y - sh / 2, sw, sh, '<svg viewBox="0 0 100 115"><path d="M50 4L94 19V56C94 84 75 101 50 111C25 101 6 84 6 56V19Z" fill="#6f7480" fill-opacity=".88" stroke="#eef1f5" stroke-width="5"/><path d="M50 16L83 27V56C83 77 70 90 50 99C30 90 17 77 17 56V27Z" fill="#9aa0ab" stroke="#3c4048" stroke-width="3"/><path d="M50 30V84M30 52H70" stroke="#eef1f5" stroke-width="7" stroke-linecap="round"/></svg>');
+      sv.animate([{ transform: 'scale(1.9)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.22 }, { transform: 'scale(1)', opacity: 1, offset: 0.34 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
+    } else if (key === 'blade') {
+      [[1, 0], [-1, 230]].forEach(function (cut) {
+        later(function () {
+          var t = box('spx', c.x - w * 0.75, c.y - h * 0.55, w * 1.5, h * 1.1, '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 6Q56 44 94 94Q44 56 6 6Z" fill="#fff" stroke="#ff5a4a" stroke-width="2.5"/></svg>');
+          var flip = cut[0] < 0 ? 'scaleX(-1)' : 'none';
+          t.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1, transform: flip }, { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: flip, offset: 0.35 }, { clipPath: 'inset(0 0 0 0)', opacity: 0, transform: flip }], { duration: 520 / sp, fill: 'forwards' });
+          shake(elOf(uid), 200, Math.max(3, w * 0.06));
+        }, cut[1] / sp);
+      });
+    }
+  }
+  // dopo che la carta è stata ridisegnata
+  function fxLater(r) { if (r.ok && r.uid !== undefined) later(function () { spellFx(r.key, r.uid); }, 30); return r; }
   function hitEffects(f, prevMap) {
     var cw = cwNow;
     var dmg = f.dmg || {};
@@ -737,7 +785,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       later(function () { hitFace(f.face); }, dur * 0.46);
     } else if (f.note === 'fulmine' && f.tgt) {
       var ft = elOf(f.tgt.uid);
-      if (ft) { impact(ctr(ft), '#ffe36a', cw * 1.6); hitEffects(f, prevMap); }
+      if (ft) { spellFx('bolt', f.tgt.uid); later(function () { hitEffects(f, prevMap); }, 170 / sp); }
     } else if (f.note === 'inizio' && f.atk) {
       var cs = elOf(f.atk.uid);
       if (cs) cs.classList.add('cast');
@@ -938,6 +986,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     renderCoins();
     $('btns').innerHTML = buttonsHTML();
     fit();
+    if (f && G.phase === 'battle' && G.animate && G.fi === 0 && G.openFx) {
+      var open = G.openFx; G.openFx = null;
+      later(function () { open.forEach(function (x) { spellFx(x[0], x[1]); }); }, 60);
+    }
     if (f && G.phase === 'battle' && G.animate) animateFrame(f, G.fi > 0 ? G.frames[G.fi - 1] : null);
   }
   function fitNames() {
@@ -1083,8 +1135,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else evolveEnd();
   });
   function cast(hi, uid) {
-    var r = E.castSpell(G.me, hi, G.ai, uid);
-    fail(r);
+    fail(fxLater(E.castSpell(G.me, hi, G.ai, uid)));
   }
   function useSpell(hi) {
     var u = G.me.hand[hi]; if (!u) return;
@@ -1102,7 +1153,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   function aimAt(uid) {
     if (G.aim.power) fail(E.usePower(G.me, uid));
-    else if (G.aim.shop !== undefined) fail(E.buyUse(G.me, G.aim.shop, uid));
+    else if (G.aim.shop !== undefined) fail(fxLater(E.buyUse(G.me, G.aim.shop, uid)));
     else cast(G.aim.hi, uid);
     G.aim = null;
   }
@@ -1218,7 +1269,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       else if (tg.t === 'move') E.moveTo(m, d.i, Math.min(tg.i, m.board.length - 1));
       else if (tg.t === 'sell') E.sell(m, d.z, d.i);
       else if (tg.t === 'cast') cast(d.i, tg.uid);
-      else if (tg.t === 'buyuse') fail(E.buyUse(m, d.i, tg.uid));
+      else if (tg.t === 'buyuse') fail(fxLater(E.buyUse(m, d.i, tg.uid)));
     }
     render();
   }

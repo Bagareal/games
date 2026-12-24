@@ -55,10 +55,17 @@ Wins are reported by the player's browser, so they can be faked.
 ### Merchant, hand and table
 
 - The merchant offers **4 creatures and 2 spells**.
-- A creature costs 3 coins and sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
-- Creatures are always bought at level 1.
-- Hand and table hold 7 cards each. A creature can be bought into the hand or straight onto the table. A spell can be used straight from the merchant (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt always goes to the hand.
-- Upgrading the tavern unlocks stronger spells only. The base price is 4, 6 and 8 coins, and it drops by 1 each turn.
+- A creature costs 3, 5, 7 or 9 coins at level 1, 2, 3 or 4, and always sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
+- The tavern level decides how often a creature shows up already levelled (chance for each of the 4 offers):
+
+| Tavern | Level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|
+| 1 | 100% | - | - | - |
+| 2 | 90% | 10% | - | - |
+| 3 | 78% | 17% | 5% | - |
+| 4 | 68% | 21% | 8% | 3% |
+- Hand and table hold 5 cards each. A creature can be bought into the hand or straight onto the table. A spell can be used straight from the merchant (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt always goes to the hand.
+- Upgrading the tavern unlocks stronger spells and higher level creatures. The base price is 4, 6 and 8 coins, and it drops by 1 each turn.
 
 ### Levelling up
 

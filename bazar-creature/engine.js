@@ -1,9 +1,12 @@
 (function (root) {
   'use strict';
 
-  var MAX_BOARD = 7, MAX_HAND = 7, BUY_COST = 3, ROLL_COST = 1, SELL_GAIN = 1;
+  var MAX_BOARD = 5, MAX_HAND = 5, BUY_COST = 3, ROLL_COST = 1, SELL_GAIN = 1;
   var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 2, GOLD_COST = 6, GOLD_LEVEL = 5;
   var SHOP_MONSTERS = 4, SHOP_SPELLS = 2;
+  // prezzo di un mostro secondo il livello, e probabilità (%) di ogni livello nel mercante secondo la locanda
+  var MON_COST = [3, 5, 7, 9];
+  var TIER_ODDS = { 1: [100], 2: [90, 10], 3: [78, 17, 5], 4: [68, 21, 8, 3] };
   var UP_BASE = { 2: 4, 3: 6, 4: 8 };
   var DEFS = {}, MONSTERS = [], SPELLS = [];
 
@@ -18,11 +21,11 @@
     MONSTERS.push(chr + '_1');
   }
   hero('ciro', 'Ciro', 'fantasma', [[2,0,2],[3,0,3],[4,0,5],[6,1,7]], function (n) { return { when: 'inizio', eff: { t: 'damage', n: n }, key: 'ciro', n: n }; });
-  hero('massimo', 'Massimo', 'fantasma', [[1,0,3],[1,1,6],[2,2,6],[3,3,10]], function (n) { var h = n < 3 ? 1 : 2; return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: h }, key: 'massimo', n: h }; });
+  hero('massimo', 'Massimo', 'fantasma', [[2,0,4],[2,1,7],[3,2,8],[4,3,12]], function (n) { var h = n < 3 ? 1 : 2; return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: h }, key: 'massimo', n: h }; });
   hero('ugo', 'Ugo', 'fantasma', [[2,0,2],[3,0,2],[3,1,4],[4,1,10]], function (n) { return n < 4 ? { when: 'ultimo', eff: { t: 'buffOne', atk: n, hp: n }, key: 'ugo', n: n } : { when: 'ultimo', eff: { t: 'buffAll', atk: 3, hp: 3 }, key: 'ugo4', n: 3 }; });
   hero('franco', 'Franco', 'mostro', [[2,0,2],[2,1,3],[3,1,6],[4,2,9]], function (n) { return { when: 'grido', eff: { t: 'buffAll', atk: 0, hp: n }, key: 'franco', n: n }; });
   hero('pierpaolo', 'Pierpaolo', 'mostro', [[3,0,2],[3,0,3],[6,0,4],[7,1,6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: n, hp: 0 }, key: 'pierpaolo', n: n }; });
-  hero('tony', 'Tony', 'mostro', [[2,0,2],[3,0,3],[4,1,3],[6,1,5]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: n, hp: 0 }, key: 'tony', n: n }; });
+  hero('tony', 'Tony', 'mostro', [[1,0,2],[2,0,3],[3,1,3],[5,1,5]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: n, hp: 0 }, key: 'tony', n: n }; });
 
   // gli insetti avvelenano: danni in più che ignorano lo scudo, a ogni colpo dato o reso
   hero('maura', 'Maura', 'insetto', [[2,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
@@ -90,8 +93,16 @@
     return { name: name, chr: chr || 'guardiano', hp: START_HP, tier: 1, gold: 0, maxGold: 0, hand: [], board: [],
       shop: { m: [], s: [] }, frozen: false, upgradeCost: UP_BASE[2], usedPower: false };
   }
+  function offer(tavern, rng) {
+    var id = pick(MONSTERS, rng), odds = TIER_ODDS[tavern], tier = 1;
+    if (odds.length > 1) {
+      var r = rng() * 100;
+      while (tier < odds.length && r >= odds[tier - 1]) { r -= odds[tier - 1]; tier++; }
+    }
+    return DEFS[id].chr + '_' + tier;
+  }
   function fillShop(side, rng) {
-    while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(pick(MONSTERS, rng));
+    while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(offer(side.tier, rng));
     while (side.shop.s.length < SHOP_SPELLS) side.shop.s.push(pick(SPELLS, rng) + '_' + side.tier);
   }
   function startTurn(side, turn, rng) {
@@ -143,7 +154,7 @@
   }
 
   // ---------- acquisto, mano, tavolo ----------
-  function costOf(id) { var d = DEFS[id]; return d.kind === 'spell' ? d.cost : BUY_COST; }
+  function costOf(id) { var d = DEFS[id]; return d.kind === 'spell' ? d.cost : MON_COST[d.tier - 1]; }
   function buy(side, row, i, toBoard, pos, rng) {
     var id = side.shop[row][i];
     if (!id) return { ok: false, why: 'none' };
@@ -612,10 +623,10 @@
       placeAll(); evolveAll();
       var best = -1, bs = -1;
       side.shop.m.forEach(function (id, i) {
-        if (side.gold < BUY_COST) return;
+        if (side.gold < costOf(id)) return;
         var d = DEFS[id], same = allMons(side).filter(function (u) { return u.id === id; }).length;
         var higher = allMons(side).some(function (u) { return DEFS[u.id].chr === d.chr && u.id !== id; });
-        var sc = d.atk + d.hp + d.armor + venom(d) + mates(side, d) * 1.5 + same * 6 + (higher ? 4 : 0) + rng() * 2 * (1.5 - skill);
+        var sc = d.atk + d.hp + d.armor + venom(d) + mates(side, d) * 1.5 + (d.tier - 1) * 8 + same * 6 + (higher ? 4 : 0) + rng() * 2 * (1.5 - skill);
         var full = side.board.length >= MAX_BOARD;
         if (full && !same && !higher) return;
         if (sc > bs) { bs = sc; best = i; }
@@ -646,6 +657,8 @@
   // quanto serve una carta del mercante
   function want(side, id) {
     var d = DEFS[id], top = bestOf(side, d.chr), v = d.atk + d.hp + d.armor * 2 + venom(d) + mates(side, d) * 1.5, room = side.board.length < MAX_BOARD;
+    // un mostro già di livello alto: vale se supera quello che ha
+    if (d.tier > 1) return !top || d.tier > DEFS[top.id].tier ? (room || top ? v + 12 * d.tier : -1) : (room ? v : -1);
     if (!top) return room ? v + 4 : -1;
     var t = DEFS[top.id].tier, n = copiesOf(side, d.chr);
     if (t === 1) return v + (n >= 2 ? 30 : n * 4);              // due uguali: si punta al livello 2
@@ -698,20 +711,21 @@
     while (guard++ < 60) {
       placeAll(); evolveAll();
       var best = -1, bs = 0;
-      side.shop.m.forEach(function (id, i) { var w = want(side, id); if (w > bs) { bs = w; best = i; } });
+      side.shop.m.forEach(function (id, i) { var w = want(side, id); if (costOf(id) > side.maxGold + (side.extra || 0)) return; if (w > bs) { bs = w; best = i; } });
       if (best >= 0) {
         // con 2 monete vende un mostro di troppo per arrivare a 3
         if (side.gold === BUY_COST - SELL_GAIN && bs >= 14) {
           var s = spare(side, side.board); if (s >= 0 && side.board.length > 3) sell(side, 'b', s);
         }
-        if (side.gold >= BUY_COST) {
+        if (side.gold >= costOf(side.shop.m[best])) {
           if (side.hand.length >= MAX_HAND) { var h = weakest(side.hand); if (h >= 0) sell(side, 'h', h); }
           if (buy(side, 'm', best).ok) continue;
         }
       }
       // niente di utile: cerca ancora, se poi restano le monete per comprare
       if (side.gold >= ROLL_COST + BUY_COST && (best < 0 || bs < 14)) { roll(side, rng); continue; }
-      if (best >= 0 && side.gold >= BUY_COST) continue;
+      if (best >= 0 && side.gold >= costOf(side.shop.m[best])) continue;
+      // la carta utile costa troppo per questo turno: resta nel mercante
       break;
     }
     placeAll(); evolveAll(); usePow();
@@ -771,7 +785,8 @@
     trial.hand.push(makeCard(id));
     place(trial, 0, undefined, function () { return 0.37; });
     var v = (d.atk + d.hp + d.armor * 2 + venom(d)) * 0.5;
-    if (top && DEFS[top.id].tier < GOLD_LEVEL) v += (copies >= (DEFS[top.id].tier === 1 ? 2 : 1) ? 30 : 12 + copies * 4) * PLAN.copy;
+    if (d.tier > 1) v += !top || d.tier > DEFS[top.id].tier ? 10 * d.tier : 0;
+    else if (top && DEFS[top.id].tier < GOLD_LEVEL) v += (copies >= (DEFS[top.id].tier === 1 ? 2 : 1) ? 30 : 12 + copies * 4) * PLAN.copy;
     else if (top) v += 2;
     v += d.fam === side.plan ? PLAN.fam + mates(side, d) * 2 : 0;
     if (side.seen) v += (rate(side.chr, trial.board, side.seen, turn) - now) * PLAN.sim;
@@ -867,12 +882,12 @@
       placeAll(); evolveAll(); choosePlan(side);
       var now = side.seen ? rate(side.chr, side.board, side.seen, turn) : 0;
       var best = -1, bs = -1e9;
-      side.shop.m.forEach(function (id, i) { var w = worth(side, id, turn, now); if (w > bs) { bs = w; best = i; } });
+      side.shop.m.forEach(function (id, i) { if (costOf(id) > side.gold + SELL_GAIN) return; var w = worth(side, id, turn, now); if (w > bs) { bs = w; best = i; } });
       // con 2 monete cede il mostro peggiore per arrivare a 3
       if (side.gold === BUY_COST - SELL_GAIN && bs >= 24 && side.board.length > 3) sell(side, 'b', loser(side));
       // nessuna carta davvero buona: cerca ancora, se restano le monete per comprare
       if (bs < PLAN.seek && side.gold >= ROLL_COST + BUY_COST && rolls < PLAN.rolls) { roll(side, rng); rolls++; continue; }
-      if (best >= 0 && side.gold >= BUY_COST && bs >= PLAN.thr) {
+      if (best >= 0 && side.gold >= costOf(side.shop.m[best]) && bs >= PLAN.thr) {
         var d = DEFS[side.shop.m[best]];
         if (side.hand.length >= MAX_HAND) { var h = weakest(side.hand); if (h >= 0) sell(side, 'h', h); }
         // tavolo pieno e la carta non serve a salire: prima fa posto
@@ -956,7 +971,7 @@
 
   var api = {
     MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM,
-    reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
+    reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
