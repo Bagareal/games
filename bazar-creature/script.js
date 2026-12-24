@@ -820,7 +820,6 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function selCard() {
     var s = G.sel; if (!s) return null;
     if (s.z === 'x') return { u: s.u, where: '' };
-    if (s.z === 'pick') return { u: fresh(CHARS[s.i]), where: '' };
     if (s.z === 'col') return { u: fresh(goldId(s.i)), where: T('coll') };
     if (s.z === 'book') return { u: fresh(bookCards(G.book)[s.i]), where: T('cards') };
     if (s.z === 'c') return { u: fresh(G.me.chr), where: T('character') };
@@ -832,9 +831,18 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     return u ? { u: u, where: T(s.z === 'h' ? 'inHand' : 'onTable') } : null;
   }
   function btn(a, label, cls, off) { return '<button data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>'; }
+  // giostra: carta scelta grande al centro, le vicine in ombra, frecce ai lati
+  function carousel(i, n, card) {
+    var side = function (d) { return '<div class="side" data-side="' + d + '">' + card((i + d + n) % n, false) + '</div>'; };
+    return '<button class="ico ar" data-side="-1" aria-label="\u25C0">\u25C0</button>' + side(-1) + '<div class="main">' + card(i, true) + '</div>' + side(1) + '<button class="ico ar" data-side="1" aria-label="\u25B6">\u25B6</button>';
+  }
+  function slideIn(box, dir) {
+    var c = box && box.querySelector('.main .card');
+    if (c && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  }
   function renderPreview() {
     var pv = $('pv'), sc = selCard();
-    if (!sc) { pv.classList.remove('show'); $('pvcard').innerHTML = ''; return; }
+    if (!sc) { pv.classList.remove('show', 'browse'); $('pvcard').innerHTML = ''; return; }
     var u = sc.u, d = D[u.id], s = G.sel, m = G.me;
     // carta aperta durante lo scontro: non si ridisegna a ogni mossa
     if (s.z === 'x' && s.shown && pv.classList.contains('show')) return;
@@ -842,14 +850,21 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // carta grande con i tasti sotto; solo sul telefono coricato i tasti vanno di fianco
     var side = innerWidth > innerHeight && innerHeight <= 520;
     var cw = Math.floor(side ? Math.min((innerHeight - 36) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
-    $('pvcard').innerHTML = cardHTML(u, { cw: cw, locked: s.z === 'col' && COLL.indexOf(d.chr) < 0 });
+    var browsing = s.z === 'col' || s.z === 'book';
+    pv.classList.toggle('browse', browsing);
+    $('pvhead').textContent = $('pvn').textContent = '';
+    if (browsing) {
+      var col = s.z === 'col', ids = col ? null : bookCards(G.book), n = col ? E.MONSTERS.length : ids.length;
+      cw = Math.floor(Math.max(110, Math.min((innerHeight - 110) / 1.5, innerWidth < 600 ? innerWidth - 150 : (innerWidth - 200) / 2.7, 440)));
+      pv.style.setProperty('--ccw', cw + 'px');
+      $('pvcard').innerHTML = carousel(s.i, n, function (k) { var id = col ? goldId(k) : ids[k]; return cardHTML(fresh(id), { locked: col && COLL.indexOf(D[id].chr) < 0 }); });
+      $('pvhead').textContent = col ? T('coll') : T(CATS.filter(function (c) { return c[0] === G.book; })[0][1]);
+      $('pvn').textContent = (s.i + 1) + ' / ' + n;
+    } else $('pvcard').innerHTML = cardHTML(u, { cw: cw });
     var info = [];
     if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
-    var browsing = s.z === 'pick' || s.z === 'col' || s.z === 'book';
-    pv.classList.toggle('browse', browsing);
-    if (s.z === 'pick') b += btn('choose', T('choose'), 'pri');
-    else if (browsing) b += '';
+    if (browsing) b += '';
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
       b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
@@ -959,8 +974,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         tile('badges', '<img src="img/badge_online_3.webp" alt="">', T('badges')) +
         '</div></div><div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
     } else if (G.phase === 'pick') {
-      info(T('title'));
-      h = (N ? lab(esc(O('against', { name: N.name }))) : '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>') + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { small: true, bare: true, z: 'pick', i: i }); }).join('') + '</div>';
+      // contro la CPU la difficolta' sta in alto al posto del titolo
+      if (N) info(esc(O('against', { name: N.name })));
+      else info('<div id="toplv">' + E.LEVELS.map(function (l) { return '<button data-level="' + l + '"' + (l === LEVEL ? ' class="on"' : '') + '>' + LV[LANG][l] + '</button>'; }).join('') + '</div>');
+      h = '<div class="car" id="pickcar">' + carousel(G.pickI || 0, CHARS.length, function (k) { return cardHTML(fresh(CHARS[k])); }) + '</div>' +
+        (!N && E.EXTRA[LEVEL] ? '<small id="pickNote">' + LV[LANG].bonus[LEVEL] + '</small>' : '') + btn('choose', T('choose'), 'go pri');
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
       $('hpFoe').textContent = Math.max(a.hp, 0);
@@ -1038,12 +1056,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
     if (G.phase === 'pick') {
-      var lvBox = $('levels'), sh0 = st.clientHeight - 50 * u - (lvBox ? lvBox.getBoundingClientRect().height : 0);
-      var four = Math.min(sw / 4.3, sh0 / 1.0), two = Math.min(sw / 2.15, sh0 / 2.0);
-      cw = Math.floor(Math.min(320, Math.max(four, two)));
-      root.setProperty('--cw', cw + 'px');
-      var pr = st.querySelector('.pickrow');
-      if (pr) pr.style.maxWidth = Math.ceil((four >= two ? 4 : 2) * cw * 1.07 + 4) + 'px';
+      var room = st.clientHeight - 96 - ($('pickNote') ? 18 : 0);
+      cw = Math.floor(Math.max(110, Math.min(room / 1.5, innerWidth < 600 ? sw - 140 : (sw - 200) / 2.7, 360)));
+      root.setProperty('--ccw', cw + 'px');
+      setTimeout(function () { fitNames(); fitDesc(); }, 0); return;
     } else {
       var recruit = G.phase === 'recruit', prep = G.phase === 'prep';
       var used = 0, labs = st.querySelectorAll('.lab,#vs');
@@ -1171,36 +1187,45 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else cast(G.aim.hi, uid);
     G.aim = null;
   }
-  // scorre i personaggi nella carta ingrandita: swipe, frecce o tastiera
+  // scorre la giostra: swipe, frecce, tocco sulla carta vicina o tastiera
+  function picking() { return G.phase === 'pick' && !G.sel && !menuOpen; }
+  function browsing() { return !!G.sel && (G.sel.z === 'col' || G.sel.z === 'book'); }
   function browse(dir) {
-    var z = G.sel && G.sel.z, n = z === 'pick' ? CHARS.length : z === 'col' ? E.MONSTERS.length : z === 'book' ? bookCards(G.book).length : 0;
-    if (!n) return;
-    G.sel = { z: z, i: (G.sel.i + dir + n) % n };
-    render();
-    var c = $('pvcard').firstElementChild;
-    if (c && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    if (browsing()) {
+      var z = G.sel.z, n = z === 'col' ? E.MONSTERS.length : bookCards(G.book).length;
+      G.sel = { z: z, i: (G.sel.i + dir + n) % n };
+      render(); slideIn($('pvcard'), dir);
+    } else if (picking()) {
+      G.pickI = ((G.pickI || 0) + dir + CHARS.length) % CHARS.length;
+      render(); slideIn($('pickcar'), dir);
+    }
   }
   var swipe = null, swiped = 0;
-  $('pv').addEventListener('pointerdown', function (e) { swipe = G.sel && (G.sel.z === 'pick' || G.sel.z === 'col' || G.sel.z === 'book') ? { x: e.clientX, y: e.clientY } : null; });
-  $('pv').addEventListener('pointerup', function (e) {
-    if (!swipe) return;
-    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
-    // dito verso sinistra: avanti
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = Date.now(); browse(dx < 0 ? 1 : -1); }
-  });
-  $('pv').addEventListener('pointercancel', function () { swipe = null; });
-  // il click che segue uno swipe non deve chiudere ne' premere niente
-  $('pv').addEventListener('click', function (e) { if (Date.now() - swiped < 350) { swiped = 0; e.stopPropagation(); } }, true);
+  function swipeOn(box, can) {
+    box.addEventListener('pointerdown', function (e) { swipe = can() ? { x: e.clientX, y: e.clientY } : null; });
+    box.addEventListener('pointerup', function (e) {
+      if (!swipe || !can()) return;
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+      // dito verso sinistra: avanti
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = Date.now(); browse(dx < 0 ? 1 : -1); }
+    });
+    box.addEventListener('pointercancel', function () { swipe = null; });
+    // il click che segue uno swipe non deve chiudere ne' premere niente
+    box.addEventListener('click', function (e) { if (Date.now() - swiped < 350) { swiped = 0; e.stopPropagation(); } }, true);
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+  swipeOn($('pv'), browsing);
+  swipeOn($('stage'), picking);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') browse(-1); else if (e.key === 'ArrowRight') browse(1);
+    else if (e.key === 'Escape' && browsing()) closeCard();
   });
   function act(a) {
     var m = G.me, s = G.sel;
     if (a === 'speed') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; $('btns').innerHTML = buttonsHTML(); return; }
     if (a === 'skip') { finishBattle(); return; }
     if (a === 'next') { if (N) onlineNext(); else nextTurn(); return; }
-    if (a === 'pprev' || a === 'pnext') { browse(a === 'pnext' ? 1 : -1); return; }
-    if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; if (PHONE) goFull(); if (N) onlineChoose(c); else choose(c); return; }
+    if (a === 'choose') { var c = CHARS[G.pickI || 0]; G.sel = null; if (PHONE) goFull(); if (N) onlineChoose(c); else choose(c); return; }
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
     if (a === 'close') { closeCard(); return; }
@@ -1331,8 +1356,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (seen) viewCard(+seen.getAttribute('data-uid'));
       return;
     }
-    var lb = e.target.closest('button[data-level]');
-    if (lb) { setLevel(lb.getAttribute('data-level')); render(); return; }
+    if (G.phase === 'pick') {
+      var sd = e.target.closest('[data-side]');
+      if (sd) browse(+sd.getAttribute('data-side')); else if (e.target.closest('button[data-a="choose"]')) act('choose');
+      return;
+    }
     var c = e.target.closest('.card');
     if (!c) { if (G.sel) { G.sel = null; render(); } return; }
     var z = c.getAttribute('data-z'), i = +c.getAttribute('data-i');
@@ -1349,6 +1377,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else if (G.me && G.phase !== 'battle' && !G.aim) { G.sel = { z: 'c', i: 0 }; render(); }
   });
   $('top').addEventListener('click', function (e) {
+    var lb = e.target.closest('button[data-level]');
+    if (lb) { setLevel(lb.getAttribute('data-level')); render(); return; }
     if ((G.phase === 'prep' || G.phase === 'result') && e.target.closest('.pill.hp')) { G.sel = { z: 'cf', i: 0 }; render(); }
   });
   $('book').addEventListener('click', function (e) {
@@ -1364,9 +1394,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (c) { G.sel = { z: 'col', i: +c.getAttribute('data-i') }; render(); }
   });
   $('btns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
-  ['pvprev', 'pvnext', 'pvx'].forEach(function (id) { $(id).addEventListener('click', function () { act(id === 'pvx' ? 'close' : id === 'pvprev' ? 'pprev' : 'pnext'); }); });
   $('pvbtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
-  $('pv').addEventListener('click', function (e) { if (e.target === $('pv')) closeCard(); });
+  // nella giostra si chiude toccando ovunque fuori dalle carte e dalle frecce
+  $('pv').addEventListener('click', function (e) {
+    if (!browsing()) { if (e.target === $('pv')) closeCard(); return; }
+    var sd = e.target.closest('[data-side]');
+    if (sd) browse(+sd.getAttribute('data-side')); else if (!e.target.closest('.card')) closeCard();
+  });
   // ---------- schermo intero ----------
   var PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600;
   var FULL = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
