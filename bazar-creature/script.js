@@ -719,7 +719,6 @@
     var cw = Math.floor(side ? Math.min((innerHeight - 36) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
     $('pvcard').innerHTML = cardHTML(u, { cw: cw, locked: s.z === 'col' && COLL.indexOf(d.chr) < 0 });
     var info = [];
-    if (d.kind === 'mon' && (u.armor || u.bArm)) info.push(T('armor', { n: (u.armor || 0) + (u.bArm || 0) }));
     if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
     var browsing = s.z === 'pick' || s.z === 'col' || s.z === 'book';
