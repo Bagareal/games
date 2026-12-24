@@ -4,7 +4,7 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4) and the **Gold collection**. Card lists show thumbnails; tapping one opens the full card, with arrows at its sides to browse.
+The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4), the **Gold collection** and the **Badges** page. Card lists show thumbnails; tapping one opens the full card, with arrows at its sides to browse.
 
 The gear has a **Main menu** button. Against the CPU a running game can be saved (one slot, on this device) or given up; online, leaving means losing.
 
@@ -30,6 +30,16 @@ disconnected for more than 30 seconds loses the game. The home screen shows how 
 
 ## Accounts, levels and leaderboard
 
+## Badges
+
+| Badge | Bronze, silver, gold | What counts |
+|---|---|---|
+| Against the CPU | 1, 10, 50 wins | every difficulty |
+| Online | 1, 10, 50 wins | random opponents only, not friends |
+| Online streak | 3, 5, 10 wins in a row | random opponents only; a loss, a draw or leaving resets it |
+
+Badges are only for show and are saved in the browser. The images are in `img/badge_*.webp` (originals in `source-art/`).
+
 No account is needed to play. Signed in players have a level and appear in the leaderboard (gear menu or home screen).
 Only wins in random Online games count: level 2 after 3 wins, then each level needs one win more than the previous.
 Wins are reported by the player's browser, so they can be faked.
@@ -47,7 +57,7 @@ Wins are reported by the player's browser, so they can be faked.
 - The merchant offers **4 creatures and 2 spells**.
 - A creature costs 3 coins and sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
 - Creatures are always bought at level 1.
-- Hand and table hold 7 cards each. A creature can be bought into the hand or straight onto the table.
+- Hand and table hold 7 cards each. A creature can be bought into the hand or straight onto the table. A spell can be used straight from the merchant (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt always goes to the hand.
 - Upgrading the tavern unlocks stronger spells only. The base price is 4, 6 and 8 coins, and it drops by 1 each turn.
 
 ### Levelling up

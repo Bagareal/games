@@ -32,7 +32,7 @@
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Mercante bloccato per il prossimo turno.', freezeOff: 'Mercante sbloccato.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
       none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il tavolo è pieno (7).', handFull: 'La mano è piena (7).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quel mostro ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e metti sul tavolo', aimHeal: 'Tocca un tuo mostro ferito, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
-      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
+      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', badges: 'Badge', earned: '{n} di {m} vinti', newBadge: 'Nuovo badge!', bCpu: 'Contro la CPU', bOnline: 'Online', bStreak: 'Di fila online', bWins: 'Vittorie: {n}', bBest: 'Record: {n}', win1: '1 vittoria', winN: '{n} vittorie', inRow: '{n} di fila', useNow: 'Usa subito ({n})', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
     en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Merchant', frozen: ' (frozen)', table: 'Table', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
       pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster', insect: 'Insect', night: 'Night',
       help: 'Drag monsters from the merchant to the table or to your hand.', prepTitle: 'Before the fight', prepHelp: 'Use any spells you like, then start.', aimEnemy: 'Tap an enemy monster.', aimOwn: 'Tap one of your monsters.',
@@ -43,7 +43,7 @@
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Merchant frozen for the next turn.', freezeOff: 'Merchant unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
       none: 'Nothing there.', gold: 'Not enough coins.', full: 'The table is full (7).', handFull: 'Your hand is full (7).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That monster already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and play', aimHeal: 'Tap one of your wounded monsters, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
-      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
+      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', badges: 'Badges', earned: '{n} of {m} earned', newBadge: 'New badge!', bCpu: 'Against the CPU', bOnline: 'Online', bStreak: 'Online streak', bWins: 'Wins: {n}', bBest: 'Best: {n}', win1: '1 win', winN: '{n} wins', inRow: '{n} in a row', useNow: 'Use now ({n})', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
     fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Marchand', frozen: ' (bloqué)', table: 'Table', hand: 'Main', vs: 'contre', tavern: 'Auberge',
       pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre', insect: 'Insecte', night: 'Nuit',
       help: 'Fais glisser les monstres du marchand sur la table ou dans ta main.', prepTitle: 'Avant le combat', prepHelp: 'Utilise tes sorts, puis lance le combat.', aimEnemy: 'Touche un monstre adverse.', aimOwn: 'Touche un de tes monstres.',
@@ -54,7 +54,7 @@
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Marchand bloqué pour le prochain tour.', freezeOff: 'Marchand débloqué.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
       none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'La table est pleine (7).', handFull: 'Ta main est pleine (7).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Ce monstre a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche un de tes monstres blessés, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
-      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
+      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', badges: 'Badges', earned: '{n} sur {m} gagnés', newBadge: 'Nouveau badge !', bCpu: 'Contre la CPU', bOnline: 'En ligne', bStreak: 'Série en ligne', bWins: 'Victoires : {n}', bBest: 'Record : {n}', win1: '1 victoire', winN: '{n} victoires', inRow: '{n} d’affilée', useNow: 'Utiliser ({n})', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
     it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
@@ -96,7 +96,7 @@
     en: { mauro: 'Night creatures ignore enemy shield.', palmiro: 'On a kill it recovers all its health.', daniele: 'The first deadly hit leaves it with 1 health.', andreina: 'It traps the two strongest enemies; Insects deal them +2.', rina: 'Armour: one hit never takes more than 4 health.', maura: 'The poison also hits the two monsters beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
     fr: { mauro: 'Les créatures de la Nuit ignorent le bouclier ennemi.', palmiro: 'S\'il tue, il récupère tous ses PV.', daniele: 'Le premier coup mortel le laisse avec 1 PV.', andreina: 'Elle piège les deux ennemis les plus forts ; les Insectes font +2.', rina: 'Carapace : un coup ne lui enlève jamais plus de 4 PV.', maura: 'Le poison touche aussi les deux monstres à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
-  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie vanno in mano.", "Con tre carte uguali di livello 1 un mostro passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, altre 2 copie e 6 monete fanno la carta oro.", "Lo scontro continua finché una delle due squadre resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore avversario.", "Un colpo fa tanti danni quanto l'attacco, meno lo scudo di chi lo riceve.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessun mostro.", "I mostri della stessa categoria (Fantasmi, Mostri, Insetti, Notte) si aiutano tra loro: conviene metterli insieme.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies take a monster to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 2 more copies and 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects and Night creatures help their own kind: grouping one category pays off.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font passer un monstre au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 2 copies de plus et 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes et Nuit s'entraident : réunir la même catégorie rapporte.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
+  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano; le magie si usano subito o si tengono in mano (il Fulmine va sempre in mano).", "Con tre carte uguali di livello 1 un mostro passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, altre 2 copie e 6 monete fanno la carta oro.", "Lo scontro continua finché una delle due squadre resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore avversario.", "Un colpo fa tanti danni quanto l'attacco, meno lo scudo di chi lo riceve.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessun mostro.", "I mostri della stessa categoria (Fantasmi, Mostri, Insetti, Notte) si aiutano tra loro: conviene metterli insieme.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy from the merchant: monsters go to the table or your hand; spells are used right away or kept in hand (the Bolt always goes to your hand).", "Three level 1 copies take a monster to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 2 more copies and 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects and Night creatures help their own kind: grouping one category pays off.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète au marchand : les monstres vont sur la table ou en main ; les sorts s’utilisent tout de suite ou se gardent en main (la Foudre va toujours en main).", "Trois copies de niveau 1 font passer un monstre au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 2 copies de plus et 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes et Nuit s'entraident : réunir la même catégorie rapporte.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
   var LV = {
     it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: { medio: 'Il computer ha 1 moneta in più a ogni turno.', difficile: 'Il computer ha 1 moneta in più a ogni turno.', leggenda: 'Il computer ha 2 monete in più a ogni turno.' }, next: 'La nuova difficoltà vale dalla prossima partita.' },
     en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: { medio: 'The computer gets 1 extra coin every turn.', difficile: 'The computer gets 1 extra coin every turn.', leggenda: 'The computer gets 2 extra coins every turn.' }, next: 'The new difficulty applies from the next game.' },
@@ -201,6 +201,7 @@
     box.classList.toggle('show', !!f);
     if (!f) { box.innerHTML = ''; box.removeAttribute('data-page'); return; }
     var top = box.getAttribute('data-page') === f ? box.scrollTop : 0, name = 'cards', body;
+    if (f === 'badges') { box.innerHTML = badgesHTML(); box.setAttribute('data-page', f); box.scrollTop = top; return; }
     if (f === 'home') {
       var cw = Math.floor(Math.max(70, Math.min((innerWidth - 80) / 5.2, (innerHeight - 150) / 1.5, 230)));
       body = '<div class="cats">' + CATS.map(function (c) {
@@ -254,6 +255,59 @@
     });
   }
   function toMain() { menuOpen = false; renderMenu(); newGame(); }
+
+  // ---------- badge (restano salvati su questo dispositivo) ----------
+  var BADGE_KEY = 'bazar-creature-badges', LEVELS = [1, 10, 50], ROWS = [1, 2, 3];
+  var BADGES = [{ k: 'cpu', name: 'bCpu', need: LEVELS, stat: 'cpu' }, { k: 'online', name: 'bOnline', need: LEVELS, stat: 'online' }, { k: 'streak', name: 'bStreak', need: [3, 5, 10], stat: 'best' }];
+  var STATS = { cpu: 0, online: 0, streak: 0, best: 0, open: false };
+  try { var kept = JSON.parse(localStorage.getItem(BADGE_KEY) || '{}'); Object.keys(STATS).forEach(function (k) { if (typeof kept[k] === typeof STATS[k]) STATS[k] = kept[k]; }); } catch (e) {}
+  function saveStats() { try { localStorage.setItem(BADGE_KEY, JSON.stringify(STATS)); } catch (e) {} }
+  function has(b, i) { return STATS[b.stat] >= b.need[i]; }
+  function earnedCount() { var n = 0; BADGES.forEach(function (b) { ROWS.forEach(function (t, i) { if (has(b, i)) n++; }); }); return n; }
+  function needText(b, i) { var n = b.need[i]; return b.k === 'streak' ? T('inRow', { n: n }) : n === 1 ? T('win1') : T('winN', { n: n }); }
+  // una sfida a caso e' cominciata: se non finisce (app chiusa, abbandono) la serie si azzera
+  function streakStart() { if (STATS.open) STATS.streak = 0; STATS.open = true; saveStats(); }
+  function countResult(kind, won) {
+    var before = [];
+    BADGES.forEach(function (b) { ROWS.forEach(function (t, i) { before.push(has(b, i)); }); });
+    if (kind === 'cpu') { if (won) STATS.cpu++; }
+    else {
+      STATS.open = false;
+      STATS.streak = won ? STATS.streak + 1 : 0;
+      if (won) { STATS.online++; STATS.best = Math.max(STATS.best, STATS.streak); }
+    }
+    saveStats();
+    var j = 0;
+    BADGES.forEach(function (b) { ROWS.forEach(function (t, i) { if (!before[j++] && has(b, i)) medals.push({ b: b, i: i }); }); });
+    if (medals.length && !medal) setTimeout(nextMedal, 1200);
+  }
+  // moneta bianca che gira su se stessa, poi il badge
+  var medals = [], medal = null;
+  function nextMedal() {
+    if (medal) return;
+    var m = medals.shift(), box = $('medal');
+    if (!m) { box.className = ''; box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="coin"></div>';
+    box.className = 'show';
+    medal = { m: m, shown: false, timer: setTimeout(medalReveal, matchMedia('(prefers-reduced-motion:reduce)').matches ? 100 : 1700) };
+  }
+  function medalReveal() {
+    if (!medal) return;
+    clearTimeout(medal.timer); medal.shown = true;
+    var m = medal.m;
+    $('medal').innerHTML = '<div class="got"><img src="img/badge_' + m.b.k + '_' + (m.i + 1) + '.webp" alt=""><b>' + T('newBadge') + '</b><span>' + T(m.b.name) + ' \u00b7 ' + needText(m.b, m.i) + '</span></div>';
+    medal.timer = setTimeout(medalEnd, 4000);
+  }
+  function medalEnd() { if (!medal) return; clearTimeout(medal.timer); medal = null; nextMedal(); }
+  $('medal').addEventListener('click', function () { if (!medal) return; if (!medal.shown) medalReveal(); else medalEnd(); });
+  function badgesHTML() {
+    return '<div class="bhead"><button id="bookBack">' + T('bookBack') + '</button><h2>' + T('badges') + '</h2><span>' + T('earned', { n: earnedCount(), m: 9 }) + '</span></div><div class="brows">' +
+      BADGES.map(function (b) {
+        return '<div class="brow"><h3>' + T(b.name) + '<small>' + T(b.k === 'streak' ? 'bBest' : 'bWins', { n: STATS[b.stat] }) + '</small></h3>' + ROWS.map(function (t, i) {
+          return '<figure class="' + (has(b, i) ? 'on' : 'off') + '"><img src="img/badge_' + b.k + '_' + t + '.webp" alt=""><figcaption>' + needText(b, i) + '</figcaption></figure>';
+        }).join('') + '</div>';
+      }).join('') + '</div>';
+  }
 
   // ---------- online ----------
   // tempi in secondi: scelta del personaggio, acquisti, magie, passaggio al turno dopo
@@ -382,7 +436,7 @@
       if (CHARS.indexOf(th.pick.chr) < 0) return;
       N.waiting = null; overlay(null);
       G.me = E.newSide('me', mine.pick.chr); G.ai = E.newSide('foe', th.pick.chr);
-      G.turn = 0; nextTurn();
+      G.turn = 0; if (N.ranked) streakStart(); nextTurn();
     } else if (N.waiting === 'ready' && th[k = 'ready' + G.turn]) {
       N.waiting = null;
       G.ai.board = cleanBoard(th[k].board); G.ai.hp = num(th[k].hp);
@@ -474,6 +528,7 @@
     G.done = true; dropAll(); clearTimeout(G.timer); clearLater(); setClock(0);
     var name = N.name;
     if (won && N.ranked && G.turn) S.recordWin();
+    if (N.ranked && G.turn) countResult('online', won);
     stopOnline(won === false); // chi resta lo deve sapere
     overlay(function () { return { title: T(won ? 'won' : 'defeat'), text: won ? O('left', { name: name }) : O('meLeft'), buttons: [[O('menu'), function () { newGame(); }]] }; });
   }
@@ -571,6 +626,8 @@
     if (G.me.hp <= 0 || G.ai.hp <= 0) {
       G.done = true;
       if (N && N.ranked && G.ai.hp <= 0 && G.me.hp > 0) S.recordWin();
+      if (!N) countResult('cpu', G.ai.hp <= 0);
+      else if (N.ranked) countResult('online', G.ai.hp <= 0 && G.me.hp > 0);
       later(showEnd, 900);
     } else if (N) { setClock(SEC.result); }
   }
@@ -641,6 +698,7 @@
     var sp = G.speed, cw = cwNow;
     function hitFace(face) {
       if (!face) return;
+      $('hpMe').textContent = Math.max(f.hpA, 0); $('hpFoe').textContent = Math.max(f.hpB, 0);
       var el = $(face.side === 0 ? 'hpMe' : 'hpFoe').parentNode, c = ctr(el);
       impact(c, '#ff5a4a', cw); shake(el, 400, 6); screenShake(Math.min(10, 3 + face.n / 2));
       floatText({ x: c.x, y: c.y + (face.side === 0 ? -20 : 34) }, '-' + face.n, '#ff5a4a', Math.round(cw * 0.45));
@@ -728,7 +786,11 @@
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
       b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
-    } else if (s.z === 'p') b += btn('buy', T('buy', { n: coins(E.costOf(u.id)) }), 'pri', m.gold < E.costOf(u.id));
+    } else if (s.z === 'p') {
+      var cost = E.costOf(u.id), full = m.hand.length >= E.MAX_HAND, short = m.gold < cost;
+      if (d.chr === 'bolt') { b += btn('buy', T('buy', { n: coins(cost) }), 'pri', short || full); info.push(T('boltLater')); }
+      else b += btn('usenow', T('useNow', { n: coins(cost) }), 'pri', short || (d.chr === 'potion' ? m.hp >= E.START_HP : !m.board.length)) + btn('buy', T('buyHand'), '', short || full);
+    }
     else if (s.z === 'h' || s.z === 'b') {
       if (d.kind === 'mon') {
         if (G.phase === 'recruit') {
@@ -820,14 +882,14 @@
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : '') + (N && N.matched ? '<span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : ''); };
     if (G.phase === 'mode') {
       info(T('title'));
-      var fan = function (ids) { return '<span class="fan">' + ids.map(function (id) { return '<span>' + cardHTML(fresh(id), { small: true, cw: 92 }) + '</span>'; }).join('') + '</span>'; };
-      var tile = function (mode, ids, name, sub) { return '<button class="tile" data-mode="' + mode + '">' + fan(ids) + '<b>' + name + '</b><small>' + sub + '</small></button>'; };
+      var tile = function (mode, pic, name) { return '<button class="tile" data-mode="' + mode + '">' + pic + '<span>' + name + '</span></button>'; };
+      var mini = function (id) { return '<i>' + cardHTML(fresh(id), { small: true, cw: 112 }) + '</i>'; };
       h = '<div id="mm"><div class="mmrow"><div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
         var sub = k === 'cpu' ? O('cpuSub') : k === 'online' ? '<span id="onlineCount">' + onlineText() + '</span>' : S.summary() || O('inviteSub');
         return '<button class="go" data-mode="' + k + '">' + O(k) + '<small>' + sub + '</small></button>';
       }).join('') + '</div><div class="side">' +
-        tile('book', ['franco_1', 'maura_1', 'ciro_1'], T('cards'), T('allCards')) +
-        tile('gold', ['franco_' + E.GOLD_LEVEL, 'maura_' + E.GOLD_LEVEL, 'ugo_' + E.GOLD_LEVEL], T('coll'), T('unlocked', { n: COLL.length, m: E.MONSTERS.length })) +
+        tile('book', mini('ciro_1'), T('cards')) + tile('gold', mini('ugo_' + E.GOLD_LEVEL), T('coll')) +
+        tile('badges', '<img src="img/badge_online_3.webp" alt="">', T('badges')) +
         '</div></div><div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
     } else if (G.phase === 'pick') {
       info(T('title'));
@@ -856,7 +918,8 @@
     } else if (G.phase === 'battle' || G.phase === 'result') {
       info(T('turn') + ' ' + G.turn);
       f = G.frames[G.fi];
-      $('hpMe').textContent = Math.max(f.hpA, 0); $('hpFoe').textContent = Math.max(f.hpB, 0);
+      var hit = G.animate && f.face && G.fi > 0 ? G.frames[G.fi - 1] : f;
+      $('hpMe').textContent = Math.max(hit.hpA, 0); $('hpFoe').textContent = Math.max(hit.hpB, 0);
       var rowHTML = function (units) {
         return '<div class="row boardrow">' + units.map(function (u) { return cardHTML(u, { small: true }); }).join('') + '</div>';
       };
@@ -897,7 +960,7 @@
     document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick' && G.phase !== 'mode');
     if (G.phase === 'mode') {
       var mm = $('mm');
-      if (mm) { mm.style.zoom = 1; mm.style.zoom = Math.min(1.4, (Math.min(st.clientWidth, innerWidth) - 16) / mm.offsetWidth, (st.clientHeight - 12) / mm.offsetHeight).toFixed(3); }
+      if (mm) { mm.style.zoom = 1; var md = $('modes'), first = md.querySelector('button'); mm.querySelector('.side').style.paddingTop = (first.offsetTop - md.offsetTop) + 'px'; mm.style.zoom = Math.min(1.4, (Math.min(st.clientWidth, innerWidth) - 16) / mm.offsetWidth, (st.clientHeight - 12) / mm.offsetHeight).toFixed(3); }
       setTimeout(function () { fitNames(); fitDesc(); }, 0); return;
     }
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
@@ -1026,8 +1089,16 @@
     if (!(k === 'enemy' ? G.ai.board : G.me.board).length) { toast(T('none')); return; }
     G.aim = { side: k, hi: hi };
   }
+  // magia ancora dal mercante: si paga solo quando si sa su chi usarla
+  function useShopSpell(i) {
+    var id = G.me.shop.s[i]; if (!id) return;
+    if (E.spellTarget(id) === 'heal') fail(E.buyUse(G.me, i, null));
+    else G.aim = { side: 'own', shop: i };
+  }
   function aimAt(uid) {
-    if (G.aim.power) { fail(E.usePower(G.me, uid)); } else cast(G.aim.hi, uid);
+    if (G.aim.power) fail(E.usePower(G.me, uid));
+    else if (G.aim.shop !== undefined) fail(E.buyUse(G.me, G.aim.shop, uid));
+    else cast(G.aim.hi, uid);
     G.aim = null;
   }
   // scorre i personaggi nella carta ingrandita: swipe, frecce o tastiera
@@ -1073,6 +1144,7 @@
     else if (a === 'evolve') doEvolve(monAt(s.z, s.i).uid);
     else if (a === 'boost') aimBoost(monAt(s.z, s.i).uid);
     else if (a === 'use') useSpell(s.i);
+    else if (a === 'usenow') useShopSpell(s.i);
     else if (a === 'sell') E.sell(m, s.z, s.i);
     else if (a === 'left' || a === 'right') { var j = s.i + (a === 'left' ? -1 : 1); G.sel = E.moveTo(m, s.i, j) ? { z: 'b', i: j } : s; }
     else if (a === 'roll') fail(E.roll(m, rng));
@@ -1098,6 +1170,12 @@
     var st = $('stage'), br = st.querySelector('.boardrow'), sr = st.querySelector('.shoprow'), hr = st.querySelector('.handrow'), fr = st.querySelector('.foerow'), pad = cwNow * 0.15;
     if (z === 's' || z === 'p') {
       var onBoard = inside(br, x, y, 0) || (inside(br, x, y, pad) && !inside(hr, x, y, 0));
+      // magia trascinata: lama e scudo su una creatura, pozione sul tavolo o su di te; in mano se la lasci li'
+      if (z === 'p') {
+        var sid = G.me.shop.s[i], on = sid && E.spellTarget(sid);
+        if (on === 'heal' && (onBoard || inside($('band'), x, y, 0))) return { t: 'buyuse', el: onBoard ? br : $('band'), uid: null };
+        if (on === 'own' && onBoard) { var k2 = nearest(br, x, y); return G.me.board[k2] ? { t: 'buyuse', el: br.children[k2], uid: G.me.board[k2].uid } : null; }
+      }
       if (z === 's' && onBoard) { var n = nearest(br, x, y); return n < 0 ? null : { t: 'buyt', i: n, el: br.children[n] }; }
       return onBoard || inside(hr, x, y, pad) ? { t: 'buy', el: hr } : null;
     }
@@ -1135,6 +1213,7 @@
       else if (tg.t === 'move') E.moveTo(m, d.i, Math.min(tg.i, m.board.length - 1));
       else if (tg.t === 'sell') E.sell(m, d.z, d.i);
       else if (tg.t === 'cast') cast(d.i, tg.uid);
+      else if (tg.t === 'buyuse') fail(E.buyUse(m, d.i, tg.uid));
     }
     render();
   }
@@ -1173,7 +1252,7 @@
     if (mb) {
       var mode = mb.getAttribute('data-mode');
       if (PHONE && (mode === 'cpu' || mode === 'online')) goFull();
-      if (mode === 'cpu') startCpu(); else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else S.show();
+      if (mode === 'cpu') startCpu(); else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else if (mode === 'badges') { G.book = 'badges'; render(); } else S.show();
       return;
     }
     if (G.noClick || G.phase === 'battle' || G.phase === 'result' || G.phase === 'wait') return;
@@ -1198,7 +1277,7 @@
     if ((G.phase === 'prep' || G.phase === 'result') && e.target.closest('.pill.hp')) { G.sel = { z: 'cf', i: 0 }; render(); }
   });
   $('book').addEventListener('click', function (e) {
-    if (e.target.closest('#bookBack')) { G.book = G.book === 'home' ? null : 'home'; render(); return; }
+    if (e.target.closest('#bookBack')) { G.book = G.book === 'home' || G.book === 'badges' ? null : 'home'; render(); return; }
     var f = e.target.closest('figure[data-cat]');
     if (f) { G.book = f.getAttribute('data-cat'); render(); return; }
     var c = e.target.closest('.card[data-z="book"]');

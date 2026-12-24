@@ -293,6 +293,19 @@
     side.hand.splice(hi, 1);
     return res;
   }
+  // magia comprata dal mercante e usata subito, senza passare dalla mano (anche a mano piena)
+  function buyUse(side, i, targetUid) {
+    var id = side.shop.s[i];
+    if (!id) return { ok: false, why: 'none' };
+    if (DEFS[id].chr === 'bolt') return { ok: false, why: 'target' };
+    if (side.gold < costOf(id)) return { ok: false, why: 'gold' };
+    side.hand.push(makeCard(id));
+    var res = castSpell(side, side.hand.length - 1, null, targetUid);
+    if (!res.ok) { side.hand.pop(); return res; }
+    side.gold -= costOf(id);
+    side.shop.s.splice(i, 1);
+    return res;
+  }
   // scudo dato dai Franco oro agli altri alleati
   function aura(board, u) {
     return board.filter(function (x) { return x !== u && x.id === 'franco_' + GOLD_LEVEL; }).length;
@@ -907,7 +920,7 @@
 
   var api = {
     MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM,
-    reserveUid: reserveUid, SHOP_MONSTERS: SHOP_MONSTERS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
+    reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
