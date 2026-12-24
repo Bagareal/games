@@ -2,8 +2,8 @@
   'use strict';
 
   var MAX_BOARD = 7, MAX_HAND = 7, BUY_COST = 3, ROLL_COST = 1, SELL_GAIN = 1;
-  var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 4, GOLD_COST = 6, GOLD_LEVEL = 5;
-  var SHOP_MONSTERS = 3, SHOP_SPELLS = 2;
+  var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 2, GOLD_COST = 6, GOLD_LEVEL = 5;
+  var SHOP_MONSTERS = 4, SHOP_SPELLS = 2;
   var UP_BASE = { 2: 4, 3: 6, 4: 8 };
   var DEFS = {}, MONSTERS = [], SPELLS = [];
 
@@ -63,7 +63,7 @@
     guardiano: {},
     guaritrice: { cost: 1, heal: 2 },
     condottiero: { cost: 3 },
-    addestratore: { evolve: 3 }
+    addestratore: { evolve: 1 }
   };
   Object.keys(CHARS).forEach(function (k) { DEFS[k] = { kind: 'char', chr: k, fam: 'personaggio', art: k }; });
   // il mercante ha la sua carta ma non si sceglie
@@ -181,13 +181,12 @@
     return CHARS[side.chr].evolve || EVOLVE_COST;
   }
   function allMons(side) { return side.board.concat(side.hand).filter(function (u) { return DEFS[u.id].kind === 'mon'; }); }
-  // carte che servono per far salire u: 3 di livello 1 (u compresa se è di livello 1);
-  // per l'oro, due carte di livello 4 dello stesso mostro
+  // carte che servono per far salire u: u più due copie di livello 1 dello stesso mostro
+  // (quindi 3 carte per il livello 2, poi 2 copie a salto; l'oro: carta di livello 4 più 2 copie)
   function evolveParts(side, u) {
     var d = DEFS[u.id];
     if (d.kind !== 'mon' || d.tier >= GOLD_LEVEL) return null;
-    var gold = d.tier === MAX_LEVEL, need = gold ? 1 : d.tier === 1 ? 2 : 3;
-    var want = d.chr + '_' + (gold ? MAX_LEVEL : 1);
+    var need = 2, want = d.chr + '_1';
     var others = allMons(side).filter(function (x) { return x !== u && x.id === want; });
     if (others.length < need) return null;
     // prima quelle in mano, così il tavolo resta com'è
@@ -598,9 +597,9 @@
     var d = DEFS[id], top = bestOf(side, d.chr), v = d.atk + d.hp + d.armor * 2 + venom(d) + mates(side, d) * 1.5, room = side.board.length < MAX_BOARD;
     if (!top) return room ? v + 4 : -1;
     var t = DEFS[top.id].tier, n = copiesOf(side, d.chr);
-    if (t === 1) return v + (n >= 2 ? 40 : 14);              // due uguali: si punta al livello 2
-    if (t < MAX_LEVEL) return v + 16 + (n - (t === 1 ? 1 : 0)) * 8;
-    return room ? v + 6 : -1;                               // già al 4: serve solo come mostro in più
+    if (t === 1) return v + (n >= 2 ? 30 : n * 4);              // due uguali: si punta al livello 2
+    if (t < MAX_LEVEL) return v + 8 + n * 8;
+    return room ? v + 6 : -1;               // già al 4: si punta all'oro
   }
   // i mostri di troppo: non servono a nessuna evoluzione
   function spare(side, list) {
@@ -608,7 +607,7 @@
     list.forEach(function (u, i) {
       var d = DEFS[u.id]; if (d.kind !== 'mon' || d.tier > 1) return;
       var top = bestOf(side, d.chr), copies = copiesOf(side, d.chr);
-      var needed = (top !== u && DEFS[top.id].tier < MAX_LEVEL) || copies >= 2;
+      var needed = (top !== u && DEFS[top.id].tier < GOLD_LEVEL) || copies >= 2;
       if (!needed && power(u) < v) { v = power(u); w = i; }
     });
     return w;
@@ -721,7 +720,7 @@
     trial.hand.push(makeCard(id));
     place(trial, 0, undefined, function () { return 0.37; });
     var v = (d.atk + d.hp + d.armor * 2 + venom(d)) * 0.5;
-    if (top && DEFS[top.id].tier < MAX_LEVEL) v += (copies >= 2 ? 30 : 12 + copies * 4) * PLAN.copy;
+    if (top && DEFS[top.id].tier < GOLD_LEVEL) v += (copies >= (DEFS[top.id].tier === 1 ? 2 : 1) ? 30 : 12 + copies * 4) * PLAN.copy;
     else if (top) v += 2;
     v += d.fam === side.plan ? PLAN.fam + mates(side, d) * 2 : 0;
     if (side.seen) v += (rate(side.chr, trial.board, side.seen, turn) - now) * PLAN.sim;
@@ -843,7 +842,7 @@
     placeAll(); evolveAll(); usePow();
     buySpells();
     if (side.tier < MAX_TIER && side.gold >= side.upgradeCost && turn >= PLAN.up) upgrade(side);
-    if (side.shop.m.some(function (id) { var d = DEFS[id], t = bestOf(side, d.chr); return t && DEFS[t.id].tier < MAX_LEVEL && copiesOf(side, d.chr) >= 2; })) side.frozen = true;
+    if (side.shop.m.some(function (id) { var d = DEFS[id], t = bestOf(side, d.chr); return t && DEFS[t.id].tier < GOLD_LEVEL && copiesOf(side, d.chr) >= (DEFS[t.id].tier === 1 ? 2 : 1); })) side.frozen = true;
     arrange(side, turn);
   }
   // prima dello scontro vede le due squadre, come te: sceglie bersaglio e magia provandoli
@@ -862,7 +861,7 @@
   }
   // ---------- difficoltà ----------
   var LEVELS = ['facile', 'medio', 'difficile', 'leggenda'];
-  var EXTRA = { facile: 0, medio: 0, difficile: 1, leggenda: 2 };
+  var EXTRA = { facile: 0, medio: 1, difficile: 1, leggenda: 2 };
   function aiPlay(side, turn, rng, level) {
     if (level === 'facile') aiTurn(side, turn, rng, 1);
     else if (level === 'medio') smartTurn(side, turn, rng);
