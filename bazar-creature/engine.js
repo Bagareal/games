@@ -2,7 +2,7 @@
   'use strict';
 
   var MAX_BOARD = 5, MAX_HAND = 5, BUY_COST = 3, ROLL_COST = 1, SELL_GAIN = 1;
-  var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 2, GOLD_COST = 6, GOLD_LEVEL = 5;
+  var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 2, GOLD_COST = 4, GOLD_LEVEL = 5;
   var SHOP_MONSTERS = 4, SHOP_SPELLS = 2;
   // prezzo di un mostro secondo il livello, e probabilità (%) di ogni livello nel mercante secondo la locanda
   var MON_COST = [3, 5, 7, 9];
@@ -102,7 +102,11 @@
     return DEFS[id].chr + '_' + tier;
   }
   function fillShop(side, rng) {
+    var fresh = !side.shop.m.length;
     while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(offer(side.tier, rng));
+    // chi ha già un mostro evoluto ne trova sempre una copia in una delle offerte
+    var mine = allMons(side).filter(function (u) { var t = DEFS[u.id].tier; return t > 1 && t < GOLD_LEVEL; });
+    if (fresh && mine.length) side.shop.m[0] = DEFS[pick(mine, rng).id].chr + '_1';
     while (side.shop.s.length < SHOP_SPELLS) side.shop.s.push(pick(SPELLS, rng) + '_' + side.tier);
   }
   function startTurn(side, turn, rng) {
@@ -200,11 +204,11 @@
   }
   function allMons(side) { return side.board.concat(side.hand).filter(function (u) { return DEFS[u.id].kind === 'mon'; }); }
   // carte che servono per far salire u: u più due copie di livello 1 dello stesso mostro
-  // (quindi 3 carte per il livello 2, poi 2 copie a salto; l'oro: carta di livello 4 più 2 copie)
+  // (quindi 3 carte per il livello 2, poi 2 copie a salto; l'oro: carta di livello 4 più 1 sola copia)
   function evolveParts(side, u) {
     var d = DEFS[u.id];
     if (d.kind !== 'mon' || d.tier >= GOLD_LEVEL) return null;
-    var need = 2, want = d.chr + '_1';
+    var need = d.tier === MAX_LEVEL ? 1 : 2, want = d.chr + '_1';
     var others = allMons(side).filter(function (x) { return x !== u && x.id === want; });
     if (others.length < need) return null;
     // prima quelle in mano, così il tavolo resta com'è
