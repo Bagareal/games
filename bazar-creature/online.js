@@ -135,7 +135,8 @@
     var id = randomCode();
     open('bazar:here:v1', id, Date.now(), {
       message: function () {}, status: function () {}, fail: function () {},
-      peers: function (l) { cb(l.length); }
+      // chi guarda non si conta
+      peers: function (l) { cb(l.filter(function (p) { return p.id !== id; }).length); }
     });
   }
 
