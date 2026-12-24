@@ -396,13 +396,13 @@ body.side #band .por{width:52px;height:64px}
 /* giostra: scelta del personaggio, carte e collezione oro */
 .car,#pv.browse #pvcard{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,18px);width:100%;touch-action:none}
 .car .main{--cw:var(--ccw)}
-.car .side,#pv.browse .side{--cw:calc(var(--ccw)*.8)}
+.car .nb,#pv.browse .nb{--cw:calc(var(--ccw)*.8)}
 #pv.browse .main{--cw:var(--ccw)}
-.side{opacity:.4;filter:saturate(.5);cursor:pointer}
+.nb{opacity:.4;filter:saturate(.5);cursor:pointer}
 .car .main .card,#pv.browse .main .card{cursor:default;transform:none;filter:drop-shadow(0 0 16px #5aa0e8aa)}
 #pv.browse .main .card.locked{filter:none}
 button.ar,body.narrow button.ar{flex:none;width:52px;min-width:0;height:64px;padding:0}
-@media (max-width:599px){.car .side,#pv.browse .side{display:none}}
+@media (max-width:599px){.car .nb,#pv.browse .nb{display:none}}
 #pv.browse.show{flex-direction:column;flex-wrap:nowrap;gap:12px}
 #pv.browse{background:#05060a}
 #pv.browse #pvside{display:none}

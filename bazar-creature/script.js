@@ -833,12 +833,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function btn(a, label, cls, off) { return '<button data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>'; }
   // giostra: carta scelta grande al centro, le vicine in ombra, frecce ai lati
   function carousel(i, n, card) {
-    var side = function (d) { return '<div class="side" data-side="' + d + '">' + card((i + d + n) % n, false) + '</div>'; };
+    var side = function (d) { return '<div class="nb" data-side="' + d + '">' + card((i + d + n) % n, false) + '</div>'; };
     return '<button class="ico ar" data-side="-1" aria-label="\u25C0">\u25C0</button>' + side(-1) + '<div class="main">' + card(i, true) + '</div>' + side(1) + '<button class="ico ar" data-side="1" aria-label="\u25B6">\u25B6</button>';
   }
   // rotazione della giostra: ogni carta parte dal posto che aveva e gira fino al nuovo
   function turnCarousel(id, dir, redraw) {
-    var els = function () { return [].slice.call($(id).querySelectorAll('.side,.main')); };
+    var els = function () { return [].slice.call($(id).querySelectorAll('.nb,.main')); };
     var rect = function (e) { return e.firstElementChild.getBoundingClientRect(); };
     if (!document.body.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) { redraw(); return; }
     var old = els(), was = old.map(rect), out = old[dir > 0 ? 0 : 2], gone = was[dir > 0 ? 0 : 2], ghost = out.cloneNode(true);
