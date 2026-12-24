@@ -18,11 +18,17 @@ Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live th
 
 - **CPU:** against the computer, with four difficulty levels.
 - **Online:** a random player who is searching at the same time. After 20 seconds alone, the game offers the CPU.
-- **Invite a friend:** creates a room and a link (`?room=CODE`) that the friend just opens.
+- **Invite a friend:** a page where you create a named room and invite by WhatsApp, link or nickname. The room shows
+  whether the friend accepted; then both press Play. Rooms last 24 hours.
 
 Online, each player picks a character (30 seconds), then every turn has 60 seconds to shop and 20 to use spells. Being
-disconnected for more than 30 seconds loses the game. No account is needed; a logged in player appears with their
-nickname. There is no leaderboard.
+disconnected for more than 30 seconds loses the game. The home screen shows how many people have the game open.
+
+## Accounts, levels and leaderboard
+
+No account is needed to play. Signed in players have a level and appear in the leaderboard (gear menu or home screen).
+Only wins in random Online games count: level 2 after 3 wins, then each level needs one win more than the previous.
+Wins are reported by the player's browser, so they can be faked.
 
 ## Rules
 
@@ -105,6 +111,7 @@ The computer sees only what a player would see. The levels were tuned with simul
 | `index.html` | Page structure |
 | `engine.js` | Rules, cards and computer player. No DOM: it also runs in Node |
 | `online.js` | Matchmaking and two player rooms |
+| `social.js` | Invite page, levels, leaderboard |
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `manifest.webmanifest` | Full screen landscape when added to the home screen |
@@ -114,8 +121,8 @@ The computer sees only what a player would see. The levels were tuned with simul
 
 ## How online play works
 
-It uses Supabase Realtime (broadcast and presence) on the project the site already uses: no tables, no migrations. The
-library is loaded only when someone chooses to play online. The two browsers exchange their teams and each computes the
+Matches use Supabase Realtime (broadcast and presence) on the project the site already uses. Saved rooms need
+`supabase/migrations/0005_bazar_rooms.sql`; without it, inviting falls back to a plain link. The two browsers exchange their teams and each computes the
 same fight from a shared random seed, so a rule change in `engine.js` needs both players on the same version.
 
 There is no server check: a modified client can cheat. Add one before any online ranking.

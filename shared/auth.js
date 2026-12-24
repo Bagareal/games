@@ -1367,6 +1367,7 @@
     saveScore,
     getLeaderboard,
     getMyRank,
+    getClient, // per le funzioni del database proprie di un gioco
     openAccountPanel,
     openLoginModal,
     refreshLabel: updateAccountLabel, // da richiamare quando la pagina cambia lingua (l'icona account non lo sa da sola)

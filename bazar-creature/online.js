@@ -7,7 +7,7 @@
   var KEY = 'sb_publishable_d-yMixopM-row39OKWWyKw_MX85caJ2'; // chiave pubblica, la stessa di shared/auth.js
   var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
   var LOBBY = 'bazar:lobby:v1', ROOM = 'bazar:room:v1:';
-  var loading = null;
+  var client = null, loading = null, closing = {};
 
   function load() {
     if (!loading) loading = new Promise(function (ok, ko) {
@@ -22,11 +22,11 @@
 
   // un canale: messaggi, elenco dei presenti, stato della connessione
   function supabaseChannel(name, id, since, on) {
-    var client = null, ch = null, ok = false, closed = false;
-    load().then(function () {
+    var ch = null, ok = false, closed = false;
+    load().then(function () { return closing[name]; }).then(function () {
       if (closed) return;
-      // un collegamento per canale, senza sessione: non tocca l'account di chi ha fatto l'accesso
-      client = window.supabase.createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bazar-online' } });
+      // un solo collegamento, senza sessione: non tocca l'account di chi ha fatto l'accesso
+      client = client || window.supabase.createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bazar-online' } });
       ch = client.channel(name, { config: { broadcast: { self: false }, presence: { key: id } } });
       ch.on('broadcast', { event: 'm' }, function (p) { if (!closed) on.message(p.payload); })
         .on('presence', { event: 'sync' }, function () {
@@ -43,7 +43,7 @@
     }).catch(function () { if (!closed) on.fail(); });
     return {
       send: function (msg) { if (ok && !closed) ch.send({ type: 'broadcast', event: 'm', payload: msg }); },
-      leave: function () { if (closed) return; closed = true; if (ch) client.removeChannel(ch); }
+      leave: function () { if (closed) return; closed = true; if (ch) closing[name] = client.removeChannel(ch); }
     };
   }
   function open(name, id, since, on) { return (window.BazarTransport || supabaseChannel)(name, id, since, on); }
@@ -130,5 +130,14 @@
     };
   }
 
-  window.BazarOnline = { search: search, room: room, randomCode: randomCode };
+  // quanti hanno il gioco aperto in questo momento
+  function count(cb) {
+    var id = randomCode();
+    open('bazar:here:v1', id, Date.now(), {
+      message: function () {}, status: function () {}, fail: function () {},
+      peers: function (l) { cb(l.length); }
+    });
+  }
+
+  window.BazarOnline = { count: count, search: search, room: room, randomCode: randomCode };
 })();

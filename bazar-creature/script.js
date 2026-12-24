@@ -181,7 +181,7 @@
       : Math.max(70, Math.min((Math.min(innerWidth, 900) - 70) / (cols + 0.2), (innerHeight - 190) / (rows * 1.45), 210)));
     var cards = E.MONSTERS.map(function (m, i) {
       var id = goldId(i), has = COLL.indexOf(D[id].chr) >= 0;
-      return '<figure>' + cardHTML(fresh(id), { small: true, z: has ? 'col' : null, i: i, cw: cw, locked: !has }) + '<figcaption>' + esc(D[id].name) + '</figcaption></figure>';
+      return '<figure>' + cardHTML(fresh(id), { small: true, z: 'col', i: i, cw: cw, locked: !has }) + '<figcaption>' + esc(D[id].name) + '</figcaption></figure>';
     }).join('');
     box.innerHTML = lab(T('coll') + ' ' + COLL.length + '/' + E.MONSTERS.length) + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards +
       '</div><p>' + T('collHelp') + '</p><button id="colClose">' + T('close') + '</button>';
@@ -192,17 +192,15 @@
   var SEC = { pick: 30, recruit: 60, prep: 20, result: 8 }, AWAY = 30, SEARCH_OFFER = 20;
   var ROOM_KEY = 'bazar-creature-room';
   var ON = {
-    it: { vsTitle: 'Gioca contro', cpu: 'CPU', online: 'Online', invite: 'Invita amico', searching: 'Cerco un avversario…', nobody: 'Non c’è nessuno online in questo momento.', playCpu: 'Gioca contro la CPU', keep: 'Continua a cercare', cancel: 'Annulla', ready: 'Stanza pronta', sendHelp: 'Manda il link a un amico e aspetta qui.', send: 'Invia il link', copied: 'Link copiato.', joining: 'Entro nella stanza…', noRoom: 'Questa stanza non c’è più o è già piena.', netFail: 'Non riesco a collegarmi. Controlla la rete e riprova.', back: 'Indietro', waitFor: 'Aspetto {name}…', against: 'Contro {name}', opp: 'Avversario', left: '{name} ha lasciato la partita.', meLeft: 'Sei rimasto scollegato troppo a lungo.', goneIn: '{name} si è scollegato: {n}', meGone: 'Connessione persa: {n}', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo {name}.', uses: '{name} usa: {l}', wonT: 'Hai battuto {name} al turno {n}.', lostT: '{name} ti ha battuto al turno {n}.', draw: 'Pareggio', drawT: 'Siete caduti insieme al turno {n}.', menu: 'Torna al menu', leave: 'Abbandona la partita', change: 'Cambia avversario', invText: 'Sfidami al Bazar delle Creature' },
-    en: { vsTitle: 'Play against', cpu: 'CPU', online: 'Online', invite: 'Invite a friend', searching: 'Looking for an opponent…', nobody: 'Nobody is online right now.', playCpu: 'Play against the CPU', keep: 'Keep looking', cancel: 'Cancel', ready: 'Room ready', sendHelp: 'Send the link to a friend and wait here.', send: 'Send the link', copied: 'Link copied.', joining: 'Joining the room…', noRoom: 'This room is gone or already full.', netFail: 'Cannot connect. Check your network and try again.', back: 'Back', waitFor: 'Waiting for {name}…', against: 'Against {name}', opp: 'Opponent', left: '{name} left the game.', meLeft: 'You were disconnected for too long.', goneIn: '{name} disconnected: {n}', meGone: 'Connection lost: {n}', youStart: 'You attack first.', foeStart: '{name} attacks first.', uses: '{name} uses: {l}', wonT: 'You beat {name} on turn {n}.', lostT: '{name} beat you on turn {n}.', draw: 'Draw', drawT: 'You both fell on turn {n}.', menu: 'Back to menu', leave: 'Leave the game', change: 'Change opponent', invText: 'Challenge me at the Creature Bazaar' },
-    fr: { vsTitle: 'Jouer contre', cpu: 'CPU', online: 'En ligne', invite: 'Inviter un ami', searching: 'Recherche d’un adversaire…', nobody: 'Personne n’est en ligne pour le moment.', playCpu: 'Jouer contre la CPU', keep: 'Continuer à chercher', cancel: 'Annuler', ready: 'Salle prête', sendHelp: 'Envoie le lien à un ami et attends ici.', send: 'Envoyer le lien', copied: 'Lien copié.', joining: 'Entrée dans la salle…', noRoom: 'Cette salle n’existe plus ou est déjà pleine.', netFail: 'Connexion impossible. Vérifie le réseau et réessaie.', back: 'Retour', waitFor: 'En attente de {name}…', against: 'Contre {name}', opp: 'Adversaire', left: '{name} a quitté la partie.', meLeft: 'Tu es resté déconnecté trop longtemps.', goneIn: '{name} est déconnecté : {n}', meGone: 'Connexion perdue : {n}', youStart: 'Tu attaques en premier.', foeStart: '{name} attaque en premier.', uses: '{name} utilise : {l}', wonT: 'Tu as battu {name} au tour {n}.', lostT: '{name} t’a battu au tour {n}.', draw: 'Égalité', drawT: 'Vous êtes tombés ensemble au tour {n}.', menu: 'Retour au menu', leave: 'Abandonner la partie', change: 'Changer d’adversaire', invText: 'Défie-moi au Bazar des Créatures' }
+    it: { vsTitle: 'Gioca contro', cpu: 'CPU', online: 'Online', invite: 'Invita amico', cpuSub: 'Sfida il computer', onlineSub: 'Cerca un avversario', one: '1 giocatore online', many: '{n} giocatori online', inviteSub: 'Sfida un amico a duello', searching: 'Cerco un avversario…', nobody: 'Non c’è nessuno online in questo momento.', playCpu: 'Gioca contro la CPU', keep: 'Continua a cercare', cancel: 'Annulla', ready: 'Stanza pronta', sendHelp: 'Manda il link a un amico e aspetta qui.', send: 'Invia il link', copied: 'Link copiato.', joining: 'Entro nella stanza…', noRoom: 'Questa stanza non c’è più o è già piena.', netFail: 'Non riesco a collegarmi. Controlla la rete e riprova.', back: 'Indietro', waitFor: 'Aspetto {name}…', against: 'Contro {name}', opp: 'Avversario', left: '{name} ha lasciato la partita.', meLeft: 'Sei rimasto scollegato troppo a lungo.', goneIn: '{name} si è scollegato: {n}', meGone: 'Connessione persa: {n}', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo {name}.', uses: '{name} usa: {l}', wonT: 'Hai battuto {name} al turno {n}.', lostT: '{name} ti ha battuto al turno {n}.', draw: 'Pareggio', drawT: 'Siete caduti insieme al turno {n}.', menu: 'Torna al menu', leave: 'Abbandona la partita', change: 'Cambia avversario', invText: 'Sfidami al Bazar delle Creature' },
+    en: { vsTitle: 'Play against', cpu: 'CPU', online: 'Online', invite: 'Invite a friend', cpuSub: 'Challenge the computer', onlineSub: 'Find an opponent', one: '1 player online', many: '{n} players online', inviteSub: 'Challenge a friend to a duel', searching: 'Looking for an opponent…', nobody: 'Nobody is online right now.', playCpu: 'Play against the CPU', keep: 'Keep looking', cancel: 'Cancel', ready: 'Room ready', sendHelp: 'Send the link to a friend and wait here.', send: 'Send the link', copied: 'Link copied.', joining: 'Joining the room…', noRoom: 'This room is gone or already full.', netFail: 'Cannot connect. Check your network and try again.', back: 'Back', waitFor: 'Waiting for {name}…', against: 'Against {name}', opp: 'Opponent', left: '{name} left the game.', meLeft: 'You were disconnected for too long.', goneIn: '{name} disconnected: {n}', meGone: 'Connection lost: {n}', youStart: 'You attack first.', foeStart: '{name} attacks first.', uses: '{name} uses: {l}', wonT: 'You beat {name} on turn {n}.', lostT: '{name} beat you on turn {n}.', draw: 'Draw', drawT: 'You both fell on turn {n}.', menu: 'Back to menu', leave: 'Leave the game', change: 'Change opponent', invText: 'Challenge me at the Creature Bazaar' },
+    fr: { vsTitle: 'Jouer contre', cpu: 'CPU', online: 'En ligne', invite: 'Inviter un ami', cpuSub: 'Défie l’ordinateur', onlineSub: 'Trouve un adversaire', one: '1 joueur en ligne', many: '{n} joueurs en ligne', inviteSub: 'Défie un ami en duel', searching: 'Recherche d’un adversaire…', nobody: 'Personne n’est en ligne pour le moment.', playCpu: 'Jouer contre la CPU', keep: 'Continuer à chercher', cancel: 'Annuler', ready: 'Salle prête', sendHelp: 'Envoie le lien à un ami et attends ici.', send: 'Envoyer le lien', copied: 'Lien copié.', joining: 'Entrée dans la salle…', noRoom: 'Cette salle n’existe plus ou est déjà pleine.', netFail: 'Connexion impossible. Vérifie le réseau et réessaie.', back: 'Retour', waitFor: 'En attente de {name}…', against: 'Contre {name}', opp: 'Adversaire', left: '{name} a quitté la partie.', meLeft: 'Tu es resté déconnecté trop longtemps.', goneIn: '{name} est déconnecté : {n}', meGone: 'Connexion perdue : {n}', youStart: 'Tu attaques en premier.', foeStart: '{name} attaque en premier.', uses: '{name} utilise : {l}', wonT: 'Tu as battu {name} au tour {n}.', lostT: '{name} t’a battu au tour {n}.', draw: 'Égalité', drawT: 'Vous êtes tombés ensemble au tour {n}.', menu: 'Retour au menu', leave: 'Abandonner la partie', change: 'Changer d’adversaire', invText: 'Défie-moi au Bazar des Créatures' }
   };
   function O(k, v) { return fill(ON[LANG][k], v || {}); }
   var N = null; // la sfida in corso, null quando si gioca contro la CPU
   function foeName() { return N ? N.name : T('foe'); }
-  function myName() {
-    var n = null; try { n = localStorage.getItem('ffr-nickname'); } catch (e) {}
-    return n && /^[A-Za-z0-9_]{3,20}$/.test(n) ? n : 'Player_' + (1000 + Math.floor(rng() * 9000));
-  }
+  var ONLINE_NOW = 0, S = window.BazarSocial;
+  function onlineText() { return !ONLINE_NOW ? O('onlineSub') : ONLINE_NOW === 1 ? O('one') : O('many', { n: ONLINE_NOW }); }
   function inviteLink(code) { return location.origin + location.pathname + '?room=' + code; }
   function forgetRoom() { try { sessionStorage.removeItem(ROOM_KEY); } catch (e) {} }
 
@@ -211,7 +209,7 @@
     G.ovFn = fn;
     if (!fn) { $('ov').classList.remove('show'); $('ovbox').innerHTML = ''; return; }
     var v = fn();
-    $('ovbox').innerHTML = '<h2>' + v.title + '</h2>' + (v.text ? '<p>' + v.text + '</p>' : '') + '<div class="ovbtns">' +
+    $('ovbox').innerHTML = '<h2>' + v.title + '</h2>' + (v.text ? '<div class="ovtext">' + v.text + '</div>' : '') + '<div class="ovbtns">' +
       (v.buttons || []).map(function (b, i) { return '<button' + (i === 0 && v.buttons.length > 1 ? ' class="pri"' : '') + '>' + b[0] + '</button>'; }).join('') + '</div>';
     [].forEach.call($('ovbox').querySelectorAll('button'), function (el, i) { el.onclick = v.buttons[i][1]; });
     $('ov').classList.add('show');
@@ -226,7 +224,7 @@
   function netError(key) { stopOnline(); newGame(); overlay(function () { return { title: O(key), buttons: [[O('back'), function () { overlay(null); }]] }; }); }
 
   function findOpponent() {
-    stopOnline(); N = { name: '' };
+    stopOnline(); N = { name: '', ranked: true };
     var me = N;
     function screen(late) {
       overlay(function () {
@@ -267,6 +265,13 @@
     enterRoom(code, false);
     me.giveUp = setTimeout(function () { if (N === me && !me.matched) netError('noRoom'); }, 20000);
   }
+  // sfida da una stanza salvata: si aspetta che anche l'altro prema Gioca
+  function duel(code, isHost, other) {
+    stopOnline(); N = { name: '', duel: code };
+    overlay(function () { return { title: O('waitFor', { name: esc(other || O('opp')) }), buttons: [[O('cancel'), function () { newGame(); }]] }; });
+    if (PHONE) goFull();
+    enterRoom(code, isHost);
+  }
   function enterRoom(code, isHost) {
     var me = N;
     me.isHost = isHost;
@@ -281,7 +286,7 @@
       full: function () { if (N === me) netError('noRoom'); },
       fail: function () { if (N === me) netError('netFail'); }
     });
-    var hi = { name: myName() };
+    var hi = { name: S.name(), lvl: S.level() };
     if (isHost) hi.seed = Math.floor(rng() * 4294967296);
     me.room.put('hi', hi);
   }
@@ -295,11 +300,13 @@
       N.matched = true; clearTimeout(N.offer); clearTimeout(N.giveUp); forgetRoom();
       var nm = String(th.hi.name || '');
       N.name = /^[A-Za-z0-9_]{3,20}$/.test(nm) ? nm : O('opp');
+      N.lvl = num(th.hi.lvl);
+      if (N.duel) S.used(N.duel);
       N.seed = (N.isHost ? mine.hi.seed : th.hi.seed) >>> 0;
       overlay(null);
       G.phase = 'pick'; G.sel = null; setClock(SEC.pick); N.since = Date.now();
       N.tick = setInterval(onlineTick, 250);
-      toast(O('against', { name: N.name }), 2600);
+      toast(O('against', { name: N.name }) + (N.lvl > 0 ? ' · ' + S.text('level').replace('{n}', N.lvl) : ''), 2600);
       render();
     }
     if (G.done) return;
@@ -398,6 +405,7 @@
   function endByLeave(won) {
     G.done = true; dropAll(); clearTimeout(G.timer); clearLater(); setClock(0);
     var name = N.name;
+    if (won && N.ranked && G.turn) S.recordWin();
     stopOnline(won === false); // chi resta lo deve sapere
     overlay(function () { return { title: T(won ? 'won' : 'defeat'), text: won ? O('left', { name: name }) : O('meLeft'), buttons: [[O('menu'), function () { newGame(); }]] }; });
   }
@@ -494,6 +502,7 @@
     render();
     if (G.me.hp <= 0 || G.ai.hp <= 0) {
       G.done = true;
+      if (N && N.ranked && G.ai.hp <= 0 && G.me.hp > 0) S.recordWin();
       later(showEnd, 900);
     } else if (N) { setClock(SEC.result); }
   }
@@ -639,12 +648,13 @@
     // carta grande con i tasti sotto; solo sul telefono coricato i tasti vanno di fianco
     var side = innerWidth > innerHeight && innerHeight <= 520;
     var cw = Math.floor(side ? Math.min((innerHeight - 20) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
-    $('pvcard').innerHTML = cardHTML(u, { cw: cw });
+    $('pvcard').innerHTML = cardHTML(u, { cw: cw, locked: s.z === 'col' && COLL.indexOf(d.chr) < 0 });
     var info = [];
     if (d.kind === 'mon' && (u.armor || u.bArm)) info.push(T('armor', { n: (u.armor || 0) + (u.bArm || 0) }));
     if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
     if (s.z === 'pick') b += btn('pprev', '\u25C0') + btn('choose', T('choose'), 'pri') + btn('pnext', '\u25B6');
+    else if (s.z === 'col') b += btn('pprev', '\u25C0') + btn('pnext', '\u25B6');
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
       b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
@@ -740,7 +750,10 @@
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : '') + (N && N.matched ? '<span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : ''); };
     if (G.phase === 'mode') {
       info('Bazar delle Creature');
-      h = '<div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) { return '<button class="go" data-mode="' + k + '">' + O(k) + '</button>'; }).join('') + '</div>';
+      h = '<div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
+        var sub = k === 'cpu' ? O('cpuSub') : k === 'online' ? '<span id="onlineCount">' + onlineText() + '</span>' : S.summary() || O('inviteSub');
+        return '<button class="go" data-mode="' + k + '">' + O(k) + '<small>' + sub + '</small></button>';
+      }).join('') + '<div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
     } else if (G.phase === 'pick') {
       info('Bazar delle Creature');
       h = (N ? lab(esc(O('against', { name: N.name }))) : '<div id="levels"><span>' + LV[LANG].title + '</span>' + levelButtons() + '</div>') + lab(T('pick')) + '<div class="row pickrow">' + CHARS.map(function (c, i) { return cardHTML(fresh(c), { small: true, bare: true, z: 'pick', i: i }); }).join('') + '</div>';
@@ -806,7 +819,7 @@
     document.body.classList.toggle('narrow', innerWidth < 520);
     // telefono coricato: la barra in alto passa nella colonna di destra
     document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick' && G.phase !== 'mode');
-    if (G.phase === 'mode') return;
+    if (G.phase === 'mode') { setTimeout(function () { fitNames(); fitDesc(); }, 0); return; }
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
@@ -939,14 +952,15 @@
   }
   // scorre i personaggi nella carta ingrandita: swipe, frecce o tastiera
   function browse(dir) {
-    if (!G.sel || G.sel.z !== 'pick') return;
-    G.sel = { z: 'pick', i: (G.sel.i + dir + CHARS.length) % CHARS.length };
+    var z = G.sel && G.sel.z, n = z === 'pick' ? CHARS.length : z === 'col' ? E.MONSTERS.length : 0;
+    if (!n) return;
+    G.sel = { z: z, i: (G.sel.i + dir + n) % n };
     render();
     var c = $('pvcard').firstElementChild;
     if (c && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
   }
   var swipe = null, swiped = 0;
-  $('pv').addEventListener('pointerdown', function (e) { swipe = G.sel && G.sel.z === 'pick' ? { x: e.clientX, y: e.clientY } : null; });
+  $('pv').addEventListener('pointerdown', function (e) { swipe = G.sel && (G.sel.z === 'pick' || G.sel.z === 'col') ? { x: e.clientX, y: e.clientY } : null; });
   $('pv').addEventListener('pointerup', function (e) {
     if (!swipe) return;
     var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
@@ -968,6 +982,7 @@
     if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; if (PHONE) goFull(); if (N) onlineChoose(c); else choose(c); return; }
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
+    if (a === 'close') { G.sel = null; render(); return; }
     if (!m) return;
     G.sel = null;
     if (a === 'cancel') G.aim = null;
@@ -1077,8 +1092,8 @@
     var mb = e.target.closest('button[data-mode]');
     if (mb) {
       var mode = mb.getAttribute('data-mode');
-      if (PHONE && mode !== 'invite') goFull();
-      if (mode === 'cpu') { G.phase = 'pick'; render(); } else if (mode === 'online') findOpponent(); else inviteFriend();
+      if (PHONE && (mode === 'cpu' || mode === 'online')) goFull();
+      if (mode === 'cpu') { G.phase = 'pick'; render(); } else if (mode === 'online') findOpponent(); else if (mode === 'board') S.leaderboard(); else S.show();
       return;
     }
     if (G.noClick || G.phase === 'battle' || G.phase === 'result' || G.phase === 'wait') return;
@@ -1148,7 +1163,7 @@
     $('menubox').innerHTML = '<h2>' + t.title + '</h2><div class="langs">' + LANGS.map(function (l) {
       return '<button data-lang="' + l + '"' + (l === LANG ? ' class="on"' : '') + '><span class="ffr-ico" data-ico="flag-' + l + '"></span>' + names[l] + '</button>';
     }).join('') + '</div>' + (N ? '<button data-m="mode" class="pri">' + O('leave') + '</button>' : G.phase === 'mode' ? '' : (G.phase === 'pick' ? '' : '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>') + '<button data-m="mode">' + O('change') + '</button>') +
-      (FULL ? '<button data-m="full">' + t[isFull() ? 'unfull' : 'full'] + '</button>' : '') +
+      (N ? '' : '<button data-m="board">' + S.text('board') + '</button>') + (FULL ? '<button data-m="full">' + t[isFull() ? 'unfull' : 'full'] + '</button>' : '') +
       '<button data-m="quit">' + t.quit + '</button>' + (FULL || !PHONE || navigator.standalone ? '' : '<small>' + t.addHome + '</small>') + (N ? '' : '<h2>' + LV[LANG].title + '</h2>' + levelButtons() +
       (G.me && LEVEL !== G.level ? '<small>' + LV[LANG].next + '</small>' : '')) + '<h2>' + t.how + '</h2><ul>' +
       t.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul><button data-m="close">' + T('close') + '</button>';
@@ -1175,6 +1190,7 @@
     } else if (a === 'mode') { menuOpen = false; renderMenu(); newGame(); }
     else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); G.phase = 'pick'; render(); }
     else if (a === 'again') { var chr = G.me.chr; menuOpen = false; renderMenu(); newGame(); choose(chr); }
+    else if (a === 'board') { setMenu(false); S.leaderboard(); }
     else if (a === 'full') { if (isFull()) leaveFull(); else goFull(); setMenu(false); }
     else if (a === 'quit') { stopOnline(true); location.href = '../'; }
     else if (a === 'close') setMenu(false);
@@ -1211,9 +1227,20 @@
     try { own = sessionStorage.getItem(ROOM_KEY); } catch (e) {}
     if (/^[A-Z0-9]{8}$/.test(code || '')) {
       history.replaceState(null, '', location.pathname);
-      joinFriend(code);
+      S.fromLink(code);
     } else if (/^[A-Z0-9]{8}$/.test(own || '')) inviteFriend(own);
   }
+  S.init({
+    lang: function () { return LANG; }, toast: toast, overlay: overlay,
+    redraw: function (fn) { if (G.ovFn === fn) overlay(fn); },
+    idle: function () { return G.phase === 'mode'; },
+    changed: function () { if (G.phase === 'mode') render(); },
+    duel: duel, linkOnly: function () { inviteFriend(); }, joinLink: joinFriend
+  });
+  window.BazarOnline.count(function (n) {
+    ONLINE_NOW = n;
+    var el = $('onlineCount'); if (el) el.textContent = onlineText();
+  });
   var first = imagesFor([1]);
   ['g', 'i', 'm', 'n', 'w', 'y'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
