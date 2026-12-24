@@ -34,6 +34,12 @@ A brick-breaker: bounce the ball off your paddle to clear every brick. 3 lives, 
 
 **[freeforreal.app/boing](https://freeforreal.app/boing/)**
 
+### [Bazar delle Creature](bazar-creature/)
+
+A card game: pick a character, buy creatures between fights, combine copies to evolve them up to the gold card and watch them battle. Against the computer, against a random player online or against a friend. In Italian, English and French.
+
+**[freeforreal.app/bazar-creature](https://freeforreal.app/bazar-creature/)**
+
 ### [Blokky](blokko/)
 
 A falling-blocks puzzle: rotate and slide the pieces to fill complete rows before the stack reaches the top. 9 piece shapes (two of them our own), 3 difficulty levels, and a neon arcade look of its own. Touch controls: tap to rotate, drag to move, hold to drop fast, swipe down to slam. Come back to a game you left half-played and it waits on "tap to continue" instead of dropping a piece while you're still looking. Play it at:
@@ -136,7 +142,7 @@ Camo Clash also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https:
 
 Skappo also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https://github.com/mrdoob) and its contributors, released under the MIT licence, included unmodified as `skappo/three.module.min.js`. Thank you.
 
-**Bazar delle Creature** (a test build at `bazar-creature/`, not yet listed above) belongs to a genre made popular by [**Hearthstone Battlegrounds**](https://en.wikipedia.org/wiki/Hearthstone) by **Blizzard Entertainment**: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own. Our rules, names, cards, graphics and code are our own; nothing is taken from that game. Its fonts, Cinzel and Alegreya Sans, are under the SIL Open Font License (texts in `bazar-creature/fonts/`). Thank you.
+**Bazar delle Creature** belongs to a genre made popular by [**Hearthstone Battlegrounds**](https://en.wikipedia.org/wiki/Hearthstone) by **Blizzard Entertainment**: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own. Our rules, names, cards, graphics and code are our own; nothing is taken from that game. Its fonts, Cinzel and Alegreya Sans, are under the SIL Open Font License (texts in `bazar-creature/fonts/`). Thank you.
 
 ## Building Camo Clash
 

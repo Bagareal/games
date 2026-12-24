@@ -77,12 +77,12 @@
   const TEXT = {
     home: {
       en: {
-        title: 'Free For Real — fifteen free online games, no ads',
-        desc: 'Fifteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
+        title: 'Free For Real — sixteen free online games, no ads',
+        desc: 'Sixteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
       },
       fr: {
-        title: 'Free For Real — quinze jeux gratuits en ligne, sans publicité',
-        desc: "Quinze jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
+        title: 'Free For Real — seize jeux gratuits en ligne, sans publicité',
+        desc: "Seize jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
       },
     },
     wordio: {
@@ -223,6 +223,16 @@
       fr: {
         title: 'Skappo — cours, saute et échappe-toi à travers cinquante mondes | Free For Real',
         desc: "Une course en 3D du temple japonais au royaume du dragon : ramasse les pièces, tourne, saute, baisse-toi et sème ton poursuivant. 50 tableaux, gratuit, sans publicité.",
+      },
+    },
+    'bazar-creature': {
+      en: {
+        title: 'Creature Bazaar — card battles against computer or friends | Free For Real',
+        desc: 'A card game: pick a character, buy ghosts and monsters, evolve them into gold cards and win the battles. Against the computer or online. Free, no ads.',
+      },
+      fr: {
+        title: 'Bazar des Créatures — combats de cartes à défier | Free For Real',
+        desc: "Un jeu de cartes : choisis un personnage, achète fantômes et monstres, fais-les évoluer jusqu'à la carte or. Contre l'ordinateur ou en ligne. Gratuit, sans pub.",
       },
     },
     findy: {
