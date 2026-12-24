@@ -31,7 +31,7 @@
   hero('maura', 'Maura', 'insetto', [[2,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
 
   // Andreina: il nemico con più attacco salta i suoi primi N attacchi, e intanto non contrattacca
-  hero('andreina', 'Andreina', 'insetto', [[2,0,2],[2,0,3],[2,0,4],[3,0,4]], function (n) { return { when: 'inizio', eff: { t: 'web', n: n }, key: 'andreina', n: n }; });
+  hero('andreina', 'Andreina', 'insetto', [[1,0,2],[1,0,3],[2,0,3],[3,0,3]], function (n) { return { when: 'inizio', eff: { t: 'web', n: n }, key: 'andreina', n: n }; });
   // Rina: il primo attacco di ogni scontro è più forte
   hero('rina', 'Rina', 'insetto', [[1,0,4],[3,0,4],[4,1,4],[6,1,9]], function (n) { return { when: 'carica', eff: { t: 'charge', n: n + 1 }, key: 'rina', n: n + 1 }; });
 
@@ -64,7 +64,7 @@
   spell('potion', [3, 5, 7, 9], [1, 2, 3, 4]);
   spell('bolt', [2, 3, 5, 7], [1, 2, 3, 4]);
   spell('blade', [1, 2, 3, 4], [1, 1, 2, 3]);
-  spell('stone', [1, 2, 3, 4], [1, 1, 2, 3]);
+  spell('stone', [2, 3, 5, 7], [1, 1, 2, 3]);
 
   // personaggi
   var CHARS = {
@@ -345,7 +345,7 @@
       }) };
     });
     var frames = [], over = false, changed = false;
-    function snap(b) { return b.map(function (u) { var c = copy(u); c.armor += aura(b, u); return c; }); }
+    function snap(b) { return b.map(copy); }
     function frame(note, atk, tgt, dmg, face) {
       frames.push({ a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
@@ -354,10 +354,17 @@
       if (S[si].hp <= 0) over = true;
       return got ? { side: si, n: got } : null;
     }
-    // toglie HP; Ciro oro ignora il primo colpo di ogni scontro
-    function damage(u, n) {
+    // i Franco oro danno il loro scudo agli alleati all'inizio dello scontro
+    S.forEach(function (s) { var plus = s.board.map(function (u) { return aura(s.board, u); }); s.board.forEach(function (u, i) { u.armor += plus[i]; }); });
+    // toglie prima lo scudo, che si consuma, poi gli HP; pierce (fulmine, veleno, Mauro oro) lo salta.
+    // Ciro oro ignora il primo colpo di ogni scontro. Ritorna il danno totale subito.
+    function damage(u, n, pierce) {
       if (n <= 0) return 0;
       if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; changed = true; return 0; }
+      var soak = pierce ? 0 : Math.min(n, Math.max(0, u.armor));
+      u.armor -= soak; n -= soak;
+      if (soak) changed = true;
+      if (!n) return soak;
       // Daniele oro: il primo colpo mortale lo lascia a 1 HP
       if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }
       var got = Math.min(n, Math.max(0, u.hp));
@@ -365,7 +372,7 @@
       if (u.id === 'rina_' + GOLD_LEVEL) { n = Math.min(n, 4); got = Math.min(got, n); }
       u.hp -= n;
       changed = true;
-      return got;
+      return soak + got;
     }
     function deaths(firstSide) {
       var again = true, any = false, guard = 0;
@@ -396,7 +403,7 @@
     [first, 1 - first].forEach(function (si) {
       S[si].board.forEach(function (u) {
         if (!u.dmg) return;
-        var m = {}; m[u.uid] = damage(u, u.dmg); u.dmg = 0;
+        var m = {}; m[u.uid] = damage(u, u.dmg, true); u.dmg = 0;
         frame('fulmine', null, { side: si, uid: u.uid }, m);
       });
     });
@@ -461,7 +468,7 @@
       var v = DEFS[from.id].veleno;
       if (!v) return;
       var n = v.n + (from.swarm ? 1 : 0);
-      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { m[u.uid] = (m[u.uid] || 0) + damage(u, n); });
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { m[u.uid] = (m[u.uid] || 0) + damage(u, n, true); });
     }
     // Daniele: ferito e ancora vivo, si infuria; anche gli altri della Notte prendono 1 attacco
     function rage(si, u) {
@@ -502,24 +509,25 @@
       var web = famOf(a) === 'insetto' && t.webbed ? t.webbed : 0;
       // Mauro oro: la Notte ignora lo scudo
       function sees(si, u) { return famOf(u) === 'notte' && S[si].board.some(function (x) { return x.id === 'mauro_' + GOLD_LEVEL; }); }
-      var armT = sees(si, a) ? 0 : t.armor + aura(foe.board, t), armA = sees(fi, t) ? 0 : a.armor + aura(me.board, a);
       // lo Sciame: con altri due Insetti il veleno è più forte
       a.swarm = kin(me.board, a).length >= 2; t.swarm = kin(foe.board, t).length >= 2;
-      var d1 = Math.max(0, a.atk + charge + web + (sight ? sight.n : 0) - armT), d2 = t.web ? 0 : Math.max(0, t.atk - armA);
-      var before = t.hp, m = {};
+      var d1 = Math.max(0, a.atk + charge + web + (sight ? sight.n : 0)), d2 = t.web ? 0 : Math.max(0, t.atk);
+      var before = t.hp, beforeA = a.hp, m = {};
       // chi sta accanto, da segnare prima che qualcuno muoia
       var nearT = near(foe.board, t), nearA = near(me.board, a);
       var dodT = t.dodged, dodA = a.dodged;
-      m[t.uid] = damage(t, d1); m[a.uid] = damage(a, d2);
-      var extra = m[t.uid] ? d1 - before : 0;
+      m[t.uid] = damage(t, d1, sees(si, a)); m[a.uid] = damage(a, d2, sees(fi, t));
+      // al giocatore passa solo quello che avanza dopo scudo e vita
+      var extra = Math.max(0, -t.hp);
       // Adalberto oro: il danno avanzato passa doppio
       if (a.id === 'adalberto_' + GOLD_LEVEL && extra > 0) extra *= 2;
       // il veleno non passa al giocatore; se il colpo è stato schivato non entra
       if (dodT || !t.dodged) poison(a, t, nearT, m);
       if (!t.web && (dodA || !a.dodged)) poison(t, a, nearA, m);
       var killed = t.hp <= 0;
-      if (m[t.uid] > 0) { rage(fi, t); drain(si, a); }
-      if (m[a.uid] > 0) { rage(si, a); drain(fi, t); }
+      // Furia e Morso scattano solo se si perde vita, non se il colpo si ferma sullo scudo
+      if (t.hp < before) { rage(fi, t); drain(si, a); }
+      if (a.hp < beforeA) { rage(si, a); drain(fi, t); }
       // Palmiro oro: quando uccide recupera tutta la vita
       if (killed && a.id === 'palmiro_' + GOLD_LEVEL && a.hp > 0) a.hp = a.max;
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);

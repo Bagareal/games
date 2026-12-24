@@ -83,7 +83,8 @@ Cards can come from the hand or the table. Permanent bonuses are kept. A gold ca
 
 - Attacks go in rounds until one team has no creatures left: one whole team attacks, left to right, then the other. Who starts alternates each turn.
 - Then every surviving creature hits the opposing player once.
-- Damage is attack minus shield. The defender hits back, even if it dies.
+- A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt, poison and gold Mauro's Night creatures hit health directly.
+- The defender hits back, even if it dies.
 - Excess damage on a killed defender goes to its player.
 - After the fight **the whole team comes back** with full health. No creature is lost.
 
