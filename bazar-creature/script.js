@@ -577,6 +577,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
 
   // ---------- fasi ----------
   function newGame() {
+    levelNote();
     clearTimeout(G.timer); clearLater();
     stopOnline(true); evolveEnd();
     G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.book = null; G.sel = null; G.aim = null; G.phase = 'mode';
@@ -589,6 +590,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     G.level = LEVEL;
     G.ai.extra = E.EXTRA[LEVEL];
     G.turn = 0; nextTurn();
+    if (E.EXTRA[LEVEL]) levelNote(LV[LANG].bonus[LEVEL]); else levelNote();
+  }
+  // avviso a inizio partita: resta qualche secondo (o fino al tocco) e intanto non si gioca
+  function levelNote(text) {
+    var box = $('lvnote');
+    clearTimeout(levelNote.t);
+    box.classList.toggle('show', !!text);
+    box.firstElementChild.textContent = text || '';
+    if (text) levelNote.t = setTimeout(levelNote, 3000);
   }
   function nextTurn() {
     clearLater();
@@ -1002,7 +1012,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (N) info(esc(O('against', { name: N.name })));
       else info('<div id="toplv">' + E.LEVELS.map(function (l) { return '<button data-level="' + l + '"' + (l === LEVEL ? ' class="on"' : '') + '>' + LV[LANG][l] + '</button>'; }).join('') + '</div>');
       h = '<div class="car" id="pickcar">' + carousel(G.pickI || 0, CHARS.length, function (k) { return cardHTML(fresh(CHARS[k])); }) + '</div>' +
-        (!N && E.EXTRA[LEVEL] ? '<small id="pickNote">' + LV[LANG].bonus[LEVEL] + '</small>' : '') + btn('choose', T('choose'), 'go pri');
+        btn('choose', T('choose'), 'go pri');
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
       $('hpFoe').textContent = Math.max(a.hp, 0);
@@ -1080,7 +1090,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
     if (G.phase === 'pick') {
-      var room = st.clientHeight - 96 - ($('pickNote') ? 18 : 0);
+      var room = st.clientHeight - 96;
       cw = Math.floor(Math.max(110, Math.min(room / 1.5, innerWidth < 600 ? sw - 140 : (sw - 200) / 2.7, 360)));
       root.setProperty('--ccw', cw + 'px');
       setTimeout(function () { fitNames(); fitDesc(); }, 0); return;
@@ -1402,7 +1412,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   });
   $('top').addEventListener('click', function (e) {
     var lb = e.target.closest('button[data-level]');
-    if (lb) { setLevel(lb.getAttribute('data-level')); render(); return; }
+    // solo il tasto acceso: ridisegnare tutto farebbe un lampo
+    if (lb) { setLevel(lb.getAttribute('data-level')); [].forEach.call($('toplv').children, function (x) { x.classList.toggle('on', x === lb); }); return; }
     if ((G.phase === 'prep' || G.phase === 'result') && e.target.closest('.pill.hp')) { G.sel = { z: 'cf', i: 0 }; render(); }
   });
   $('book').addEventListener('click', function (e) {
@@ -1419,6 +1430,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   });
   $('btns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
   $('pvbtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
+  $('lvnote').addEventListener('click', function () { levelNote(); });
   // nella giostra si chiude toccando ovunque fuori dalle carte e dalle frecce
   $('pv').addEventListener('click', function (e) {
     if (!browsing()) { if (e.target === $('pv')) closeCard(); return; }

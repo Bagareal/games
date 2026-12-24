@@ -410,7 +410,9 @@ button.ar,body.narrow button.ar{flex:none;width:52px;min-width:0;height:64px;pad
 #pvhead{font:900 16px/1 Num,Cin,Georgia,serif;color:var(--silver);letter-spacing:.14em;text-transform:uppercase}
 #pvn{font:13px/1 Num,Cin,Georgia,serif;color:var(--mut)}
 #stage button.go[data-a=choose]{flex:none;width:220px}
-#pickNote{font-size:11px;color:var(--gold);text-align:center}
+#lvnote{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:24px;background:#05060ad9;text-align:center;cursor:pointer}
+#lvnote.show{display:flex}
+#lvnote b{font:700 22px/1.4 Cin,Georgia,serif;color:var(--gold);max-width:520px}
 #toplv{display:flex;gap:6px;justify-content:center;width:100%}
 #toplv button,body.narrow #toplv button{flex:1 1 0;min-width:0;max-width:110px;min-height:34px;font-size:11px;letter-spacing:0;padding:0;border-width:7px;border-image-width:9px}
 body.picking #info{flex:1;justify-content:center;min-width:0}
