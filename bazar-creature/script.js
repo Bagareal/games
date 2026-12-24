@@ -836,9 +836,33 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var side = function (d) { return '<div class="side" data-side="' + d + '">' + card((i + d + n) % n, false) + '</div>'; };
     return '<button class="ico ar" data-side="-1" aria-label="\u25C0">\u25C0</button>' + side(-1) + '<div class="main">' + card(i, true) + '</div>' + side(1) + '<button class="ico ar" data-side="1" aria-label="\u25B6">\u25B6</button>';
   }
-  function slideIn(box, dir) {
-    var c = box && box.querySelector('.main .card');
-    if (c && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  // rotazione della giostra: ogni carta parte dal posto che aveva e gira fino al nuovo
+  function turnCarousel(id, dir, redraw) {
+    var els = function () { return [].slice.call($(id).querySelectorAll('.side,.main')); };
+    var rect = function (e) { return e.firstElementChild.getBoundingClientRect(); };
+    if (!document.body.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) { redraw(); return; }
+    var old = els(), was = old.map(rect), out = old[dir > 0 ? 0 : 2], gone = was[dir > 0 ? 0 : 2], ghost = out.cloneNode(true);
+    redraw();
+    var now = els(), ease = 'cubic-bezier(.3,.7,.25,1)', time = 450;
+    var spin = function (x, y, k, deg) { return 'perspective(900px) translate(' + x + 'px,' + y + 'px) rotateY(' + deg + 'deg) scale(' + k + ')'; };
+    var alpha = function (i) { return i === 1 ? 1 : 0.4; };
+    now.forEach(function (e, i) {
+      var to = rect(e), from = was[i + dir], x, y = 0, k = 0.7, a = 0;
+      if (!to.width) return;
+      if (from && from.width) {
+        x = from.left + from.width / 2 - to.left - to.width / 2; y = from.top + from.height / 2 - to.top - to.height / 2;
+        k = from.width / to.width; a = alpha(i + dir);
+      } else x = dir * to.width * 0.7;
+      e.style.position = 'relative'; e.style.zIndex = i === 1 ? 2 : 1;
+      e.animate([{ transform: spin(x, y, k, 0), opacity: a }, { transform: spin(x / 2, y / 2, (k + 1) / 2, -dir * 38), opacity: (a + alpha(i)) / 2, offset: 0.45 }, { transform: spin(0, 0, 1, 0), opacity: alpha(i) }], { duration: time, easing: ease });
+    });
+    if (!gone.width) return;
+    // la carta che esce gira via dal bordo
+    ghost.firstElementChild.style.setProperty('--cw', gone.width + 'px');
+    ghost.style.cssText = 'position:fixed;z-index:71;pointer-events:none;left:' + gone.left + 'px;top:' + gone.top + 'px';
+    document.body.appendChild(ghost);
+    ghost.animate([{ transform: spin(0, 0, 1, 0), opacity: 0.4 }, { transform: spin(-dir * gone.width * 0.6, 0, 0.7, -dir * 60), opacity: 0 }], { duration: time * 0.7, easing: ease, fill: 'forwards' });
+    setTimeout(function () { ghost.remove(); }, time * 0.7);
   }
   function renderPreview() {
     var pv = $('pv'), sc = selCard();
@@ -1194,10 +1218,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (browsing()) {
       var z = G.sel.z, n = z === 'col' ? E.MONSTERS.length : bookCards(G.book).length;
       G.sel = { z: z, i: (G.sel.i + dir + n) % n };
-      render(); slideIn($('pvcard'), dir);
+      turnCarousel('pvcard', dir, render);
     } else if (picking()) {
       G.pickI = ((G.pickI || 0) + dir + CHARS.length) % CHARS.length;
-      render(); slideIn($('pickcar'), dir);
+      turnCarousel('pickcar', dir, function () { render(); fitNames(); fitDesc(); });
     }
   }
   var swipe = null, swiped = 0;
