@@ -287,3 +287,17 @@ body.narrow #btns button svg{display:none}
   #pvbtns button.ico,body.narrow #pvbtns button.ico{font-size:19px;flex-basis:64px}
   #pvtxt{font-size:15px;max-width:640px}
 }
+/* telefono coricato in partita: niente barra in alto, le carte prendono tutta l'altezza */
+body.side{--dw:clamp(196px,27vw,250px)}
+body.side #top{position:absolute;z-index:6;top:env(safe-area-inset-top);right:env(safe-area-inset-right);width:var(--dw);height:40px;padding:2px 4px;gap:2px;border:0;zoom:1}
+body.side #info{font-size:11px}
+body.side #info span{display:block;line-height:1.1}
+body.side .pill.hp{border-width:5px;border-image-width:6px;padding:0 3px;gap:3px}
+body.side .pill.hp .por{width:22px;height:26px}
+body.side .pill.hp.keeper .por{width:24px;height:28px}
+body.side .pill.hp .who b{font-size:14px}
+body.side .pill.hp #nmFoe,body.side .pill.hp #lvFoe{display:none}
+body.side #tools{display:flex;gap:2px}
+body.side #tools button,body.side #tools a{width:29px;height:28px}
+body.side #dock,body.side.narrow #dock{width:var(--dw);padding-top:42px;zoom:1}
+body.side #band .por{width:52px;height:64px}

@@ -89,8 +89,8 @@
   }
   function startTurn(side, turn, rng) {
     side.maxGold = Math.min(turn + 2, MAX_GOLD);
-    // il computer di livello Leggenda ha 1 moneta in più un turno sì e uno no
-    side.gold = side.maxGold + (side.extra && turn % 2 === 0 ? 1 : 0);
+    // il computer dei livelli alti ha monete in più a ogni turno
+    side.gold = side.maxGold + (side.extra || 0);
     side.usedPower = false;
     if (turn > 1 && side.tier < MAX_TIER) side.upgradeCost = Math.max(0, side.upgradeCost - 1);
     if (!side.frozen) side.shop = { m: [], s: [] };
@@ -862,11 +862,11 @@
   }
   // ---------- difficoltà ----------
   var LEVELS = ['facile', 'medio', 'difficile', 'leggenda'];
+  var EXTRA = { facile: 0, medio: 0, difficile: 1, leggenda: 2 };
   function aiPlay(side, turn, rng, level) {
-    if (level === 'facile') aiTurn(side, turn, rng, 0.3);
-    else if (level === 'medio') aiTurn(side, turn, rng, 1);
-    else if (level === 'leggenda') legendTurn(side, turn, rng);
-    else smartTurn(side, turn, rng);
+    if (level === 'facile') aiTurn(side, turn, rng, 1);
+    else if (level === 'medio') smartTurn(side, turn, rng);
+    else legendTurn(side, turn, rng);
   }
   // il computer usa le magie quando vede le due squadre
   function aiSpells(side, enemy) {
@@ -910,7 +910,7 @@
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
-    aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
+    aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, EXTRA: EXTRA, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Engine = api;

@@ -77,15 +77,15 @@
     en: { mauro: 'Night creatures ignore enemy shield.', palmiro: 'On a kill it recovers all its health.', daniele: 'The first deadly hit leaves it with 1 health.', andreina: 'It traps the two strongest enemies; Insects deal them +2.', rina: 'Armour: one hit never takes more than 4 health.', maura: 'The poison also hits the two monsters beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'On the table, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
     fr: { mauro: 'Les créatures de la Nuit ignorent le bouclier ennemi.', palmiro: 'S\'il tue, il récupère tous ses PV.', daniele: 'Le premier coup mortel le laisse avec 1 PV.', andreina: 'Elle piège les deux ennemis les plus forts ; les Insectes font +2.', rina: 'Carapace : un coup ne lui enlève jamais plus de 4 PV.', maura: 'Le poison touche aussi les deux monstres à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'Sur la table, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
-  var MENU = {"it": {"title": "Impostazioni", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 20 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie in mano.", "Tre copie di livello 1 fanno salire un mostro (fino al 4). Due carte di livello 4 + 6 monete fanno la carta oro.", "Lo scontro va avanti finché una squadra resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore.", "Danno = attacco meno scudo.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Nessun mostro si perde.", "Fantasmi, Mostri, Insetti e Notte si aiutano tra loro: mettere insieme la stessa categoria conviene.", "Ogni magia aiuta di più una categoria: Pozione i Fantasmi, Lama i Mostri, Scudo gli Insetti, Fulmine la Notte."]}, "en": {"title": "Settings", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 20 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies level a monster up (to 4). Two level 4 cards + 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects and Night creatures help their own kind: grouping one category pays off.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night."]}, "fr": {"title": "Réglages", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 20 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font monter un monstre (jusqu'au 4). Deux cartes de niveau 4 + 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes et Nuit s'entraident : réunir la même catégorie rapporte.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit."]}};
+  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e il computer partite con 20 punti vita.", "Compra dal mercante: i mostri vanno sul tavolo o in mano, le magie in mano.", "Tre copie di livello 1 fanno salire un mostro (fino al 4). Due carte di livello 4 + 6 monete fanno la carta oro.", "Lo scontro va avanti finché una squadra resta senza mostri. Poi ogni mostro rimasto colpisce il giocatore.", "Danno = attacco meno scudo.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Nessun mostro si perde.", "Fantasmi, Mostri, Insetti e Notte si aiutano tra loro: mettere insieme la stessa categoria conviene.", "Ogni magia aiuta di più una categoria: Pozione i Fantasmi, Lama i Mostri, Scudo gli Insetti, Fulmine la Notte."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and the computer start with 20 health.", "Buy from the merchant: monsters go to the table or your hand, spells to your hand.", "Three level 1 copies level a monster up (to 4). Two level 4 cards + 6 coins make the gold card.", "The fight goes on until one team has no monsters left. Then every surviving monster hits the player.", "Damage = attack minus shield.", "After the fight your team comes back whole, with full health. No monster is lost.", "Ghosts, Monsters, Insects and Night creatures help their own kind: grouping one category pays off.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et l'ordi commencez avec 20 PV.", "Achète au marchand : les monstres vont sur la table ou en main, les sorts en main.", "Trois copies de niveau 1 font monter un monstre (jusqu'au 4). Deux cartes de niveau 4 + 6 pièces font la carte or.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de monstres. Puis chaque monstre restant frappe le joueur.", "Dégâts = attaque moins bouclier.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucun monstre n'est perdu.", "Fantômes, Monstres, Insectes et Nuit s'entraident : réunir la même catégorie rapporte.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit."]}};
   var LV = {
-    it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: 'Leggenda: il computer ha 1 moneta in più un turno sì e uno no.', next: 'La nuova difficoltà vale dalla prossima partita.' },
-    en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: 'Legend: the computer gets 1 extra coin every other turn.', next: 'The new difficulty applies from the next game.' },
-    fr: { title: 'Difficulté', facile: 'Facile', medio: 'Moyen', difficile: 'Difficile', leggenda: 'Légende', bonus: 'Légende : l\'ordi a 1 pièce de plus un tour sur deux.', next: 'La nouvelle difficulté vaut à partir de la prochaine partie.' }
+    it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: { difficile: 'Il computer ha 1 moneta in più a ogni turno.', leggenda: 'Il computer ha 2 monete in più a ogni turno.' }, next: 'La nuova difficoltà vale dalla prossima partita.' },
+    en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: { difficile: 'The computer gets 1 extra coin every turn.', leggenda: 'The computer gets 2 extra coins every turn.' }, next: 'The new difficulty applies from the next game.' },
+    fr: { title: 'Difficulté', facile: 'Facile', medio: 'Moyen', difficile: 'Difficile', leggenda: 'Légende', bonus: { difficile: 'L\'ordi a 1 pièce de plus à chaque tour.', leggenda: 'L\'ordi a 2 pièces de plus à chaque tour.' }, next: 'La nouvelle difficulté vaut à partir de la prochaine partie.' }
   };
   function levelButtons() {
     return '<div class="lvs">' + E.LEVELS.map(function (l) { return '<button data-level="' + l + '"' + (l === LEVEL ? ' class="on"' : '') + '>' + LV[LANG][l] + '</button>'; }).join('') + '</div>' +
-      (LEVEL === 'leggenda' ? '<small>' + LV[LANG].bonus + '</small>' : '');
+      (E.EXTRA[LEVEL] ? '<small>' + LV[LANG].bonus[LEVEL] + '</small>' : '');
   }
   function setLevel(l) {
     LEVEL = l;
@@ -179,7 +179,7 @@
     G.me = E.newSide('me', chr);
     G.ai = E.newSide('foe', CHARS[Math.floor(rng() * CHARS.length)]);
     G.level = LEVEL;
-    G.ai.extra = LEVEL === 'leggenda';
+    G.ai.extra = E.EXTRA[LEVEL];
     G.turn = 0; nextTurn();
   }
   function nextTurn() {
@@ -523,6 +523,8 @@
     root.setProperty('--H', innerHeight + 'px');
     var land = innerWidth / innerHeight >= 1.5 || (innerWidth > innerHeight && innerWidth >= 700);
     document.body.classList.toggle('narrow', innerWidth < 520);
+    // telefono coricato: la barra in alto passa nella colonna di destra
+    document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick');
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
@@ -616,7 +618,7 @@
     if (a === 'skip') { finishBattle(); return; }
     if (a === 'next') { nextTurn(); return; }
     if (a === 'pprev' || a === 'pnext') { browse(a === 'pnext' ? 1 : -1); return; }
-    if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; choose(c); return; }
+    if (a === 'choose') { var c = CHARS[s.i]; G.sel = null; if (PHONE) goFull(); choose(c); return; }
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
     G.sel = null;
@@ -757,6 +759,23 @@
   $('btns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
   $('pvbtns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) act(b.getAttribute('data-a')); });
   $('pv').addEventListener('click', function (e) { if (e.target === $('pv')) { G.sel = null; render(); } });
+  // ---------- schermo intero ----------
+  var PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600;
+  var FULL = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  // sul telefono: tutto schermo e coricato, così spariscono le barre del browser
+  function goFull() {
+    if (!FULL || isFull()) return;
+    function turn() { try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }
+    try {
+      var p = FULL.call(document.documentElement, { navigationUI: 'hide' });
+      if (p && p.then) p.then(turn, function () {});
+    } catch (e) {}
+  }
+  function leaveFull() {
+    var out = document.exitFullscreen || document.webkitExitFullscreen;
+    if (out && isFull()) out.call(document);
+  }
   // ---------- menu ----------
   var menuOpen = false;
   function renderMenu() {
@@ -766,7 +785,8 @@
     $('menubox').innerHTML = '<h2>' + t.title + '</h2><div class="langs">' + LANGS.map(function (l) {
       return '<button data-lang="' + l + '"' + (l === LANG ? ' class="on"' : '') + '><span class="ffr-ico" data-ico="flag-' + l + '"></span>' + names[l] + '</button>';
     }).join('') + '</div>' + (G.phase === 'pick' ? '' : '<button data-m="again" class="pri">' + t.again + '</button><button data-m="restart">' + t.restart + '</button>') +
-      '<button data-m="quit">' + t.quit + '</button><h2>' + LV[LANG].title + '</h2>' + levelButtons() +
+      (FULL ? '<button data-m="full">' + t[isFull() ? 'unfull' : 'full'] + '</button>' : '') +
+      '<button data-m="quit">' + t.quit + '</button>' + (FULL || !PHONE || navigator.standalone ? '' : '<small>' + t.addHome + '</small>') + '<h2>' + LV[LANG].title + '</h2>' + levelButtons() +
       (G.phase !== 'pick' && LEVEL !== G.level ? '<small>' + LV[LANG].next + '</small>' : '') + '<h2>' + t.how + '</h2><ul>' +
       t.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul><button data-m="close">' + T('close') + '</button>';
     if (window.FFR && window.FFR.icons) window.FFR.icons($('menubox'));
@@ -791,6 +811,7 @@
       var anim = G.animate; G.animate = false; render(); G.animate = anim; renderMenu();
     } else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); }
     else if (a === 'again') { var chr = G.me.chr; menuOpen = false; renderMenu(); newGame(); choose(chr); }
+    else if (a === 'full') { if (isFull()) leaveFull(); else goFull(); setMenu(false); }
     else if (a === 'quit') location.href = '../';
     else if (a === 'close') setMenu(false);
   });
