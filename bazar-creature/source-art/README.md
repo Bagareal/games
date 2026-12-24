@@ -11,6 +11,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `monsters/` | Franco, Pierpaolo and Tony, levels 1-4 |
 | `insects/` | Maura, Andreina and Rina, levels 1-4 |
 | `night/` | Mauro, Palmiro and Daniele, levels 1-4 |
+| `light/` | Gennaro, Peppe and Adalberto, levels 1-4 |
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 | `ui/` | Interface art: the VS emblem shown between the two teams |
@@ -24,7 +25,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `night-purple.png` | Night creatures | `frame_n.webp`, `small_n.webp` |
 | `gold.png` | Gold cards of all creatures (level 4 picture) | `frame_y.webp`, `small_y.webp` |
 | `red.png` | Free, for a future category (recoloured from the blue one) | `frame_r.webp`, `small_r.webp` |
-| `yellow.png` | Free, for a future category (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
+| `yellow.png` | Light creatures (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
 | `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
 | `turquoise.png` | Free, for a future category (recoloured from the blue one) | `frame_t.webp`, `small_t.webp` |
 

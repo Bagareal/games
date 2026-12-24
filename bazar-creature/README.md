@@ -89,6 +89,15 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Monsters (green) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
 | Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
 | Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the table |
+| Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
+
+### Light creatures
+
+| Creature | Ability (grows with level) | Gold card also |
+|---|---|---|
+| Gennaro | Gains +1 attack (+2 at levels 3-4) every round of the fight | Deals 2 damage to all enemies when the fight starts |
+| Peppe | Enemies must hit him first; when he dies you recover 1 to 4 health | His allies come back to full health when he dies |
+| Adalberto | Targets the enemy with least health, with +1 damage (+2 at levels 3-4) | Excess damage to the player is doubled |
 
 ### Characters
 

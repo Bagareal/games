@@ -37,8 +37,13 @@
   hero('palmiro', 'Palmiro', 'notte', [[2,0,3],[3,0,4],[4,0,6],[5,0,9]], function (n) { return { when: 'morso', eff: { t: 'drain', n: n }, key: 'palmiro', n: n }; });
   hero('daniele', 'Daniele', 'notte', [[1,0,4],[2,0,5],[3,1,6],[5,1,8]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'furia', eff: { t: 'rage', n: v }, key: 'daniele', n: v }; });
 
+  // la luce: il sole cresce a ogni giro, l'angelo protegge gli altri, l'occhio cerca il più debole
+  hero('gennaro', 'Gennaro', 'luce', [[2,0,3],[2,0,5],[3,1,6],[4,1,8]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'alba', eff: { t: 'dawn', n: v }, key: 'gennaro', n: v }; });
+  hero('peppe', 'Peppe', 'luce', [[1,1,5],[2,1,7],[3,2,8],[4,2,12]], function (n) { return { when: 'addio', eff: { t: 'farewell', n: n }, key: 'peppe', n: n }; });
+  hero('adalberto', 'Adalberto', 'luce', [[3,0,2],[4,0,4],[5,0,5],[6,1,7]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'sguardo', eff: { t: 'sight', n: v }, key: 'adalberto', n: v }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
-  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10] };
+  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9] };
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
     for (k in four) g[k] = four[k];
@@ -358,6 +363,11 @@
             // Ugo oro: la prima volta torna con 1 HP
             if (b[i].id === 'ugo_' + GOLD_LEVEL && !b[i].revived) { b[i].revived = true; b[i].hp = 1; any = true; continue; }
             var u = b.splice(i, 1)[0], d = DEFS[u.id];
+            // Peppe cadendo cura il giocatore; l'oro ridà tutta la vita agli alleati
+            if (d.addio && S[si].hp > 0) {
+              heal(S[si], d.addio.n);
+              if (d.gold) b.forEach(function (x) { if (x.hp > 0) x.hp = Math.max(x.hp, x.max); });
+            }
             if (d.ultimo) applyEffect(d.ultimo, { own: b, self: u, rng: rng });
             again = any = true; i--;
           }
@@ -385,6 +395,13 @@
           var top = foe.reduce(function (a, b) { return b.atk > a.atk ? b : a; });
           top.atk = Math.max(0, top.atk - 3);
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: top.uid });
+        }
+        // Gennaro oro: supernova su tutta la squadra nemica
+        if (u.id === 'gennaro_' + GOLD_LEVEL && foe.length) {
+          var all = {};
+          foe.forEach(function (x) { all[x.uid] = damage(x, 2); });
+          frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: foe[0].uid }, all);
+          deaths(first);
         }
         if (!d.inizio) return;
         if (d.inizio.t === 'web') {
@@ -456,8 +473,11 @@
       if (a.atk <= 0) return false;
       // il mostro di fronte (le file sono centrate), o il più vicino
       var pos = ai - (me.board.length - 1) / 2, t = null, best = 1e9;
+      // Peppe va colpito per primo; altrimenti Adalberto cerca chi ha meno vita
+      var guards = foe.board.filter(function (u) { return DEFS[u.id].addio; }), sight = DEFS[a.id].sguardo;
       foe.board.forEach(function (u, i) {
-        var dist = Math.abs(i - (foe.board.length - 1) / 2 - pos);
+        if (guards.length && guards.indexOf(u) < 0) return;
+        var dist = Math.abs(i - (foe.board.length - 1) / 2 - pos) + (sight && !guards.length ? u.hp * 100 : 0);
         if (dist < best) { best = dist; t = u; }
       });
       if (!t) return false;
@@ -470,13 +490,15 @@
       var armT = sees(si, a) ? 0 : t.armor + aura(foe.board, t), armA = sees(fi, t) ? 0 : a.armor + aura(me.board, a);
       // lo Sciame: con altri due Insetti il veleno è più forte
       a.swarm = kin(me.board, a).length >= 2; t.swarm = kin(foe.board, t).length >= 2;
-      var d1 = Math.max(0, a.atk + charge + web - armT), d2 = t.web ? 0 : Math.max(0, t.atk - armA);
+      var d1 = Math.max(0, a.atk + charge + web + (sight ? sight.n : 0) - armT), d2 = t.web ? 0 : Math.max(0, t.atk - armA);
       var before = t.hp, m = {};
       // chi sta accanto, da segnare prima che qualcuno muoia
       var nearT = near(foe.board, t), nearA = near(me.board, a);
       var dodT = t.dodged, dodA = a.dodged;
       m[t.uid] = damage(t, d1); m[a.uid] = damage(a, d2);
       var extra = m[t.uid] ? d1 - before : 0;
+      // Adalberto oro: il danno avanzato passa doppio
+      if (a.id === 'adalberto_' + GOLD_LEVEL && extra > 0) extra *= 2;
       // il veleno non passa al giocatore; se il colpo è stato schivato non entra
       if (dodT || !t.dodged) poison(a, t, nearT, m);
       if (!t.web && (dodA || !a.dodged)) poison(t, a, nearA, m);
@@ -493,6 +515,15 @@
     function fighting() { return !over && S[0].board.length && S[1].board.length; }
     for (var round = 0; round < 60 && fighting(); round++) {
       changed = false;
+      // l'alba di Gennaro: a ogni giro più attacco
+      [first, 1 - first].forEach(function (si) {
+        S[si].board.forEach(function (u) {
+          var dawn = DEFS[u.id].alba;
+          if (!dawn) return;
+          u.atk += dawn.n; changed = true;
+          frame('inizio', { side: si, uid: u.uid });
+        });
+      });
       var order = [first, 1 - first].map(function (si) { return { si: si, uids: S[si].board.map(function (u) { return u.uid; }) }; });
       order.forEach(function (o) {
         o.uids.forEach(function (uid) {
@@ -518,6 +549,11 @@
         if (u.id === 'massimo_' + GOLD_LEVEL && !over && heal(S[si], 3)) frame('inizio', { side: si, uid: u.uid });
       });
     });
+    // la Luce: 1 punto vita per ogni sua creatura rimasta in piedi
+    [first, 1 - first].forEach(function (si) {
+      var lit = S[si].board.filter(function (u) { return famOf(u) === 'luce'; });
+      if (lit.length && !over && heal(S[si], lit.length)) frame('inizio', { side: si, uid: lit[0].uid });
+    });
     frame('fine');
 
     // sul tavolo vero non si perde niente: la squadra torna intera, con tutta la vita
@@ -531,7 +567,7 @@
 
   // ---------- computer ----------
   // quanto vale l'abilità speciale degli insetti, per le scelte del computer
-  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : 0; }
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : 0; }
   // una carta vale di più se ha già compagni della sua famiglia
   function mates(side, d) { return Math.min(3, side.board.filter(function (u) { return famOf(u) === d.fam && DEFS[u.id].chr !== d.chr; }).length); }
   function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }
