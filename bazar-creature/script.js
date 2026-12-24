@@ -708,7 +708,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var st = $('stage'); if (!st.animate) return;
     st.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(0,0)' }], { duration: 260 / G.speed });
   }
-  // effetto sulla carta che riceve una magia: saetta, scudo o due tagli
+  // effetto sulla carta che riceve una magia: saetta, scudo o spada
   function spellFx(key, uid) {
     var el = elOf(uid); if (!el || !el.animate) return;
     var c = ctr(el), sp = G.speed, w = c.w, h = c.h;
@@ -728,24 +728,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       z.firstChild.style.objectFit = 'fill';
       z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 750 / sp, fill: 'forwards' });
       later(function () { impact(c, '#5ab8ff', w * 1.6); shake(elOf(uid), 320, Math.max(4, w * 0.1)); }, 180 / sp);
-    } else if (key === 'stone') {
-      var sw = w * 0.95, sh = sw * 1.45;
-      var sv = pic('stone', c.x - sw / 2, c.y - sh / 2, sw, sh);
+    } else if (key === 'stone' || key === 'blade') {
+      // scudo e spada compaiono un momento sulla carta
+      var sw = w * (key === 'stone' ? 0.95 : 1.05), sh = sw * (key === 'stone' ? 1.45 : 1.42);
+      var sv = pic(key, c.x - sw / 2, c.y - sh / 2, sw, sh);
       sv.animate([{ transform: 'scale(1.9)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.22 }, { transform: 'scale(1)', opacity: 1, offset: 0.34 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
-    } else if (key === 'blade') {
-      // due fendenti: la nostra spada passa sulla carta, da un lato e poi dall'altro
-      var bh = h * 1.15, bw = bh * 0.705;
-      [[1, 0], [-1, 330]].forEach(function (cut) {
-        later(function () {
-          var k = 'scaleX(' + cut[0] + ') ', t = pic('blade', c.x - bw / 2, c.y - bh / 2, bw, bh);
-          t.animate([{ transform: k + 'translate(35%,-35%) rotate(35deg)', opacity: 0 }, { transform: k + 'translate(18%,-18%) rotate(20deg)', opacity: 1, offset: 0.25 }, { transform: k + 'translate(-25%,25%) rotate(-55deg)', opacity: 1, offset: 0.7 }, { transform: k + 'translate(-35%,35%) rotate(-65deg)', opacity: 0 }], { duration: 430 / sp, easing: 'ease-in', fill: 'forwards' });
-          later(function () {
-            var mark = box('spx', c.x - w * 0.6, c.y - h * 0.5, w * 1.2, h, '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 6Q56 44 94 94Q44 56 6 6Z" fill="#fff" stroke="#ff5a4a" stroke-width="2.5"/></svg>');
-            mark.animate([{ opacity: 1, transform: k }, { opacity: 0, transform: k }], { duration: 450 / sp, fill: 'forwards' });
-            shake(elOf(uid), 200, Math.max(3, w * 0.06));
-          }, 220 / sp);
-        }, cut[1] / sp);
-      });
     }
   }
   // dopo che la carta è stata ridisegnata
