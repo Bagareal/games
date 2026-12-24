@@ -4,7 +4,9 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4), the **Gold collection** and the **Badges** page. Card lists show thumbnails; tapping one opens the full card, with arrows at its sides to browse.
+The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4), the **Gold collection** and the **Badges** page. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+
+The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
 The gear has a **Main menu** button. Against the CPU a running game can be saved (one slot, on this device) or given up; online, leaving means losing.
 
@@ -26,7 +28,7 @@ Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live th
   whether the friend accepted; then both press Play. Rooms last 24 hours.
 
 Online, each player picks a character (30 seconds), then every turn has 60 seconds to shop and 20 to use spells. Being
-disconnected for more than 30 seconds loses the game. The home screen shows how many people have the game open.
+disconnected for more than 30 seconds loses the game. The home screen shows how many other people have the game open.
 
 ## Accounts, levels and leaderboard
 
@@ -115,7 +117,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Guardian | Takes 1 less damage each time (minimum 1) |
 | Healer | Once per turn, pay 1 coin to recover 2 health |
 | Warlord | Once per turn, pay 3 coins to give a creature +1 attack and +1 health for good |
-| Trainer | Levelling up costs 1 coin instead of 2 (gold still costs 6) |
+| Trainer | Levelling up costs 1 coin instead of 2 (gold still costs 4) |
 
 The exact values and ability of every card are in `engine.js`; the texts players read are in `script.js`.
 
