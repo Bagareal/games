@@ -27,7 +27,6 @@ Original, full-quality images used to build the cards. The game does not load an
 | `yellow.png` | Free, for a future category (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
 | `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
 | `turquoise.png` | Free, for a future category (recoloured from the blue one) | `frame_t.webp`, `small_t.webp` |
-| `unused-pink.png` | Not used yet | |
 
 ## How the game files are built
 
