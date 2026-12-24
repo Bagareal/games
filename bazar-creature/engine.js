@@ -2,7 +2,7 @@
   'use strict';
 
   var MAX_BOARD = 7, MAX_HAND = 7, BUY_COST = 3, ROLL_COST = 1, SELL_GAIN = 1;
-  var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 20, MAX_LEVEL = 4, EVOLVE_COST = 4, GOLD_COST = 6, GOLD_LEVEL = 5;
+  var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 4, GOLD_COST = 6, GOLD_LEVEL = 5;
   var SHOP_MONSTERS = 3, SHOP_SPELLS = 2;
   var UP_BASE = { 2: 4, 3: 6, 4: 8 };
   var DEFS = {}, MONSTERS = [], SPELLS = [];
