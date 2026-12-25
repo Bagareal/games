@@ -759,15 +759,34 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (n >= 6) screenShake(Math.min(10, 3 + n / 2));
     });
   }
+  // frame con un colpo in volo: la carta tiene i numeri di prima finché il colpo non arriva
+  function hasImpact(f) { return f.note === 'attacco' || f.note === 'fulmine' || (f.note === 'inizio' && !!f.tgt); }
+  function byUid(f) {
+    var m = {};
+    if (f) f.a.concat(f.b).forEach(function (u) { m[u.uid] = u; });
+    return m;
+  }
+  // porta sulla carta i numeri nuovi senza ridisegnarla, così l'animazione in corso continua
+  function showStats(u) {
+    var el = elOf(u.uid); if (!el) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = cardHTML(u, { small: true });
+    var now = tmp.firstChild, old = el.querySelectorAll('.st');
+    now.querySelectorAll('.st').forEach(function (s, i) { if (old[i]) { old[i].className = s.className; old[i].textContent = s.textContent; } });
+    el.classList.toggle('webbed', now.classList.contains('webbed'));
+    if (now.classList.contains('dead')) el.classList.add('dead', 'now');
+  }
   function animateFrame(f, prev) {
     document.documentElement.style.setProperty('--sp', G.speed);
-    var prevMap = {};
-    if (prev) prev.a.concat(prev.b).forEach(function (u) { prevMap[u.uid] = u; });
-    if (prev) f.a.concat(f.b).forEach(function (u) {
-      var el = elOf(u.uid), p = prevMap[u.uid]; if (!el) return;
-      if (!p) el.classList.add('spawn');
-      else if (u.atk > p.atk || u.hp > p.hp) el.classList.add('buffed');
-    });
+    var prevMap = byUid(prev), late = !!prev && hasImpact(f);
+    function changes() {
+      if (prev) f.a.concat(f.b).forEach(function (u) {
+        var el = elOf(u.uid), p = prevMap[u.uid]; if (!el) return;
+        if (late) showStats(u);
+        if (!p) el.classList.add('spawn');
+        else if (u.atk > p.atk || u.hp > p.hp) el.classList.add('buffed');
+      });
+    }
+    if (!late) changes();
     var sp = G.speed, cw = cwNow;
     function hitFace(face) {
       if (!face) return;
@@ -790,13 +809,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var dur = 780 / sp;
     if (f.note === 'attacco' && f.atk && f.tgt) {
       var a = elOf(f.atk.uid), t = elOf(f.tgt.uid);
-      if (!a || !t) return;
+      if (!a || !t) { changes(); return; }
       var ct = ctr(t);
       lunge(a, ctr(a), ct, dur);
       later(function () {
         var big = (f.dmg && f.dmg[f.tgt.uid] >= 6);
         impact(ct, big ? '#ff7a3a' : '#ffd25a', cw * (big ? 1.7 : 1.3));
-        hitEffects(f, prevMap); hitFace(f.face);
+        changes(); hitEffects(f, prevMap); hitFace(f.face);
       }, dur * 0.46);
     } else if (f.note === 'faccia' && f.atk) {
       var at = elOf(f.atk.uid); if (!at) return;
@@ -805,7 +824,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       later(function () { hitFace(f.face); }, dur * 0.46);
     } else if (f.note === 'fulmine' && f.tgt) {
       var ft = elOf(f.tgt.uid);
-      if (ft) { spellFx('bolt', f.tgt.uid); later(function () { hitEffects(f, prevMap); }, 170 / sp); }
+      if (ft) { spellFx('bolt', f.tgt.uid); later(function () { changes(); hitEffects(f, prevMap); }, 170 / sp); }
+      else changes();
     } else if (f.note === 'inizio' && f.atk) {
       var cs = elOf(f.atk.uid);
       if (cs) cs.classList.add('cast');
@@ -815,8 +835,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         var orb = fxAdd('fxo', c1, { '--c': '#ffb13c', '--s': cw * 0.8 + 'px' }, 1000);
         orb.style.animation = 'none';
         if (orb.animate) orb.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320 / sp, easing: 'ease-in', fill: 'forwards' });
-        later(function () { orb.remove(); impact(c2, '#ff9a3a', cw * 1.4); hitEffects(f, prevMap); }, 330 / sp);
-      }
+        later(function () { orb.remove(); impact(c2, '#ff9a3a', cw * 1.4); changes(); hitEffects(f, prevMap); }, 330 / sp);
+      } else if (late) changes();
     }
   }
 
@@ -1046,8 +1066,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       f = G.frames[G.fi];
       var hit = G.animate && f.face && G.fi > 0 ? G.frames[G.fi - 1] : f;
       $('hpMe').textContent = Math.max(hit.hpA, 0); $('hpFoe').textContent = Math.max(hit.hpB, 0);
+      var was = G.animate && G.fi > 0 && hasImpact(f) ? byUid(G.frames[G.fi - 1]) : {};
       var rowHTML = function (units) {
-        return '<div class="row boardrow">' + units.map(function (u) { return cardHTML(u, { small: true }); }).join('') + '</div>';
+        return '<div class="row boardrow">' + units.map(function (u) { return cardHTML(was[u.uid] || u, { small: true }); }).join('') + '</div>';
       };
       h += lab(foeName() + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + lineHTML() + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
     }
