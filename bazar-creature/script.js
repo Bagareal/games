@@ -1250,7 +1250,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     document.body.classList.toggle('side', innerWidth > innerHeight && innerHeight <= 520 && G.phase !== 'pick' && G.phase !== 'mode');
     if (G.phase === 'mode') {
       var mm = $('mm');
-      if (mm) { mm.style.zoom = 1; var md = $('modes'), first = md.querySelector('button'); mm.querySelector('.side').style.paddingTop = (first.offsetTop - md.offsetTop) + 'px'; mm.style.zoom = Math.min(1.4, (Math.min(st.clientWidth, innerWidth) - 16) / mm.offsetWidth, (st.clientHeight - 12) / mm.offsetHeight).toFixed(3); }
+      if (mm) { mm.style.zoom = 1; var md = $('modes'), first = md.querySelector('button'); mm.querySelector('.side').style.paddingTop = (first.offsetTop - md.offsetTop) + 'px';
+        // la larghezza vera e' quella di #app tolti i margini: #stage si allarga insieme a un menu troppo grande
+        var cs = getComputedStyle($('app')), wide = $('app').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        mm.style.zoom = Math.min(1.4, (Math.min(st.clientWidth, wide) - 16) / mm.offsetWidth, (st.clientHeight - 12) / mm.offsetHeight).toFixed(3); }
       setTimeout(function () { fitNames(); fitDesc(); }, 0); return;
     }
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
