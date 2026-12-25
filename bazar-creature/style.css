@@ -103,8 +103,10 @@ button.on{color:#fff;border-image-source:var(--plate-on)}
 #pvtxt b{font-family:Num,Cin,Georgia,serif;color:#fff}
 #pvbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(94vw,560px)}
 #pvside{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
-#pvbtns button{flex:1 1 90px;min-height:44px}
-#pvbtns button.ico{flex:0 0 56px;font-size:17px}
+#pvbtns button{flex:1 1 90px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px}
+#pvbtns button.act{border-image:var(--plate-on) 20 fill/14px stretch}
+#pvbtns button.sell{color:var(--gold)}
+.pvc{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e8b64c 55%,#9a6d1c);color:#2a1c00;font:900 13px/1 Num,Cin,serif;text-shadow:none;box-shadow:0 1px 3px #000a;flex:none}
 body.narrow #top{font-size:12px;gap:3px;padding:4px 5px}
 body.narrow .pill{border-width:6px;border-image-width:8px;padding:0 2px}
 body.narrow #detail{font-size:12px;padding:0 4px;min-height:40px}
@@ -250,10 +252,11 @@ body.narrow #btns button svg{display:none}
   #pvtxt{font-size:12px;max-width:none}
   /* telefono coricato: carta a sinistra, tasti in colonna a destra */
   #pv.show{flex-direction:row;flex-wrap:nowrap;gap:16px}
-  #pvside{width:clamp(170px,28vw,240px)}
-  #pvbtns{width:auto}
-  #pvbtns button{flex:1 1 100%}
-  #pvbtns button.ico{flex:1 1 0}
+  #pv.show:not(.browse){gap:28px}
+  #pvside{width:200px}
+  #pvbtns{width:100%;flex-direction:column;flex-wrap:nowrap}
+  #pvbtns button{flex:none;width:100%;min-height:46px}
+  #pvbtns button span{flex:1;text-align:left}
   #col p{font-size:11px}
   #menubox{gap:5px}
   #menubox h2{font-size:16px}
@@ -279,7 +282,6 @@ body.narrow #btns button svg{display:none}
 @media (min-width:700px) and (min-height:600px){
   #pvbtns{width:min(94vw,640px)}
   #pvbtns button,body.narrow #pvbtns button{font-size:15px;min-height:52px}
-  #pvbtns button.ico,body.narrow #pvbtns button.ico{font-size:19px;flex-basis:64px}
   #pvtxt{font-size:15px;max-width:640px}
 }
 /* telefono coricato in partita: niente barra in alto, le carte prendono tutta l'altezza */

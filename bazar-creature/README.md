@@ -144,7 +144,7 @@ The computer sees only what a player would see. The levels were tuned with simul
 - In the texts, "creature" is the general word; "Monsters" is only the name of one family.
 - The end of fight summary counts only the damage players actually take; health recovered in the fight is not subtracted.
 - On phones the game is played in landscape only. In portrait it asks you to turn the phone, and goes full screen where the browser allows it.
-- Tap a card to open it, or drag it to buy, place, move, cast or sell.
+- Tap a card to open it (tap outside to close), or drag it to buy, place, move, cast or sell.
 - Levelling up plays an animation; a tap skips it, another tap closes it.
 
 ## Files

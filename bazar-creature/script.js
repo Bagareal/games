@@ -28,7 +28,7 @@
       fighting: 'Scontro', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo il computer.',
       inShop: 'Alla locanda', inHand: 'In mano', onTable: 'In campo', armor: 'Scudo {n}: toglie {n} al danno di ogni colpo che riceve.',
       roll: 'Aggiorna (1)', freeze: 'Blocca', isFrozen: 'Bloccata', fight: 'Combatti!', start: 'Inizia lo scontro', next: 'Prossimo turno', speed: 'Velocità', skip: 'Salta', heal: 'Cura (1)', boost: 'Rinforza (4)', boostSoon: 'Dal turno 4', early: 'Il potere si usa dal turno 4.', used: 'Già usata', cancel: 'Annulla',
-      buy: 'Compra ({n})', sell: 'Vendi (+1)', place: 'Schiera', use: 'Usa', evolve: 'Evolvi ({n})', move: 'Sposta', close: 'Chiudi', boltLater: 'Si usa subito prima dello scontro.',
+      buy: 'Compra ({n})', sell: 'Vendi (+1)', place: 'Schiera', use: 'Usa', evolve: 'Evolvi ({n})', close: 'Chiudi', boltLater: 'Si usa subito prima dello scontro.',
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Locanda bloccata per il prossimo turno.', freezeOff: 'Locanda sbloccata.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
       none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il campo è pieno (5).', handFull: 'La mano è piena (5).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quella creatura ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e schiera', aimHeal: 'Tocca una tua creatura ferita, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
@@ -39,7 +39,7 @@
       fighting: 'Fight', youStart: 'You attack first.', foeStart: 'The computer attacks first.',
       inShop: 'At the tavern', inHand: 'In your hand', onTable: 'On the battlefield', armor: 'Shield {n}: every attack received deals {n} less damage.',
       roll: 'Refresh (1)', freeze: 'Freeze', isFrozen: 'Frozen', fight: 'Fight!', start: 'Start the fight', next: 'Next turn', speed: 'Speed', skip: 'Skip', heal: 'Heal (1)', boost: 'Boost (4)', boostSoon: 'From turn 4', early: 'The power works from turn 4.', used: 'Used', cancel: 'Cancel',
-      buy: 'Buy ({n})', sell: 'Sell (+1)', place: 'Deploy', use: 'Use', evolve: 'Evolve ({n})', move: 'Move', close: 'Close', boltLater: 'Used right before the fight.',
+      buy: 'Buy ({n})', sell: 'Sell (+1)', place: 'Deploy', use: 'Use', evolve: 'Evolve ({n})', close: 'Close', boltLater: 'Used right before the fight.',
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Tavern frozen for the next turn.', freezeOff: 'Tavern unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
       none: 'Nothing there.', gold: 'Not enough coins.', full: 'The battlefield is full (5).', handFull: 'Your hand is full (5).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That creature already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and deploy', aimHeal: 'Tap one of your wounded creatures, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
@@ -50,7 +50,7 @@
       fighting: 'Combat', youStart: 'Tu attaques en premier.', foeStart: 'L\'ordi attaque en premier.',
       inShop: 'À l\'auberge', inHand: 'En main', onTable: 'Sur le champ de bataille', armor: 'Bouclier {n} : chaque attaque reçue fait {n} dégâts de moins.',
       roll: 'Actualiser (1)', freeze: 'Bloquer', isFrozen: 'Bloqué', fight: 'Au combat !', start: 'Lancer le combat', next: 'Tour suivant', speed: 'Vitesse', skip: 'Passer', heal: 'Soigner (1)', boost: 'Renforcer (4)', boostSoon: 'Dès le tour 4', early: 'Le pouvoir s’utilise dès le tour 4.', used: 'Déjà utilisé', cancel: 'Annuler',
-      buy: 'Acheter ({n})', sell: 'Vendre (+1)', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', move: 'Déplacer', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
+      buy: 'Acheter ({n})', sell: 'Vendre (+1)', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Auberge bloquée pour le prochain tour.', freezeOff: 'Auberge débloquée.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
       none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'Le champ de bataille est plein (5).', handFull: 'Ta main est pleine (5).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Cette créature a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche une de tes créatures blessées, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
@@ -840,7 +840,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var u = monAt(s.z, s.i);
     return u ? { u: u, where: T(s.z === 'h' ? 'inHand' : 'onTable') } : null;
   }
-  function btn(a, label, cls, off) { return '<button data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>'; }
+  // il prezzo (o il guadagno) scritto tra parentesi diventa una moneta a destra
+  function btn(a, label, cls, off) {
+    label = label.replace(/^(.*?)\s*\((\+?\d+)[^)]*\)$/, '<span>$1</span><i class="pvc">$2</i>');
+    return '<button data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>';
+  }
   // giostra: carta scelta grande al centro, le vicine in ombra, frecce ai lati
   function carousel(i, n, card) {
     var side = function (d) { return '<div class="nb" data-side="' + d + '">' + card((i + d + n) % n, false) + '</div>'; };
@@ -914,15 +918,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
           if (E.evolveParts(m, u)) b += btn('evolve', T(d.tier === E.MAX_LEVEL ? 'goldBtn' : 'evolve', { n: E.evolveCost(m, u) }), 'pri', m.gold < E.evolveCost(m, u));
           if (m.chr === 'condottiero') {
             var soon = m.maxGold < E.CHARS[m.chr].from + 2;
-            b += btn('boost', T(soon ? 'boostSoon' : m.usedPower ? 'used' : 'boost'), '', soon || m.usedPower || m.gold < E.CHARS[m.chr].cost);
+            b += btn('boost', T(soon ? 'boostSoon' : m.usedPower ? 'used' : 'boost'), 'act', soon || m.usedPower || m.gold < E.CHARS[m.chr].cost);
           }
-          if (s.z === 'b') b += btn('left', '\u25C0', 'ico') + btn('right', '\u25B6', 'ico');
         }
       } else if (d.chr === 'bolt' && G.phase === 'recruit') info.push(T('boltLater'));
       else b += btn('use', T('use'), 'pri');
-      if (G.phase === 'recruit') b += btn('sell', T('sell'));
+      if (G.phase === 'recruit') b += btn('sell', T('sell'), 'sell');
     }
-    if (!browsing) b += btn('close', '\u2715', 'ico');
     $('pvtxt').innerHTML = info.join(' ');
     $('pvtxt').hidden = !info.length;
     $('pvbtns').innerHTML = b;
@@ -1278,7 +1280,6 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (a === 'choose') { var c = CHARS[G.pickI || 0]; G.sel = null; if (PHONE) goFull(); if (N) onlineChoose(c); else choose(c); return; }
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
-    if (a === 'close') { closeCard(); return; }
     if (!m) return;
     G.sel = null;
     if (a === 'cancel') G.aim = null;
@@ -1291,7 +1292,6 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else if (a === 'use') useSpell(s.i);
     else if (a === 'usenow') useShopSpell(s.i);
     else if (a === 'sell') E.sell(m, s.z, s.i);
-    else if (a === 'left' || a === 'right') { var j = s.i + (a === 'left' ? -1 : 1); G.sel = E.moveTo(m, s.i, j) ? { z: 'b', i: j } : s; }
     else if (a === 'roll') fail(E.roll(m, rng));
     else if (a === 'freeze') toast(T(E.toggleFreeze(m) ? 'freezeOn' : 'freezeOff'));
     else if (a === 'up') { if (!fail(E.upgrade(m))) toast(T('tavernUp', { n: m.tier })); }
@@ -1451,7 +1451,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   $('lvnote').addEventListener('click', function () { levelNote(); });
   // nella giostra si chiude toccando ovunque fuori dalle carte e dalle frecce
   $('pv').addEventListener('click', function (e) {
-    if (!browsing()) { if (e.target === $('pv')) closeCard(); return; }
+    if (!browsing()) { if (!e.target.closest('.card, button')) closeCard(); return; }
     var sd = e.target.closest('[data-side]');
     if (sd) browse(+sd.getAttribute('data-side')); else if (!e.target.closest('.card')) closeCard();
   });
