@@ -46,20 +46,10 @@ No account is needed to play. Signed in players have a level and appear in the l
 Only wins in random Online games count: level 2 after 3 wins, then each level needs one win more than the previous.
 Wins are reported by the player's browser, so they can be faked.
 
-Online challenges come in three modes: **Classic** (all creatures), **Clan** (each player picks one category and the
-tavern only sells its creatures) and **Destiny** (one category is drawn for both). The player who searches picks the
-mode; whoever has the game open and is not playing is asked to accept (15 seconds). Two players searching the same mode
-are matched directly. Challenges between friends are always Classic.
-
-In Clan mode the categories are evened out with a change to their cards and their own starting lives:
-
-| Category | Lives | Cards |
-|---|---|---|
-| Ghosts | 20 | +1 attack, +1 HP |
-| Monsters | 28 | -1 HP |
-| Insects | 36 | +1 HP |
-| Night | 45 | +1 HP |
-| Light | 19 | +1 attack, +1 HP |
+Online challenges come in two modes: **Classic** (all creatures) and **Destiny** (one category is drawn for both players
+and the tavern only sells its creatures). The player who searches picks the mode; whoever has the game open and is not
+playing is asked to accept (15 seconds). Two players searching the same mode are matched directly. Challenges between
+friends are always Classic.
 
 ## Rules
 

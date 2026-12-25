@@ -87,29 +87,13 @@
     if (d.kind === 'mon') { u.atk = d.atk; u.hp = d.hp; u.max = d.hp; u.armor = d.armor; u.bAtk = 0; u.bArm = 0; }
     return u;
   }
-  // Clan: perche' le categorie se la giochino alla pari, ognuna ha un ritocco alle carte (attacco, vita)
-  // e le sue vite di partenza. Numeri trovati con le partite simulate; in Classica e Destino non si usano.
-  var CLAN = { fantasma: [1, 1, 20], mostro: [0, -1, 28], insetto: [0, 1, 36], notte: [0, 1, 45], luce: [1, 1, 19] };
-  function setClan(side, fam) {
-    var c = CLAN[fam];
-    if (!c) return;
-    side.fam = fam; side.boost = c; side.hp = side.maxHp = c[2];
-  }
-  function maxHp(side) { return side.maxHp || START_HP; }
-  function dress(side, u) {
-    var b = side.boost;
-    if (!b || DEFS[u.id].kind !== 'mon') return u;
-    u.cAtk = Math.max(1, u.atk + b[0]) - u.atk; u.cHp = Math.max(1, u.max + b[1]) - u.max;
-    u.atk += u.cAtk; u.max += u.cHp; u.hp = u.max;
-    return u;
-  }
   function copy(u) { var o = {}; for (var k in u) o[k] = u[k]; return o; }
 
   function newSide(name, chr) {
     return { name: name, chr: chr || 'guardiano', hp: START_HP, tier: 1, gold: 0, maxGold: 0, hand: [], board: [],
       shop: { m: [], s: [] }, frozen: false, upgradeCost: UP_BASE[2], usedPower: false };
   }
-  // fam: nelle sfide Clan e Destino la locanda vende creature di una sola categoria
+  // fam: nelle sfide Destino la locanda vende creature di una sola categoria
   function offer(tavern, rng, fam) {
     var pool = fam ? MONSTERS.filter(function (m) { return DEFS[m].fam === fam; }) : MONSTERS;
     var id = pick(pool, rng), odds = TIER_ODDS[tavern], tier = 1;
@@ -169,7 +153,7 @@
     }
   }
 
-  function heal(side, n) { var before = side.hp; side.hp = Math.min(maxHp(side), side.hp + n); return side.hp - before; }
+  function heal(side, n) { var before = side.hp; side.hp = Math.min(START_HP, side.hp + n); return side.hp - before; }
   // il Guardiano subisce 1 danno in meno ogni volta (minimo 1)
   function hurt(side, n) {
     if (n <= 0) return 0;
@@ -189,7 +173,7 @@
     } else if (side.hand.length >= MAX_HAND) return { ok: false, why: 'handFull' };
     side.gold -= costOf(id);
     side.shop[row].splice(i, 1);
-    var u = dress(side, makeCard(id));
+    var u = makeCard(id);
     side.hand.push(u);
     if (toBoard && DEFS[id].kind === 'mon') place(side, side.hand.length - 1, pos, rng);
     return { ok: true, card: u };
@@ -250,9 +234,9 @@
     var cost = evolveCost(side, u);
     if (side.gold < cost) return { ok: false, why: 'gold' };
     side.gold -= cost;
-    var d = DEFS[u.id], g = dress(side, makeCard(d.chr + '_' + (d.tier + 1)));
+    var d = DEFS[u.id], g = makeCard(d.chr + '_' + (d.tier + 1));
     // i bonus accumulati restano; la carta nuova ha tutta la vita
-    parts.forEach(function (p) { var pd = DEFS[p.id]; g.atk += p.atk - (p.cAtk || 0) - pd.atk; g.max += p.max - (p.cHp || 0) - pd.hp; });
+    parts.forEach(function (p) { var pd = DEFS[p.id]; g.atk += p.atk - pd.atk; g.max += p.max - pd.hp; });
     g.hp = g.max;
     // la carta nuova va al posto di una di quelle sul tavolo, altrimenti in mano
     var at = -1;
@@ -279,7 +263,7 @@
     if (c.from && side.maxGold < c.from + 2) return { ok: false, why: 'early' };
     if (side.gold < c.cost) return { ok: false, why: 'gold' };
     if (side.chr === 'guaritrice') {
-      if (side.hp >= maxHp(side)) return { ok: false, why: 'fullHp' };
+      if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
       heal(side, c.heal);
     } else {
       var u = allMons(side).filter(function (x) { return x.uid === uid; })[0];
@@ -326,7 +310,7 @@
     // Pozione e Fulmine: basta avere sul tavolo la famiglia giusta
     var team = has(side.board, f[0]) ? f[1] : 0;
     if (d.chr === 'potion') {
-      if (side.hp >= maxHp(side)) return { ok: false, why: 'fullHp' };
+      if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
       res.n = heal(side, d.value + team);
     } else {
       var list = d.chr === 'bolt' ? (enemy ? enemy.board : []) : side.board;
@@ -360,7 +344,7 @@
     if (!id) return { ok: false, why: 'none' };
     if (DEFS[id].chr === 'bolt') return { ok: false, why: 'target' };
     if (side.gold < costOf(id)) return { ok: false, why: 'gold' };
-    side.hand.push(dress(side, makeCard(id)));
+    side.hand.push(makeCard(id));
     var res = castSpell(side, side.hand.length - 1, null, targetUid);
     if (!res.ok) { side.hand.pop(); return res; }
     side.gold -= costOf(id);
@@ -692,7 +676,7 @@
     placeAll(); evolveAll();
     var strong = strongest(side.board);
     if (strong && side.chr === 'condottiero') usePower(side, strong.uid);
-    if (side.chr === 'guaritrice' && side.hp <= maxHp(side) - 2) usePower(side);
+    if (side.chr === 'guaritrice' && side.hp <= START_HP - 2) usePower(side);
     if (side.tier < MAX_TIER && side.gold >= side.upgradeCost && turn > 2) upgrade(side);
     var spells = side.shop.s.map(function (id, i) { return { id: id, i: i }; }).filter(function (x) { return side.gold >= costOf(x.id); });
     if (spells.length && side.hand.length < MAX_HAND && rng() < skill * 0.8) buy(side, 's', pick(spells, rng).i);
@@ -754,7 +738,7 @@
     }
     function usePow() {
       if (side.chr === 'condottiero' && side.board.length) usePower(side, strongest(side.board).uid);
-      if (side.chr === 'guaritrice' && side.hp <= maxHp(side) - 2) usePower(side);
+      if (side.chr === 'guaritrice' && side.hp <= START_HP - 2) usePower(side);
     }
     placeAll(); evolveAll();
     if (turn > 1) usePow();
@@ -832,7 +816,7 @@
     var board = side.board.map(copy), out = null;
     var trial = { board: board, hand: [], chr: side.chr };
     if (board.length >= MAX_BOARD) { var w = loser(side); out = side.board[w]; board.splice(w, 1); }
-    trial.hand.push(dress(side, makeCard(id)));
+    trial.hand.push(makeCard(id));
     place(trial, 0, undefined, function () { return 0.37; });
     var v = (d.atk + d.hp + d.armor * 2 + venom(d)) * 0.5;
     if (d.tier > 1) v += !top || d.tier > DEFS[top.id].tier ? 10 * d.tier : 0;
@@ -863,13 +847,13 @@
   function spellGain(side, enemy, id, turn) {
     var d = DEFS[id], best = { gain: 0, uid: null }, base = rate(side.chr, side.board, enemy, turn);
     if (d.chr === 'potion') {
-      var miss = Math.min(d.value + (has(side.board, 'fantasma') ? 2 : 0), maxHp(side) - side.hp);
-      return { gain: miss * (side.hp <= maxHp(side) / 2 ? 1.5 : 0.7), uid: null };
+      var miss = Math.min(d.value + (has(side.board, 'fantasma') ? 2 : 0), START_HP - side.hp);
+      return { gain: miss * (side.hp <= START_HP / 2 ? 1.5 : 0.7), uid: null };
     }
     var list = d.chr === 'bolt' ? enemy.board : side.board;
     list.forEach(function (u) {
       var mine = side.board.map(copy), foe = { chr: enemy.chr, board: enemy.board.map(copy) };
-      var trial = { chr: side.chr, hp: side.hp, board: mine, hand: [dress(side, makeCard(id))] };
+      var trial = { chr: side.chr, hp: side.hp, board: mine, hand: [makeCard(id)] };
       castSpell(trial, 0, foe, u.uid);
       var g = rate(side.chr, mine, foe, turn) - base;
       if (g > best.gain) best = { gain: g, uid: u.uid };
@@ -908,7 +892,7 @@
         var mine = side.board.filter(function (u) { return DEFS[u.id].fam === side.plan; });
         usePower(side, strongest(mine.length ? mine : side.board).uid);
       }
-      if (side.chr === 'guaritrice' && side.hp <= maxHp(side) - 2) usePower(side);
+      if (side.chr === 'guaritrice' && side.hp <= START_HP - 2) usePower(side);
     }
     function buySpells() {
       // magie: compra quelle che contro la tua ultima squadra cambiano di più
@@ -991,7 +975,7 @@
       if (DEFS[c.id].kind !== 'spell') continue;
       var k = spellTarget(c.id), t = null;
       if (k === 'heal') {
-        if (side.hp <= maxHp(side) / 2 || side.hp <= maxHp(side) - DEFS[c.id].value) castSpell(side, i, enemy, null);
+        if (side.hp <= START_HP / 2 || side.hp <= START_HP - DEFS[c.id].value) castSpell(side, i, enemy, null);
         continue;
       }
       var fam = SPELL_FAM[DEFS[c.id].chr][0], mine = side.board.filter(function (u) { return famOf(u) === fam; });
@@ -1005,7 +989,7 @@
     opts = opts || {};
     var keys = Object.keys(CHARS);
     var P = newSide('A', opts.charA || pick(keys, rng)), Q = newSide('B', opts.charB || pick(keys, rng));
-    if (opts.clan) { setClan(P, opts.famA); setClan(Q, opts.famB); } else { P.fam = opts.famA; Q.fam = opts.famB; }
+    P.fam = opts.famA; Q.fam = opts.famB;
     var turn = 0, maxTier = 1, maxLevel = 1;
     while (P.hp > 0 && Q.hp > 0 && turn < 60) {
       turn++;
@@ -1023,7 +1007,7 @@
   var api = {
     MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM,
     reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
-    newSide: newSide, setClan: setClan, maxHp: maxHp, dress: dress, CLAN: CLAN, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
+    newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, boltHit: boltHit, mend: mend, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
     aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, EXTRA: EXTRA, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
