@@ -935,7 +935,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (G.phase === 'battle') return '<b>' + T('fighting') + '</b><br><span class="k">' + startText() + '</span>';
     if (G.phase === 'result') {
       var r = G.res;
-      return '<b>' + T('report', { d: r.hits[1], r: r.hits[0] }) + '</b><br><span class="k">' + T('teamBack') + '</span>';
+      var rep = T('report', { d: r.hits[1], r: r.hits[0] });
+      if (LANG === 'it') rep = rep.replace(/\b1 danni\b/, '1 danno').replace(/subiti 1$/, 'subito 1');
+      return '<b>' + rep + '</b><br><span class="k">' + T('teamBack') + '</span>';
     }
     return '';
   }
