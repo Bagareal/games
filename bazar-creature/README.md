@@ -51,6 +51,16 @@ tavern only sells its creatures) and **Destiny** (one category is drawn for both
 mode; whoever has the game open and is not playing is asked to accept (15 seconds). Two players searching the same mode
 are matched directly. Challenges between friends are always Classic.
 
+In Clan mode the categories are evened out with a change to their cards and their own starting lives:
+
+| Category | Lives | Cards |
+|---|---|---|
+| Ghosts | 20 | +1 attack, +1 HP |
+| Monsters | 28 | -1 HP |
+| Insects | 36 | +1 HP |
+| Night | 45 | +1 HP |
+| Light | 19 | +1 attack, +1 HP |
+
 ## Rules
 
 ### A match

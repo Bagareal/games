@@ -334,9 +334,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // sfide online: Classica (tutte le creature), Clan (ognuno la sua categoria), Destino (una estratta per tutti e due)
   var MODES = ['classic', 'clan', 'destiny'], FAMS = ['fantasma', 'mostro', 'insetto', 'notte', 'luce'], ASK_SEC = 15;
   var MD = {
-    it: { how: 'Come vuoi giocare?', classic: 'Classica', classicSub: 'Tutte le creature', clan: 'Clan', clanSub: 'Ognuno sceglie la sua categoria', destiny: 'Destino', destinySub: 'Il gioco estrae la categoria per tutti e due', pickClan: 'Scegli il tuo clan', drawn: 'Il destino ha scelto', drawnText: 'Giocate tutti e due solo con la categoria {c}.', ask: 'Ti sfidano!', yes: 'Accetta', no: 'Rifiuta', gone: 'L’avversario non c’è più.' },
-    en: { how: 'How do you want to play?', classic: 'Classic', classicSub: 'All creatures', clan: 'Clan', clanSub: 'Each player picks a category', destiny: 'Destiny', destinySub: 'The game draws one category for both', pickClan: 'Choose your clan', drawn: 'Destiny has chosen', drawnText: 'You both play only with the {c} category.', ask: 'You are challenged!', yes: 'Accept', no: 'Decline', gone: 'Your opponent is gone.' },
-    fr: { how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: 'Toutes les créatures', clan: 'Clan', clanSub: 'Chacun choisit sa catégorie', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', pickClan: 'Choisis ton clan', drawn: 'Le destin a choisi', drawnText: 'Vous jouez tous les deux avec la catégorie {c} seulement.', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
+    it: { how: 'Come vuoi giocare?', classic: 'Classica', classicSub: 'Tutte le creature', clan: 'Clan', clanSub: 'Ognuno sceglie la sua categoria', destiny: 'Destino', destinySub: 'Il gioco estrae la categoria per tutti e due', pickClan: 'Scegli il tuo clan', lives: '{n} vite', cards: 'carte {c}', drawn: 'Il destino ha scelto', drawnText: 'Giocate tutti e due solo con la categoria {c}.', ask: 'Ti sfidano!', yes: 'Accetta', no: 'Rifiuta', gone: 'L’avversario non c’è più.' },
+    en: { how: 'How do you want to play?', classic: 'Classic', classicSub: 'All creatures', clan: 'Clan', clanSub: 'Each player picks a category', destiny: 'Destiny', destinySub: 'The game draws one category for both', pickClan: 'Choose your clan', lives: '{n} lives', cards: 'cards {c}', drawn: 'Destiny has chosen', drawnText: 'You both play only with the {c} category.', ask: 'You are challenged!', yes: 'Accept', no: 'Decline', gone: 'Your opponent is gone.' },
+    fr: { how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: 'Toutes les créatures', clan: 'Clan', clanSub: 'Chacun choisit sa catégorie', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', pickClan: 'Choisis ton clan', lives: '{n} vies', cards: 'cartes {c}', drawn: 'Le destin a choisi', drawnText: 'Vous jouez tous les deux avec la catégorie {c} seulement.', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
   };
   function M(k, v) { return fill(MD[LANG][k], v || {}); }
   var MODE_PIC = { classic: 'vs', clan: 'franco_1', destiny: 'ugo_1' }, FAM_PIC = { fantasma: 'ciro_1', mostro: 'franco_1', insetto: 'maura_1', notte: 'mauro_1', luce: 'gennaro_1' };
@@ -442,7 +442,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function chooseClan() {
     overlay(function () {
       return { title: M('pickClan'), cls: 'wide clans', tiles: FAMS.length, buttons: FAMS.map(function (f) {
-        return [pickTile(FAM_PIC[f], famName(f)), function () { N.fam = f; overlay(null); render(); }];
+        var c = E.CLAN[f], cards = (c[0] ? (c[0] > 0 ? '+' : '\u2212') + Math.abs(c[0]) + ' ATK ' : '') + (c[1] ? (c[1] > 0 ? '+' : '\u2212') + Math.abs(c[1]) + ' HP' : '');
+        return [pickTile(FAM_PIC[f], famName(f), M('lives', { n: c[2] }) + '<br>' + M('cards', { c: cards })), function () { N.fam = f; overlay(null); render(); }];
       }).concat([[O('leave'), function () { newGame(); }]]) };
     });
   }
@@ -524,8 +525,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       N.waiting = null; overlay(null);
       G.me = E.newSide('me', mine.pick.chr); G.ai = E.newSide('foe', th.pick.chr);
       if (N.mode !== 'classic') {
-        G.me.fam = N.fam;
-        G.ai.fam = N.mode === 'destiny' ? N.fam : FAMS.indexOf(th.pick.fam) >= 0 ? th.pick.fam : undefined;
+        var foeFam = N.mode === 'destiny' ? N.fam : FAMS.indexOf(th.pick.fam) >= 0 ? th.pick.fam : undefined;
+        if (N.mode === 'clan') { E.setClan(G.me, N.fam); E.setClan(G.ai, foeFam); } else { G.me.fam = N.fam; G.ai.fam = foeFam; }
       }
       G.turn = 0; if (N.ranked) streakStart(); nextTurn();
     } else if (N.waiting === 'ready' && th[k = 'ready' + G.turn]) {
@@ -989,7 +990,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (s.z === 'book') return { u: fresh(bookCards(G.book)[s.i]), where: T('cards') };
     if (s.z === 'c') return { u: fresh(G.me.chr), where: T('character') };
     if (s.z === 'cf') return { u: fresh(G.ai.chr), where: foeName() };
-    if (s.z === 's') { var a = G.me.shop.m[s.i]; return a ? { u: fresh(a), where: T('inShop') } : null; }
+    if (s.z === 's') { var a = G.me.shop.m[s.i]; return a ? { u: E.dress(G.me, fresh(a)), where: T('inShop') } : null; }
     if (s.z === 'p') { var b = G.me.shop.s[s.i]; return b ? { u: fresh(b), where: T('inShop') } : null; }
     if (s.z === 'f') { var f = G.ai.board[s.i]; return f ? { u: f, where: T('foe') } : null; }
     var u = monAt(s.z, s.i);
@@ -1064,7 +1065,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     } else if (s.z === 'p') {
       var cost = E.costOf(u.id), full = m.hand.length >= E.MAX_HAND, short = m.gold < cost;
       if (d.chr === 'bolt') { b += btn('buy', T('buy', { n: coins(cost) }), 'pri', short || full); info.push(T('boltLater')); }
-      else b += btn('usenow', T('useNow', { n: coins(cost) }), 'pri', short || (d.chr === 'potion' ? m.hp >= E.START_HP : !m.board.length)) + btn('buy', T('buyHand'), '', short || full);
+      else b += btn('usenow', T('useNow', { n: coins(cost) }), 'pri', short || (d.chr === 'potion' ? m.hp >= E.maxHp(m) : !m.board.length)) + btn('buy', T('buyHand'), '', short || full);
     }
     else if (s.z === 'h' || s.z === 'b') {
       if (d.kind === 'mon') {
@@ -1119,14 +1120,14 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function buttonsHTML() {
     var h = '', m = G.me;
     if (G.phase === 'pick' || G.phase === 'mode' || G.phase === 'wait' || G.incoming) return '';
-    if (G.aim) return (G.aim.side === 'heal' ? btn('self', T('self'), 'pri', m.hp >= E.START_HP) : '') + btn('cancel', T('cancel'));
+    if (G.aim) return (G.aim.side === 'heal' ? btn('self', T('self'), 'pri', m.hp >= E.maxHp(m)) : '') + btn('cancel', T('cancel'));
     if (G.phase === 'prep') return btn('start', T('start'), 'go');
     if (G.phase === 'battle') return btn('speed', T('speed') + ' x' + G.speed) + btn('skip', T('skip'));
     if (G.phase === 'result') return G.done ? '' : btn('next', T('next'), 'go', !!N && N.waiting === 'next');
     h += btn('roll', IC.roll + T('roll'), '', m.gold < E.ROLL_COST);
     h += btn('freeze', IC.lock + T(m.frozen ? 'isFrozen' : 'freeze'), m.frozen ? 'on' : '');
     h += m.tier < E.MAX_TIER ? btn('up', IC.up + T('tavern') + ' ' + m.tier + ' \u2192 ' + (m.tier + 1) + ' (' + m.upgradeCost + ')', '', m.gold < m.upgradeCost) : btn('up', T('tavern') + ' ' + m.tier, '', true);
-    if (m.chr === 'guaritrice') h += btn('heal', T(m.usedPower ? 'used' : 'heal'), '', m.usedPower || m.gold < 1 || m.hp >= E.START_HP);
+    if (m.chr === 'guaritrice') h += btn('heal', T(m.usedPower ? 'used' : 'heal'), '', m.usedPower || m.gold < 1 || m.hp >= E.maxHp(m));
     h += btn('fight', T('fight'), 'go');
     return h;
   }
@@ -1187,7 +1188,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     } else if (G.phase === 'recruit') {
       info(T('turn') + ' ' + G.turn);
       h += lab(T('shop') + (m.fam ? ' \u00b7 ' + famName(m.fam) : '') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">';
-      m.shop.m.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 's', i: i, cost: E.costOf(id), sel: sel('s', i) }); });
+      m.shop.m.forEach(function (id, i) { h += cardHTML(E.dress(m, fresh(id)), { small: true, z: 's', i: i, cost: E.costOf(id), sel: sel('s', i) }); });
       m.shop.s.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 'p', i: i, cost: E.costOf(id), sel: sel('p', i) }); });
       h += '</div>' + lab(T('table') + ' (' + m.board.length + '/' + E.MAX_BOARD + ')') + '<div class="row boardrow">' + myRow('b');
       for (var i = m.board.length; i < E.MAX_BOARD; i++) h += '<div class="slot"></div>';
