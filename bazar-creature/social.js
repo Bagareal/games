@@ -58,10 +58,12 @@
       H.changed();
     });
   }
+  // inviti ricevuti e non ancora accettati o rifiutati
+  function pending() { return list.filter(function (r) { return !r.mine && r.status === 'waiting'; }).length; }
   function summary() {
-    var invites = list.filter(function (r) { return !r.mine && r.status === 'waiting'; }).length;
+    var invites = pending();
     var ready = list.filter(function (r) { return r.status === 'accepted'; }).length;
-    return ready ? T('ready') : invites ? T('badge') : '';
+    return ready ? T('ready') : invites === 1 ? T('badge') : '';
   }
   function fail(e) {
     H.toast(T(/bad_name/.test(e.message) ? 'badName' : /limit/.test(e.message) ? 'limit' : 'net'), 2600);
@@ -235,7 +237,7 @@
   }
 
   window.BazarSocial = {
-    init: init, show: show, close: close, fromLink: fromLink, used: used, summary: summary, account: account,
+    init: init, show: show, close: close, fromLink: fromLink, used: used, summary: summary, pending: pending, account: account,
     recordWin: recordWin, leaderboard: leaderboard, name: myName,
     level: function () { return logged() ? levelOf(wins) : 0; },
     text: function (k) { return T(k); }

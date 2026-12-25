@@ -1029,7 +1029,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var mini = function (id) { return '<i>' + cardHTML(fresh(id), { small: true, cw: 112 }) + '</i>'; };
       h = '<div id="mm"><div class="mmrow"><div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
         var sub = k === 'cpu' ? O('cpuSub') : k === 'online' ? '<span id="onlineCount">' + onlineText() + '</span>' : S.summary() || O('inviteSub');
-        return '<button class="go" data-mode="' + k + '">' + O(k) + '<small>' + sub + '</small></button>';
+        var n = k === 'invite' ? S.pending() : 0;
+        return '<button class="go" data-mode="' + k + '">' + O(k) + '<small>' + sub + '</small>' + (n ? '<i class="dot">' + n + '</i>' : '') + '</button>';
       }).join('') + '</div><div class="side">' +
         tile('book', mini('ciro_1'), T('cards')) + tile('gold', mini('ugo_' + E.GOLD_LEVEL), T('coll')) +
         tile('badges', '<img src="img/badge_online_3.webp" alt="">', T('badges')) +
@@ -1072,6 +1073,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       };
       h += lab(foeName() + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + lineHTML() + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
     }
+    if (N && !G.done && (G.phase === 'wait' || (G.phase === 'result' && N.waiting === 'next'))) h += '<div id="waiting"><b><i></i>' + O('waitFor', { name: esc(N.name) }) + '</b></div>';
     st.innerHTML = h;
     renderCollection();
     renderBook();
