@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Bazar delle Creature — gioco di carte a scontri | Free For Real</title>
-<meta name="description" content="Gioco di carte: scegli un personaggio, compra fantasmi e mostri, falli evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.">
+<meta name="description" content="Gioco di carte: scegli un personaggio, compra creature, falle evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.">
 <link rel="canonical" href="https://freeforreal.app/bazar-creature/">
 <link rel="alternate" hreflang="it" href="https://freeforreal.app/bazar-creature/">
 <link rel="alternate" hreflang="en" href="https://freeforreal.app/bazar-creature/?lang=en">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Free For Real">
 <meta property="og:url" content="https://freeforreal.app/bazar-creature/">
 <meta property="og:title" content="Bazar delle Creature — gioco di carte a scontri | Free For Real">
-<meta property="og:description" content="Gioco di carte: scegli un personaggio, compra fantasmi e mostri, falli evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.">
+<meta property="og:description" content="Gioco di carte: scegli un personaggio, compra creature, falle evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.">
 <meta property="og:image" content="https://freeforreal.app/icons/og/bazar-creature.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,9 +24,9 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bazar delle Creature — gioco di carte a scontri | Free For Real">
-<meta name="twitter:description" content="Gioco di carte: scegli un personaggio, compra fantasmi e mostri, falli evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.">
+<meta name="twitter:description" content="Gioco di carte: scegli un personaggio, compra creature, falle evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.">
 <meta name="twitter:image" content="https://freeforreal.app/icons/og/bazar-creature.png">
-<script type="application/ld+json" id="ld-json">{"@context":"https://schema.org","@type":"VideoGame","name":"Bazar delle Creature","url":"https://freeforreal.app/bazar-creature/","image":"https://freeforreal.app/icons/og/bazar-creature.png","description":"Gioco di carte: scegli un personaggio, compra fantasmi e mostri, falli evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.","inLanguage":"it","applicationCategory":"Game","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json" id="ld-json">{"@context":"https://schema.org","@type":"VideoGame","name":"Bazar delle Creature","url":"https://freeforreal.app/bazar-creature/","image":"https://freeforreal.app/icons/og/bazar-creature.png","description":"Gioco di carte: scegli un personaggio, compra creature, falle evolvere fino alla carta oro. Contro il computer o online, gratis e senza pubblicità.","inLanguage":"it","applicationCategory":"Game","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <script src="../shared/seo.js" data-page="bazar-creature"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="../icons/joystick.svg">
@@ -42,7 +42,6 @@
 <div id="app">
   <div id="top">
     <div id="info"><span>Turno 1</span></div>
-    <div class="pill hp foe" id="foePill"><span class="por"><img id="porFoe" alt=""></span><span class="who"><span id="nmFoe">Computer</span><small id="lvFoe"></small><b id="hpFoe">30</b></span></div>
     <div id="tools">
       <a id="home" href="../" aria-label="Home"><span class="ffr-ico" data-ico="back"></span></a>
       <button id="gear" aria-label="Impostazioni"><span class="ffr-ico" data-ico="gear"></span></button>
@@ -51,7 +50,9 @@
   <div id="mid">
     <div id="stage"></div>
     <div id="dock">
-      <div id="band"><span class="por"><img id="porMe" alt=""></span><div class="me"><span id="nmMe"></span><div class="myhp"><b id="hpMe">30</b><span aria-hidden="true">♥︎</span></div><div id="coins"></div></div></div>
+      <div class="pill hp foe" id="foePill"><span class="por"><img id="porFoe" alt=""></span><span class="who"><span id="nmFoe"></span><b id="hpFoe">30</b><small id="lvFoe"></small></span></div>
+      <div id="vs"><img src="img/vs.webp" alt="VS" draggable="false"></div>
+      <div id="band"><span class="por"><img id="porMe" alt=""></span><div class="me"><span id="nmMe"></span><div class="myhp"><b id="hpMe">30</b></div><div id="coins"></div></div></div>
       <div id="detail"></div>
       <div id="btns"></div>
     </div>

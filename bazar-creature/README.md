@@ -54,9 +54,9 @@ Wins are reported by the player's browser, so they can be faked.
 - You get 3 coins on turn 1, then one more each turn, up to 10. Unspent coins are lost.
 - Each turn: shop, level up, arrange your team, then the two teams fight.
 
-### Merchant, hand and table
+### Tavern, hand and battlefield
 
-- The merchant offers **4 creatures and 2 spells**.
+- The tavern offers **4 creatures and 2 spells**.
 - A creature costs 3, 5, 7 or 9 coins at level 1, 2, 3 or 4, and always sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
 - If you have a creature at level 2 or higher, one of the 4 offers is always a level 1 copy of it.
 - The tavern level decides how often a creature shows up already levelled (chance for each of the 4 offers):
@@ -67,7 +67,7 @@ Wins are reported by the player's browser, so they can be faked.
 | 2 | 90% | 10% | - | - |
 | 3 | 78% | 17% | 5% | - |
 | 4 | 68% | 21% | 8% | 3% |
-- Hand and table hold 5 cards each. A creature can be bought into the hand or straight onto the table. A spell can be used straight from the merchant (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt always goes to the hand.
+- Hand and battlefield hold 5 cards each. A creature can be bought into the hand or straight onto the battlefield. A spell can be used straight from the tavern (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt always goes to the hand.
 - Upgrading the tavern unlocks stronger spells and higher level creatures. The base price is 4, 6 and 8 coins, and it drops by 1 each turn.
 
 ### Levelling up
@@ -79,7 +79,7 @@ Wins are reported by the player's browser, so they can be faked.
 | Level 4 | level 3 + 2 level 1 | 7 | 2 |
 | Gold | level 4 + 1 level 1 | 8 | 4 |
 
-Cards can come from the hand or the table. Permanent bonuses are kept. A gold card has its normal ability plus an extra one, and stays in your collection (saved in the browser) after the match.
+Cards can come from the hand or the battlefield. Permanent bonuses are kept. A gold card has its normal ability plus an extra one, and stays in your collection (saved in the browser) after the match.
 
 ### Combat
 
@@ -96,10 +96,10 @@ Creatures of the same family help each other, and each spell is stronger with on
 
 | Family | Creatures | Spell | Bonus |
 |---|---|---|---|
-| Ghosts (blue) | Ciro, Massimo, Ugo | Potion (heals you) | +2 with a Ghost on the table |
+| Ghosts (blue) | Ciro, Massimo, Ugo | Potion (heals you) | +2 with a Ghost on the battlefield |
 | Monsters (green) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
 | Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
-| Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the table |
+| Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the battlefield |
 | Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
 
 ### Light creatures
@@ -126,7 +126,7 @@ The exact values and ability of every card are in `engine.js`; the texts players
 | Level | How it plays | Extra coins per turn |
 |---|---|---|
 | Easy | Simple buying and levelling | 0 |
-| Medium (default) | Looks for the copies it needs, freezes the merchant, sells spare creatures | 1 |
+| Medium (default) | Looks for the copies it needs, freezes the tavern offer, sells spare creatures | 1 |
 | Hard | Plays a strategy: picks a family, tries fights against your last team, orders its own, aims its spells | 1 |
 | Legend | Same as Hard | 2 |
 
@@ -134,6 +134,9 @@ The computer sees only what a player would see. The levels were tuned with simul
 
 ## On screen
 
+- The column on the right holds your character. In a fight the opponent sits above it, with the VS between the two, and a thin line separates the two teams. While shopping it ends level with the cards in hand.
+- In the texts, "creature" is the general word; "Monsters" is only the name of one family.
+- The end of fight summary counts only the damage players actually take; health recovered in the fight is not subtracted.
 - On phones the game is played in landscape only. In portrait it asks you to turn the phone, and goes full screen where the browser allows it.
 - Tap a card to open it, or drag it to buy, place, move, cast or sell.
 - Levelling up plays an animation; a tap skips it, another tap closes it.

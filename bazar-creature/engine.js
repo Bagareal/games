@@ -344,13 +344,14 @@
         var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.bAtk = 0; c.bArm = 0; return c;
       }) };
     });
-    var frames = [], over = false, changed = false;
+    var frames = [], over = false, changed = false, hits = [0, 0];
     function snap(b) { return b.map(copy); }
     function frame(note, atk, tgt, dmg, face) {
       frames.push({ a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
     function face(si, n) {
       var got = hurt(S[si], n);
+      hits[si] += got;
       if (S[si].hp <= 0) over = true;
       return got ? { side: si, n: got } : null;
     }
@@ -583,7 +584,7 @@
     real.forEach(function (s) {
       s.board.forEach(function (u) { u.hp = u.max; u.bAtk = 0; u.bArm = 0; delete u.dmg; });
     });
-    var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp] };
+    var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp], hits: hits };
     A.hp = S[0].hp; B.hp = S[1].hp;
     return res;
   }
