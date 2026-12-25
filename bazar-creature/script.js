@@ -680,7 +680,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     overlay(function () {
       var title = draw ? O('draw') : T(won ? 'won' : 'defeat');
       var text = draw ? O('drawT', { n: turn }) : online ? O(won ? 'wonT' : 'lostT', { name: name, n: turn }) : T(won ? 'wonT' : 'lostT', { n: turn });
-      return { title: title, text: text, buttons: [[online ? O('menu') : T('again'), function () { newGame(); if (!online) { G.phase = 'pick'; render(); } }]] };
+      return { title: title, text: text, buttons: [[online ? O('menu') : T('again'), function () { newGame(); if (!online) { G.phase = 'pick'; render(); } }]].concat(online ? [] : [[T('mainMenu'), toMain]]) };
     });
   }
 
