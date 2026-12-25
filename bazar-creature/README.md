@@ -134,6 +134,7 @@ The computer sees only what a player would see. The levels were tuned with simul
 
 ## On screen
 
+- Every screen has a stone battlefield background; in landscape it is fitted to the whole screen so its frame stays visible.
 - The column on the right holds your character. In a fight the opponent sits above it, with the VS between the two, and a thin line separates the two teams. While shopping it ends level with the cards in hand.
 - In the texts, "creature" is the general word; "Monsters" is only the name of one family.
 - The end of fight summary counts only the damage players actually take; health recovered in the fight is not subtracted.
