@@ -458,7 +458,7 @@ body.duel #foePill #nmFoe{display:block;font:900 15px/1.15 Num,Cin,Georgia,serif
 body.duel #foePill .who b{font-size:28px;line-height:1}
 body.duel #foePill #lvFoe{display:block}
 body.duel #vs{display:flex;justify-content:center;flex:none;pointer-events:none}
-#vs img{height:44px;filter:brightness(1.2) drop-shadow(0 0 6px #fff5)}
+#vs img{height:48px;filter:drop-shadow(0 2px 4px #000c)}
 body.narrow.duel #foePill.pill.hp{border-width:8px;border-image-width:10px}
 body.narrow.duel #foePill.pill.hp .por{width:78px;height:94px}
 @media (min-aspect-ratio:3/2),(orientation:landscape) and (min-width:700px){#dock{width:clamp(210px,24vw,280px)}}
@@ -468,7 +468,7 @@ body.narrow.duel #foePill.pill.hp .por{width:78px;height:94px}
   body.duel #foePill.pill.hp .por{width:66px;height:80px}
   body.duel #foePill #nmFoe{font-size:11.5px}
   body.duel #foePill .who b{font-size:19px}
-  #vs img{height:36px}
+  #vs img{height:40px}
 }
 body.side{--dw:176px}
 body.side.duel #foePill.pill.hp{gap:6px;border-width:7px;border-image-width:9px}

@@ -42,7 +42,7 @@ Names, level, description and numbers are not part of the images: the game draws
 
 - `potion.webp`, `bolt.webp`, `blade.webp`, `stone.webp` (464x456): the spell pictures, cropped around the object with the edges faded. The black background is kept.
 
-- `vs.webp` (320x295): `ui/vs.jpg` with the black background made transparent.
+- `vs.webp` (399x320): `ui/vs.jpg` with the black background made transparent and cropped to the letters.
 
 - Gold cards have no pictures of their own: the game draws the level 4 picture inside `frame_y.webp` / `small_y.webp`.
 
