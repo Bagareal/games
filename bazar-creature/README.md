@@ -26,6 +26,10 @@ Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live th
 - **Online:** a random player who is searching at the same time. After 20 seconds alone, the game offers the CPU.
 - **Invite a friend:** a page where you create a named room and invite by WhatsApp, link or nickname. The room shows
   whether the friend accepted; then both press Play. Rooms last 24 hours.
+- **Friends** (accounts only): add a friend by nickname; the request has to be accepted. The list shows who is online,
+  in a game or offline, with their level, and lets you invite an online friend into your waiting room. The friend gets
+  a window to accept or decline. "Online" means the game is open and visible (a signal every 10 seconds, offline after
+  35). Only accepted friends can see it. The cross removes a friend (tap twice).
 
 Online, each player picks a character (30 seconds), then every turn has 60 seconds to shop and 20 to use spells. Being
 disconnected for more than 30 seconds loses the game. The home screen shows how many other people have the game open.
@@ -159,7 +163,7 @@ The computer sees only what a player would see. The levels were tuned with simul
 | `index.html` | Page structure |
 | `engine.js` | Rules, cards and computer player. No DOM: it also runs in Node |
 | `online.js` | Matchmaking and two player rooms |
-| `social.js` | Invite page, levels, leaderboard |
+| `social.js` | Invite page, friends, levels, leaderboard |
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `manifest.webmanifest` | Full screen landscape when added to the home screen |
@@ -170,7 +174,9 @@ The computer sees only what a player would see. The levels were tuned with simul
 ## How online play works
 
 Matches use Supabase Realtime (broadcast and presence) on the project the site already uses. Saved rooms need
-`supabase/migrations/0005_bazar_rooms.sql`; without it, inviting falls back to a plain link. The two browsers exchange their teams and each computes the
+`supabase/migrations/0005_bazar_rooms.sql`; without it, inviting falls back to a plain link. Friends need
+`supabase/migrations/0006_bazar_friends.sql`; without it, the invite page stays as it was, with invites by nickname.
+The two browsers exchange their teams and each computes the
 same fight from a shared random seed, so a rule change in `engine.js` needs both players on the same version.
 
 There is no server check: a modified client can cheat. Add one before any online ranking.

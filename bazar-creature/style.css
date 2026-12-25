@@ -356,6 +356,23 @@ body.side #band .por{width:52px;height:64px}
 #friends button.mode img{width:30px;height:30px;object-fit:contain}
 #friends .line button.go{min-height:48px;font-size:16px;flex:1 1 auto}
 #friends input{flex:1 1 150px;min-width:0;min-height:44px;padding:0 12px;font-size:16px;color:#fff;background:#15161d;border:1px solid #8d949f88;border-radius:6px;user-select:text;-webkit-user-select:text}
+#friends .page.two{max-width:780px}
+#friends .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
+#friends .col,#friendList,#createForm{display:flex;flex-direction:column;gap:6px;min-width:0}
+#createForm[hidden]{display:none}
+#friends .hint{margin:0;font-size:13px;color:var(--mut)}
+#friends .fr{display:flex;align-items:center;gap:8px;border:1px solid #ffffff2b;border-radius:8px;padding:4px 6px 4px 10px;min-height:46px}
+#friends .fr i{width:11px;height:11px;border-radius:50%;background:#5c616b;flex:none}
+#friends .fr.on i{background:#6fe04a;box-shadow:0 0 7px #6fe04a}
+#friends .fr.play i{background:#e8b64c}
+#friends .fr.req i{display:none}
+#friends .fr p{margin:0;flex:1 1 auto;min-width:0;line-height:1.15;overflow-wrap:anywhere}
+#friends .fr p b{display:block;font-size:14px}
+#friends .fr p small{font-size:11px;color:var(--mut)}
+#friends .fr.off p{opacity:.55}
+#friends .fr button{flex:none;width:auto;min-width:84px;min-height:36px;padding:0 6px;font-size:13px}
+#friends .fr button.x{min-width:36px;color:var(--mut)}
+#friends .fr button[disabled]{opacity:.4}
 #friends section{border:1px solid #ffffff2b;border-radius:8px;padding:8px 10px;margin-top:8px;display:flex;flex-direction:column;gap:6px}
 #friends .top{display:flex;justify-content:space-between;gap:8px}
 #friends .top b{overflow-wrap:anywhere}

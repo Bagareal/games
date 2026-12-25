@@ -1745,6 +1745,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     redraw: function (fn) { if (G.ovFn === fn) overlay(fn); },
     idle: function () { return G.phase === 'mode'; },
     changed: function () { if (G.phase === 'mode') render(); },
+    free: function () { return G.phase === 'mode' && !N; }, canAsk: function () { return !busy(); },
     duel: duel, joinLink: joinFriend,
     linkOnly: function () { chooseMode(function (k) { var code = window.BazarOnline.randomCode(); setRoomMode(code, k); inviteFriend(code); }); },
     modes: function () { return MODES.map(function (k) { return { key: k, name: M(k), pic: 'img/' + MODE_PIC[k] + '.webp' }; }); },
