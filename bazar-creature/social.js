@@ -74,11 +74,18 @@
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { H.toast(T('copied')); });
     else H.toast(url, 8000);
   }
+  var newMode = 'classic';
+  function modeButtons() {
+    return H.modes().map(function (m) {
+      return '<button data-f="mode" data-mode="' + m.key + '" aria-pressed="' + (m.key === newMode) + '" class="mode"><img src="' + m.pic + '" alt="">' + m.name + '</button>';
+    }).join('');
+  }
   function create() {
     var name = $('roomName').value.trim(), code = window.BazarOnline.randomCode();
     if (name.length < 2) { H.toast(T('badName'), 2600); return; }
     rpc('bazar_create_room', { p_code: code, p_name: name, p_guest: guestName() }).then(function (key) {
       store(stored().concat({ code: code, key: key, role: 'host' }));
+      H.setRoomMode(code, newMode);
       $('roomName').value = '';
       return load();
     }).catch(fail);
@@ -112,6 +119,7 @@
   function build() {
     $('friends').innerHTML = '<div class="page"><div class="head"><button data-f="back">' + T('back') + '</button><h2>' + T('title') + '</h2></div>' +
       '<div class="line"><input id="roomName" maxlength="24" autocomplete="off" placeholder="' + T('roomName') + '"><button class="pri" data-f="create">' + T('create') + '</button></div>' +
+      '<div class="line">' + modeButtons() + '</div>' +
       (logged() ? '' : '<div class="line"><span>' + T('loginHelp') + '</span><button data-f="login">' + T('login') + '</button></div>') +
       '<div id="roomList"><p>' + T('loading') + '</p></div></div>';
     $('friends').classList.add('show');
@@ -129,7 +137,8 @@
       else if (r.mine && r.status === 'waiting') btns += b('wa', T('wa'), 'pri') + b('copy', T('copy'));
       else if (!r.mine) btns += b('yes', T('accept'), 'pri') + b('no', T('decline'));
       if (r.mine || acc) btns += b('del', T('del'));
-      return '<section data-code="' + r.code + '"><div class="top"><b>' + esc(r.name) + '</b><span class="st-' + r.status + '">' + T(r.status) + '</span></div>' +
+      var mode = r.mine ? H.modes().filter(function (m) { return m.key === H.roomMode(r.code); })[0] : null;
+      return '<section data-code="' + r.code + '"><div class="top"><b>' + esc(r.name) + (mode ? ' · ' + mode.name : '') + '</b><span class="st-' + r.status + '">' + T(r.status) + '</span></div>' +
         (who ? '<small>' + who + '</small>' : '') + (r.mine && r.status === 'waiting' && !r.invited_name ? '<div class="line"><input maxlength="20" autocomplete="off" autocapitalize="off" placeholder="' + T('nick') + '">' + b('invite', T('invite')) + '</div>' : '') +
         (acc ? '<small>' + T('hint') + '</small>' : '') + '<div class="line">' + btns + '</div></section>';
     }).join('');
@@ -139,6 +148,11 @@
     var a = btn.getAttribute('data-f');
     if (a === 'back') { close(); return; }
     if (a === 'create') { create(); return; }
+    if (a === 'mode') {
+      newMode = btn.getAttribute('data-mode');
+      [].forEach.call($('friends').querySelectorAll('button.mode'), function (x) { x.setAttribute('aria-pressed', x === btn); });
+      return;
+    }
     if (a === 'login') { auth().openAccountPanel(); return; }
     var sec = btn.closest('section'), r = sec && list.filter(function (x) { return x.code === sec.getAttribute('data-code'); })[0];
     if (!r) return;

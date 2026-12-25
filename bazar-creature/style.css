@@ -351,6 +351,9 @@ body.side #band .por{width:52px;height:64px}
 #friends .line{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #friends .line>span{flex:1 1 200px;font-size:13px}
 #friends .line button{flex:0 1 auto;min-width:96px}
+#friends .line button.mode{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 0;min-height:44px;opacity:.55}
+#friends .line button.mode[aria-pressed=true]{opacity:1;outline:2px solid #e8b64c;outline-offset:-2px}
+#friends button.mode img{width:30px;height:30px;object-fit:contain}
 #friends .line button.go{min-height:48px;font-size:16px;flex:1 1 auto}
 #friends input{flex:1 1 150px;min-width:0;min-height:44px;padding:0 12px;font-size:16px;color:#fff;background:#15161d;border:1px solid #8d949f88;border-radius:6px;user-select:text;-webkit-user-select:text}
 #friends section{border:1px solid #ffffff2b;border-radius:8px;padding:8px 10px;margin-top:8px;display:flex;flex-direction:column;gap:6px}

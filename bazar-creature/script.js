@@ -366,10 +366,19 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   function netError(key) { stopOnline(); newGame(); overlay(function () { return { title: key === 'gone' ? M('gone') : O(key), buttons: [[O('back'), function () { overlay(null); }]] }; }); }
 
-  function chooseMode() {
+  // nelle sfide tra amici la modalita' la decide chi crea la stanza: resta sul suo dispositivo
+  var ROOM_MODES = 'bazar-creature-room-modes';
+  function roomModes() { try { return JSON.parse(localStorage.getItem(ROOM_MODES) || '{}') || {}; } catch (e) { return {}; } }
+  function roomMode(code) { return roomModes()[code] === 'destiny' ? 'destiny' : 'classic'; }
+  function setRoomMode(code, mode) {
+    var all = roomModes(); all[code] = mode;
+    Object.keys(all).slice(0, -20).forEach(function (k) { delete all[k]; });
+    try { localStorage.setItem(ROOM_MODES, JSON.stringify(all)); } catch (e) {}
+  }
+  function chooseMode(then) {
     overlay(function () {
       return { title: M('how'), cls: 'wide modes', tiles: MODES.length, buttons: MODES.map(function (k) {
-        return [pickTile(MODE_PIC[k], M(k), M(k + 'Sub')), function () { findOpponent(k); }];
+        return [pickTile(MODE_PIC[k], M(k), M(k + 'Sub')), function () { then(k); }];
       }).concat([[O('cancel'), function () { overlay(null); }]]) };
     });
   }
@@ -486,7 +495,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       fail: function () { if (N === me) netError('netFail'); }
     });
     var hi = { name: S.name(), lvl: S.level() };
-    if (isHost) hi.seed = Math.floor(rng() * 4294967296);
+    if (isHost) {
+      hi.seed = Math.floor(rng() * 4294967296);
+      me.mode = me.mode || roomMode(code);
+      hi.mode = me.mode;
+    }
     me.room.put('hi', hi);
   }
   function setClock(sec) { N.deadline = sec ? Date.now() + sec * 1000 : 0; }
@@ -503,7 +516,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (N.duel) S.used(N.duel);
       N.seed = (N.isHost ? mine.hi.seed : th.hi.seed) >>> 0;
       overlay(null);
-      N.mode = N.mode || 'classic';
+      // comanda la modalita' di chi ospita
+      if (!N.isHost) N.mode = th.hi.mode === 'destiny' ? 'destiny' : 'classic';
       G.phase = 'pick'; G.sel = null; setClock(SEC.pick); N.since = Date.now();
       N.tick = setInterval(onlineTick, 250);
       toast(O('against', { name: N.name }) + (N.lvl > 0 ? ' · ' + S.text('level').replace('{n}', N.lvl) : ''), 2600);
@@ -1552,7 +1566,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (mb) {
       var mode = mb.getAttribute('data-mode');
       if (PHONE && (mode === 'cpu' || mode === 'online')) goFull();
-      if (mode === 'cpu') startCpu(); else if (mode === 'online') chooseMode(); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else if (mode === 'badges') { G.book = 'badges'; render(); } else S.show();
+      if (mode === 'cpu') startCpu(); else if (mode === 'online') chooseMode(findOpponent); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else if (mode === 'badges') { G.book = 'badges'; render(); } else S.show();
       return;
     }
     if (G.noClick || G.incoming) return;
@@ -1731,7 +1745,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     redraw: function (fn) { if (G.ovFn === fn) overlay(fn); },
     idle: function () { return G.phase === 'mode'; },
     changed: function () { if (G.phase === 'mode') render(); },
-    duel: duel, linkOnly: function () { inviteFriend(); }, joinLink: joinFriend
+    duel: duel, joinLink: joinFriend,
+    linkOnly: function () { chooseMode(function (k) { var code = window.BazarOnline.randomCode(); setRoomMode(code, k); inviteFriend(code); }); },
+    modes: function () { return MODES.map(function (k) { return { key: k, name: M(k), pic: 'img/' + MODE_PIC[k] + '.webp' }; }); },
+    roomMode: roomMode, setRoomMode: setRoomMode
   });
   window.BazarOnline.enter({
     count: function (n) {

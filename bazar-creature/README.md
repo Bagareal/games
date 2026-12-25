@@ -48,8 +48,8 @@ Wins are reported by the player's browser, so they can be faked.
 
 Online challenges come in two modes: **Classic** (all creatures) and **Destiny** (one category is drawn for both players
 and the tavern only sells its creatures). The player who searches picks the mode; whoever has the game open and is not
-playing is asked to accept (15 seconds). Two players searching the same mode are matched directly. Challenges between
-friends are always Classic.
+playing is asked to accept (15 seconds). Two players searching the same mode are matched directly. In a challenge
+between friends, whoever creates the room picks the mode.
 
 ## Rules
 
