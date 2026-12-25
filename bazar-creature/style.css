@@ -498,3 +498,27 @@ body.picking #app{padding-left:max(env(safe-area-inset-left),env(safe-area-inset
 #waiting b{display:flex;align-items:center;gap:12px;max-width:92%;border:12px solid transparent;border-image:var(--plate-on) 20 fill/14px stretch;padding:6px 16px;font:900 20px/1.2 Num,Cin,Georgia,serif;color:#fff;letter-spacing:.04em;text-align:center;box-shadow:0 6px 20px #000c}
 #waiting i{flex:none;width:20px;height:20px;border-radius:50%;border:3px solid #ffffff40;border-top-color:#fff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* abbattuta da un fulmine prima dello scontro: il posto resta vuoto */
+.card.gone{visibility:hidden}
+/* divieto sulla pozione trascinata dove non si puo' */
+.card.no::before{content:'';position:absolute;left:50%;top:50%;width:80%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Ccircle cx='50' cy='50' r='40' stroke='%23fff' stroke-width='18'/%3E%3Ccircle cx='50' cy='50' r='40' stroke='%23e0322b' stroke-width='12'/%3E%3Cpath d='M22 22L78 78' stroke='%23e0322b' stroke-width='12'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #000c)}
+/* sfide online: scelta della modalita' e del clan, richiesta di sfida */
+#ovbox.wide{max-width:none;padding-left:18px;padding-right:18px}
+#ovbox.wide .ovbtns{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px}
+#ovbox.wide .ovbtns button:not(.pick){flex:1 1 100%}
+#ovbox.wide button.pick{flex-direction:column;justify-content:flex-start;gap:6px;border:12px solid transparent;border-image:var(--plate) 20 fill/14px stretch;padding:4px}
+#ovbox .pick b,#ovbox .drawn b{font:900 16px/1.2 Num,Cin,Georgia,serif;color:#fff;letter-spacing:.05em}
+#ovbox .pick small{font:700 11px/1.25 Ale,Georgia,serif;color:#b9bec8;letter-spacing:0}
+#ovbox.modes button.pick{width:180px;height:178px}
+#ovbox.modes .pick img{height:84px;width:120px;object-fit:contain}
+#ovbox.clans button.pick{width:112px;height:140px}
+#ovbox.clans img{width:82px;height:82px;object-fit:contain}
+#ovbox .drawn{display:flex;flex-direction:column;align-items:center;gap:6px}
+#ovbox.ask img{height:80px;width:120px;object-fit:contain}
+#ovbox.ask p{margin:4px 0}
+#ovbox.ask .ovtext{margin:4px 0 8px}
+#ovbox.ask .ovbtns{flex-direction:row}
+#ovbox.ask .ovbtns button{flex:1;min-width:130px}
+#ovbox .bar{height:6px;border-radius:3px;background:#ffffff22;margin-top:8px;overflow:hidden}
+#ovbox .bar i{display:block;height:100%;background:#e8b64c;animation:drain linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}

@@ -93,8 +93,10 @@
     return { name: name, chr: chr || 'guardiano', hp: START_HP, tier: 1, gold: 0, maxGold: 0, hand: [], board: [],
       shop: { m: [], s: [] }, frozen: false, upgradeCost: UP_BASE[2], usedPower: false };
   }
-  function offer(tavern, rng) {
-    var id = pick(MONSTERS, rng), odds = TIER_ODDS[tavern], tier = 1;
+  // fam: nelle sfide Clan e Destino la locanda vende creature di una sola categoria
+  function offer(tavern, rng, fam) {
+    var pool = fam ? MONSTERS.filter(function (m) { return DEFS[m].fam === fam; }) : MONSTERS;
+    var id = pick(pool, rng), odds = TIER_ODDS[tavern], tier = 1;
     if (odds.length > 1) {
       var r = rng() * 100;
       while (tier < odds.length && r >= odds[tier - 1]) { r -= odds[tier - 1]; tier++; }
@@ -103,7 +105,7 @@
   }
   function fillShop(side, rng) {
     var fresh = !side.shop.m.length;
-    while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(offer(side.tier, rng));
+    while (side.shop.m.length < SHOP_MONSTERS) side.shop.m.push(offer(side.tier, rng, side.fam));
     // chi ha già un mostro evoluto ne trova sempre una copia in una delle offerte
     var mine = allMons(side).filter(function (u) { var t = DEFS[u.id].tier; return t > 1 && t < GOLD_LEVEL; });
     if (fresh && mine.length) side.shop.m[0] = DEFS[pick(mine, rng).id].chr + '_1';
@@ -312,17 +314,29 @@
       res.n = heal(side, d.value + team);
     } else {
       var list = d.chr === 'bolt' ? (enemy ? enemy.board : []) : side.board;
-      var u = list.filter(function (x) { return x.uid === targetUid; })[0];
+      // una creatura gia' abbattuta non si puo' colpire: la magia resta in mano
+      var u = list.filter(function (x) { return x.uid === targetUid && x.hp > 0; })[0];
       if (!u) return { ok: false, why: 'target' };
       res.uid = u.uid;
       // Lama e Scudo: conta la famiglia del mostro che li riceve
       var own = famOf(u) === f[0] ? f[1] : 0;
       if (d.chr === 'blade') u.bAtk += res.n = d.value + own;
       else if (d.chr === 'stone') u.bArm += res.n = d.value + own;
-      else u.dmg = (u.dmg || 0) + (res.n = d.value + team);   // il fulmine colpisce all'inizio dello scontro
+      else res.lost = boltHit(u, res.n = d.value + team);   // il fulmine colpisce subito
     }
     side.hand.splice(hi, 1);
     return res;
+  }
+  // il fulmine: salta lo scudo e toglie vita prima dello scontro. Ritorna la vita tolta
+  function boltHit(u, n) {
+    if (n <= 0 || u.hp <= 0) return 0;
+    if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; return 0; }
+    if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }
+    if (u.id === 'rina_' + GOLD_LEVEL) n = Math.min(n, 4);
+    var before = u.hp;
+    u.hp -= n;
+    if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; }
+    return before - Math.max(u.hp, 0);
   }
   // magia comprata dal mercante e usata subito, senza passare dalla mano (anche a mano piena)
   function buyUse(side, i, targetUid) {
@@ -345,11 +359,13 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.gone; }
+  function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
     // ognuno si ricorda la squadra che ha appena affrontato
-    if (B.board.length) A.seen = { chr: B.chr, board: B.board.map(copy) };
-    if (A.board.length) B.seen = { chr: A.chr, board: A.board.map(copy) };
+    if (B.board.length) A.seen = { chr: B.chr, board: B.board.map(whole) };
+    if (A.board.length) B.seen = { chr: A.chr, board: A.board.map(whole) };
     var S = real.map(function (s) {
       return { chr: s.chr, hp: s.hp, board: s.board.map(function (u) {
         var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.bAtk = 0; c.bArm = 0; return c;
@@ -411,14 +427,9 @@
     }
 
     frame('start');
-    // fulmini
-    [first, 1 - first].forEach(function (si) {
-      S[si].board.forEach(function (u) {
-        if (!u.dmg) return;
-        var m = {}; m[u.uid] = damage(u, u.dmg, true); u.dmg = 0;
-        frame('fulmine', null, { side: si, uid: u.uid }, m);
-      });
-    });
+    // chi e' stato abbattuto da un fulmine non entra in campo
+    function alive(u) { return u.hp > 0; }
+    frames[0].a = frames[0].a.filter(alive); frames[0].b = frames[0].b.filter(alive);
     deaths(first);
     // abilità di inizio scontro
     [first, 1 - first].forEach(function (si) {
@@ -592,7 +603,7 @@
 
     // sul tavolo vero non si perde niente: la squadra torna intera, con tutta la vita
     real.forEach(function (s) {
-      s.board.forEach(function (u) { u.hp = u.max; u.bAtk = 0; u.bArm = 0; delete u.dmg; });
+      s.board.forEach(function (u) { mend(u); u.bAtk = 0; u.bArm = 0; });
     });
     var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp], hits: hits };
     A.hp = S[0].hp; B.hp = S[1].hp;
@@ -968,7 +979,7 @@
         continue;
       }
       var fam = SPELL_FAM[DEFS[c.id].chr][0], mine = side.board.filter(function (u) { return famOf(u) === fam; });
-      t = strongest(k === 'enemy' ? enemy.board : mine.length ? mine : side.board);
+      t = strongest(k === 'enemy' ? enemy.board.filter(function (u) { return u.hp > 0; }) : mine.length ? mine : side.board);
       if (t) castSpell(side, i, enemy, t.uid);
     }
   }
@@ -978,6 +989,7 @@
     opts = opts || {};
     var keys = Object.keys(CHARS);
     var P = newSide('A', opts.charA || pick(keys, rng)), Q = newSide('B', opts.charB || pick(keys, rng));
+    P.fam = opts.famA; Q.fam = opts.famB;
     var turn = 0, maxTier = 1, maxLevel = 1;
     while (P.hp > 0 && Q.hp > 0 && turn < 60) {
       turn++;
@@ -997,7 +1009,7 @@
     reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
-    toggleFreeze: toggleFreeze, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
+    toggleFreeze: toggleFreeze, boltHit: boltHit, mend: mend, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
     aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, EXTRA: EXTRA, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

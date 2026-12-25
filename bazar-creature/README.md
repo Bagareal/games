@@ -46,6 +46,11 @@ No account is needed to play. Signed in players have a level and appear in the l
 Only wins in random Online games count: level 2 after 3 wins, then each level needs one win more than the previous.
 Wins are reported by the player's browser, so they can be faked.
 
+Online challenges come in three modes: **Classic** (all creatures), **Clan** (each player picks one category and the
+tavern only sells its creatures) and **Destiny** (one category is drawn for both). The player who searches picks the
+mode; whoever has the game open and is not playing is asked to accept (15 seconds). Two players searching the same mode
+are matched directly. Challenges between friends are always Classic.
+
 ## Rules
 
 ### A match
@@ -85,7 +90,7 @@ Cards can come from the hand or the battlefield. Permanent bonuses are kept. A g
 
 - Attacks go in rounds until one team has no creatures left: one whole team attacks, left to right, then the other. Who starts alternates each turn.
 - Then every surviving creature hits the opposing player once.
-- A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt, poison and gold Mauro's Night creatures hit health directly.
+- A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt, poison and gold Mauro's Night creatures hit health directly. The Bolt strikes as soon as it is used, before the fight: a creature it brings down does not take part, and cannot be targeted again (a second Bolt stays in hand).
 - The defender hits back, even if it dies.
 - Excess damage on a killed defender goes to its player.
 - After the fight **the whole team comes back** with full health. No creature is lost.
