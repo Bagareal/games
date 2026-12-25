@@ -21,11 +21,11 @@
     MONSTERS.push(chr + '_1');
   }
   hero('ciro', 'Ciro', 'fantasma', [[2,0,2],[3,0,3],[4,0,5],[6,1,7]], function (n) { return { when: 'inizio', eff: { t: 'damage', n: n }, key: 'ciro', n: n }; });
-  hero('massimo', 'Massimo', 'fantasma', [[2,0,4],[2,1,7],[3,2,8],[4,3,12]], function (n) { var h = n < 3 ? 1 : 2; return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: h }, key: 'massimo', n: h }; });
+  hero('massimo', 'Massimo', 'fantasma', [[2,0,4],[2,1,7],[3,2,8],[4,3,12]], function (n) { return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: 1 }, key: 'massimo', n: 1 }; });
   hero('ugo', 'Ugo', 'fantasma', [[2,0,2],[3,0,2],[3,1,4],[4,1,10]], function (n) { return n < 4 ? { when: 'ultimo', eff: { t: 'buffOne', atk: n, hp: n }, key: 'ugo', n: n } : { when: 'ultimo', eff: { t: 'buffAll', atk: 3, hp: 3 }, key: 'ugo4', n: 3 }; });
   hero('franco', 'Franco', 'mostro', [[2,0,2],[2,1,3],[3,1,6],[4,2,9]], function (n) { return { when: 'grido', eff: { t: 'buffAll', atk: 0, hp: n }, key: 'franco', n: n }; });
   hero('pierpaolo', 'Pierpaolo', 'mostro', [[3,0,2],[3,0,3],[6,0,4],[7,1,6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: n, hp: 0 }, key: 'pierpaolo', n: n }; });
-  hero('tony', 'Tony', 'mostro', [[1,0,2],[2,0,3],[3,1,3],[5,1,5]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: n, hp: 0 }, key: 'tony', n: n }; });
+  hero('tony', 'Tony', 'mostro', [[1,0,2],[2,0,3],[3,1,3],[5,1,5]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'fine', eff: { t: 'buffSelf', atk: v, hp: 0 }, key: 'tony', n: v }; });
 
   // gli insetti avvelenano: danni in più che ignorano lo scudo, a ogni colpo dato o reso
   hero('maura', 'Maura', 'insetto', [[2,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
@@ -69,8 +69,8 @@
   // personaggi
   var CHARS = {
     guardiano: {},
-    guaritrice: { cost: 1, heal: 2 },
-    condottiero: { cost: 3 },
+    guaritrice: { cost: 1, heal: 6 },
+    condottiero: { cost: 4, from: 4 },
     addestratore: { evolve: 1 }
   };
   Object.keys(CHARS).forEach(function (k) { DEFS[k] = { kind: 'char', chr: k, fam: 'personaggio', art: k }; });
@@ -114,6 +114,7 @@
     // il computer dei livelli alti ha monete in più a ogni turno
     side.gold = side.maxGold + (side.extra || 0);
     side.usedPower = false;
+    side.cried = {};
     if (turn > 1 && side.tier < MAX_TIER) side.upgradeCost = Math.max(0, side.upgradeCost - 1);
     if (!side.frozen) side.shop = { m: [], s: [] };
     side.frozen = false;
@@ -132,6 +133,8 @@
     if (eff.t === 'buffOne' || eff.t === 'buffAll') {
       c = ctx.own.filter(function (x) { return x !== ctx.self && x.hp > 0; });
       if (!c.length) return;
+      // Massimo aiuta un solo alleato, il primo a sinistra, senza extra ai Fantasmi
+      if (DEFS[ctx.self.id].chr === 'massimo') { give(c[0], 0, eff.hp); return; }
       if (eff.t === 'buffOne') { var same = kin(ctx.own, ctx.self); c = [pick(same.length ? same : c, rng)]; }
       c.forEach(function (t) {
         var more = famOf(t) === fam ? 1 : 0, atk = eff.atk || 0, hp = eff.hp || 0;
@@ -180,9 +183,16 @@
     side.hand.splice(hi, 1);
     if (pos === undefined || pos > side.board.length) pos = side.board.length;
     side.board.splice(pos, 0, u);
-    var d = DEFS[u.id];
-    if (d.grido) applyEffect(d.grido, { own: side.board, self: u, rng: rng });
+    cry(side, u, rng);
     return { ok: true, card: u };
+  }
+  // l'abilità di chi entra in campo (o sale di livello): una volta per turno per ogni creatura
+  function cry(side, u, rng) {
+    var d = DEFS[u.id];
+    side.cried = side.cried || {};
+    if (!d.grido || side.cried[d.chr]) return;
+    side.cried[d.chr] = true;
+    applyEffect(d.grido, { own: side.board, self: u, rng: rng });
   }
   function zoneOf(side, zone) { return zone === 'h' ? side.hand : side.board; }
   function sell(side, zone, i) {
@@ -237,8 +247,7 @@
     });
     if (keep) {
       side.board[side.board.indexOf(keep)] = g;
-      var gd = DEFS[g.id];
-      if (gd.grido) applyEffect(gd.grido, { own: side.board, self: g, rng: rng });
+      cry(side, g, rng);
     } else side.hand.push(g);
     return { ok: true, card: g };
   }
@@ -248,6 +257,8 @@
     var c = CHARS[side.chr];
     if (!c.cost) return { ok: false, why: 'none' };
     if (side.usedPower) return { ok: false, why: 'used' };
+    // maxGold è turno + 2: così vale anche online
+    if (c.from && side.maxGold < c.from + 2) return { ok: false, why: 'early' };
     if (side.gold < c.cost) return { ok: false, why: 'gold' };
     if (side.chr === 'guaritrice') {
       if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
@@ -428,10 +439,9 @@
         }
         if (!d.inizio) return;
         if (d.inizio.t === 'web') {
-          // l'oro ne intrappola due
-          for (var w = 0; w < (d.gold ? 2 : 1); w++) {
-            var free = foe.filter(function (x) { return !x.web; });
-            if (!free.length) break;
+          // ne blocca uno; l'oro fa solo più male (webbed 2)
+          var free = foe.filter(function (x) { return !x.web; });
+          if (free.length) {
             var prey = free.reduce(function (a, b) { return b.atk > a.atk ? b : a; });
             prey.web = d.inizio.n;
             prey.webbed = d.gold ? 2 : 1;
@@ -911,7 +921,7 @@
       if (side.gold >= ROLL_COST + BUY_COST && rolls < PLAN.rolls) { roll(side, rng); rolls++; continue; }
       // combo: Franco e Pierpaolo potenziano quando entrano, poi si rivendono
       var cry = -1;
-      side.shop.m.forEach(function (id, i) { if (DEFS[id].grido && !bestOf(side, DEFS[id].chr)) cry = i; });
+      side.shop.m.forEach(function (id, i) { if (DEFS[id].grido && !bestOf(side, DEFS[id].chr) && !(side.cried && side.cried[DEFS[id].chr])) cry = i; });
       if (PLAN.cry && cry >= 0 && side.gold >= BUY_COST && side.board.length >= 3 && side.board.length < MAX_BOARD && side.hand.length < MAX_HAND) {
         var got = buy(side, 'm', cry);
         if (got.ok) { place(side, side.hand.length - 1, undefined, rng); sell(side, 'b', side.board.indexOf(got.card)); continue; }

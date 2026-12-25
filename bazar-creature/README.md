@@ -102,6 +102,11 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the battlefield |
 | Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
 
+- Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
+- Massimo gives +1 health at the start of a fight to one ally, the leftmost.
+- Tony gains +1 attack at the end of each turn (+2 from level 3).
+- Andreina traps one enemy; the gold card makes Insects hit it harder.
+
 ### Light creatures
 
 | Creature | Ability (grows with level) | Gold card also |
@@ -115,8 +120,8 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Character | Ability |
 |---|---|
 | Guardian | Takes 1 less damage each time (minimum 1) |
-| Healer | Once per turn, pay 1 coin to recover 2 health |
-| Warlord | Once per turn, pay 3 coins to give a creature +1 attack and +1 health for good |
+| Healer | Once per turn, pay 1 coin to recover 6 health |
+| Warlord | From turn 4, once per turn, pay 4 coins to give a creature +1 attack and +1 health for good |
 | Trainer | Levelling up costs 1 coin instead of 2 (gold still costs 4) |
 
 The exact values and ability of every card are in `engine.js`; the texts players read are in `script.js`.
