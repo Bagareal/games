@@ -1,0 +1,22 @@
+{
+  "name": "Vroom",
+  "short_name": "Vroom",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#141014",
+  "theme_color": "#141014",
+  "icons": [
+    {
+      "src": "../icons/vroom.png",
+      "sizes": "168x168",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

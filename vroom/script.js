@@ -138,19 +138,25 @@ function texts() {
   garagePanel(); mapPanel();
 }
 let lastCount = 9;
+// schermo intero e orizzontale dove il browser lo permette (non su Safari per iPhone: lì serve "Aggiungi a Home")
+function goFull() {
+  const el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!ask || document.fullscreenElement || document.webkitFullscreenElement || !matchMedia('(pointer: coarse)').matches) return;
+  try { ask.call(el)?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch { /* niente */ }
+}
 function start() {
-  A.initAudio(); release();
+  goFull(); A.initAudio(); release();
   newRace(); mode = 'race'; acc = 0; lastCount = 9; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; show(null); A.hush(false);
 }
 function settings() { $('pause').classList.toggle('racing', mode === 'pause'); $('setTitle').textContent = S[lang][mode === 'pause' ? 'paused' : 'settings']; show('pause'); }
 function pause() { if (mode !== 'race') return; mode = 'pause'; release(); A.hush(true); settings(); }
-$('playBtn').onclick = () => { const el = document.documentElement; try { el.requestFullscreen?.()?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch { /* niente */ } openMap(); };
+$('playBtn').onclick = () => { goFull(); openMap(); };
 $('pauseBtn').onclick = pause;
 $('gearBtn').onclick = settings; $('setClose').onclick = () => show('menu');
 $('helpBtn').onclick = () => show('help'); $('helpClose').onclick = settings;
 $('boardBtn').onclick = () => { show('board'); board(); }; $('boardClose').onclick = settings;
 $('accountBtn').onclick = () => auth()?.openAccountPanel();
-$('resumeBtn').onclick = () => { mode = 'race'; A.hush(false); show(null); };
+$('resumeBtn').onclick = () => { goFull(); mode = 'race'; A.hush(false); show(null); };
 $('restartBtn').onclick = start; $('retryBtn').onclick = start;
 
 /* garage */
