@@ -56,7 +56,7 @@ export function makeProps(scene) {
         let u = live.get(o);
         if (!near) { if (u) { drop(u); live.delete(o); } continue; }
         u ||= build(o, T.half);
-        const p = T.point(o.s, o.d);
+        const p = o.br ? { ...T.branches[o.br - 1].at(o.s, o.d), y: T.yAt(o.s) } : T.point(o.s, o.d);   // i massi della scorciatoia stanno sul ramo
         u.g.position.set(p.x, p.y + T.rampAt(o.s), p.z); u.g.rotation.order = 'YXZ'; u.g.rotation.set(-Math.atan(T.slopeAt(o.s)), p.h, 0);
         if (o.t === 'car') for (const w of u.car.wheels) w.rotation.x += o.v * dt / u.car.wheelRadius;
         if (o.t === 'rock') {

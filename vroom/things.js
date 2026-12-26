@@ -14,11 +14,16 @@ export const thing = (t, s, d, extra) => ({ t, s, d, v: 0, drop: 0, wait: false,
 // level.things = [[tipo, frazione di pista, d, extra]]; level.traffic = { n, v }
 export function makeThings(level, track) {
   const list = (level.things || []).map(([t, f, d, extra]) => thing(t, f * track.finishS, d, extra));
+  // due massi in mezzo a ogni scorciatoia
+  track.branches.forEach((B, k) => [[0.36, 1.9], [0.66, -1.9]].forEach(([f, d]) => list.push(thing('rock', B.s0 + (B.s1 - B.s0) * f, d, { br: k + 1 }))));
   // massi che cadono: restano invisibili finché non ci si avvicina
   for (const o of list) if (o.fall) o.wait = true;
   if (level.traffic) {
     const rnd = mulberry(level.traffic.seed || 3), { n, v } = level.traffic;
-    for (let i = 0; i < n; i++) list.push(thing('car', 90 + (i + 0.6 * rnd()) * (track.finishS - 200) / n, (rnd() < 0.5 ? -1 : 1) * track.half * 0.48, { v: v * (0.85 + rnd() * 0.3), look: (rnd() * 6) | 0 }));
+    for (let i = 0; i < n; i++) {
+      const s = 90 + (i + 0.6 * rnd()) * (track.finishS - 200) / n, d = (rnd() < 0.5 ? -1 : 1) * track.half * 0.48, o = thing('car', s, d, { v: v * (0.85 + rnd() * 0.3), look: (rnd() * 6) | 0 });
+      if (!track.tun[Math.round(s / 2)]) list.push(o);
+    }
   }
   return list;
 }
@@ -31,7 +36,7 @@ export function stepThings(R, dt) {
     if (o.v) o.s += o.v * dt;
     if (o.drop > 0.12) continue;                                      // sta ancora cadendo
     for (const c of R.cars) {
-      if (Math.abs(c.s - o.s) > o.hl + 1.8 || Math.abs(c.d - o.d) > o.hw + 0.9 || c.air > 1) continue;
+      if ((c.br || 0) !== (o.br || 0) || Math.abs(c.s - o.s) > o.hl + 1.8 || Math.abs(c.d - o.d) > o.hw + 0.9 || c.air > 1) continue;
       if (o.t === 'mud') { c.mud = true; continue; }
       if (!o.seen.has(c)) {                                           // l'urto si paga una volta sola
         o.seen.add(c);
@@ -41,8 +46,8 @@ export function stepThings(R, dt) {
       }
       // e si scivola di lato fino a liberarsi, verso dove c'è posto
       let side = Math.sign(c.d - o.d) || 1;
-      if (Math.abs(o.d + side * (o.hw + 1)) > R.track.halfAt(c.i) + 0.5) side = -side;
-      const a = R.track.h[c.i], step = 11 * dt * side;                 // d positivo è a destra di chi guida
+      if (Math.abs(o.d + side * (o.hw + 1)) > (c.br ? R.track.branches[c.br - 1].half : R.track.halfAt(c.i) + 0.5)) side = -side;
+      const a = R.track.heading(c), step = 11 * dt * side;                 // d positivo è a destra di chi guida
       c.x += -Math.cos(a) * step; c.z += Math.sin(a) * step;
     }
   }
@@ -52,8 +57,8 @@ export function stepThings(R, dt) {
 export function avoid(things, track, c, off, spd) {
   for (const o of things) {
     const gap = o.s - c.s;
-    if (o.wait || gap < -1 || gap > 14 + Math.max(0, spd - o.v) * 0.8 || Math.abs(off - o.d) > o.hw + 1.5) continue;
-    const room = track.halfAt(c.i) - 1.1;
+    if ((o.br || 0) !== (c.br || 0) || o.wait || gap < -1 || gap > 14 + Math.max(0, spd - o.v) * 0.8 || Math.abs(off - o.d) > o.hw + 1.5) continue;
+    const room = (c.br ? track.branches[c.br - 1].half : track.halfAt(c.i)) - 1.1;
     let side = Math.sign(c.d - o.d) || 1;
     if (Math.abs(o.d + side * (o.hw + 1.7)) > room) side = -side;
     off = Math.max(-room, Math.min(room, o.d + side * (o.hw + 1.7)));

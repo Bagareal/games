@@ -248,3 +248,5 @@ body .ffr-auth-card { max-height: 94cqh; }
 @keyframes rain { to { background-position: -65px 260px, -68px 340px, 0 0; } }
 #storm.fire { background: radial-gradient(ellipse at 50% 55%, #ff5a1200 25%, #ff3a0888 100%); }
 html.turned .card, html.turned #gBody, html.turned .chips button, html.turned .numPick button, html.turned .ffr-auth-overlay { touch-action: pan-x; }   /* girato: lo scorrimento verticale del gioco è quello orizzontale dello schermo */
+#testBadge { display: none; position: fixed; left: 50%; bottom: max(4px, var(--sab, 0px)); transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 2px 10px; border-radius: 9px; background: #d8321e; color: #fff; font: 700 11px/1.4 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+body.testing #testBadge { display: block; }

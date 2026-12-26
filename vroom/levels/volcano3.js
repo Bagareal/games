@@ -1,19 +1,18 @@
 // Bocca del Drago
-import { path, gang } from './path.js';
+import { gang } from './path.js';
+import { course } from './course.js';
 import { VOLCANO } from './themes.js';
 export default {
   id: 'volcano3',
   world: 'volcano',
-  name: { it: 'Bocca del Drago', en: 'Dragon’s Mouth', fr: 'La Gueule du Dragon' },
-  points: path([[240], [100, 90], [150], [110, -120], [120], [110, 90], [280], [100, -90], [90], [100, -60], [150], [110, 100], [260], [100, -80], [100], [110, 90], [150], [100, -80], [320]]),
+  name: { it: 'L’Orlo del Cratere', en: 'Crater Rim', fr: 'Le Bord du Cratère' },
   width: 13.5,
-  finishFromEnd: 90,
+  ...course([
+  [220,0,{h:6}], [200,90,{bank:1,h:14}], [160,0,{jump:1,h:14}], [180,-110,{bank:1,h:20}], [140,0,{bridge:1,h:20}], [200,80,{bank:1,h:26}], [140,0,{rocks:3,h:26}], [180,-90,{bank:1,h:20}], [170,0,{jump:1,h:20}], [130,-60,{h:16}], [150,0,{bridge:1,h:16}], [190,110,{bank:1,h:10}], [130,0,{rocks:3,h:10}], [180,-100,{bank:1,h:6}], [150,0,{jump:1,h:6}], [300,0,{h:0}],
+  ]),
+  deco: { drop: 'lava' },
   ...VOLCANO,
-  bridges: [[0.4, 0.46]],
-  jumps: [0.2, 0.58, 0.84],
-  lake: { from: 0.62, to: 0.74, side: 1 },
-  things: [['rock', 0.09, 3.2, { fall: true }], ['rock', 0.14, -3.2, { fall: true }], ['rock', 0.27, 0, { fall: true }], ['rock', 0.33, 3.2, { fall: true }], ['rock', 0.5, -3.2, { fall: true }], ['rock', 0.54, 2.5, { fall: true }], ['rock', 0.67, -3, { fall: true }], ['rock', 0.77, 3.2, { fall: true }], ['rock', 0.9, -2, { fall: true }], ['rock', 0.95, 2, { fall: true }]],
-  k: 1.67,
+  k: 1.625,
   get rivals() { return gang(this.k, ['cometa', 'falco', 'saetta', 'toro', 'cometa']); },
   pay: 10,
 };

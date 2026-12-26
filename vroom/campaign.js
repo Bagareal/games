@@ -47,7 +47,7 @@ export function rivalBoost(save, level) {
 }
 // gara normale: basta arrivare nei primi 3; il boss va battuto
 export const passed = (save, level) => (save.done[level.id] || 99) <= (level.boss ? 1 : 3);
-export const unlocked = (save, level) => { const i = LEVELS.indexOf(level); return i === 0 || passed(save, LEVELS[i - 1]); };
+export const unlocked = (save, level) => { const i = LEVELS.indexOf(level); return !!save.test || i === 0 || passed(save, LEVELS[i - 1]); };
 export function record(save, level, place) { if (place < (save.done[level.id] || 99)) save.done[level.id] = place; }
 // la gara da proporre: la prima non ancora superata
 export const current = save => LEVELS.find(l => !passed(save, l)) || LEVELS[LEVELS.length - 1];
