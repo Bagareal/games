@@ -17,4 +17,4 @@ const GANG = [
   { name: 'Scheggia', style: 'wild',   color: 0x1f9d5a, body: 'muscle', corner: 0.893, brake: 23, top: 0.930, accel: 0.99, regen: 0.015 },
 ];
 export const tune = (r, k) => ({ ...r, top: +(r.top * k).toFixed(3), accel: +(r.accel * k).toFixed(3), corner: +Math.min(0.98, r.corner * Math.min(k, 1.08)).toFixed(3) });
-export const gang = k => GANG.map(r => tune(r, k));
+export const gang = (k, bodies) => GANG.map((r, i) => tune(bodies ? { ...r, body: bodies[i] } : r, k));

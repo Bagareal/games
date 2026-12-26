@@ -1,6 +1,7 @@
 // Avversari: stessa fisica del giocatore, cambiano solo comandi e carattere.
 import { DS } from './track.js';
 import { BASE } from './physics.js';
+import { avoid } from './things.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 export function makeDriver(track, car, p, seed = 1) {
@@ -13,7 +14,7 @@ export function makeDriver(track, car, p, seed = 1) {
   return { car, p, v, rnd, lane: 0, wob: 0, err: 0, next: 4 + rnd() * 5, attack: 0, rest: 2 + rnd() * 4 };
 }
 
-export function drive(d, track, cars, player, t, dt) {
+export function drive(d, track, cars, player, t, dt, things = []) {
   const c = d.car, p = d.p, i = c.i, inp = c.input, spd = Math.max(0, c.v);
   let target = d.v[Math.min(track.n - 1, i + 2)];
   const L = 9 + spd * 0.32, s = c.s + L, j = Math.min(track.n - 1, Math.round(s / DS));
@@ -35,7 +36,8 @@ export function drive(d, track, cars, player, t, dt) {
   const quick = d.attack > 0 ? 16 : 9;
   d.lane += clamp(lane - d.lane, -quick * dt, quick * dt);
   const lineK = p.style === 'clean' ? 1 : p.style === 'bully' ? 0.6 : 0.85;
-  const off = clamp(track.line[j] * lineK + d.lane, -track.half + 1.2, track.half - 1.2);
+  const room = track.halfAt(j) - 1.2;
+  const off = avoid(things, track, c, clamp(track.line[j] * lineK + d.lane, -room, room), spd);
   const q = track.point(s, off);
   const ang = Math.atan2(Math.sin(Math.atan2(q.x - c.x, q.z - c.z) - c.h), Math.cos(Math.atan2(q.x - c.x, q.z - c.z) - c.h));
   inp.steer = clamp(-ang * 3.4, -1, 1);

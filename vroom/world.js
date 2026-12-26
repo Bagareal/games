@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { smooth } from './track.js';
 import { U, patch, noise, mulberry, SUN, FOG_GLSL } from './gfx.js';
 import { smoothNormals, merge } from './geo.js';
-import { makeWater } from './water.js';
+import { makeWater, makeLava } from './water.js';
 
 const BILL_VERT = `
   attribute float seed; varying vec2 vUv; varying float vSeed; varying vec3 vW;
@@ -24,7 +24,8 @@ function billboards(list, frag, opts) {
 }
 
 export function buildWorld(level, T) {
-  const snow = level.world === 'snow';
+  const snow = level.world === 'snow', city = level.world === 'city', jungle = level.world === 'jungle', volcano = level.world === 'volcano';
+  const W0 = level.world || '';
   const th = level.theme, g = new THREE.Group(), rnd = mulberry(7), col = new THREE.Color();
   const CELL = 40, grid = new Map();
   for (let i = 0; i < T.n; i += 2) { const k = Math.floor(T.x[i] / CELL) + ',' + Math.floor(T.z[i] / CELL); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
@@ -54,6 +55,10 @@ export function buildWorld(level, T) {
       const lake = -0.08 - shore * 1.3 - deep * 2.2 - noise(x * 0.12, z * 0.12) * 0.4 * shore + far * (top + 3.5);
       y += (lake - y) * lw;
     }
+    if (city) y = -0.08;                                                          // in città il terreno è piano: i muri sono i palazzi
+    else if (jungle) y = -0.08 + smooth(0, 12, dd - 3) * (3 + fbm(x * 0.02, z * 0.02) * 9) + smooth(-2, 3, dd) * noise(x * 0.14, z * 0.14) * 1.6;
+    const bridge = T.bw[p.i];                                                     // sotto i ponti c'è il vuoto
+    if (bridge > 0) y += (-3.4 - y) * bridge * smooth(4.6, 5.4, d) * (1 - smooth(34, 52, d));
     return y + lift;
   };
 
@@ -86,7 +91,7 @@ export function buildWorld(level, T) {
     const t = new THREE.DataTexture(data, W, nz + 1, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
     U.uShade.value = t; U.uShadeRect.value.set(x0 - ST / 2, z0 - ST / 2, 1 / (W * ST), 1 / ((nz + 1) * ST));
   }
-  const terrainMat = patch(new THREE.MeshLambertMaterial(), { terrain: true, ao: true, snow });
+  const terrainMat = patch(new THREE.MeshLambertMaterial(), { terrain: true, ao: true, snow, world: W0 });
   for (let tj = 0; tj < nz; tj += TILE) for (let ti = 0; ti < nx; ti += TILE) {
     const n = TILE + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), ao = new Float32Array(n * n), idx = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (tj + j) * W + ti + i, q = j * n + i; pos.set(P.subarray(3 * k, 3 * k + 3), 3 * q); nor.set(N.subarray(3 * k, 3 * k + 3), 3 * q); ao[q] = AO[k]; }
@@ -102,7 +107,7 @@ export function buildWorld(level, T) {
     const pos = [], cols = [], ao = [], idx = [], nor = []; let v = 0;
     for (let i = 0; i < T.n - 1; i++) for (let s = 0; s < cuts.length - 1; s++) {
       for (const q of [i, i + 1]) for (const d of [cuts[s], cuts[s + 1]]) {
-        const rx = -Math.cos(T.h[q]), rz = Math.sin(T.h[q]); pos.push(T.x[q] + rx * d, y + T.y[q], T.z[q] + rz * d); nor.push(0, 1, 0);
+        const rx = -Math.cos(T.h[q]), rz = Math.sin(T.h[q]), dd = d * T.halfAt(q) / hw; pos.push(T.x[q] + rx * dd, y + T.y[q] + T.rampAt(q * 2), T.z[q] + rz * dd); nor.push(0, 1, 0);
         col.set(colorAt(i, d, s)); cols.push(col.r, col.g, col.b); ao.push(1);
       }
       idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); v += 4;
@@ -114,8 +119,11 @@ export function buildWorld(level, T) {
   const road = new THREE.Color(th.road), tones = [0.9, 1.0, 0.82, 0.98, 1.0, 0.98, 0.82, 1.0, 0.9].map(k => road.clone().multiplyScalar(k));
   const cuts = [-hw, -hw * 0.66, -hw * 0.33, -hw * 0.18, -0.4, 0.4, hw * 0.18, hw * 0.33, hw * 0.66, hw];
   const ice = tones.map((c, i) => new THREE.Color(0x9fd8f4).multiplyScalar(i % 2 ? 1 : 0.86));
-  strip(cuts, 0.02, (i, d, s) => T.ice[i] ? ice[s] : tones[s]);
-  const curb = i => Math.abs(T.k[i]) > 1 / 80 ? (Math.floor(i / 2) % 2 ? 0xb52a18 : 0xf3e7d0) : snow ? 0xe8eef8 : 0xd9c49c;
+  const plank = [road.clone().multiplyScalar(1.15), road.clone().multiplyScalar(0.7)], WHITE = new THREE.Color(0xd8d4c4), ramp = [new THREE.Color(0xf2b10c), new THREE.Color(0x231c1a)];
+  strip(cuts, 0.02, (i, d, s) => T.rampAt(i * 2 + 1.9) ? ramp[(Math.floor(i / 2) + s) % 2] : T.bw[i] > 0.5 ? plank[i % 2] : T.ice[i] ? ice[s] : city && Math.abs(d) < 0.2 && i % 5 < 2 ? WHITE : tones[s]);
+  // il muso delle rampe
+  for (const l of T.lips) { const p = T.point(l, 0), face = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, 2.2), patch(new THREE.MeshLambertMaterial({ color: 0x17130f, side: THREE.DoubleSide }), {})); face.position.set(p.x, p.y + 1.1, p.z); face.rotation.y = p.h; g.add(face); }
+  const curb = i => Math.abs(T.k[i]) > 1 / 80 ? (Math.floor(i / 2) % 2 ? 0xb52a18 : 0xf3e7d0) : snow ? 0xe8eef8 : city ? 0x9aa0b4 : jungle ? 0x8a7448 : volcano ? 0xc2521c : 0xd9c49c;
   strip([-hw - 0.55, -hw], 0.05, curb); strip([hw, hw + 0.55], 0.05, curb);
 
   /* rocce, cespugli, cactus, con le loro ombre di contatto */
@@ -135,7 +143,8 @@ export function buildWorld(level, T) {
     { g: new THREE.CylinderGeometry(0.16, 0.24, 1, 6).translate(0, 0.5, 0), color: 0x3a2416 },
     ...[[1.5, 2.0, 1.6], [1.15, 1.8, 2.6], [0.8, 1.6, 3.6]].flatMap(([r, h, y]) => [{ g: new THREE.ConeGeometry(r, h, 9).translate(0, y, 0), color: 0x14402c }, { g: new THREE.ConeGeometry(r * 0.56, h * 0.52, 9).translate(0, y + h * 0.27, 0), color: 0xdfe8f6 }]),
   ]);
-  for (let from = 0; from < T.n; from += 100) {
+  if (city) cityScape(); else if (jungle) jungleScape(); else if (volcano) volcanoScape();
+  for (let from = 0; from < (city || jungle || volcano ? 0 : T.n); from += 100) {
     const rl = [[], [], []], cl = [], al = [], bl = [], bu = [];
     for (let i = from; i < Math.min(T.n, from + 100); i++) for (const side of [-1, 1]) {
       const lake = side === T.lakeSide && T.lakeW(i * 2) > 0.5;
@@ -152,6 +161,93 @@ export function buildWorld(level, T) {
     if (cl.length && snow) inst(pineGeo, pineMat, cl).layers.set(1);
     else if (cl.length) { inst(new THREE.CapsuleGeometry(0.33, 1.45, 3, 10).scale(1, 0.92, 1), cactusMat, cl).layers.set(1); inst(new THREE.TorusGeometry(0.55, 0.2, 6, 10, Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, 0.5, 0), cactusMat, al).layers.set(1); }
     if (bu.length) { const m = inst(blobGeo, blobMat, bu); m.castShadow = m.receiveShadow = false; m.layers.set(1); blobs.push(m); }
+  }
+
+  function cityScape() {
+    // palazzi con le finestre accese: tre altezze, due file, mai sopra un altro pezzo di strada
+    const windows = (cols, rows) => { const cv = document.createElement('canvas'); cv.width = cols * 8; cv.height = rows * 8; const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+      for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) if (rnd() < 0.42) { c.fillStyle = ['#ffd27a', '#ffe9b8', '#8fd0ff', '#ff9a5a'][(rnd() * rnd() * 4) | 0]; c.fillRect(a * 8 + 2, b * 8 + 2, 4, 5); }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t; };
+    const kinds = [[9, 11, 4, 5], [10, 20, 4, 9], [11, 31, 5, 14]].map(([w, h, cols, rows]) => {
+      const geo = new THREE.BoxGeometry(w, h, w).translate(0, h / 2, 0), uv = geo.attributes.uv;
+      for (let i = 8; i < 16; i++) uv.setXY(i, 0, 0);                          // tetto senza finestre
+      return { w, geo, mat: patch(new THREE.MeshLambertMaterial({ color: 0x2a2f44, emissive: 0xffffff, emissiveIntensity: 0.85, emissiveMap: windows(cols, rows) }), {}), list: [] };
+    });
+    for (let i = 0; i < T.n; i += 6) for (const side of [-1, 1]) for (const [off, pick] of [[7, () => (rnd() * 2) | 0], [23, () => 1 + ((rnd() * 2) | 0)]]) {
+      const k = kinds[pick()], p = T.point(i * 2, side * (T.half + off + k.w / 2 + rnd() * 3));
+      if (near(p.x, p.z).d > T.half + 4 + k.w * 0.7 && rnd() < 0.85) k.list.push({ x: p.x, y: -0.2, z: p.z, s: 1, ry: p.h });
+    }
+    for (const k of kinds) if (k.list.length) inst(k.geo, k.mat, k.list).castShadow = false;
+    // lampioni
+    const poles = [], heads = [], glows = [];
+    for (let i = 8; i < T.n - 8; i += 14) { const side = (i / 14) % 2 < 1 ? -1 : 1, p = T.point(i * 2, side * (T.half + 1.5)), q = T.point(i * 2, side * (T.half + 0.5)); poles.push({ x: p.x, y: p.y, z: p.z, s: 1 }); heads.push({ x: q.x, y: q.y + 6.2, z: q.z, s: 1, ry: p.h }); glows.push({ x: q.x, y: q.y + 6, z: q.z, sx: 3.4, sy: 3.4 }); }
+    inst(new THREE.CylinderGeometry(0.09, 0.14, 6.4, 6).translate(0, 3.2, 0), patch(new THREE.MeshLambertMaterial({ color: 0x2c303c }), { rim: 0.4 }), poles);
+    inst(new THREE.BoxGeometry(1.5, 0.18, 0.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.6, 1.5) }), heads).castShadow = false;
+    g.add(billboards(glows, 'void main(){ float r = length(vUv - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 2.2) * 0.55; gl_FragColor = vec4(vec3(1.6, 1.15, 0.55) * a, a); }', { blending: THREE.AdditiveBlending }));
+  }
+  // ponti: parapetti di legno (giungla) o di pietra (vulcano)
+  function railings(color) {
+    const posts = [], rails = [];
+    for (let i = 0; i < T.n - 1; i++) if (T.bw[i] > 0.5) for (const side of [-1, 1]) {
+      const p = T.point(i * 2 + 1, side * (T.halfAt(i) + 0.7));
+      if (i % 2 === 0) posts.push({ x: p.x, y: p.y, z: p.z, s: 1 });
+      rails.push({ x: p.x, y: p.y + 0.85, z: p.z, s: 1, ry: p.h });
+    }
+    if (!posts.length) return;
+    const m = patch(new THREE.MeshLambertMaterial({ color }), { rim: 0.3 });
+    inst(new THREE.BoxGeometry(0.24, 1.1, 0.24).translate(0, 0.45, 0), m, posts); inst(new THREE.BoxGeometry(0.14, 0.14, 2.1), m, rails);
+  }
+  function jungleScape() {
+    railings(0x6b4a2a);
+    const leafy = patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { rim: 0.3 });
+    const tree = (a, b) => merge([
+      { g: new THREE.CylinderGeometry(0.22, 0.38, 4.4, 6).translate(0, 2.2, 0), color: 0x4a3420 },
+      ...[[0, 5.2, 0, 2.1, a], [1.3, 4.4, 0.4, 1.4, b], [-1.2, 4.6, -0.5, 1.5, a], [0.2, 6.6, 0.3, 1.3, b]].map(([x, y, z, r, color]) => ({ g: new THREE.IcosahedronGeometry(r, 0).scale(1, 0.72, 1).translate(x, y, z), color })),
+    ]);
+    const geos = [tree(0x1d5c22, 0x2f7a2a), tree(0x14492a, 0x3c8a28), tree(0x27641c, 0x5a9a2c)];
+    const palm = merge([
+      { g: new THREE.CylinderGeometry(0.14, 0.24, 5.4, 6).translate(0, 2.7, 0).rotateZ(0.08), color: 0x6a5030 },
+      ...Array.from({ length: 7 }, (_, i) => ({ g: new THREE.ConeGeometry(0.55, 3.2, 4).scale(1, 1, 0.18).translate(0, 1.6, 0).rotateZ(1.85).rotateY(i * Math.PI * 2 / 7).translate(-0.43, 5.35, 0), color: i % 2 ? 0x2c8a30 : 0x49a838 })),
+    ]);
+    const ferns = patch(new THREE.MeshLambertMaterial({ color: 0x3f8a2a }), { rim: 0.4 }), stone = patch(new THREE.MeshLambertMaterial(), { rock: true, rim: 0.2 });
+    for (let from = 0; from < T.n; from += 100) {
+      const tl = [[], [], [], []], bl = [], rl = [], bu = [];
+      for (let i = from; i < Math.min(T.n, from + 100); i++) for (const side of [-1, 1]) {
+        const over = T.bw[i] > 0.15;
+        for (const [a, b, chance] of [[5.8, 5, 0.5], [12, 12, 0.6]]) if (rnd() < chance) {
+          const p = T.point(i * 2, side * (T.half + a + rnd() * b));
+          if (near(p.x, p.z).d < T.half + 4.5 || (over && a < 10)) continue;
+          const y = height(p.x, p.z) - 0.25, s = 0.75 + rnd() * 0.8;
+          if (y < -1) continue;
+          tl[(rnd() * 4) | 0].push({ x: p.x, y, z: p.z, s, ry: rnd() * 6 });
+          if (y - p.y < 0.6 && a < 10) bu.push({ x: p.x, y: p.y + 0.045, z: p.z, s: s * 1.3 });
+        }
+        if (!over && rnd() < 0.55) { const p = T.point(i * 2, side * (T.half + 1.4 + rnd() * 3.8)); bl.push({ x: p.x, y: p.y, z: p.z, s: 0.5 + rnd() * 0.9, ry: rnd() * 6 }); }
+        if (!over && rnd() < 0.07) { const p = T.point(i * 2, side * (T.half + 5.6 + rnd() * 2)), s = 0.5 + rnd() * 1.1; rl.push({ x: p.x, y: p.y + s * 0.3, z: p.z, s, ry: rnd() * 6, c: th.rock[(rnd() * 5) | 0] }); }
+      }
+      tl.forEach((l, v) => l.length && inst(v < 3 ? geos[v] : palm, leafy, l).layers.set(1));
+      if (bl.length) inst(bushGeo, ferns, bl).layers.set(1);
+      if (rl.length) inst(rockGeos[0], stone, rl);
+      if (bu.length) { const m = inst(blobGeo, blobMat, bu); m.castShadow = m.receiveShadow = false; m.layers.set(1); blobs.push(m); }
+    }
+  }
+  function volcanoScape() {
+    railings(0x3a302e);
+    const stone = patch(new THREE.MeshLambertMaterial(), { rock: true, rim: 0.4 }), coal = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 0.9, 0.1) });
+    const spike = smoothNormals(new THREE.ConeGeometry(1, 2.6, 7).translate(0, 1.1, 0));
+    for (let from = 0; from < T.n; from += 100) {
+      const rl = [[], [], []], sp = [], em = [], bu = [];
+      for (let i = from; i < Math.min(T.n, from + 100); i++) for (const side of [-1, 1]) {
+        if (T.bw[i] > 0.15 || (side === T.lakeSide && T.lakeW(i * 2) > 0.5)) continue;
+        if (rnd() < 0.32) { const s = 0.4 + rnd() * rnd() * 2.2, p = T.point(i * 2, side * (T.half + 6 + rnd() * 3 + s * 0.3)); rl[(rnd() * 3) | 0].push({ x: p.x, y: p.y + s * 0.3, z: p.z, s, sy: s * (0.6 + rnd() * 0.8), ry: rnd() * 6, c: th.rock[(rnd() * 5) | 0] }); bu.push({ x: p.x, y: p.y + 0.045, z: p.z, s: s * 1.35 }); }
+        if (rnd() < 0.1) { const s = 0.7 + rnd() * 1.6, p = T.point(i * 2, side * (T.half + 7 + rnd() * 9)), y = height(p.x, p.z) - 0.3; if (near(p.x, p.z).d > T.half + 5) sp.push({ x: p.x, y, z: p.z, s, sy: s * (1 + rnd()), ry: rnd() * 6, c: th.rock[(rnd() * 5) | 0] }); }
+        if (rnd() < 0.09) { const p = T.point(i * 2, side * (T.half + 1.3 + rnd() * 3.6)); em.push({ x: p.x, y: p.y + 0.02, z: p.z, s: 0.1 + rnd() * 0.22, ry: rnd() * 6 }); }
+      }
+      rl.forEach((l, v) => l.length && inst(rockGeos[v], stone, l));
+      if (sp.length) inst(spike, stone, sp);
+      if (em.length) { const m = inst(rockGeos[1], coal, em); m.castShadow = false; m.layers.set(1); }
+      if (bu.length) { const m = inst(blobGeo, blobMat, bu); m.castShadow = m.receiveShadow = false; m.layers.set(1); blobs.push(m); }
+    }
   }
 
   /* partenza, traguardo, bandiere che lasciano passare la luce */
@@ -185,7 +281,7 @@ export function buildWorld(level, T) {
 
   /* bracieri */
   const spots = [];
-  for (const s of [6, 40, 250, 640, 1060, T.finishS - 60, T.finishS - 4, T.finishS + 30]) for (const side of [-1, 1]) { if (side === T.lakeSide && T.lakeW(s) > 0.3) continue; spots.push(T.point(s, side * (T.half + 2.6))); }
+  for (const s of city || jungle ? [6, T.finishS - 4] : [6, 40, 250, 640, 1060, T.finishS - 60, T.finishS - 4, T.finishS + 30]) for (const side of [-1, 1]) { if (side === T.lakeSide && T.lakeW(s) > 0.3) continue; spots.push(T.point(s, side * (T.half + 2.6))); }
   const bowl = new THREE.LatheGeometry([[0, 0], [0.18, 0], [0.12, 0.9], [0.55, 1.15], [0.62, 1.45], [0.5, 1.4]].map(p => new THREE.Vector2(p[0], p[1])), 10);
   inst(bowl, patch(new THREE.MeshLambertMaterial({ color: 0x23201f, side: THREE.DoubleSide }), { rim: 0.5 }), spots.map(p => ({ x: p.x, y: p.y, z: p.z, s: 1 })));
   const emberMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.6, 0.25) });
@@ -208,11 +304,11 @@ export function buildWorld(level, T) {
     void main(){ vec2 p = (vUv-0.5)*2.0; float r = max(0.0, 1.0-dot(p,p));
       float n = texture2D(uGrain, vUv*vec2(1.6,0.7) + vec2(uTime*0.012+vSeed, 0.0)).r;
       float d = length(vW - cameraPosition);
-      gl_FragColor = vec4(${snow ? '0.82, 0.88, 1.0' : '1.0, 0.68, 0.45'}, r*r*n*0.36*smoothstep(0.0, 0.3, vUv.y)*smoothstep(12.0, 45.0, d)); }`, {});
+      gl_FragColor = vec4(${snow ? '0.82, 0.88, 1.0' : city ? '0.3, 0.36, 0.62' : jungle ? '0.55, 0.78, 0.6' : volcano ? '0.55, 0.22, 0.16' : '1.0, 0.68, 0.45'}, r*r*n*0.36*smoothstep(0.0, 0.3, vUv.y)*smoothstep(12.0, 45.0, d)); }`, {});
   g.add(mist);
 
   /* acqua e cielo */
-  const water = makeWater(maxX - minX + 2 * M, maxZ - minZ + 2 * M, -0.75, th.water);
+  const water = volcano ? makeLava(maxX - minX + 2 * M, maxZ - minZ + 2 * M, -0.75) : makeWater(maxX - minX + 2 * M, maxZ - minZ + 2 * M, -0.75, th.water);
   water.mesh.position.set((minX + maxX) / 2, -0.75, (minZ + maxZ) / 2); g.add(water.mesh);
   const sky = makeSky(th); g.add(sky);
 
@@ -223,13 +319,13 @@ export function buildWorld(level, T) {
 export function makeSky(th) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false,
-    uniforms: { ...U, a: { value: new THREE.Color(th.sky[0]) }, b: { value: new THREE.Color(th.sky[1]) }, cl: { value: new THREE.Color(th.cloud ?? 0xffffff) } },
+    uniforms: { ...U, gl: { value: new THREE.Color(...(th.glow || [1.0, 0.6, 0.25])) }, disc: { value: new THREE.Color(...(th.disc || [1.0, 0.85, 0.55])) }, a: { value: new THREE.Color(th.sky[0]) }, b: { value: new THREE.Color(th.sky[1]) }, cl: { value: new THREE.Color(th.cloud ?? 0xffffff) } },
     vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 a,b,cl,uSun,uFogColor; uniform sampler2D uGrain; uniform float uTime; varying vec3 p;
+    fragmentShader: `uniform vec3 a,b,cl,gl,disc,uSun,uFogColor; uniform sampler2D uGrain; uniform float uTime; varying vec3 p;
       void main(){ vec3 d=normalize(p); float t=smoothstep(0.02,0.55,d.y);
         vec3 col = mix(b, a*0.8, t); col = mix(uFogColor, col, smoothstep(0.0,0.16,d.y));
         float s = max(dot(d,uSun),0.0);
-        col += vec3(1.0,0.6,0.25)*pow(s,8.0)*0.35 + vec3(1.0,0.85,0.55)*(pow(s,90.0)*0.7 + smoothstep(0.9993,0.9996,s)*14.0);
+        col += gl*pow(s,8.0)*0.35 + disc*(pow(s,90.0)*0.7 + smoothstep(0.9993,0.9996,s)*14.0);
         vec2 q = d.xz/(d.y+0.12);
         float c = smoothstep(0.52,0.75, texture2D(uGrain, q*vec2(0.07,0.19)+vec2(uTime*0.0015,0.0)).r*0.7 + texture2D(uGrain,q*0.33).r*0.3);
         col = mix(col, ${th.cloud ? 'cl' : 'vec3(1.15,0.72,0.5)'}+pow(s,6.0)*0.8, c*0.55*smoothstep(0.03,0.22,d.y));

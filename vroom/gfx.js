@@ -1,5 +1,6 @@
 // Texture generate dal codice, uniform condivisi e la "toppa" che aggiunge gli effetti ai materiali di three.
 import * as THREE from 'three';
+import { mulberry } from './rand.js';
 
 export const SUN = new THREE.Vector3(-0.4, 0.3, 0.84).normalize();   // davanti a chi corre: il traguardo è in controluce
 export const U = {
@@ -10,7 +11,7 @@ export const U = {
   uShade: { value: null }, uShadeRect: { value: new THREE.Vector4() }, uWall: { value: 1 }, uShadowOn: { value: 1 }, uBaseY: { value: 0 },
 };
 
-export function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+export { mulberry };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function noise(x, y, px = 1e9) {
   const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = n => ((n % px) + px) % px;
@@ -69,7 +70,7 @@ vec3 applyFog(vec3 col, vec3 w){
   return mix(col, fc, clamp(max(f, v * 0.85) , 0.0, 1.0));
 }`;
 
-export function patch(mat, { terrain = false, road = false, rock = false, rim = 0, ao = false, snow = false } = {}) {
+export function patch(mat, { terrain = false, road = false, rock = false, rim = 0, ao = false, snow = false, world = '' } = {}) {
   mat.fog = false;
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -87,6 +88,35 @@ export function patch(mat, { terrain = false, road = false, rock = false, rim = 
         vec4 g1 = texture2D(uGrain, vW.xz * 0.09), g2 = texture2D(uGrain, vW.xz * 0.47);
         sn *= 1.0 + ((g1.r - 0.5) * 0.28 + (g2.b - 0.5) * 0.12) * uSand;
         diffuseColor.rgb = mix(rc, sn, flatK); }`;
+    } else if (terrain && world === 'city') {
+      color = `
+      { vec2 tile = abs(fract(vW.xz / 3.2) - 0.5);
+        float joint = smoothstep(0.46, 0.49, max(tile.x, tile.y));
+        vec4 g1 = texture2D(uGrain, vW.xz * 0.11);
+        vec3 base = vec3(0.075, 0.08, 0.105) * (1.0 + (g1.r - 0.5) * 0.5 * uSand);
+        diffuseColor.rgb = mix(base, base * 1.3, joint); }`;
+    } else if (terrain && world === 'jungle') {
+      color = `
+      { float flatK = smoothstep(0.66, 0.9, vWN.y);
+        vec4 g1 = texture2D(uGrain, vW.xz * 0.07), g2 = texture2D(uGrain, vW.xz * 0.47);
+        vec3 grass = mix(vec3(0.030,0.135,0.020), vec3(0.11,0.27,0.035), smoothstep(0.35,0.65,g1.r));
+        grass *= 1.0 + (g2.b - 0.5) * 0.7 * uSand;
+        vec3 rc = mix(vec3(0.055,0.075,0.028), vec3(0.16,0.11,0.05), texture2D(uGrain, vec2(vW.y * 0.07, vW.x * 0.01)).r);
+        diffuseColor.rgb = mix(rc, grass, flatK);
+        if (vW.y < -0.72) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.3, 0.45, 0.35), smoothstep(0.62, 1.7, -vW.y)); }`;
+    } else if (terrain && world === 'volcano') {
+      color = `
+      { vec4 g1 = texture2D(uGrain, vW.xz * 0.09), g2 = texture2D(uGrain, vW.xz * 0.47);
+        float band = vW.y * 0.34 + texture2D(uGrain, vW.xz * 0.011).r * 2.2;
+        float b = fract(sin(floor(band) * 91.7) * 437.5);
+        vec3 rc = mix(vec3(0.022,0.016,0.018), vec3(0.11,0.055,0.045), b);
+        rc *= 1.0 + ((g1.r - 0.5) * 0.6 + (g2.b - 0.5) * 0.5) * uSand;
+        diffuseColor.rgb = rc; }`;
+      emis = `
+      { float n = texture2D(uGrain, vW.xz * 0.021).r * 0.7 + texture2D(uGrain, vW.xz * 0.067).r * 0.3;
+        float crack = 1.0 - smoothstep(0.0, 0.018, abs(n - 0.5));
+        float pulse = 0.75 + 0.25 * sin(uTime * 1.7 + vW.x * 0.11 + vW.z * 0.07);
+        totalEmissiveRadiance += vec3(1.9, 0.38, 0.03) * crack * pulse * smoothstep(0.7, 0.9, vWN.y); }`;
     } else if (terrain) {
       color = `
       { float flatK = smoothstep(0.80, 0.93, vWN.y);
@@ -131,6 +161,6 @@ export function patch(mat, { terrain = false, road = false, rock = false, rim = 
     f = f.replace('#include <opaque_fragment>', (rim ? `outgoingLight += uRim * vec3(1.0, 0.66, 0.36) * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.2) * ${rim.toFixed(2)};\n` : '') + 'outgoingLight = applyFog(outgoingLight, vW);\n#include <opaque_fragment>');
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => [terrain, road, rock, rim, ao, snow].join();
+  mat.customProgramCacheKey = () => [terrain, road, rock, rim, ao, snow, world].join();
   return mat;
 }

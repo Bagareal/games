@@ -2,6 +2,7 @@
 import { buildTrack } from './track.js';
 import { BASE, STEP, makeCar, stepCar, collide } from './physics.js';
 import { makeDriver, drive, rivalStats } from './ai.js';
+import { makeThings, stepThings, thing } from './things.js';
 
 export function makeRace(level, playerStats = BASE) {
   const track = buildTrack(level), cars = [], drivers = [], rivals = level.rivals;
@@ -13,14 +14,14 @@ export function makeRace(level, playerStats = BASE) {
   });
   const g = slot(rivals.length), player = makeCar(track, g.s, g.d, { ...playerStats }, 'you');
   cars.push(player);
-  return { level, track, cars, drivers, player, time: -3.2, over: false, boss: cars.find(c => c.rival?.boss), storm: 0, nextStorm: 7 };
+  return { level, track, cars, drivers, player, things: makeThings(level, track), time: -3.2, over: false, boss: cars.find(c => c.rival?.boss), storm: 0, nextStorm: 7 };
 }
 
 export function stepRace(R) {
   R.time += STEP;
   const go = R.time >= 0;
   if (go && R.level.elastic) elastic(R);
-  for (const d of R.drivers) if (go) drive(d, R.track, R.cars, R.player, R.time, STEP);
+  for (const d of R.drivers) if (go) drive(d, R.track, R.cars, R.player, R.time, STEP, R.things);
   for (const c of R.cars) {
     if (!go) { c.px = c.x; c.pz = c.z; c.ph = c.h; continue; }
     if (c.finish) { const q = c.input; q.gas = 0; q.nitro = 0; q.brake = c.v > 6 ? 1 : 0; q.steer = Math.max(-1, Math.min(1, -Math.atan2(Math.sin(R.track.h[Math.min(R.track.n - 1, c.i + 6)] - c.h), Math.cos(R.track.h[Math.min(R.track.n - 1, c.i + 6)] - c.h)) * 2 + c.d * -0.08)); if (c.v <= 0.6) { q.brake = 0; c.vx = c.vz = 0; } }
@@ -28,8 +29,8 @@ export function stepRace(R) {
     if (!c.finish && c.s >= R.track.finishS) c.finish = R.time;
   }
   R.rams = [];
-  if (go) collide(R.cars, R.player, R.rams);
-  if (go && R.boss && !R.boss.finish) (R.boss.rival.special === 'avalanche' ? avalanche : sandstorm)(R);
+  if (go) { collide(R.cars, R.player, R.rams); stepThings(R, STEP); }
+  if (go && R.boss && !R.boss.finish) MOVES[R.boss.rival.special](R);
   // contromano per più di un secondo e mezzo: l'auto viene rimessa nel verso giusto
   const P = R.player, T = R.track, wrong = go && !P.finish && P.v > 4 && Math.cos(P.h - T.h[P.i]) < -0.3;
   R.wrong = wrong ? (R.wrong || 0) + STEP : 0;
@@ -75,6 +76,36 @@ function avalanche(R) {
     q.hit = true; P.vx *= 0.45; P.vz *= 0.45; P.stun = 0.6; P.hit = 1;
   }
 }
+
+// la Sirena: posti di blocco davanti a te, su un lato della strada
+function roadblock(R) {
+  const P = R.player, T = R.track;
+  R.storm = Math.max(0, R.storm - STEP);
+  if (R.time < R.nextStorm || R.boss.s - P.s < -40) return;
+  R.nextStorm = R.time + 9; R.storm = 2.4;
+  const s = P.s + 120, side = Math.sign(P.d) || 1;
+  if (s < T.finishS - 30) R.things.push(thing('block', s, side * (T.half - 3.4)));
+}
+
+// la Pantera: scroscio di pioggia che copre la vista e fa scivolare un po'
+function rain(R) {
+  if (R.time >= R.nextStorm) { R.storm = 4; R.nextStorm = R.time + 11; }
+  R.storm = Math.max(0, R.storm - STEP);
+  R.rain = R.storm > 0;
+}
+
+// Brace: il vulcano erutta e piovono massi infuocati davanti a te
+function eruption(R) {
+  const P = R.player, T = R.track;
+  R.storm = Math.max(0, R.storm - STEP);
+  if (R.time < R.nextStorm || R.boss.s - P.s < -60) return;
+  R.nextStorm = R.time + 8; R.storm = 2.4;
+  const first = Math.sign(P.d) || 1;
+  [[95, first], [135, -first], [175, 0]].forEach(([ahead, side], i) => {
+    if (P.s + ahead < T.finishS - 20) R.things.push(thing('rock', P.s + ahead, side * T.half * 0.5, { drop: 1.2 + i * 0.25, fire: true }));
+  });
+}
+const MOVES = { sandstorm, avalanche, roadblock, rain, eruption };
 
 export function ranking(R) {
   return [...R.cars].sort((a, b) => (a.finish && b.finish) ? a.finish - b.finish : a.finish ? -1 : b.finish ? 1 : b.s - a.s);

@@ -7,10 +7,25 @@ import snow1 from './levels/snow1.js';
 import snow2 from './levels/snow2.js';
 import snow3 from './levels/snow3.js';
 import snowboss from './levels/snowboss.js';
+import city1 from './levels/city1.js';
+import city2 from './levels/city2.js';
+import city3 from './levels/city3.js';
+import cityboss from './levels/cityboss.js';
+import jungle1 from './levels/jungle1.js';
+import jungle2 from './levels/jungle2.js';
+import jungle3 from './levels/jungle3.js';
+import jungleboss from './levels/jungleboss.js';
+import volcano1 from './levels/volcano1.js';
+import volcano2 from './levels/volcano2.js';
+import volcano3 from './levels/volcano3.js';
+import volcanoboss from './levels/volcanoboss.js';
 
 export const WORLDS = [
   { id: 'canyon', levels: [canyon, canyon2, canyon3, canyonboss] },
-  { id: 'snow', levels: [snow1, snow2, snow3, snowboss] }, { id: 'city', levels: [] }, { id: 'jungle', levels: [] }, { id: 'volcano', levels: [] },
+  { id: 'snow', levels: [snow1, snow2, snow3, snowboss] }, 
+  { id: 'city', levels: [city1, city2, city3, cityboss] },
+  { id: 'jungle', levels: [jungle1, jungle2, jungle3, jungleboss] },
+  { id: 'volcano', levels: [volcano1, volcano2, volcano3, volcanoboss] },
 ];
 export const LEVELS = WORLDS.flatMap(w => w.levels);
 // gara normale: basta arrivare nei primi 3; il boss va battuto

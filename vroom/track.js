@@ -1,5 +1,6 @@
 // Pista: campiona la spline, curvature, ricerca del punto più vicino. Nessuna dipendenza da three.
 export const DS = 2;
+export const BRIDGE = 4.2, RAMP = 16, RAMP_H = 2.2;   // mezza larghezza sui ponti, lunghezza e altezza delle rampe
 const cr = (a, b, c, d, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3); };
 export const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -30,6 +31,10 @@ export function buildTrack(level) {
     for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); slope[i] = (y[b] - y[a]) / ((b - a) * DS); }
   }
   for (const [a, b] of level.ice || []) ice.fill(1, Math.round(a * (n - 1)), Math.round(b * (n - 1)));
+  // ponti: la strada si stringe in 24 m, e torna larga allo stesso modo. level.jumps = frazioni dove finisce la rampa
+  const bw = new Float32Array(n);
+  for (const [a, b] of level.bridges || []) for (let i = 0; i < n; i++) { const s = i * DS, L = (n - 1) * DS; bw[i] = Math.max(bw[i], smooth(a * L - 24, a * L, s) * (1 - smooth(b * L, b * L + 24, s))); }
+  const lips = (level.jumps || []).map(f => f * (n - 1) * DS);
   const at = (arr, s) => { const f = Math.max(0, Math.min(n - 1.001, s / DS)), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); };
   const half = level.width / 2;
   // linea ideale: verso l'interno della curva
@@ -42,7 +47,10 @@ export function buildTrack(level) {
     lakeW: s => lake ? smooth(lake.from - 0.03, lake.from + 0.02, s / ((n - 1) * DS)) * (1 - smooth(lake.to - 0.02, lake.to + 0.03, s / ((n - 1) * DS))) : 0,
     lakeSide: lake ? lake.side : 0,
     // limite laterale oltre il quale c'è roccia (o la riva del lago)
-    limit(i, side) { return half + (lake && side === lake.side && this.lakeW(i * DS) > 0.5 ? 2.2 : 5); },
+    limit(i, side) { const wide = half + (lake && side === lake.side && this.lakeW(i * DS) > 0.5 ? 2.2 : 5); return wide + (BRIDGE - 0.6 - wide) * bw[i]; },
+    bw, lips,
+    halfAt: i => half + (BRIDGE - half) * bw[i],
+    rampAt(s) { for (const l of lips) if (s > l - RAMP && s <= l) return RAMP_H * (s - l + RAMP) / RAMP; return 0; },
     locate(px, pz, hint) {
       let best = hint, bd = Infinity;
       for (let i = Math.max(0, hint - 12); i <= Math.min(n - 1, hint + 12); i++) { const d = (px - x[i]) ** 2 + (pz - z[i]) ** 2; if (d < bd) { bd = d; best = i; } }

@@ -189,3 +189,25 @@ body .ffr-auth-card { max-height: 94cqh; }
 #veil i { width: min(30cqw, 260px); height: 6px; background: linear-gradient(90deg, #ffcf1f 40%, #3a343c 40%); background-size: 200% 100%; animation: veilbar .9s linear infinite; }
 #veil.off { display: none; }
 @keyframes veilbar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* garage: le auto, con le barre di confronto */
+.carRow { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; background: var(--ink2); border: 2px solid transparent; text-align: left; touch-action: pan-y; }
+.carRow.mine { border-left: 6px solid var(--yellow); }
+.carRow.on { border-color: var(--yellow); }
+.carRow.no .head b { opacity: .6; }
+.carRow .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.carRow .head b { font-weight: 400; font-size: 15px; } .carRow .head small { font-size: 11px; color: var(--yellow); text-align: right; }
+.bar { display: grid; grid-template-columns: 62px 1fr 56px; align-items: center; gap: 6px; font-size: 9px; }
+.bar em { font-style: normal; opacity: .75; } .bar u { text-decoration: none; text-align: right; }
+.bar i { height: 6px; background: #ffffff24; transform: skewX(-20deg); } .bar i b { display: block; height: 100%; background: var(--red); }
+.upCar { font-size: 13px; font-weight: 400; color: var(--yellow); }
+.numPick { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11px; }
+.numPick span { flex: 1; } .numPick b { min-width: 34px; text-align: center; font: 400 24px 'Racing', sans-serif; color: var(--yellow); }
+.numPick button { min-width: 40px; min-height: 38px; background: var(--ink2); font-size: 12px; touch-action: pan-y; }
+
+/* pioggia della Pantera e lampo dell'eruzione */
+#rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; background: repeating-linear-gradient(104deg, transparent 0 17px, #cfe6ff44 17px 19px, transparent 19px 43px), repeating-linear-gradient(101deg, transparent 0 29px, #cfe6ff2e 29px 31px, transparent 31px 67px), radial-gradient(ellipse at 50% 55%, #2a4a5a33 0, #122632cc 100%); background-size: 260px 260px, 340px 340px, auto; }
+#rain.on { opacity: 1; animation: rain .28s linear infinite; }
+@keyframes rain { to { background-position: -65px 260px, -68px 340px, 0 0; } }
+#storm.fire { background: radial-gradient(ellipse at 50% 55%, #ff5a1200 25%, #ff3a0888 100%); }
+html.turned .card, html.turned #gBody, html.turned .carRow, html.turned .chips button, html.turned .numPick button, html.turned .ffr-auth-overlay { touch-action: pan-x; }   /* girato: lo scorrimento verticale del gioco è quello orizzontale dello schermo */

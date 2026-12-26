@@ -46,3 +46,22 @@ export function makeWater(w, d, y, color) {
   };
   return { mesh, reflect, uni, dispose: () => rt.dispose() };
 }
+
+// la lava prende il posto dell'acqua sul vulcano: stessa interfaccia, niente riflesso
+export function makeLava(w, d, y) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+    uniforms: U,
+    vertexShader: 'varying vec3 vW; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vW = wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp; }',
+    fragmentShader: `uniform sampler2D uGrain; uniform float uTime, uFog; uniform vec3 uSun, uFogColor, uFogWarm; varying vec3 vW;
+    ${FOG_GLSL}
+    void main(){
+      float a = texture2D(uGrain, vW.xz*0.012 + uTime*vec2(0.006,0.004)).r, b = texture2D(uGrain, vW.xz*0.041 - uTime*vec2(0.004,0.009)).r;
+      float n = a*0.65 + b*0.35;
+      float hot = 1.0 - smoothstep(0.0, 0.09, abs(n - 0.5));
+      vec3 col = mix(vec3(0.20,0.015,0.0), vec3(1.5,0.22,0.01), smoothstep(0.38,0.62,b)) + vec3(2.6,1.1,0.1)*hot;
+      gl_FragColor = vec4(applyFog(col, vW), 1.0);
+    }`,
+  }));
+  mesh.position.y = y; mesh.layers.set(1);
+  return { mesh, reflect() {}, uni: { uRef: { value: 0 } }, dispose() {} };
+}

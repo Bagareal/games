@@ -1,5 +1,5 @@
 // Guida arcade a passo fisso. Tutte le prestazioni stanno in car.stats: è lì che agiranno gli upgrade.
-import { DS } from './track.js';
+import { DS, RAMP_H } from './track.js';
 export const STEP = 1 / 60;
 export const BASE = { top: 46, accel: 15, brake: 27, grip: 8, turn: 1.9, nitro: 11 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -13,13 +13,14 @@ export const yawMax = (T, v) => T / (1 + v / 70);
 export function makeCar(track, s, d, stats, name) {
   const p = track.point(s, d);
   return { name, x: p.x, z: p.z, h: p.h, px: p.x, pz: p.z, ph: p.h, vx: 0, vz: 0, v: 0, steer: 0, stats, mass: 1,
-    i: Math.round(s / DS), s, d, nitro: 0.6, boosting: false, drifting: false, drift: 0, driftT: 0, dyaw: 0, arm: 0, loose: 0, sprint: 0, sprintLv: 0, fired: 0, off: false, hit: 0, stun: 0, ramCool: 0, finish: 0, input: { steer: 0, gas: 0, brake: 0, nitro: 0 } };
+    i: Math.round(s / DS), s, d, nitro: 0.6, boosting: false, drifting: false, drift: 0, driftT: 0, dyaw: 0, arm: 0, loose: 0, sprint: 0, sprintLv: 0, fired: 0, air: 0, vy: 0, flying: false, mud: false, off: false, hit: 0, stun: 0, ramCool: 0, finish: 0, input: { steer: 0, gas: 0, brake: 0, nitro: 0 } };
 }
 
 export function stepCar(c, track, dt) {
   const st = c.stats, inp = c.input;
   c.px = c.x; c.pz = c.z; c.ph = c.h; c.hit = Math.max(0, c.hit - dt * 4); c.stun = Math.max(0, c.stun - dt); c.ramCool = Math.max(0, c.ramCool - dt);
   // lo sterzo sale in fretta e torna ancora più in fretta
+  const fly = c.flying;                                          // in volo: niente sterzo, gas o freno che tengano
   const want = inp.steer, rate = (want === 0 || Math.sign(want) !== Math.sign(c.steer)) ? 11 : 6;
   c.steer += clamp(want - c.steer, -rate * dt, rate * dt);
   let fx = Math.sin(c.h), fz = Math.cos(c.h);
@@ -35,7 +36,7 @@ export function stepCar(c, track, dt) {
     const to = inp.steer === c.drift ? DRIFT.tight : inp.steer ? DRIFT.counter : DRIFT.wide;
     c.dyaw += (c.drift * to - c.dyaw) * Math.min(1, 7 * dt); turn = c.dyaw;
   }
-  const yaw = yawMax(st.turn, speed) * turn * clamp(speed / 9, 0, 1) * (c.stun > 0 ? 0.5 : 1) * (icy ? ICE.yaw : 1) * dir;
+  const yaw = yawMax(st.turn, speed) * turn * clamp(speed / 9, 0, 1) * (c.stun > 0 ? 0.5 : 1) * (icy ? ICE.yaw : 1) * dir * (fly ? 0.15 : 1);
   c.h -= yaw * dt;
   fx = Math.sin(c.h); fz = Math.cos(c.h);
   const rx = -fz, rz = fx;
@@ -43,12 +44,13 @@ export function stepCar(c, track, dt) {
   let lat = c.vx * rx + c.vz * rz;
   c.off = Math.abs(c.d) > track.half + 0.4;
   c.boosting = !!inp.nitro && c.nitro > 0.02 && fwd > 3;
-  let top = st.top * (c.off ? 0.66 : 1);
+  let top = st.top * (c.off ? 0.66 : 1) * (c.mud ? 0.6 : 1);
   if (c.sprint > 0) { c.sprint -= dt; top += DRIFT.extra[c.sprintLv]; fwd += DRIFT.push[c.sprintLv] * dt; }
   if (c.fired) fwd += DRIFT.kick[c.fired];
   if (c.boosting) { top += st.nitro; c.nitro = Math.max(0, c.nitro - dt / (st.nitroTime || 2.6)); fwd += st.nitro * dt; }
   else c.nitro = Math.min(1, c.nitro + dt * (c.drifting ? 0.16 : 0.018));
-  if (c.drifting) { fwd -= (inp.brake ? 4 : 1) * dt; if (fwd < top) fwd += st.accel * (1.08 - (fwd / top) ** 2) * dt; }
+  if (fly) { /* la velocità resta quella */ }
+  else if (c.drifting) { fwd -= (inp.brake ? 4 : 1) * dt; if (fwd < top) fwd += st.accel * (1.08 - (fwd / top) ** 2) * dt; }
   else if (inp.brake) {
     if (fwd > 0.5) fwd = Math.max(0, fwd - st.brake * (icy ? ICE.brake : 1) * dt);
     else fwd = Math.max(-11, fwd - 9 * dt);                  // da fermo: retromarcia
@@ -63,13 +65,18 @@ export function stepCar(c, track, dt) {
   if (fwd > top) fwd -= Math.min(fwd - top, (c.off ? 24 : 9) * dt);
   fwd -= fwd * Math.abs(c.steer) * 0.05 * dt;
   const before = lat;
-  lat *= Math.exp(-(c.stun > 0 ? 1.6 : c.drifting ? 2.8 : st.grip * (icy ? ICE.grip : 1)) * dt);    // speronata: per un attimo scivola
+  lat *= Math.exp(-(fly ? 0.1 : c.stun > 0 ? 1.6 : c.drifting ? 2.8 : st.grip * (icy ? ICE.grip : 1) * (c.mud ? 0.6 : 1)) * dt);    // speronata: per un attimo scivola
   // in derapata la velocità persa di traverso torna quasi tutta in avanti, se no derapare non conviene
   if (c.drifting && fwd > 0) { const lost = before * before - lat * lat; fwd += (Math.sqrt(fwd * fwd + Math.max(0, lost)) - fwd) * DRIFT.keep; }
   c.vx = fx * fwd + rx * lat; c.vz = fz * fwd + rz * lat;
   c.x += c.vx * dt; c.z += c.vz * dt;
+  const from = c.s;
   confine(c, track);
   c.v = c.vx * fx + c.vz * fz;
+  if (c.flying) { c.vy -= 22 * dt; c.air += c.vy * dt; if (c.air <= 0) { c.air = 0; c.flying = false; c.hit = Math.max(c.hit, 0.3); } }
+  else if (c.v > 14 && track.lips.some(l => from <= l && c.s > l)) { c.flying = true; c.air = RAMP_H; c.vy = Math.min(9, c.v * 0.14); c.drift = 0; c.driftT = 0; }
+  else c.air = track.rampAt(c.s);
+  c.mud = false;                                                 // lo rimette la gara finché si è nel fango
 }
 
 function stepDrift(c, speed, dt) {
@@ -131,7 +138,7 @@ export function collide(cars, player, rams) {
   const R = 1.0, O = 1.05;
   for (let a = 0; a < cars.length; a++) pair: for (let b = a + 1; b < cars.length; b++) {
     const A = cars[a], B = cars[b];
-    if (Math.abs(A.x - B.x) > 6 || Math.abs(A.z - B.z) > 6) continue;
+    if (Math.abs(A.x - B.x) > 6 || Math.abs(A.z - B.z) > 6 || Math.abs(A.air - B.air) > 1.4) continue;
     for (const i of [-1, 1]) for (const j of [-1, 1]) {
       const dx = B.x + Math.sin(B.h) * O * j - (A.x + Math.sin(A.h) * O * i), dz = B.z + Math.cos(B.h) * O * j - (A.z + Math.cos(A.h) * O * i);
       const d = Math.hypot(dx, dz); if (d >= 2 * R || d < 1e-4) continue;
