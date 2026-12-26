@@ -41,7 +41,7 @@ const styleOf = look => Object.fromEntries(STYLE.map(k => [k, LOOKS[k].some(o =>
 export const lookOf = (save, body) => body === save.car.body ? save.car : { ...styleOf(save.looks[body]), body, num: save.car.num };
 
 // versione delle piste: quando cambiano, i tempi migliori fatti su quelle vecchie non valgono più
-export const TRACKS = 2;
+export const TRACKS = 3;
 export function newSave() {
   return { tracks: TRACKS, coins: 0, ups: {}, times: {}, looks: {}, car: { ...Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, v[0][0]])), num: 7 }, owned: [], done: {} };
 }

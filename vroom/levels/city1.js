@@ -8,12 +8,12 @@ export default {
   name: { it: 'Viale dei Neon', en: 'Neon Avenue', fr: 'L’Avenue des Néons' },
   width: 14,
   ...course([
-  [260], [90,90], [180], [90,-90], [150], [90,-90], [140], [90,90], [280,0,{tunnel:1}], [90,90], [130], [90,-90], [220,0,{jump:1}], [90,-90], [110], [90,90], [320],
+  [300], [60,-90], [180], [60,90], [220,0,{tunnel:1}], [60,-90], [180], [60,90], [220,0,{jump:1}], [60,-90], [320], [60,90], [220,0,{narrow:5}], [60,-90], [260],
   ]),
   ...CITY,
   elastic: 0.1,
   traffic: { n: 9, v: 15, seed: 4 },
-  k: 1.375,
+  k: 1.345,
   get rivals() { return gang(this.k, ['lince', 'muscle', 'toro', 'coupe', 'falco']); },
   pay: 4,
 };
