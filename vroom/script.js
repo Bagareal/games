@@ -138,6 +138,7 @@ addEventListener('pointermove', e => { if (pointers.has(e.pointerId)) { pointers
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { pointers.delete(e.pointerId); refresh(); });
 const keys = {}, KEY = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'gas', w: 'gas', ArrowDown: 'brake', s: 'brake', ' ': 'nitro', Shift: 'nitro' };
 addEventListener('keydown', e => { if (e.target.closest?.('input')) return;   // nel pannello account si scrive
+  if (mode === 'garage' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { if (!e.repeat) step(e.key === 'ArrowLeft' ? -1 : 1); return; }
   const k = KEY[e.key]; if (k) { keys[k] = true; refresh(); e.preventDefault(); } if (e.key === 'Escape') pause(); });
 addEventListener('keyup', e => { const k = KEY[e.key]; if (k) { keys[k] = false; refresh(); } });
 const release = () => { pointers.clear(); for (const k in keys) keys[k] = false; refresh(); };
@@ -199,56 +200,64 @@ $('resumeBtn').onclick = () => { goFull(); mode = 'race'; A.hush(false); show(nu
 $('restartBtn').onclick = start; $('retryBtn').onclick = start;
 
 /* garage */
-let tab = 'car', trying = {}, armed = null;
-// quello che si sta provando si vede solo in vetrina: l'auto vera non cambia
-function untry() { if (Object.keys(trying).length) room.set(save.car); trying = {}; armed = null; }
+// view: l'auto che si sta guardando; se è tua diventa subito quella in uso
+let view = save.car.body, looking = false, trying = {}, armed = null;
 const priceOf = (slot, v) => LOOKS[slot].find(o => o[0] === v)[1];
+const BODIES = LOOKS.body.map(o => o[0]);
+const beside = d => BODIES[(BODIES.indexOf(view) + d + BODIES.length) % BODIES.length];
+function vetrina(dir = 0) { room.set([-1, 0, 1].map(d => ({ ...save.car, ...(d ? {} : trying), body: beside(d) })), dir); }
+function step(d) {
+  view = beside(d); trying = {}; armed = null;
+  if (owns(save, 'body', view) && view !== save.car.body) { pickLook(save, 'body', view); keep(); dress(); }
+  vetrina(d); A.tone(520, 0.06); garagePanel();
+}
+function look(open) { looking = open; trying = {}; armed = null; view = save.car.body; room.aside(open); vetrina(); $('gBody').scrollTop = 0; garagePanel(); }
 // barre di confronto: fondo scala sull'auto più forte potenziata al massimo
 const BARS = [['top', s => s.top, 44, 74, s => Math.round(s.top * 3.6) + ' km/h'], ['accel', s => s.accel, 9, 33], ['grip', s => s.grip, 4, 19]];
 const bars = (t, st) => BARS.map(([k, get, lo, hi, text]) => `<span class="bar"><em>${t.stat[k]}</em><i><b style="width:${Math.round(Math.max(.06, Math.min(1, (get(st) - lo) / (hi - lo))) * 100)}%"></b></i><u>${text ? text(st) : ''}</u></span>`).join('');
 function garagePanel() {
-  const t = S[lang], km = v => Math.round(v * 3.6), body = save.car.body, ups = upsOf(save), now = myStats(save);
-  const top = $('gBody').scrollTop;
+  const t = S[lang], km = v => Math.round(v * 3.6);
   $('gCoins').textContent = save.coins;
-  for (const [id, k] of [['tabCar', 'car'], ['tabUp', 'up'], ['tabLook', 'look']]) $(id).classList.toggle('on', tab === k);
-  const shownBody = trying.body || body;
-  if (tab === 'car') {
-    $('gBody').innerHTML = LOOKS.body.map(([v, price], i) => {
-      const mine = owns(save, 'body', v), prize = LEVELS.find(l => l.prize === v);
-      const tag = v === body ? t.driving : mine ? t.yours : price < 0 ? t.prizeOf.replace('{n}', prize ? prize.name[lang] : t.boss) : `<i class="coin"></i> ${price}`;
-      return `<button class="carRow ${shownBody === v ? 'on' : ''} ${v === body ? 'mine' : ''} ${!mine && (price < 0 || save.coins < price) ? 'no' : ''}" data-slot="body" data-i="${i}"><span class="head"><b>${t.opt[v]}</b><small>${tag}</small></span>${bars(t, statsFor(upsOf(save, v), v))}</button>`;
-    }).join('');
-  } else if (tab === 'up') {
+  $('garage').classList.toggle('looking', looking);
+  $('gLook').textContent = looking ? t.close : t.looks;
+  if (!looking) {
+    const mine = owns(save, 'body', view), price = priceOf('body', view), ups = upsOf(save, view), now = statsFor(ups, view);
+    const prize = LEVELS.find(l => l.prize === view), tag = view === save.car.body ? t.driving : '';
+    const head = `<div class="gName"><b>${t.opt[view]}</b><small>${tag}</small><u>${BODIES.indexOf(view) + 1}/${BODIES.length}</u></div>`;
     // il testo mostra il valore attuale e quello dopo l'acquisto
-    const base = statsFor({}, body), shown = { engine: s => km(s.top), accel: s => Math.round((s.accel / base.accel - 1) * 100), tyres: s => Math.round((s.grip / base.grip - 1) * 100), steering: s => Math.round((s.turn / base.turn - 1) * 100), nitro: s => s.nitroTime.toFixed(1) };
-    $('gBody').innerHTML = `<h3 class="upCar">${t.opt[body]}</h3>` + UPGRADES.map(k => {
-      const lv = ups[k] || 0, price = upPrice(body, lv), next = price === undefined ? null : statsFor({ ...ups, [k]: lv + 1 }, body);
-      const value = next ? shown[k](now) + ' → ' + shown[k](next) : shown[k](now);
-      return `<div class="upRow"><div class="what"><b>${t.up[k][0]}</b><span class="pips">${PRICES.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${t.up[k][1].replace('{a}', value)}</small></div>`
-        + `<button class="buy" data-up="${k}" ${next && save.coins >= price ? '' : 'disabled'}>${next ? armed === k ? t.confirm : `<i class="coin"></i> ${price}` : t.max}</button></div>`;
-    }).join('');
-  } else {
-    const shown = slot => slot in trying ? trying[slot] : save.car[slot];
-    $('gBody').innerHTML = Object.entries(LOOKS).filter(([slot]) => slot !== 'body').map(([slot, list]) => `<div class="lookRow"><h3>${t.look[slot]}</h3><div class="chips">${list.map(([v, price], i) => {
-      const mine = owns(save, slot, v), face = slot === 'color' || slot === 'rim' ? `<span class="sw" style="background:${hex(v)}"></span>` : t.opt[v];
-      const tag = mine ? '' : `<small><i class="coin"></i> ${price}</small>`;
-      return `<button data-slot="${slot}" data-i="${i}" class="${shown(slot) === v ? 'on' : ''} ${!mine && save.coins < price ? 'no' : ''}">${face}${tag}</button>`;
-    }).join('')}</div>${slot === 'decal' && shown('decal') === 'number' ? `<div class="numPick"><span>${t.yourNumber}</span>${[-10, -1].map(d => `<button data-num="${d}">${d}</button>`).join('')}<b>${save.car.num}</b>${[1, 10].map(d => `<button data-num="${d}">+${d}</button>`).join('')}</div>` : ''}</div>`).join('');
+    const base = statsFor({}, view), shown = { engine: s => km(s.top), accel: s => Math.round((s.accel / base.accel - 1) * 100), tyres: s => Math.round((s.grip / base.grip - 1) * 100), steering: s => Math.round((s.turn / base.turn - 1) * 100), nitro: s => s.nitroTime.toFixed(1) };
+    let info = `<div class="gBars">${bars(t, now)}</div>`, foot;
+    if (mine) {
+      foot = `<div class="gUps">` + UPGRADES.map(k => {
+        const lv = ups[k] || 0, cost = upPrice(view, lv), next = cost === undefined ? null : statsFor({ ...ups, [k]: lv + 1 }, view);
+        if (armed === k && next) info = `<div class="gInfo">${t.up[k][1].replace('{a}', shown[k](now) + ' → ' + shown[k](next))}</div>`;
+        return `<button class="upBtn ${armed === k ? 'armed' : ''} ${next && save.coins < cost ? 'no' : ''}" data-up="${k}" ${next ? '' : 'disabled'}><b>${t.up[k][0]}</b><span class="pips">${PRICES.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${next ? armed === k ? t.confirm : `<i class="coin"></i> ${cost}` : t.max}</small></button>`;
+      }).join('') + '</div>';
+    } else if (price < 0) foot = `<button class="buy gGet" disabled>${t.prizeOf.replace('{n}', prize ? prize.name[lang] : t.boss)}</button>`;
+    else foot = `<button class="buy gGet" data-get ${save.coins >= price ? '' : 'disabled'}>${t.buy} <i class="coin"></i> ${price}</button>`;
+    $('gDock').innerHTML = head + info + foot;
+    $('gBuy').innerHTML = '';
+    return;
   }
+  const top = $('gBody').scrollTop, shown = slot => slot in trying ? trying[slot] : save.car[slot];
+  $('gBody').innerHTML = Object.entries(LOOKS).filter(([slot]) => slot !== 'body').map(([slot, list]) => `<div class="lookRow"><h3>${t.look[slot]}</h3><div class="chips">${list.map(([v, price], i) => {
+    const mine = owns(save, slot, v), face = slot === 'color' || slot === 'rim' ? `<span class="sw" style="background:${hex(v)}"></span>` : t.opt[v];
+    const tag = mine ? '' : `<small><i class="coin"></i> ${price}</small>`;
+    return `<button data-slot="${slot}" data-i="${i}" class="${shown(slot) === v ? 'on' : ''} ${!mine && save.coins < price ? 'no' : ''}">${face}${tag}</button>`;
+  }).join('')}</div>${slot === 'decal' && shown('decal') === 'number' ? `<div class="numPick"><span>${t.yourNumber}</span>${[-10, -1].map(d => `<button data-num="${d}">${d}</button>`).join('')}<b>${save.car.num}</b>${[1, 10].map(d => `<button data-num="${d}">+${d}</button>`).join('')}</div>` : ''}</div>`).join('');
   $('gBody').scrollTop = top;
-  const all = Object.entries(trying), locked = all.some(([s, v]) => priceOf(s, v) < 0), total = all.reduce((n, [s, v]) => n + Math.max(0, priceOf(s, v)), 0);
-  $('gBuy').innerHTML = !all.length || tab === 'up' ? '' : !total ? `<button class="buy" disabled>${t.prizeOnly}</button>` : `<button class="buy" data-buy ${save.coins >= total ? '' : 'disabled'}>${t.buy} <i class="coin"></i> ${total}${locked ? ` · ${t.prizeOnly}` : ''}</button>`;
+  const all = Object.entries(trying), total = all.reduce((n, [s, v]) => n + priceOf(s, v), 0);
+  $('gBuy').innerHTML = !all.length ? '' : `<button class="buy" data-buy ${save.coins >= total ? '' : 'disabled'}>${t.buy} <i class="coin"></i> ${total}</button>`;
 }
 // l'auto in gara e in vetrina seguono quello che è montato
 function dress() {
   const p = meshes.length - 1;
   disposeCar(meshes[p]); meshes[p] = makeCarMesh(save.car); meshes[p].contact.visible = fx.ao; scene.add(meshes[p].root);
   dots[p].style.background = hex(save.car.color);
-  room.set(save.car);
 }
 function openGarage() {
-  A.initAudio(); release(); mode = 'garage'; trying = {}; armed = null; A.engine(0, 46, 0, false, false, false, false);
-  room.set(save.car); $('gBody').scrollTop = 0; garagePanel(); show('garage');
+  A.initAudio(); release(); mode = 'garage'; A.engine(0, 46, 0, false, false, false, false);
+  look(false); show('garage');
 }
 // si torna sulla griglia di partenza
 function toMenu() { mode = 'menu'; newRace(); texts(); show('menu'); }
@@ -272,36 +281,48 @@ $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { worl
 $('races').onclick = e => { const b = e.target.closest('button'); if (b) { level = LEVELS.find(l => l.id === b.dataset.l); start(); } };
 $('mapBack').onclick = toMenu; $('mapGarage').onclick = () => openGarage();
 $('endMap').onclick = openMap; $('quitBtn').onclick = openMap;
+$('menuBtn').onclick = () => { release(); A.hush(false); A.engine(0, 46, 0, false, false, false, false); toMenu(); };
 $('nextBtn').onclick = () => { level = LEVELS[LEVELS.indexOf(level) + 1]; start(); };
 function bought() { keep(); A.tone(660, 0.12); A.tone(990, 0.16); }
 $('garageBtn').onclick = openGarage; $('endGarage').onclick = openGarage;
-$('gBack').onclick = toMenu; $('gRace').onclick = start;
-for (const [id, k] of [['tabCar', 'car'], ['tabUp', 'up'], ['tabLook', 'look']]) $(id).onclick = () => { untry(); tab = k; $('gBody').scrollTop = 0; garagePanel(); };
-$('gBody').onclick = e => {
+$('gBack').onclick = () => looking ? look(false) : toMenu(); $('gRace').onclick = start;
+$('gLook').onclick = () => look(!looking);
+for (const b of document.querySelectorAll('.gArrow')) b.onclick = () => step(+b.dataset.step);
+$('gDock').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.num) { setNumber(save, save.car.num + +b.dataset.num); keep(); dress(); room.set({ ...save.car, ...trying }); }
-  else if (b.dataset.up) {
+  if (b.dataset.up) {
     // primo tocco chiede conferma, il secondo compra
     if (armed !== b.dataset.up) armed = b.dataset.up;
     else { armed = null; if (buyUpgrade(save, b.dataset.up)) bought(); }
-  } else if (b.dataset.slot) {
-    const slot = b.dataset.slot, value = LOOKS[slot][b.dataset.i][0];
-    armed = null;
-    if (owns(save, slot, value)) { delete trying[slot]; pickLook(save, slot, value); keep(); dress(); } else trying[slot] = value;
-    room.set({ ...save.car, ...trying });
-  }
+  } else if ('get' in b.dataset && pickLook(save, 'body', view)) { bought(); dress(); vetrina(); }
   garagePanel();
+};
+$('gBody').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.num) { setNumber(save, save.car.num + +b.dataset.num); keep(); dress(); }
+  else if (b.dataset.slot) {
+    const slot = b.dataset.slot, value = LOOKS[slot][b.dataset.i][0];
+    if (owns(save, slot, value)) { delete trying[slot]; pickLook(save, slot, value); keep(); dress(); } else trying[slot] = value;
+  }
+  vetrina(); garagePanel();
 };
 $('gBuy').onclick = e => {
   if (!e.target.closest('[data-buy]')) return;
-  const list = Object.entries(trying).filter(([s, v]) => priceOf(s, v) >= 0);
+  const list = Object.entries(trying);
   if (save.coins < list.reduce((n, [s, v]) => n + priceOf(s, v), 0)) return;
   for (const [s, v] of list) if (pickLook(save, s, v)) delete trying[s];
-  bought(); dress(); room.set({ ...save.car, ...trying }); garagePanel();
+  bought(); dress(); vetrina(); garagePanel();
 };
-let dragX = null;
-$('gDrag').addEventListener('pointerdown', e => { dragX = gx(e); });
-addEventListener('pointermove', e => { if (dragX !== null && mode === 'garage') { room.drag(gx(e) - dragX); dragX = gx(e); } });
+// il dito: di lato si cambia auto; col pannello dei colori aperto si gira quella che c'è
+let dragX = null, from = 0;
+$('gDrag').addEventListener('pointerdown', e => { dragX = from = gx(e); });
+addEventListener('pointermove', e => {
+  if (dragX === null || mode !== 'garage') return;
+  const x = gx(e);
+  if (looking) room.drag(x - dragX);
+  else if (Math.abs(x - from) > 45) { step(x < from ? 1 : -1); dragX = null; return; }
+  dragX = x;
+});
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { dragX = null; });
 $('soundBtn').onclick = () => { A.setMuted(!A.muted); store.set('mute', A.muted ? 1 : 0); texts(); };
 $('shakeBtn').onclick = () => { shakeOn = !shakeOn; store.set('shake', shakeOn ? 1 : 0); texts(); };
@@ -361,7 +382,7 @@ async function sync() {
   const cloud = await A.loadProgress('vroom');
   if (cloud) Object.assign(save, P.merge(save, cloud));
   synced = true; keep();
-  if (mode !== 'race' && mode !== 'pause') { level = current(save); if (mode === 'menu') newRace(); else if (mode === 'garage') room.set(save.car); texts(); }
+  if (mode !== 'race' && mode !== 'pause') { level = current(save); if (mode === 'menu') newRace(); else if (mode === 'garage') { view = save.car.body; vetrina(); garagePanel(); } texts(); }
 }
 if (auth()) auth().onChange(({ user }) => { if (synced && user && user.id !== who) sync().then(() => { if ($('board').classList.contains('on')) board(); }); });
 sync();

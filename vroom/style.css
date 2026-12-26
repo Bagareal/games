@@ -156,13 +156,46 @@ h1 { flex: none; line-height: 0; text-align: center; }
 /* garage */
 #garage { display: none; background: none; padding: 0; }
 #garage.on { display: block; }
-#gDrag { position: absolute; inset: 0; touch-action: none; }
+#gDrag { position: absolute; inset: 0; touch-action: none; background: linear-gradient(90deg, #140906c0 8%, #14090680 24%, transparent 36% 64%, #14090680 76%, #140906c0 92%); }   /* le auto ai lati restano in penombra */
+#garage.looking #gDrag { background: none; }
 .gTop { position: absolute; top: max(8px, var(--sat)); left: max(10px, var(--sal)); display: flex; gap: 14px; }
 .gTop .alt { height: 40px; padding: 0 14px; }
 .gTop b { font-weight: 400; }
-#gRace { position: absolute; left: max(18px, var(--sal)); bottom: max(16px, var(--sab)); padding: 14px 44px; font-size: 26px; }
-.gPanel { position: absolute; top: 0; bottom: 0; right: 0; width: min(47%, 450px); background: #141014f0; border-left: 8px solid var(--yellow); padding: 8px max(8px, var(--sar)) 8px 10px; display: flex; flex-direction: column; gap: 8px; }
-.tabs { display: flex; gap: 8px; padding: 0 3px; } .tabs button { flex: 1; padding: 9px; background: var(--ink2); transform: skewX(-10deg); font-size: 13px; } .tabs button.on { background: var(--red); }
+.gRight { position: absolute; top: max(8px, var(--sat)); right: max(10px, var(--sar)); display: flex; gap: 12px; }
+.gRight .alt { height: 42px; padding: 0 16px; } .gRight .go { height: 42px; padding: 0 30px; font-size: 20px; }
+.gArrow { position: absolute; top: 40%; width: 52px; height: 62px; margin-top: -31px; background: none; }
+.gArrow svg { width: 40px; height: 40px; fill: #fff; filter: drop-shadow(0 2px 4px #000); }
+.gArrow.gPrev { left: max(10px, var(--sal)); } .gArrow.gNext { right: max(10px, var(--sar)); }
+.gArrow:active svg { fill: var(--yellow); }
+.gDock { position: absolute; left: max(10px, var(--sal)); right: max(10px, var(--sar)); bottom: max(8px, var(--sab)); display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+.gDock > * { pointer-events: auto; }
+.gName { display: flex; align-items: baseline; gap: 10px; text-shadow: 0 2px 4px #000; pointer-events: none; }
+.gName b { font-weight: 400; font-size: 20px; } .gName small { font-size: 12px; color: var(--yellow); } .gName u { text-decoration: none; font-size: 11px; opacity: .6; }
+.gBars { display: flex; gap: 16px; width: min(560px, 100%); pointer-events: none; }
+.gBars .bar { flex: 1; grid-template-columns: auto 1fr auto; font-size: 11px; }
+.gInfo { font: 12px system-ui, sans-serif; line-height: 14px; pointer-events: none; }
+.gUps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: min(640px, 100%); }
+.upBtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; background: var(--ink2); border: 2px solid transparent; }
+.upBtn b { font-weight: 400; font-size: 12px; } .upBtn small { font-size: 12px; color: var(--yellow); }
+.upBtn .pips { margin: 0; }
+.upBtn.armed { background: #2f8f4a; border-color: #fff; } .upBtn.armed small { color: #fff; }
+.upBtn.no small { opacity: .5; }
+.upBtn:disabled { opacity: .65; }
+.gGet { width: min(360px, 100%); padding: 13px; font-size: 17px; }
+.gPanel { display: none; position: absolute; top: 0; bottom: 0; right: 0; width: min(47%, 450px); background: #141014f0; border-left: 8px solid var(--yellow); padding: 58px max(8px, var(--sar)) 8px 10px; flex-direction: column; gap: 8px; }
+#garage.looking .gPanel { display: flex; }
+#garage.looking .gArrow, #garage.looking .gDock, #garage.looking #gRace { display: none; }
+.gRight { z-index: 2; }
+#gBody { overflow-y: auto; touch-action: pan-y; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.pips { margin: 0; }
+.upBtn.armed { background: #2f8f4a; border-color: #fff; } .upBtn.armed small { color: #fff; }
+.upBtn.no small { opacity: .5; }
+.upBtn:disabled { opacity: .65; }
+.gGet { width: min(360px, 100%); padding: 13px; font-size: 17px; }
+.gPanel { display: none; position: absolute; top: 0; bottom: 0; right: 0; width: min(47%, 450px); background: #141014f0; border-left: 8px solid var(--yellow); padding: 58px max(8px, var(--sar)) 8px 10px; flex-direction: column; gap: 8px; }
+#garage.looking .gPanel { display: flex; }
+#garage.looking .gArrow, #garage.looking .gDock, #garage.looking #gRace { display: none; }
+.gRight { z-index: 2; }
 #gBody { overflow-y: auto; touch-action: pan-y; flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .upRow { display: flex; align-items: center; gap: 8px; background: var(--ink2); padding: 6px 8px; }
 .upRow .what { flex: 1; min-width: 0; } .upRow b { font-size: 13px; font-weight: 400; } .upRow small { display: block; font: 11px system-ui, sans-serif; opacity: .8; }
@@ -190,17 +223,10 @@ body .ffr-auth-card { max-height: 94cqh; }
 #veil.off { display: none; }
 @keyframes veilbar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
-/* garage: le auto, con le barre di confronto */
-.carRow { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; background: var(--ink2); border: 2px solid transparent; text-align: left; touch-action: pan-y; }
-.carRow.mine { border-left: 6px solid var(--yellow); }
-.carRow.on { border-color: var(--yellow); }
-.carRow.no .head b { opacity: .6; }
-.carRow .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.carRow .head b { font-weight: 400; font-size: 15px; } .carRow .head small { font-size: 11px; color: var(--yellow); text-align: right; }
+/* le barre di confronto e il numero dell'auto */
 .bar { display: grid; grid-template-columns: 62px 1fr 56px; align-items: center; gap: 6px; font-size: 9px; }
 .bar em { font-style: normal; opacity: .75; } .bar u { text-decoration: none; text-align: right; }
 .bar i { height: 6px; background: #ffffff24; transform: skewX(-20deg); } .bar i b { display: block; height: 100%; background: var(--red); }
-.upCar { font-size: 13px; font-weight: 400; color: var(--yellow); }
 .numPick { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11px; }
 .numPick span { flex: 1; } .numPick b { min-width: 34px; text-align: center; font: 400 24px 'Racing', sans-serif; color: var(--yellow); }
 .numPick button { min-width: 40px; min-height: 38px; background: var(--ink2); font-size: 12px; touch-action: pan-y; }
@@ -210,4 +236,4 @@ body .ffr-auth-card { max-height: 94cqh; }
 #rain.on { opacity: 1; animation: rain .28s linear infinite; }
 @keyframes rain { to { background-position: -65px 260px, -68px 340px, 0 0; } }
 #storm.fire { background: radial-gradient(ellipse at 50% 55%, #ff5a1200 25%, #ff3a0888 100%); }
-html.turned .card, html.turned #gBody, html.turned .carRow, html.turned .chips button, html.turned .numPick button, html.turned .ffr-auth-overlay { touch-action: pan-x; }   /* girato: lo scorrimento verticale del gioco è quello orizzontale dello schermo */
+html.turned .card, html.turned #gBody, html.turned .chips button, html.turned .numPick button, html.turned .ffr-auth-overlay { touch-action: pan-x; }   /* girato: lo scorrimento verticale del gioco è quello orizzontale dello schermo */

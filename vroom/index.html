@@ -88,7 +88,7 @@
 </div>
 <div id="pause" class="sheet"><div class="card wide">
   <h2 id="setTitle"></h2>
-  <div class="row race"><button class="go" id="resumeBtn" data-t="resume"></button><button class="alt" id="restartBtn" data-t="restart"></button><button class="alt" id="quitBtn" data-t="map"></button></div>
+  <div class="row race"><button class="go" id="resumeBtn" data-t="resume"></button><button class="alt" id="restartBtn" data-t="restart"></button><button class="alt" id="quitBtn" data-t="map"></button><button class="alt" id="menuBtn" data-t="toMenu"></button></div>
   <div class="langs" id="langs"><span class="ffr-ico" data-ico="languages"></span><button data-l="it">Italiano</button><button data-l="en">English</button><button data-l="fr">Français</button></div>
   <div class="grid">
     <button class="alt" id="helpBtn"><span class="ffr-ico" data-ico="question"></span><span data-t="help"></span></button>
@@ -135,9 +135,11 @@
 <div id="garage" class="sheet">
   <div id="gDrag"></div>
   <div class="gTop"><button class="alt" id="gBack" data-t="back"></button><div class="box"><i class="coin"></i><b id="gCoins">0</b></div></div>
-  <button class="go" id="gRace" data-t="play"></button>
+  <div class="gRight"><button class="alt" id="gLook"></button><button class="go" id="gRace" data-t="play"></button></div>
+  <button class="gArrow gPrev" data-step="-1" aria-label="Precedente"><svg viewBox="0 0 24 24"><path d="m5 12 10-8v16z"/></svg></button>
+  <button class="gArrow gNext" data-step="1" aria-label="Successiva"><svg viewBox="0 0 24 24"><path d="M19 12 9 4v16z"/></svg></button>
+  <div class="gDock" id="gDock"></div>
   <div class="gPanel">
-    <div class="tabs"><button id="tabCar" data-t="cars"></button><button id="tabUp" data-t="upgrades"></button><button id="tabLook" data-t="looks"></button></div>
     <div id="gBody"></div>
     <div id="gBuy"></div>
   </div>
