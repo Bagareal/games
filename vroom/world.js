@@ -24,6 +24,7 @@ function billboards(list, frag, opts) {
 }
 
 export function buildWorld(level, T) {
+  const snow = level.world === 'snow';
   const th = level.theme, g = new THREE.Group(), rnd = mulberry(7), col = new THREE.Color();
   const CELL = 40, grid = new Map();
   for (let i = 0; i < T.n; i += 2) { const k = Math.floor(T.x[i] / CELL) + ',' + Math.floor(T.z[i] / CELL); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
@@ -38,8 +39,10 @@ export function buildWorld(level, T) {
     return { i: bi, d: Math.sqrt(bd), side };
   };
   const fbm = (x, z) => noise(x, z) * 0.6 + noise(x * 2.3, z * 2.3) * 0.28 + noise(x * 5.1, z * 5.1) * 0.12;
+  // quota di base del terreno: quella del tratto di pista più vicino, addolcita
+  const baseY = i => { if (!level.hills) return 0; let s = 0; for (let j = -5; j <= 5; j++) s += T.y[Math.max(0, Math.min(T.n - 1, i + j * 3))]; return s / 11; };
   const height = (x, z) => {
-    const p = near(x, z), d = p.d, base = T.half + 6.3;
+    const p = near(x, z), lift = p.d < T.half + 8 ? T.y[p.i] : T.y[p.i] + (baseY(p.i) - T.y[p.i]) * smooth(T.half + 8, T.half + 30, p.d), d = p.d, base = T.half + 6.3;
     const lw = p.side === T.lakeSide ? T.lakeW(p.i * 2) : 0;
     const buttress = Math.abs(noise(x * 0.055, z * 0.055) - 0.5) * 2;             // contrafforti e gole
     const dd = d - base - buttress * 9;
@@ -51,7 +54,7 @@ export function buildWorld(level, T) {
       const lake = -0.08 - shore * 1.3 - deep * 2.2 - noise(x * 0.12, z * 0.12) * 0.4 * shore + far * (top + 3.5);
       y += (lake - y) * lw;
     }
-    return y;
+    return y + lift;
   };
 
   /* terreno liscio a riquadri, con l'ombra negli angoli calcolata sui vertici */
@@ -62,7 +65,7 @@ export function buildWorld(level, T) {
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const k = j * W + i; let x = x0 + i * ST, z = z0 + j * ST;
     const y = height(x, z); H[k] = y;
-    const rough = y > 1 ? 2.4 : 0;                                               // pareti frastagliate
+    const rough = y - (level.hills ? T.y[near(x, z).i] : 0) > 1 ? 2.4 : 0;                                               // pareti frastagliate
     P[3 * k] = x + (noise(x * 0.23, z * 0.23) - 0.5) * rough; P[3 * k + 1] = y; P[3 * k + 2] = z + (noise(z * 0.23, x * 0.23 + 9) - 0.5) * rough;
   }
   const at = (i, j) => H[Math.max(0, Math.min(nz, j)) * W + Math.max(0, Math.min(nx, i))];
@@ -78,12 +81,12 @@ export function buildWorld(level, T) {
     const bil = (fi, fj) => { const i = Math.max(0, Math.min(nx - 1, Math.floor(fi))), j = Math.max(0, Math.min(nz - 1, Math.floor(fj))), u = Math.min(1, Math.max(0, fi - i)), v = Math.min(1, Math.max(0, fj - j)), k = j * W + i; return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + W] * (1 - u) * v + H[k + W + 1] * u * v; };
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       let m = -8; for (let t = 3.5; t < 230; t += Math.max(3, t * 0.09)) { const h = bil(i + sx * t / ST, j + sz * t / ST) - t * rise; if (h > m) m = h; }
-      data[j * W + i] = Math.max(0, Math.min(255, Math.round((m + 8) * 4)));
+      data[j * W + i] = Math.max(0, Math.min(255, Math.round((m + 8) * 2)));
     }
     const t = new THREE.DataTexture(data, W, nz + 1, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
     U.uShade.value = t; U.uShadeRect.value.set(x0 - ST / 2, z0 - ST / 2, 1 / (W * ST), 1 / ((nz + 1) * ST));
   }
-  const terrainMat = patch(new THREE.MeshLambertMaterial(), { terrain: true, ao: true });
+  const terrainMat = patch(new THREE.MeshLambertMaterial(), { terrain: true, ao: true, snow });
   for (let tj = 0; tj < nz; tj += TILE) for (let ti = 0; ti < nx; ti += TILE) {
     const n = TILE + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), ao = new Float32Array(n * n), idx = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (tj + j) * W + ti + i, q = j * n + i; pos.set(P.subarray(3 * k, 3 * k + 3), 3 * q); nor.set(N.subarray(3 * k, 3 * k + 3), 3 * q); ao[q] = AO[k]; }
@@ -99,7 +102,7 @@ export function buildWorld(level, T) {
     const pos = [], cols = [], ao = [], idx = [], nor = []; let v = 0;
     for (let i = 0; i < T.n - 1; i++) for (let s = 0; s < cuts.length - 1; s++) {
       for (const q of [i, i + 1]) for (const d of [cuts[s], cuts[s + 1]]) {
-        const rx = -Math.cos(T.h[q]), rz = Math.sin(T.h[q]); pos.push(T.x[q] + rx * d, y, T.z[q] + rz * d); nor.push(0, 1, 0);
+        const rx = -Math.cos(T.h[q]), rz = Math.sin(T.h[q]); pos.push(T.x[q] + rx * d, y + T.y[q], T.z[q] + rz * d); nor.push(0, 1, 0);
         col.set(colorAt(i, d, s)); cols.push(col.r, col.g, col.b); ao.push(1);
       }
       idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); v += 4;
@@ -110,8 +113,9 @@ export function buildWorld(level, T) {
   };
   const road = new THREE.Color(th.road), tones = [0.9, 1.0, 0.82, 0.98, 1.0, 0.98, 0.82, 1.0, 0.9].map(k => road.clone().multiplyScalar(k));
   const cuts = [-hw, -hw * 0.66, -hw * 0.33, -hw * 0.18, -0.4, 0.4, hw * 0.18, hw * 0.33, hw * 0.66, hw];
-  strip(cuts, 0.02, (i, d, s) => tones[s]);
-  const curb = i => Math.abs(T.k[i]) > 1 / 80 ? (Math.floor(i / 2) % 2 ? 0xb52a18 : 0xf3e7d0) : 0xd9c49c;
+  const ice = tones.map((c, i) => new THREE.Color(0x9fd8f4).multiplyScalar(i % 2 ? 1 : 0.86));
+  strip(cuts, 0.02, (i, d, s) => T.ice[i] ? ice[s] : tones[s]);
+  const curb = i => Math.abs(T.k[i]) > 1 / 80 ? (Math.floor(i / 2) % 2 ? 0xb52a18 : 0xf3e7d0) : snow ? 0xe8eef8 : 0xd9c49c;
   strip([-hw - 0.55, -hw], 0.05, curb); strip([hw, hw + 0.55], 0.05, curb);
 
   /* rocce, cespugli, cactus, con le loro ombre di contatto */
@@ -126,19 +130,27 @@ export function buildWorld(level, T) {
   const ac = document.createElement('canvas'); ac.width = ac.height = 64; { const c = ac.getContext('2d'), gr = c.createRadialGradient(32, 32, 4, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
   const blobMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ac), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), blobGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), blobs = [];
   const bushGeo = (() => { const list = []; for (let i = 0; i < 9; i++) list.push({ g: new THREE.ConeGeometry(0.16, 1, 5).translate(0, 0.45, 0).rotateZ((rnd() - 0.5) * 1.7).rotateY(rnd() * 6), color: 0xffffff }); return merge(list); })();
+  const pineMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { rim: 0.25 });
+  const pineGeo = snow && merge([
+    { g: new THREE.CylinderGeometry(0.16, 0.24, 1, 6).translate(0, 0.5, 0), color: 0x3a2416 },
+    ...[[1.5, 2.0, 1.6], [1.15, 1.8, 2.6], [0.8, 1.6, 3.6]].flatMap(([r, h, y]) => [{ g: new THREE.ConeGeometry(r, h, 9).translate(0, y, 0), color: 0x14402c }, { g: new THREE.ConeGeometry(r * 0.56, h * 0.52, 9).translate(0, y + h * 0.27, 0), color: 0xdfe8f6 }]),
+  ]);
   for (let from = 0; from < T.n; from += 100) {
     const rl = [[], [], []], cl = [], al = [], bl = [], bu = [];
     for (let i = from; i < Math.min(T.n, from + 100); i++) for (const side of [-1, 1]) {
       const lake = side === T.lakeSide && T.lakeW(i * 2) > 0.5;
-      const rock = (d, s, y, sy) => { const p = T.point(i * 2, side * d); rl[(rnd() * 3) | 0].push({ x: p.x, y, z: p.z, s, sy, ry: rnd() * 6, c: th.rock[(rnd() * 5) | 0] }); bu.push({ x: p.x, y: 0.045, z: p.z, s: s * 1.35 }); };
+      const rock = (d, s, y, sy) => { const p = T.point(i * 2, side * d); rl[(rnd() * 3) | 0].push({ x: p.x, y: y + p.y, z: p.z, s, sy, ry: rnd() * 6, c: th.rock[(rnd() * 5) | 0] }); bu.push({ x: p.x, y: p.y + 0.045, z: p.z, s: s * 1.35 }); };
       if (lake) { if (i % 2 === 0) { const s = 0.5 + rnd() * 0.65; rock(T.half + 3.3 + rnd() * 0.9, s, 0.1, s * 0.8); } continue; }
       if (rnd() < 0.34) { const s = 0.35 + rnd() * rnd() * rnd() * 2.6; rock(T.half + 6 + rnd() * 2.8 + s * 0.3, s, s * 0.3, s * (0.6 + rnd() * 0.7)); }
-      if (rnd() < 0.16) { const p = T.point(i * 2, side * (T.half + 1.7 + rnd() * 3.6)); bl.push({ x: p.x, y: 0, z: p.z, s: 0.25 + rnd() * 0.55, ry: rnd() * 6 }); }
-      if (rnd() < 0.045) { const p = T.point(i * 2, side * (T.half + 5.6 + rnd())), h = 2.4 + rnd() * 2.8, yaw = rnd() * 6; cl.push({ x: p.x, y: h / 2, z: p.z, sx: 1, sy: h / 2, sz: 1, ry: yaw }); al.push({ x: p.x + Math.cos(yaw) * 0.6, y: h * 0.58, z: p.z - Math.sin(yaw) * 0.6, s: 1, ry: yaw }); bu.push({ x: p.x, y: 0.045, z: p.z, s: 1.1 }); }
+      if (!snow && rnd() < 0.16) { const p = T.point(i * 2, side * (T.half + 1.7 + rnd() * 3.6)); bl.push({ x: p.x, y: p.y, z: p.z, s: 0.25 + rnd() * 0.55, ry: rnd() * 6 }); }
+      if (snow) {                                                      // abeti innevati al posto dei cactus
+        if (rnd() < 0.3) { const p = T.point(i * 2, side * (T.half + 5.6 + rnd() * 6)), s = 0.8 + rnd() * 1.1, y = height(p.x, p.z) - 0.2; cl.push({ x: p.x, y, z: p.z, s, ry: rnd() * 6 }); if (y - p.y < 0.6) bu.push({ x: p.x, y: p.y + 0.045, z: p.z, s: s * 1.3 }); }
+      } else if (rnd() < 0.045) { const p = T.point(i * 2, side * (T.half + 5.6 + rnd())), h = 2.4 + rnd() * 2.8, yaw = rnd() * 6; cl.push({ x: p.x, y: p.y + h / 2, z: p.z, sx: 1, sy: h / 2, sz: 1, ry: yaw }); al.push({ x: p.x + Math.cos(yaw) * 0.6, y: p.y + h * 0.58, z: p.z - Math.sin(yaw) * 0.6, s: 1, ry: yaw }); bu.push({ x: p.x, y: p.y + 0.045, z: p.z, s: 1.1 }); }
     }
     rl.forEach((l, v) => l.length && inst(rockGeos[v], rockMat, l));
     if (bl.length) inst(bushGeo, bushMat, bl).layers.set(1);   // livello 1: fuori dal riflesso
-    if (cl.length) { inst(new THREE.CapsuleGeometry(0.33, 1.45, 3, 10).scale(1, 0.92, 1), cactusMat, cl).layers.set(1); inst(new THREE.TorusGeometry(0.55, 0.2, 6, 10, Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, 0.5, 0), cactusMat, al).layers.set(1); }
+    if (cl.length && snow) inst(pineGeo, pineMat, cl).layers.set(1);
+    else if (cl.length) { inst(new THREE.CapsuleGeometry(0.33, 1.45, 3, 10).scale(1, 0.92, 1), cactusMat, cl).layers.set(1); inst(new THREE.TorusGeometry(0.55, 0.2, 6, 10, Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, 0.5, 0), cactusMat, al).layers.set(1); }
     if (bu.length) { const m = inst(blobGeo, blobMat, bu); m.castShadow = m.receiveShadow = false; m.layers.set(1); blobs.push(m); }
   }
 
@@ -159,7 +171,7 @@ export function buildWorld(level, T) {
   const wood = patch(new THREE.MeshLambertMaterial({ color: 0x4a2c1c }), { rim: 0.3 });
   const flag = (parent, x, y, w, h, map, tint) => { const geo = new THREE.PlaneGeometry(w, h, 16, 4).translate(w / 2, 0, 0); const f = new THREE.Mesh(geo, flagMat(map, tint)); f.position.set(x, y, 0); if (x < 0) f.rotation.y = Math.PI; parent.add(f); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, h + 1.4, 8), wood); pole.position.set(x, y - 0.4, 0); pole.castShadow = true; parent.add(pole); };
   const arch = (s, finish) => {
-    const p = T.point(s, 0), a = new THREE.Group(); a.position.set(p.x, 0, p.z); a.rotation.y = p.h;
+    const p = T.point(s, 0), a = new THREE.Group(); a.position.set(p.x, p.y, p.z); a.rotation.y = p.h;
     for (const x of [-hw - 1.3, hw + 1.3]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 7, 10), wood); post.position.set(x, 3.5, 0); post.castShadow = true; a.add(post); }
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw + 2.6, 1.2, 24, 1), flagMat(checker(24, 2), 0xffffff)); ban.position.y = 6.2; a.add(ban);
     const line = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, 2.2).rotateX(-Math.PI / 2), patch(new THREE.MeshLambertMaterial({ map: checker(14, 2), polygonOffset: true, polygonOffsetFactor: -2 }), {})); line.position.y = 0.07; line.receiveShadow = true; a.add(line);
@@ -175,11 +187,11 @@ export function buildWorld(level, T) {
   const spots = [];
   for (const s of [6, 40, 250, 640, 1060, T.finishS - 60, T.finishS - 4, T.finishS + 30]) for (const side of [-1, 1]) { if (side === T.lakeSide && T.lakeW(s) > 0.3) continue; spots.push(T.point(s, side * (T.half + 2.6))); }
   const bowl = new THREE.LatheGeometry([[0, 0], [0.18, 0], [0.12, 0.9], [0.55, 1.15], [0.62, 1.45], [0.5, 1.4]].map(p => new THREE.Vector2(p[0], p[1])), 10);
-  inst(bowl, patch(new THREE.MeshLambertMaterial({ color: 0x23201f, side: THREE.DoubleSide }), { rim: 0.5 }), spots.map(p => ({ x: p.x, y: 0, z: p.z, s: 1 })));
+  inst(bowl, patch(new THREE.MeshLambertMaterial({ color: 0x23201f, side: THREE.DoubleSide }), { rim: 0.5 }), spots.map(p => ({ x: p.x, y: p.y, z: p.z, s: 1 })));
   const emberMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.6, 0.25) });
   const embers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.46, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.4, 1), emberMat, spots.length);
-  { const o = new THREE.Object3D(); spots.forEach((p, i) => { o.position.set(p.x, 1.36, p.z); o.updateMatrix(); embers.setMatrixAt(i, o.matrix); }); embers.computeBoundingSphere(); g.add(embers); }
-  const flames = billboards(spots.map(p => ({ x: p.x, y: 2.3, z: p.z, sx: 1.5, sy: 2.2 })), `
+  { const o = new THREE.Object3D(); spots.forEach((p, i) => { o.position.set(p.x, p.y + 1.36, p.z); o.updateMatrix(); embers.setMatrixAt(i, o.matrix); }); embers.computeBoundingSphere(); g.add(embers); }
+  const flames = billboards(spots.map(p => ({ x: p.x, y: p.y + 2.3, z: p.z, sx: 1.5, sy: 2.2 })), `
     void main(){ vec2 p = vUv; float t = uTime*1.7 + vSeed;
       float n = texture2D(uGrain, vec2(p.x*0.6 + vSeed, p.y*0.5 - t*0.55)).r*0.65 + texture2D(uGrain, vec2(p.x*1.4, p.y*1.1 - t*1.1)).r*0.35;
       float x = (p.x-0.5)*2.0 + (n-0.5)*1.1*p.y;
@@ -191,12 +203,12 @@ export function buildWorld(level, T) {
 
   /* banchi di foschia bassa */
   const mistList = [];
-  for (let s = 140; s < T.finishS; s += 75) { const p = T.point(s + rnd() * 30, (rnd() - 0.5) * 5); mistList.push({ x: p.x, y: 1.6, z: p.z, sx: 15 + rnd() * 5, sy: 4 + rnd() * 2 }); }
+  for (let s = 140; s < T.finishS; s += 75) { const p = T.point(s + rnd() * 30, (rnd() - 0.5) * 5); mistList.push({ x: p.x, y: p.y + 1.6, z: p.z, sx: 15 + rnd() * 5, sy: 4 + rnd() * 2 }); }
   const mist = billboards(mistList, `
     void main(){ vec2 p = (vUv-0.5)*2.0; float r = max(0.0, 1.0-dot(p,p));
       float n = texture2D(uGrain, vUv*vec2(1.6,0.7) + vec2(uTime*0.012+vSeed, 0.0)).r;
       float d = length(vW - cameraPosition);
-      gl_FragColor = vec4(1.0, 0.68, 0.45, r*r*n*0.36*smoothstep(0.0, 0.3, vUv.y)*smoothstep(12.0, 45.0, d)); }`, {});
+      gl_FragColor = vec4(${snow ? '0.82, 0.88, 1.0' : '1.0, 0.68, 0.45'}, r*r*n*0.36*smoothstep(0.0, 0.3, vUv.y)*smoothstep(12.0, 45.0, d)); }`, {});
   g.add(mist);
 
   /* acqua e cielo */
@@ -211,16 +223,16 @@ export function buildWorld(level, T) {
 export function makeSky(th) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false,
-    uniforms: { ...U, a: { value: new THREE.Color(th.sky[0]) }, b: { value: new THREE.Color(th.sky[1]) } },
+    uniforms: { ...U, a: { value: new THREE.Color(th.sky[0]) }, b: { value: new THREE.Color(th.sky[1]) }, cl: { value: new THREE.Color(th.cloud ?? 0xffffff) } },
     vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 a,b,uSun,uFogColor; uniform sampler2D uGrain; uniform float uTime; varying vec3 p;
+    fragmentShader: `uniform vec3 a,b,cl,uSun,uFogColor; uniform sampler2D uGrain; uniform float uTime; varying vec3 p;
       void main(){ vec3 d=normalize(p); float t=smoothstep(0.02,0.55,d.y);
         vec3 col = mix(b, a*0.8, t); col = mix(uFogColor, col, smoothstep(0.0,0.16,d.y));
         float s = max(dot(d,uSun),0.0);
         col += vec3(1.0,0.6,0.25)*pow(s,8.0)*0.35 + vec3(1.0,0.85,0.55)*(pow(s,90.0)*0.7 + smoothstep(0.9993,0.9996,s)*14.0);
         vec2 q = d.xz/(d.y+0.12);
         float c = smoothstep(0.52,0.75, texture2D(uGrain, q*vec2(0.07,0.19)+vec2(uTime*0.0015,0.0)).r*0.7 + texture2D(uGrain,q*0.33).r*0.3);
-        col = mix(col, vec3(1.15,0.72,0.5)+pow(s,6.0)*0.8, c*0.55*smoothstep(0.03,0.22,d.y));
+        col = mix(col, ${th.cloud ? 'cl' : 'vec3(1.15,0.72,0.5)'}+pow(s,6.0)*0.8, c*0.55*smoothstep(0.03,0.22,d.y));
         gl_FragColor = vec4(col,1.0); }`,
   }));
   sky.frustumCulled = false; sky.renderOrder = -1; return sky;

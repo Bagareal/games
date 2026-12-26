@@ -3,6 +3,8 @@ import { DS } from './track.js';
 export const STEP = 1 / 60;
 export const BASE = { top: 46, accel: 15, brake: 27, grip: 8, turn: 1.9, nitro: 11 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+export const GRAVITY = 14;            // quanto pesa la pendenza
+export const ICE = { grip: 0.2, brake: 0.45, yaw: 0.8 };
 export const yawMax = (T, v) => T / (1 + v / 70);
 
 export function makeCar(track, s, d, stats, name) {
@@ -22,7 +24,9 @@ export function stepCar(c, track, dt) {
   const speed = Math.abs(fwd);
   c.drifting = inp.brake && inp.gas && speed > 18 && Math.abs(c.steer) > 0.45;
   const dir = fwd < -0.5 ? -1 : 1;
-  const yaw = yawMax(st.turn, speed) * c.steer * clamp(speed / 9, 0, 1) * (c.drifting ? 1.28 : 1) * (c.stun > 0 ? 0.5 : 1) * dir;
+  const icy = track.ice[c.i] === 1;
+  c.icy = icy;
+  const yaw = yawMax(st.turn, speed) * c.steer * clamp(speed / 9, 0, 1) * (c.drifting ? 1.28 : 1) * (c.stun > 0 ? 0.5 : 1) * (icy ? ICE.yaw : 1) * dir;
   c.h -= yaw * dt;
   fx = Math.sin(c.h); fz = Math.cos(c.h);
   const rx = -fz, rz = fx;
@@ -35,15 +39,19 @@ export function stepCar(c, track, dt) {
   else c.nitro = Math.min(1, c.nitro + dt * (c.drifting ? 0.16 : 0.018));
   if (c.drifting) fwd -= 4 * dt;
   else if (inp.brake) {
-    if (fwd > 0.5) fwd = Math.max(0, fwd - st.brake * dt);
+    if (fwd > 0.5) fwd = Math.max(0, fwd - st.brake * (icy ? ICE.brake : 1) * dt);
     else fwd = Math.max(-11, fwd - 9 * dt);                  // da fermo: retromarcia
   } else if (inp.gas) {
     if (fwd < -0.5) fwd += st.brake * dt;
     else if (fwd < top) fwd += st.accel * (1.08 - (fwd / top) ** 2) * dt;
   } else fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 3.5 * dt);
+  // in salita si arranca, in discesa si prende velocità
+  const tilt = track.slope[c.i] * Math.cos(c.h - track.h[c.i]);
+  if (!inp.brake || Math.abs(fwd) > 0.5) fwd -= GRAVITY * tilt * dt;
+  if (tilt < 0) top *= 1 - tilt * 0.7;
   if (fwd > top) fwd -= Math.min(fwd - top, (c.off ? 24 : 9) * dt);
   fwd -= fwd * Math.abs(c.steer) * 0.05 * dt;
-  lat *= Math.exp(-(c.stun > 0 ? 1.6 : c.drifting ? 2.8 : st.grip) * dt);    // speronata: per un attimo scivola
+  lat *= Math.exp(-(c.stun > 0 ? 1.6 : c.drifting ? 2.8 : st.grip * (icy ? ICE.grip : 1)) * dt);    // speronata: per un attimo scivola
   c.vx = fx * fwd + rx * lat; c.vz = fz * fwd + rz * lat;
   c.x += c.vx * dt; c.z += c.vz * dt;
   confine(c, track);

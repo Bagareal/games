@@ -17,6 +17,9 @@ const SHAPES = {
   scorpion: { w: 2.1, wheelZ: 1.4, r: 0.5,
     hull: [[-2.10,1.70,.52,1.12],[-1.80,2.10,.36,1.18],[-1.30,2.20,.34,1.14],[-0.60,1.96,.30,.98],[0.30,1.88,.30,.88],[1.00,2.00,.30,.82],[1.45,2.18,.32,.78],[1.95,1.70,.36,.62],[2.35,0.70,.40,.50]],
     cab: [[-1.20,1.30,.90,1.14],[-0.70,1.36,.90,1.36],[-0.10,1.32,.90,1.34],[0.40,1.26,.86,1.12],[0.95,1.18,.82,.86]], roof: [-0.75,-0.05,1.36,0.98], spoilerY: 1.45 },
+  yeti: { w: 2.16, wheelZ: 1.36, r: 0.57,
+    hull: [[-1.95,1.80,.72,1.30],[-1.70,2.12,.58,1.38],[-1.00,2.20,.52,1.34],[0.00,2.10,.52,1.26],[0.90,2.14,.52,1.22],[1.50,2.16,.58,1.16],[2.05,1.80,.66,1.00]],
+    cab: [[-1.45,1.60,1.20,1.48],[-1.10,1.70,1.20,1.96],[-0.10,1.68,1.20,1.98],[0.35,1.62,1.20,1.68],[0.75,1.54,1.18,1.30]], roof: [-1.20,-0.05,1.97,1.40], spoilerY: 1.85 },
 };
 
 // roughness e metalness per tipo: 0 vernice satinata, 1 cromatura (l'unica lucida), 2 gomma, 3 vetro scuro
@@ -88,6 +91,15 @@ export function makeCarMesh({ body = 'coupe', color = 0xc81e14, rim = 0xe4e6ea, 
     add(new THREE.TorusGeometry(0.75, 0.09, 8, 18, Math.PI * 0.85), color, 0, false, 0, 1.18, back[0] + 0.45, 0, Math.PI / 2);
     add(new THREE.ConeGeometry(0.14, 0.55, 8), 0xff7a1e, 1, false, 0, 1.55, back[0] + 1.22, 2.3);
     for (const x of [-1, 1]) add(new THREE.ConeGeometry(0.13, 0.9, 6), 0xff7a1e, 1, false, x * 0.78, 0.55, front[0] - 0.05, Math.PI / 2, -x * 0.35);
+  }
+  if (body === 'yeti') {
+    // corna, zanne sul muso e ciuffi di pelo sul tetto e sui fianchi
+    for (const x of [-1, 1]) {
+      add(new THREE.ConeGeometry(0.17, 0.8, 8), 0x8fd8ff, 1, false, x * 0.72, ry + 0.34, r1 - 0.1, 0.25, 0, -x * 0.55);
+      add(new THREE.ConeGeometry(0.09, 0.42, 6), 0xf6f8ff, 0, false, x * 0.42, front[2] + 0.02, front[0] + 0.06, Math.PI);
+      for (let i = 0; i < 6; i++) add(new THREE.ConeGeometry(0.13, 0.34, 5), color, 0, false, x * (S.w / 2 - 0.08), 0.92 + (i % 2) * 0.1, -1.2 + i * 0.45, -0.9, 0, -x * 0.5);
+    }
+    for (let i = 0; i < 9; i++) add(new THREE.ConeGeometry(0.14, 0.4, 5), color, 0, false, ((i % 3) - 1) * 0.5, ry + 0.14, r0 + 0.2 + Math.floor(i / 3) * 0.4, -0.7);
   }
   if (body === 'buggy') { add(new THREE.TorusGeometry(0.72, 0.055, 6, 16, Math.PI), rim, rk, false, 0, 1.12, -1.05); for (const x of [-0.42, 0.42]) lamps.push({ g: new THREE.SphereGeometry(0.12, 8, 6).translate(x, ry + 0.16, r1), color: new THREE.Color(3, 2.7, 1.8) }); }
   for (const x of [-0.56, 0.56]) {

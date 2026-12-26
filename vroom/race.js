@@ -29,7 +29,7 @@ export function stepRace(R) {
   }
   R.rams = [];
   if (go) collide(R.cars, R.player, R.rams);
-  if (go && R.boss && !R.boss.finish) sandstorm(R);
+  if (go && R.boss && !R.boss.finish) (R.boss.rival.special === 'avalanche' ? avalanche : sandstorm)(R);
   // contromano per più di un secondo e mezzo: l'auto viene rimessa nel verso giusto
   const P = R.player, T = R.track, wrong = go && !P.finish && P.v > 4 && Math.cos(P.h - T.h[P.i]) < -0.3;
   R.wrong = wrong ? (R.wrong || 0) + STEP : 0;
@@ -55,6 +55,25 @@ function sandstorm(R) {
   R.storm -= STEP; B.nitro = Math.max(B.nitro, 0.5); B.input.nitro = 1;
   const gap = B.s - P.s;
   if (gap > 0 && gap < 55) { R.blind = true; const k = 1 - 0.22 * STEP; P.vx *= k; P.vz *= k; }
+}
+
+// lo Yeti: fa franare la neve sulla pista davanti a te, su un lato; chi la prende in pieno si impantana
+function avalanche(R) {
+  const B = R.boss, P = R.player, T = R.track;
+  R.storm = Math.max(0, R.storm - STEP);
+  if (R.time >= R.nextStorm && B.s - P.s > -40) {
+    R.nextStorm = R.time + 8; R.storm = 2.4;
+    const s = Math.min(T.finishS - 10, P.s + 75), side = Math.sign(P.d) || 1;
+    R.slide = { s, side, t: 0 };
+  }
+  const q = R.slide;
+  if (!q) return;
+  q.t += STEP;
+  if (q.t > 9) { R.slide = null; return; }
+  if (q.t < 0.9) return;                                             // sta ancora cadendo: c'è il tempo di spostarsi
+  if (!q.hit && Math.abs(P.s - q.s) < 5 && P.d * q.side > -0.6) {
+    q.hit = true; P.vx *= 0.45; P.vz *= 0.45; P.stun = 0.6; P.hit = 1;
+  }
 }
 
 export function ranking(R) {

@@ -3,10 +3,14 @@ import canyon from './levels/canyon.js';
 import canyon2 from './levels/canyon2.js';
 import canyon3 from './levels/canyon3.js';
 import canyonboss from './levels/canyonboss.js';
+import snow1 from './levels/snow1.js';
+import snow2 from './levels/snow2.js';
+import snow3 from './levels/snow3.js';
+import snowboss from './levels/snowboss.js';
 
 export const WORLDS = [
   { id: 'canyon', levels: [canyon, canyon2, canyon3, canyonboss] },
-  { id: 'snow', levels: [] }, { id: 'city', levels: [] }, { id: 'jungle', levels: [] }, { id: 'volcano', levels: [] },
+  { id: 'snow', levels: [snow1, snow2, snow3, snowboss] }, { id: 'city', levels: [] }, { id: 'jungle', levels: [] }, { id: 'volcano', levels: [] },
 ];
 export const LEVELS = WORLDS.flatMap(w => w.levels);
 // gara normale: basta arrivare nei primi 3; il boss va battuto

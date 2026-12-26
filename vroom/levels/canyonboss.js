@@ -13,4 +13,5 @@ export default {
   get rivals() { return [tune(SCORPIONE, this.k)]; },
   pay: 1,
   boss: true,
+  prize: 'scorpion',
 };

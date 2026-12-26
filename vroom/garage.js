@@ -18,7 +18,7 @@ export function statsFor(up = {}) {
 
 // ogni voce: [valore, prezzo]. La prima è di serie.
 export const LOOKS = {
-  body: [['coupe', 0], ['muscle', 300], ['buggy', 300], ['scorpion', -1]],   // -1: non si compra, si vince
+  body: [['coupe', 0], ['muscle', 300], ['buggy', 300], ['scorpion', -1], ['yeti', -1]],   // -1: non si compra, si vince
   color: [[0xc81e14, 0], [0x1763c6, 50], [0xf2b10c, 50], [0x178a4c, 50], [0x6d31b8, 50], [0xe9e6de, 50], [0x17181c, 50], [0xe8620f, 50]],
   rim: [[0xe4e6ea, 0], [0xd9a92c, 100], [0x2a2b30, 100], [0xb8673a, 100]],
   spoiler: [['std', 0], ['none', 0], ['big', 120]],

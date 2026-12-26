@@ -6,8 +6,8 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export function makeDriver(track, car, p, seed = 1) {
   // velocità massima per ogni metro, poi all'indietro per sapere dove frenare
   const n = track.n, v = new Float32Array(n), T = car.stats.turn * p.corner;
-  for (let i = 0; i < n; i++) { const k = Math.abs(track.k[i]) * 0.82; v[i] = k < 1e-4 ? 200 : (-k + Math.sqrt(k * k + 4 * k * T / 70)) / (2 * k / 70); }
-  for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * p.brake * DS));
+  for (let i = 0; i < n; i++) { const k = Math.abs(track.k[i]) * 0.82; const Ti = T * (track.ice[i] ? 0.66 : 1); v[i] = k < 1e-4 ? 200 : (-k + Math.sqrt(k * k + 4 * k * Ti / 70)) / (2 * k / 70); }
+  for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * Math.max(6, p.brake * (track.ice[i] ? 0.45 : 1) + 14 * track.slope[i]) * DS));
   let r = seed * 9301 + 49297;
   const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
   return { car, p, v, rnd, lane: 0, wob: 0, err: 0, next: 4 + rnd() * 5, attack: 0, rest: 2 + rnd() * 4 };

@@ -44,7 +44,7 @@ const envScene = new THREE.Scene(); envScene.add(makeSky(level.theme)); const fl
 const pm = new THREE.PMREMGenerator(renderer); materials(pm.fromScene(envScene, 0.02, 0.1, 500).texture);
 
 let R = makeRace(level, statsFor(save.up)), world = buildWorld(level, R.track); scene.add(world.group);
-const meshFor = c => { const m = makeCarMesh(c.rival ? { body: c.rival.body, color: c.rival.color, spoiler: c.rival.body === 'buggy' || c.rival.boss ? 'none' : 'std', decal: c.rival.boss ? 'flames' : 'stripes' } : save.car); scene.add(m.root); return m; };
+const meshFor = c => { const m = makeCarMesh(c.rival ? { body: c.rival.body, color: c.rival.color, spoiler: c.rival.body === 'buggy' || c.rival.boss ? 'none' : 'std', decal: c.rival.body === 'yeti' ? 'none' : c.rival.boss ? 'flames' : 'stripes' } : save.car); scene.add(m.root); return m; };
 let meshes = R.cars.map(meshFor), loaded = level;
 
 /* i 12 effetti: ognuno si accende e si spegne per confrontare */
@@ -213,10 +213,10 @@ function mapPanel() {
     const open = unlocked(save, l), best = save.done[l.id], ok = passed(save, l);
     const note = !open ? t.locked : ok ? (l.boss ? t.beaten : t.best.replace('{n}', best)) : l.boss ? t.need1 : t.need3;
     const tag = l.boss ? t.boss : ok ? best + '°' : t.race.replace('{n}', i + 1);
-    return `<button data-l="${l.id}" class="${l.boss ? 'boss' : ''} ${ok ? 'done' : ''} ${l === now && !ok ? 'now' : ''}" ${open ? '' : 'disabled'}><span class="tag">${tag}</span><b>${l.name[lang]}</b><small>${note}</small>${l.boss && !ok ? `<small>${t.prize}</small>` : ''}</button>`;
+    return `<button data-l="${l.id}" class="${l.boss ? 'boss' : ''} ${ok ? 'done' : ''} ${l === now && !ok ? 'now' : ''}" ${open ? '' : 'disabled'}><span class="tag">${tag}</span><b>${l.name[lang]}</b><small>${note}</small>${l.boss && !ok ? `<small>${t.prizes[l.prize]}</small>` : ''}</button>`;
   }).join('');
 }
-function openMap() { A.initAudio(); release(); mode = 'map'; A.hush(false); A.engine(0, 46, 0, false, false, false, false); mapPanel(); show('map'); }
+function openMap() { worldId = WORLDS.find(w => w.levels.includes(current(save))).id; A.initAudio(); release(); mode = 'map'; A.hush(false); A.engine(0, 46, 0, false, false, false, false); mapPanel(); show('map'); }
 $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { worldId = b.dataset.w; mapPanel(); } };
 $('races').onclick = e => { const b = e.target.closest('button'); if (b) { level = LEVELS.find(l => l.id === b.dataset.l); start(); } };
 $('mapBack').onclick = toMenu; $('mapGarage').onclick = () => openGarage();
@@ -272,7 +272,7 @@ function finishScreen() {
   if (R.paid === undefined) {
     R.paid = reward(save, place, level); record(save, level, place);
     if (place <= (level.boss ? 1 : 3)) save.times[level.id] = Math.min(save.times[level.id] || Infinity, +R.player.finish.toFixed(1));
-    if (level.boss && place === 1 && !save.owned.includes('body:scorpion')) save.owned.push('body:scorpion');
+    if (level.boss && place === 1 && !save.owned.includes('body:' + level.prize)) save.owned.push('body:' + level.prize);
     keep();
   }
   $('endTitle').textContent = level.boss ? (place === 1 ? t.bossWin : t.bossLose.replace('{n}', R.boss.name)) : place === 1 ? t.win : t.place.replace('{n}', place);
@@ -321,8 +321,8 @@ function placeCamera(p, dt) {
   if (camPos === null) { camH = p.h; camPos = 1; }
   camH += Math.atan2(Math.sin(p.h - camH), Math.cos(p.h - camH)) * (1 - Math.exp(-6 * dt));
   const fx = Math.sin(camH), fz = Math.cos(camH), sp = Math.max(0, c.v) / 60;
-  camera.position.set(p.x - fx * (7.6 + sp * 1.4), 3.5, p.z - fz * (7.6 + sp * 1.4));
-  camera.lookAt(p.x + fx * 6, 1.1, p.z + fz * 6);
+  camera.position.set(p.x - fx * (7.6 + sp * 1.4), 3.5 + R.track.yAt(p.s - 8), p.z - fz * (7.6 + sp * 1.4));
+  camera.lookAt(p.x + fx * 6, 1.1 + R.track.yAt(p.s + 6), p.z + fz * 6);
   if (c.hit > 0.2) trauma = Math.max(trauma, c.hit * 0.7);
   trauma = Math.max(0, trauma - dt * 1.8);
   if (shakeOn) { const s = trauma * trauma + (c.boosting ? 0.06 : 0) + (c.off && sp > 0.25 ? 0.07 : 0), n = performance.now() * 0.03; camera.position.x += Math.sin(n * 1.7) * s * 0.5; camera.position.y += Math.sin(n * 2.3) * s * 0.35; }
@@ -331,20 +331,21 @@ function placeCamera(p, dt) {
 }
 
 /* polvere dietro le ruote: zolle sfaccettate che saltano, ruotano e spariscono */
-const DN = 110, chunkGeo = new THREE.IcosahedronGeometry(0.5, 0), SAND = [0xd9a566, 0xb87a46, 0x8f5a36];
+const DN = 110, chunkGeo = new THREE.IcosahedronGeometry(0.5, 0), SAND = [0xd9a566, 0xb87a46, 0x8f5a36], SNOW = [0xf2f6ff, 0xcfdcf2, 0xa9bcdd];
 const puffs = Array.from({ length: DN }, (_, i) => { const s = new THREE.Mesh(chunkGeo, new THREE.MeshLambertMaterial({ color: SAND[i % 3], emissive: SAND[i % 3], emissiveIntensity: 0.18, flatShading: true, transparent: true })); s.visible = false; s.layers.set(1); scene.add(s); return { s, life: 0, v: new THREE.Vector3(), size: 1 }; });
 let dn = 0;
 function chunk(x, y, z, size, spread, up) {
   const p = puffs[dn++ % DN];
+  const tint = (level.world === 'snow' ? SNOW : SAND)[dn % 3]; p.s.material.color.set(tint); p.s.material.emissive.set(tint);
   p.s.position.set(x, y, z); p.s.rotation.set(Math.random() * 6, Math.random() * 6, 0); p.v.set((Math.random() - 0.5) * spread, up * (0.5 + Math.random()), (Math.random() - 0.5) * spread); p.size = size * (0.6 + Math.random() * 0.8); p.life = 1; p.s.visible = true;
 }
 function dust(c, dt) {
   const k = c.drifting || c.off ? 1 : c.v > 25 && c === R.player ? 0.25 : 0;
   if (Math.random() > k * dt * 60 || c.v < 6) return;
   const side = Math.random() < 0.5 ? -0.8 : 0.8;
-  chunk(c.x - Math.sin(c.h) * 1.8 + Math.cos(c.h) * side, 0.25, c.z - Math.cos(c.h) * 1.8 - Math.sin(c.h) * side, c.drifting || c.off ? 0.42 : 0.22, 4, 2.5);
+  chunk(c.x - Math.sin(c.h) * 1.8 + Math.cos(c.h) * side, R.track.yAt(c.s) + 0.25, c.z - Math.cos(c.h) * 1.8 - Math.sin(c.h) * side, c.drifting || c.off ? 0.42 : 0.22, 4, 2.5);
 }
-function cloud(c) { chunk(c.x - Math.sin(c.h) * 3 + (Math.random() - 0.5) * 5, 0.8, c.z - Math.cos(c.h) * 3 + (Math.random() - 0.5) * 5, 1.1, 7, 3.5); }
+function cloud(c) { chunk(c.x - Math.sin(c.h) * 3 + (Math.random() - 0.5) * 5, R.track.yAt(c.s) + 0.8, c.z - Math.cos(c.h) * 3 + (Math.random() - 0.5) * 5, 1.1, 7, 3.5); }
 function stepDust(dt) { for (const p of puffs) { if (p.life <= 0) continue; p.life -= dt * 1.7; p.v.y -= 6 * dt; p.s.position.addScaledVector(p.v, dt); p.s.rotation.x += dt * 6; p.s.rotation.y += dt * 4; p.s.scale.setScalar(p.size * (0.5 + 0.8 * (1 - p.life))); p.s.material.opacity = Math.max(0, Math.min(1, p.life * 1.6)); if (p.life <= 0) p.s.visible = false; } }
 
 /* scintille nel punto del colpo: lamelle accese, allungate nella direzione in cui volano */
@@ -352,9 +353,21 @@ const sparkGeo = new THREE.BoxGeometry(0.07, 0.07, 1);
 const sparks = Array.from({ length: 60 }, (_, i) => { const s = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: i % 3 ? 0xffcf1f : 0xffffff })); s.visible = false; s.layers.set(1); scene.add(s); return { s, life: 0, v: new THREE.Vector3(), own: new THREE.Vector3() }; });
 let sn = 0;
 function spark(x, z, car) {
-  for (let i = 0; i < 20; i++) { const p = sparks[sn++ % sparks.length]; p.s.position.set(x, 0.8, z); p.own.set((Math.random() - 0.5) * 22, Math.random() * 9, (Math.random() - 0.5) * 22); p.v.set(car.vx, 0, car.vz); p.life = 1; p.s.visible = true; }
+  for (let i = 0; i < 20; i++) { const p = sparks[sn++ % sparks.length]; p.s.position.set(x, R.track.yAt(car.s) + 0.8, z); p.own.set((Math.random() - 0.5) * 22, Math.random() * 9, (Math.random() - 0.5) * 22); p.v.set(car.vx, 0, car.vz); p.life = 1; p.s.visible = true; }
 }
 const aim = new THREE.Vector3();
+
+/* la slavina dello Yeti: mucchio di palle di neve che cade dall'alto e resta su mezza pista */
+const slide = new THREE.Group(); slide.visible = false; scene.add(slide);
+{ const mat = new THREE.MeshLambertMaterial({ color: 0xeef4ff, emissive: 0x8aa0c8, emissiveIntensity: 0.25, flatShading: true }), geo = new THREE.IcosahedronGeometry(1, 1);
+  for (let i = 0; i < 16; i++) { const b = new THREE.Mesh(geo, mat); b.scale.setScalar(0.45 + ((i * 7) % 5) * 0.17); b.userData = { x: ((i * 5) % 16) / 16, z: (((i * 11) % 7) - 3) * 0.65, wait: ((i * 3) % 8) * 0.05 }; b.castShadow = true; slide.add(b); } }
+function placeSlide() {
+  const q = R.slide; slide.visible = !!q && q.t < 8.6;
+  if (!slide.visible) return;
+  const p = R.track.point(q.s, 0); slide.position.set(p.x, p.y, p.z); slide.rotation.y = p.h;
+  const w = R.track.half + 0.6;
+  for (const b of slide.children) { const u = b.userData, f = Math.min(1, Math.max(0, (q.t - u.wait) / 0.6)); b.position.set(-q.side * (u.x * w), b.scale.y * 0.6 + (1 - f * f) * 16, u.z); b.visible = q.t > u.wait; }
+}
 function stepSparks(dt) { for (const p of sparks) { if (p.life <= 0) continue; p.life -= dt * 2.6; p.own.y -= 22 * dt; p.s.position.addScaledVector(p.v, dt).addScaledVector(p.own, dt); p.s.lookAt(aim.copy(p.s.position).add(p.own)); p.s.scale.set(1, 1, Math.max(0.05, p.life * 1.4)); if (p.life <= 0) p.s.visible = false; } }
 
 /* ciclo */
@@ -383,8 +396,9 @@ function frame(now) {
     const n = Math.ceil(-R.time);
     if (n !== lastCount) { lastCount = n; if (n > 0 && n < 4) A.tone(440, 0.18); if (n === 0) A.tone(880, 0.45); }
     $('count').textContent = R.time < 0 ? Math.min(3, n) : R.time < 0.9 ? S[lang].go : '';
-    if (R.boss && R.storm > 0) { cloud(R.boss); cloud(R.boss); }
-    $('storm').classList.toggle('on', !!R.blind && !R.over); $('banner').textContent = R.storm > 0 && !R.over ? S[lang].storm.replace('{n}', R.boss.name) : '';
+    if (R.boss && R.storm > 0 && R.boss.rival.special === 'sandstorm') { cloud(R.boss); cloud(R.boss); }
+    if (R.slide && R.slide.t > 0.6 && R.slide.t < 1) { const p = R.track.point(R.slide.s, R.slide.side * 3 + (Math.random() - 0.5) * 5); chunk(p.x, p.y + 0.6, p.z, 1.2, 9, 4); }
+    $('storm').classList.toggle('on', !!R.blind && !R.over); $('banner').textContent = R.storm > 0 && !R.over ? S[lang][R.boss.rival.special].replace('{n}', R.boss.name) : '';
     if (R.over && !endShown) { endShown = true; endWait = 1.4; A.tone(523, 0.5, 0.2, 'square', 1046); }
     if (endShown && $('end').classList.contains('on') === false) { endWait -= dt; if (endWait <= 0) finishScreen(); }
   }
@@ -393,8 +407,10 @@ function frame(now) {
   let pp;
   R.cars.forEach((c, i) => {
     const m = meshes[i], x = c.px + (c.x - c.px) * a, z = c.pz + (c.z - c.pz) * a, h = c.ph + Math.atan2(Math.sin(c.h - c.ph), Math.cos(c.h - c.ph)) * a;
-    m.root.position.set(x, 0, z); m.root.rotation.y = h;
-    if (c === R.player) pp = { x, z, h };
+    const s = c.s, gy = R.track.yAt(s);
+    m.root.position.set(x, gy, z); m.root.rotation.order = 'YXZ'; m.root.rotation.y = h;
+    m.root.rotation.x = -Math.atan(R.track.slopeAt(s) * Math.cos(h - R.track.h[c.i]));
+    if (c === R.player) pp = { x, y: gy, z, h, s };
     if (mode === 'race') {
       for (const w of m.wheels) w.rotation.x += c.v * dt / m.wheelRadius;
       for (const s of m.steer) s.rotation.y = -c.steer * 0.42;
@@ -403,7 +419,9 @@ function frame(now) {
     }
     dots[i].style.left = Math.min(100, c.s / R.track.finishS * 100) + '%';
   });
+  placeSlide();
   if (mode !== 'pause') placeCamera(pp, dt);
+  U.uBaseY.value = pp.y;
   world.update(clock, camera);
   U.uTime.value = clock % 1000; if (mode === 'race') { stepDust(dt); stepSparks(dt); }
   const p = R.player;
@@ -415,7 +433,7 @@ function frame(now) {
   pill.classList.toggle('boost', mode === 'race' && p.boosting);
   A.engine(p.v, p.stats.top, p.input.gas, p.drifting, p.boosting, p.off, mode === 'race' && !endShown);
   // l'ombra del sole segue il giocatore
-  sun.target.position.set(pp.x, 0, pp.z); sun.position.copy(SUN).multiplyScalar(90).add(sun.target.position);
+  sun.target.position.set(pp.x, pp.y, pp.z); sun.position.copy(SUN).multiplyScalar(90).add(sun.target.position);
   renderer.shadowMap.needsUpdate = fx.shadow;
   const lakeS = R.player.s / R.track.length, lake = level.lake;
   if (fx.reflect && lake && lakeS > lake.from - 0.1 && lakeS < lake.to + 0.04 && (odd ^= 1)) world.water.reflect(renderer, scene, camera);

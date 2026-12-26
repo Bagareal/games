@@ -22,13 +22,22 @@ export function buildTrack(level) {
   for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); h[i] = Math.atan2(x[b] - x[a], z[b] - z[a]); }
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   for (let i = 1; i < n - 1; i++) k[i] = -wrap(h[i + 1] - h[i - 1]) / (2 * DS);     // positivo = curva a destra
+  // quote: level.hills = [[frazione di pista, metri], ...]; level.ice = [[da, a], ...] in frazioni
+  const y = new Float32Array(n), slope = new Float32Array(n), ice = new Uint8Array(n);
+  if (level.hills) {
+    const H = [[0, 0], ...level.hills, [1, level.hills.at(-1)[1]]];
+    for (let i = 0, j = 0; i < n; i++) { const f = i / (n - 1); while (j < H.length - 2 && f > H[j + 1][0]) j++; y[i] = H[j][1] + (H[j + 1][1] - H[j][1]) * smooth(H[j][0], H[j + 1][0], f); }
+    for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); slope[i] = (y[b] - y[a]) / ((b - a) * DS); }
+  }
+  for (const [a, b] of level.ice || []) ice.fill(1, Math.round(a * (n - 1)), Math.round(b * (n - 1)));
+  const at = (arr, s) => { const f = Math.max(0, Math.min(n - 1.001, s / DS)), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); };
   const half = level.width / 2;
   // linea ideale: verso l'interno della curva
   const line = new Float32Array(n);
   for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = -14; j <= 22; j++) { const q = i + j; if (q >= 0 && q < n) { s += k[q]; c++; } } line[i] = Math.max(-1, Math.min(1, (s / c) * 70)) * (half - 1.8); }
   const lake = level.lake;
   const T = {
-    n, x, z, h, k, line, half, length: (n - 1) * DS,
+    n, x, z, h, k, y, slope, ice, line, half, yAt: s => at(y, s), slopeAt: s => at(slope, s), length: (n - 1) * DS,
     finishS: (n - 1) * DS - level.finishFromEnd,
     lakeW: s => lake ? smooth(lake.from - 0.03, lake.from + 0.02, s / ((n - 1) * DS)) * (1 - smooth(lake.to - 0.02, lake.to + 0.03, s / ((n - 1) * DS))) : 0,
     lakeSide: lake ? lake.side : 0,
@@ -43,7 +52,7 @@ export function buildTrack(level) {
     point(s, d) {
       const f = Math.max(0, Math.min(n - 1.001, s / DS)), i = f | 0, t = f - i;
       const px = x[i] + (x[i + 1] - x[i]) * t, pz = z[i] + (z[i + 1] - z[i]) * t, a = h[i];
-      return { x: px - Math.cos(a) * d, z: pz + Math.sin(a) * d, h: a };
+      return { x: px - Math.cos(a) * d, y: at(y, s), z: pz + Math.sin(a) * d, h: a };
     },
   };
   return T;
