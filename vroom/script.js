@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WORLDS, LEVELS, passed, unlocked, record, current } from './campaign.js';
+import { WORLDS, LEVELS, passed, unlocked, record, current, rivalBoost } from './campaign.js';
 import { makeRace, stepRace, ranking, estTime } from './race.js';
 import { STEP, driftLevel } from './physics.js';
 import { buildWorld, makeSky } from './world.js';
@@ -44,7 +44,8 @@ sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -34
 const envScene = new THREE.Scene(); envScene.add(makeSky(level.theme)); const floor = new THREE.Mesh(new THREE.CircleGeometry(200, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6e3a1e })); floor.position.y = -6; envScene.add(floor);
 const pm = new THREE.PMREMGenerator(renderer); materials(pm.fromScene(envScene, 0.02, 0.1, 500).texture);
 
-let R = makeRace(level, myStats(save)), world = buildWorld(level, R.track); scene.add(world.group);
+const race = () => makeRace(level, myStats(save), rivalBoost(save, level));
+let R = race(), world = buildWorld(level, R.track); scene.add(world.group);
 const meshFor = c => { const m = makeCarMesh(c.rival ? { body: c.rival.body, color: c.rival.color, spoiler: c.rival.body === 'buggy' || c.rival.boss ? 'none' : 'std', decal: c.rival.body === 'scorpion' ? 'flames' : c.rival.boss ? 'none' : 'stripes' } : save.car); scene.add(m.root); return m; };
 let meshes = R.cars.map(meshFor), loaded = level;
 
@@ -77,17 +78,33 @@ function makeDots() {
 makeDots();
 
 /* cambio pista: via il vecchio scenario, se ne costruisce uno nuovo */
-function dropWorld() {
-  world.group.traverse(o => {
+function dropWorld(old = world, shade = U.uShade.value) {
+  old.group.traverse(o => {
     o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose();
     for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.uniforms?.map?.value?.dispose(); m.dispose(); }
   });
-  world.water.dispose(); U.uShade.value?.dispose(); scene.remove(world.group);
+  old.water.dispose(); shade?.dispose(); scene.remove(old.group);
+}
+// la pista dopo si prepara mentre si guarda la classifica, così "Avanti" non fa aspettare
+let ready = null;
+function dropReady() { if (ready) { dropWorld(ready.world, ready.shade); ready = null; } }
+function prepare(next) {
+  if (ready?.level === next || loaded === next) return;
+  dropReady();
+  const shade = U.uShade.value, rect = U.uShadeRect.value.clone();          // le ombre sono di quella in vista: si rimettono
+  const built = buildWorld(next, makeRace(next).track);
+  ready = { level: next, world: built, shade: U.uShade.value, rect: U.uShadeRect.value.clone() };
+  U.uShade.value = shade; U.uShadeRect.value.copy(rect);
 }
 function newRace() {
   for (const m of meshes) disposeCar(m);
-  if (loaded !== level) { dropWorld(); R = makeRace(level, myStats(save)); world = buildWorld(level, R.track); scene.add(world.group); loaded = level; applyFx(); }
-  else R = makeRace(level, myStats(save));
+  R = race();
+  if (loaded !== level) {
+    dropWorld();
+    if (ready?.level === level) { world = ready.world; U.uShade.value = ready.shade; U.uShadeRect.value.copy(ready.rect); ready = null; }
+    else { dropReady(); world = buildWorld(level, R.track); }
+    scene.add(world.group); loaded = level; applyFx();
+  }
   props.clear(); meshes = R.cars.map(meshFor); for (const m of meshes) m.contact.visible = fx.ao; makeDots(); clearDrift(); camPos = null;
 }
 const room = makeShowroom(), props = makeProps(scene);
@@ -164,7 +181,6 @@ function texts() {
   $('mCoins').textContent = save.coins;
   garagePanel(); mapPanel();
 }
-let lastCount = 9;
 const FULL = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 let wantFull = true;            // chi esce dallo schermo intero dal menu non ci viene rimesso al tocco dopo
@@ -186,8 +202,12 @@ $('fullBtn').onclick = () => {
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => texts());
 function start() {
   goFull(); A.initAudio(); release();
-  newRace(); mode = 'race'; acc = 0; lastCount = 9; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; show(null); A.hush(false);
+  const go = () => { newRace(); mode = 'race'; acc = 0; lit = 0; launchShown = 0; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; $('lights').className = ''; show(null); A.hush(false); };
+  if (loaded === level || ready?.level === level) return go();
+  show(null); veil.classList.remove('off'); mode = 'load';
+  requestAnimationFrame(() => setTimeout(() => { go(); hideWhenStill(250); }, 30));
 }
+let lit = 0, launchShown = 0;
 function settings() { $('pause').classList.toggle('racing', mode === 'pause'); $('setTitle').textContent = S[lang][mode === 'pause' ? 'paused' : 'settings']; show('pause'); }
 function pause() { if (mode !== 'race') return; mode = 'pause'; release(); A.hush(true); settings(); }
 // Corri parte subito con la prossima gara; le altre si scelgono dalla mappa
@@ -370,6 +390,7 @@ function finishScreen() {
   $('endCoins').innerHTML = `<i class="coin"></i> ${t.earned.replace('{n}', R.paid)}`;
   const next = LEVELS[LEVELS.indexOf(level) + 1];
   $('nextBtn').style.display = next && unlocked(save, next) ? '' : 'none';
+  if (next && unlocked(save, next)) setTimeout(() => { if (mode === 'race' && R.over) prepare(next); }, 500);
   $('mCoins').textContent = save.coins;
   show('end');
 }
@@ -522,16 +543,20 @@ function frame(now) {
       if (R.player.fired) { A.tone(330, 0.35, 0.2, 'sawtooth', 990); navigator.vibrate?.(R.player.fired * 30); }
       const lv = R.player.drifting ? driftLevel(R.player.driftT) : 0; if (lv > lastLv) A.tone(lv === 2 ? 1180 : 880, 0.1, 0.16); lastLv = lv;
     }
-    const n = Math.ceil(-R.time);
-    if (n !== lastCount) { lastCount = n; if (n > 0 && n < 4) A.tone(440, 0.18); if (n === 0) A.tone(880, 0.45); }
-    $('count').textContent = R.time < 0 ? Math.min(3, n) : R.time < 0.9 ? S[lang].go : '';
+    // semaforo: un rosso al secondo, l'ultimo resta acceso un tempo sempre diverso, poi tutti verdi
+    if (lit === 0 && R.from === undefined) R.from = R.time;
+    const n = R.time >= 0 ? 4 : Math.min(3, Math.max(0, Math.floor(R.time - R.from + 0.8)));
+    if (n !== lit) { lit = n; if (n > 0) A.tone(n === 4 ? 880 : 440, n === 4 ? 0.45 : 0.18); }
+    const lamps = $('lights'); lamps.className = R.time < 0.8 ? 'on' : '';
+    [...lamps.children].forEach((l, i) => { l.className = n === 4 ? 'green' : i < n ? 'red' : ''; });
+    if (R.launch && !launchShown) { launchShown = R.time + 1.6; if (R.launch === 'perfect') { A.tone(660, 0.3, 0.2, 'sawtooth', 1320); navigator.vibrate?.(40); } else A.tone(160, 0.3); }
     const move = R.boss?.rival.special;
     if (R.storm > 0 && move === 'sandstorm') { cloud(R.boss); cloud(R.boss); }
     if (move === 'eruption' && R.storm > 1.6) trauma = Math.max(trauma, 0.6);
     $('rain').classList.toggle('on', !!R.rain && !R.over);
     $('storm').classList.toggle('fire', move === 'eruption');
     if (R.slide && R.slide.t > 0.6 && R.slide.t < 1) { const p = R.track.point(R.slide.s, R.slide.side * 3 + (Math.random() - 0.5) * 5); chunk(p.x, p.y + 0.6, p.z, 1.2, 9, 4); }
-    $('storm').classList.toggle('on', (!!R.blind || (move === 'eruption' && R.storm > 1.6)) && !R.over); $('banner').textContent = R.storm > 0 && !R.over ? S[lang][R.boss.rival.special].replace('{n}', R.boss.name) : '';
+    $('storm').classList.toggle('on', (!!R.blind || (move === 'eruption' && R.storm > 1.6)) && !R.over); $('banner').textContent = R.launch && R.time < launchShown ? S[lang][R.launch] : R.storm > 0 && !R.over ? S[lang][R.boss.rival.special].replace('{n}', R.boss.name) : '';
     if (R.over && !endShown) { endShown = true; endWait = 1.4; A.tone(523, 0.5, 0.2, 'square', 1046); }
     if (endShown && $('end').classList.contains('on') === false) { endWait -= dt; if (endWait <= 0) finishScreen(); }
   }

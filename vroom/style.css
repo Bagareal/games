@@ -35,7 +35,11 @@ body.racing #hud { display: block; }
 #time span.sep { width: .34em; }
 #speed { position: absolute; bottom: max(10px, var(--sab)); left: 50%; transform: translateX(-50%); text-align: center; text-shadow: 0 2px 4px #000a; }
 #speed b { font: 400 42px 'Racing', sans-serif; font-variant-numeric: tabular-nums; } #speed small { display: block; font-size: 11px; margin-top: -6px; }
-#count { position: absolute; top: 24%; width: 100%; text-align: center; font: 400 96px 'Racing', sans-serif; color: var(--yellow); text-shadow: 4px 4px 0 var(--red), 8px 8px 0 #000; }
+#lights { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); display: none; gap: 14px; padding: 12px 18px; background: var(--ink); border-bottom: 6px solid var(--yellow); }
+#lights.on { display: flex; }
+#lights i { width: 46px; height: 46px; border-radius: 50%; background: #3a1614; }
+#lights i.red { background: #ff3020; box-shadow: 0 0 18px #ff3020; }
+#lights i.green { background: #35e05a; box-shadow: 0 0 18px #35e05a; }
 #banner { position: absolute; top: 92px; left: 0; right: 0; text-align: center; font-size: 20px; color: var(--yellow); text-shadow: 0 2px 6px #000; }
 #storm { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; background: radial-gradient(ellipse at 50% 55%, rgba(214,150,80,.25) 0, rgba(190,120,60,.6) 55%, rgba(120,70,30,.85) 100%); pointer-events: none; }
 #storm.on { opacity: 1; }

@@ -4,23 +4,25 @@ import { BASE, STEP, makeCar, stepCar, collide } from './physics.js';
 import { makeDriver, drive, rivalStats } from './ai.js';
 import { makeThings, stepThings, thing } from './things.js';
 
-export function makeRace(level, playerStats = BASE) {
+export function makeRace(level, playerStats = BASE, boost = null) {
   const track = buildTrack(level), cars = [], drivers = [], rivals = level.rivals;
   const slot = i => ({ s: 26 - Math.floor(i / 2) * 7 - (i % 2) * 2.5, d: i % 2 ? 3 : -3 });
   rivals.forEach((p, i) => {
     const g = slot(i), c = makeCar(track, g.s, g.d, rivalStats(p), p.name);
+    for (const k in boost) c.stats[k] *= boost[k];
     c.rival = p; c.mass = p.style === 'bully' ? 1.5 : 1;
     cars.push(c); drivers.push(makeDriver(track, c, p, i + 3));
   });
   const g = slot(rivals.length), player = makeCar(track, g.s, g.d, { ...playerStats }, 'you');
   cars.push(player);
-  return { level, track, cars, drivers, player, things: makeThings(level, track), time: -3.2, over: false, boss: cars.find(c => c.rival?.boss), storm: 0, nextStorm: 7 };
+  return { level, track, cars, drivers, player, things: makeThings(level, track), time: -(3.2 + Math.random() * 0.9), over: false, boss: cars.find(c => c.rival?.boss), storm: 0, nextStorm: 7 };
 }
 
 export function stepRace(R) {
   R.time += STEP;
   const go = R.time >= 0;
   if (go && R.level.elastic) elastic(R);
+  startLine(R, go);
   for (const d of R.drivers) if (go) drive(d, R.track, R.cars, R.player, R.time, STEP, R.things);
   for (const c of R.cars) {
     if (!go) { c.px = c.x; c.pz = c.z; c.ph = c.h; continue; }
@@ -36,6 +38,18 @@ export function stepRace(R) {
   R.wrong = wrong ? (R.wrong || 0) + STEP : 0;
   if (R.wrong > 1.5) { const q = T.point(P.s, 0); Object.assign(P, { x: q.x, z: q.z, h: q.h, px: q.x, pz: q.z, ph: q.h, vx: 0, vz: 0, v: 0 }); R.wrong = 0; }
   if (R.player.finish) R.over = true;
+}
+
+// partenza: gas appena scatta il verde = sprint; premuto prima = le ruote pattinano
+export const PERFECT = 0.35;
+function startLine(R, go) {
+  const P = R.player, gas = !!P.input.gas, press = gas && !R.held;
+  R.held = gas;
+  if (!go) { if (press) R.early = true; return; }
+  if (R.launch !== undefined) return;
+  if (R.early) { if (gas) { P.spin = 0.9; R.launch = 'early'; } else if (R.time > PERFECT) R.launch = ''; }
+  else if (press && R.time <= PERFECT) { P.sprintLv = 1; P.sprint = 1.2; P.vx += Math.sin(P.h) * 5; P.vz += Math.cos(P.h) * 5; R.launch = 'perfect'; }
+  else if (R.time > PERFECT) R.launch = '';
 }
 
 // elastico: un avversario rimasto avanti perde velocità e ripresa, così un errore si può recuperare

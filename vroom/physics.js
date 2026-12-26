@@ -13,7 +13,7 @@ export const yawMax = (T, v) => T / (1 + v / 70);
 export function makeCar(track, s, d, stats, name) {
   const p = track.point(s, d);
   return { name, x: p.x, z: p.z, h: p.h, px: p.x, pz: p.z, ph: p.h, vx: 0, vz: 0, v: 0, steer: 0, stats, mass: 1,
-    i: Math.round(s / DS), s, d, nitro: 0.6, boosting: false, drifting: false, drift: 0, driftT: 0, dyaw: 0, arm: 0, loose: 0, sprint: 0, sprintLv: 0, fired: 0, air: 0, vy: 0, flying: false, mud: false, off: false, hit: 0, stun: 0, ramCool: 0, finish: 0, input: { steer: 0, gas: 0, brake: 0, nitro: 0 } };
+    i: Math.round(s / DS), s, d, nitro: 0.6, boosting: false, drifting: false, drift: 0, driftT: 0, dyaw: 0, arm: 0, loose: 0, sprint: 0, sprintLv: 0, fired: 0, air: 0, vy: 0, flying: false, mud: false, spin: 0, off: false, hit: 0, stun: 0, ramCool: 0, finish: 0, input: { steer: 0, gas: 0, brake: 0, nitro: 0 } };
 }
 
 export function stepCar(c, track, dt) {
@@ -43,6 +43,7 @@ export function stepCar(c, track, dt) {
   fwd = c.vx * fx + c.vz * fz;
   let lat = c.vx * rx + c.vz * rz;
   c.off = Math.abs(c.d) > track.half + 0.4;
+  c.spin = Math.max(0, c.spin - dt); const bite = c.spin > 0 ? 0.3 : 1;     // ruote che pattinano in partenza
   c.boosting = !!inp.nitro && c.nitro > 0.02 && fwd > 3;
   let top = st.top * (c.off ? 0.66 : 1) * (c.mud ? 0.6 : 1);
   if (c.sprint > 0) { c.sprint -= dt; top += DRIFT.extra[c.sprintLv]; fwd += DRIFT.push[c.sprintLv] * dt; }
@@ -56,7 +57,7 @@ export function stepCar(c, track, dt) {
     else fwd = Math.max(-11, fwd - 9 * dt);                  // da fermo: retromarcia
   } else if (inp.gas) {
     if (fwd < -0.5) fwd += st.brake * dt;
-    else if (fwd < top) fwd += st.accel * (1.08 - (fwd / top) ** 2) * dt;
+    else if (fwd < top) fwd += st.accel * bite * (1.08 - (fwd / top) ** 2) * dt;
   } else fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 3.5 * dt);
   // in salita si arranca, in discesa si prende velocità
   const tilt = track.slope[c.i] * Math.cos(c.h - track.h[c.i]);
