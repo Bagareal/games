@@ -35,8 +35,13 @@ export const LOOKS = {
   decal: [['stripes', 0], ['none', 0], ['number', 80], ['flames', 80]],
 };
 
+// colore, cerchi, spoiler e adesivi sono di ogni auto; car è quella in uso, looks ricorda le altre
+const STYLE = ['color', 'rim', 'spoiler', 'decal'];
+const styleOf = look => Object.fromEntries(STYLE.map(k => [k, LOOKS[k].some(o => o[0] === look?.[k]) ? look[k] : LOOKS[k][0][0]]));
+export const lookOf = (save, body) => body === save.car.body ? save.car : { ...styleOf(save.looks[body]), body, num: save.car.num };
+
 export function newSave() {
-  return { coins: 0, ups: {}, times: {}, car: { ...Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, v[0][0]])), num: 7 }, owned: [], done: {} };
+  return { coins: 0, ups: {}, times: {}, looks: {}, car: { ...Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, v[0][0]])), num: 7 }, owned: [], done: {} };
 }
 export function loadSave(text) {
   const s = newSave();
@@ -50,6 +55,7 @@ export function loadSave(text) {
     s.car.num = Math.max(1, Math.min(99, d.car?.num | 0 || 7));
     // chi aveva potenziato e guidava muscle o buggy non si ritrova di colpo un'auto più lenta
     if (!d.ups && Object.values(d.up || {}).some(v => v > 0) && ['muscle', 'buggy'].includes(s.car.body)) s.car.body = 'coupe';
+    for (const body in CARS) if (d.looks?.[body]) s.looks[body] = styleOf(d.looks[body]);
     if (Array.isArray(d.owned)) s.owned = d.owned.filter(x => typeof x === 'string');
     s.times = { ...d.times }; s.done = { ...d.done };
   } catch { /* salvataggio nuovo */ }
@@ -71,6 +77,8 @@ export function pickLook(save, slot, value) {
     if (price < 0 || save.coins < price) return false;
     save.coins -= price; save.owned.push(slot + ':' + value);
   }
+  // cambiando auto si mette via il suo aspetto e si riprende quello dell'altra
+  if (slot === 'body') { save.looks[save.car.body] = styleOf(save.car); Object.assign(save.car, styleOf(save.looks[value])); }
   save.car[slot] = value; return true;
 }
 export function reward(save, place, level = {}) {

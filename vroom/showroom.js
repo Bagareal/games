@@ -5,7 +5,20 @@ import { makeCarMesh } from './cars.js';
 
 export function disposeCar(m) { m.root.traverse(o => o.geometry?.dispose()); m.root.removeFromParent(); }
 
+// il lucchetto sopra le auto che non hai ancora
+function padlock() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.lineCap = 'round';
+  const shackle = () => { g.beginPath(); g.moveTo(40, 62); g.lineTo(40, 44); g.arc(64, 44, 24, Math.PI, 0); g.lineTo(88, 62); g.stroke(); };
+  g.strokeStyle = '#141014'; g.lineWidth = 24; shackle(); g.strokeStyle = '#d9d6de'; g.lineWidth = 12; shackle();
+  g.fillStyle = '#e8a712'; g.strokeStyle = '#141014'; g.lineWidth = 8; g.beginPath(); g.roundRect(22, 56, 84, 64, 10); g.fill(); g.stroke();
+  g.fillStyle = '#141014'; g.beginPath(); g.arc(64, 80, 10, 0, 7); g.fill(); g.fillRect(59, 82, 10, 22);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.SpriteMaterial({ map, depthTest: false, depthWrite: false, fog: false });
+}
+
 export function makeShowroom() {
+  const lock = padlock();
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x140906);
   const camera = new THREE.PerspectiveCamera(32, 1, 0.3, 60); camera.layers.enable(1);
   camera.position.set(0, 3.1, 10.5); camera.lookAt(0, 0.55, 0);
@@ -32,7 +45,9 @@ export function makeShowroom() {
     // looks: [precedente, scelta, successiva]; dir: da che parte si sta girando
     set(looks, dir = 0) {
       cars.forEach(disposeCar);
-      cars = looks.map(l => { const m = makeCarMesh(l); m.contact.position.y = 0.01; scene.add(m.root); return m; });
+      cars = looks.map(l => { const m = makeCarMesh(l); m.contact.position.y = 0.01; scene.add(m.root);
+        if (l.locked) { const p = new THREE.Sprite(lock); p.position.y = 1.85; p.scale.setScalar(1.0); p.renderOrder = 9; m.root.add(p); }
+        return m; });
       slide = dir; place();
     },
     // col pannello dei colori aperto l'auto va a sinistra e resta sola

@@ -7,7 +7,7 @@ import { makeCarMesh, materials, setRoughnessMap } from './cars.js';
 import { U, SUN, makeTextures } from './gfx.js';
 import { makePost } from './post.js';
 import * as A from './audio.js';
-import { statsFor, loadSave, UPGRADES, PRICES, LOOKS, owns, buyUpgrade, pickLook, reward, upsOf, upPrice, myStats, setNumber } from './garage.js';
+import { statsFor, loadSave, UPGRADES, PRICES, LOOKS, owns, buyUpgrade, pickLook, reward, upsOf, upPrice, myStats, setNumber, lookOf } from './garage.js';
 import { makeShowroom, disposeCar } from './showroom.js';
 import { makeProps } from './props.js';
 import S from './strings.js';
@@ -207,7 +207,9 @@ let view = save.car.body, looking = false, trying = {}, armed = null;
 const priceOf = (slot, v) => LOOKS[slot].find(o => o[0] === v)[1];
 const BODIES = LOOKS.body.map(o => o[0]);
 const beside = d => BODIES[(BODIES.indexOf(view) + d + BODIES.length) % BODIES.length];
-function vetrina(dir = 0) { room.set([-1, 0, 1].map(d => ({ ...save.car, ...(d ? {} : trying), body: beside(d) })), dir); }
+function vetrina(dir = 0) {
+  room.set([-1, 0, 1].map(d => { const body = beside(d); return { ...lookOf(save, body), ...(d ? {} : trying), locked: !owns(save, 'body', body) }; }), dir);
+}
 function step(d) {
   view = beside(d); trying = {}; armed = null;
   if (owns(save, 'body', view) && view !== save.car.body) { pickLook(save, 'body', view); keep(); dress(); }
@@ -236,7 +238,7 @@ function garagePanel() {
         return `<button class="upBtn ${armed === k ? 'armed' : ''} ${next && save.coins < cost ? 'no' : ''}" data-up="${k}" ${next ? '' : 'disabled'}><b>${t.up[k][0]}</b><span class="pips">${PRICES.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${next ? armed === k ? t.confirm : `<i class="coin"></i> ${cost}` : t.max}</small></button>`;
       }).join('') + '</div>';
     } else if (price < 0) foot = `<button class="buy gGet" disabled>${t.prizeOf.replace('{n}', prize ? prize.name[lang] : t.boss)}</button>`;
-    else foot = `<button class="buy gGet" data-get ${save.coins >= price ? '' : 'disabled'}>${t.buy} <i class="coin"></i> ${price}</button>`;
+    else foot = `<button class="buy gGet ${save.coins >= price ? '' : 'poor'}" data-get>${t.buy} <i class="coin"></i> ${price}</button>`;
     $('gDock').innerHTML = head + info + foot;
     $('gBuy').innerHTML = '';
     return;
@@ -296,7 +298,9 @@ $('gDock').onclick = e => {
     // primo tocco chiede conferma, il secondo compra
     if (armed !== b.dataset.up) armed = b.dataset.up;
     else { armed = null; if (buyUpgrade(save, b.dataset.up)) bought(); }
-  } else if ('get' in b.dataset && pickLook(save, 'body', view)) { bought(); dress(); vetrina(); }
+  } else if ('get' in b.dataset) {
+    if (pickLook(save, 'body', view)) { bought(); dress(); vetrina(); } else A.tone(160, 0.15);
+  }
   garagePanel();
 };
 $('gBody').onclick = e => {
