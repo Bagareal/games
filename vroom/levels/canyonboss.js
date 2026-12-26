@@ -9,7 +9,8 @@ export default {
   finishFromEnd: 90,
   theme: { sky: [0x241a4a, 0xe8603a], sand: 0xc98f55, road: 0x6c4c48, rock: [0x5a2430, 0x8a3028, 0xa84a30, 0x642a34, 0xb86a48], water: 0x12a5b0 },
   light: { sun: 0xff7a48, sunI: 4.4, sky: 0x8a80e0, ground: 0x5a2434, hemi: 2.1, fog: 0x9a4a58, warm: 0xff8a50 },
-  k: 1.19,
+  k: 1.1,
+  elastic: 0.12,                    // se scappa avanti rallenta: un errore si recupera
   get rivals() { return [tune(SCORPIONE, this.k)]; },
   pay: 1,
   boss: true,

@@ -50,12 +50,12 @@ function elastic(R) {
 // mossa del boss: ogni tanto scatta e alza una nuvola di sabbia; chi ci finisce dentro rallenta
 function sandstorm(R) {
   const B = R.boss, P = R.player;
-  if (R.time >= R.nextStorm) { R.storm = 2.6; R.nextStorm = R.time + 11; }
+  if (R.time >= R.nextStorm) { R.storm = 2.6; R.nextStorm = R.time + 14; }
   R.blind = false;
   if (R.storm <= 0) return;
   R.storm -= STEP; B.nitro = Math.max(B.nitro, 0.5); B.input.nitro = 1;
   const gap = B.s - P.s;
-  if (gap > 0 && gap < 55) { R.blind = true; const k = 1 - 0.22 * STEP; P.vx *= k; P.vz *= k; }
+  if (gap > 0 && gap < 55) { R.blind = true; const k = 1 - 0.14 * STEP; P.vx *= k; P.vz *= k; }
 }
 
 // lo Yeti: fa franare la neve sulla pista davanti a te, su un lato; chi la prende in pieno si impantana
