@@ -100,6 +100,21 @@ const size = () => {
   const root = document.documentElement; root.classList.toggle('turned', turned); root.style.setProperty('--gw', W + 'px'); root.style.setProperty('--gh', H + 'px');
   renderer.setSize(W, H, false); post.size(Math.round(W * dpr), Math.round(H * dpr)); camera.aspect = W / H; camera.updateProjectionMatrix(); if (camera.view?.enabled) camera.setViewOffset(W, H, -W * 0.22, 0, W, H); room.size(W, H); };
 addEventListener('resize', size); size();
+// il velo resta finché le misure dello schermo non si fermano
+const veil = $('veil');
+let veilRun = 0;
+function hideWhenStill(min, max = 2000) {
+  const run = ++veilRun, t0 = performance.now();
+  let prev = '', since = t0;
+  veil.classList.remove('off');
+  const step = () => {
+    if (run !== veilRun) return;
+    const now = performance.now(), cur = innerWidth + 'x' + innerHeight;
+    if (cur !== prev) { prev = cur; since = now; size(); }
+    if (now - t0 > max || (now - t0 > min && now - since > 250)) veil.classList.add('off'); else requestAnimationFrame(step);
+  };
+  step();
+}
 
 /* comandi: più dita insieme, e il dito può scivolare da un tasto all'altro */
 const held = {}, pointers = new Map(), pads = [...document.querySelectorAll('[data-k]')], pill = $('pill'), gasZone = pill.querySelector('.gas');
@@ -155,6 +170,7 @@ let wantFull = true;            // chi esce dallo schermo intero dal menu non ci
 function goFull() {
   const el = document.documentElement, ask = FULL;
   if (!ask || !wantFull || isFull() || !matchMedia('(pointer: coarse)').matches) return;
+  if (matchMedia('(pointer: coarse)').matches) hideWhenStill(450);
   try { ask.call(el, { navigationUI: 'hide' })?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch { /* niente */ }
 }
 // il browser concede lo schermo intero solo dopo un tocco: si prende il primo, ovunque sia
@@ -505,3 +521,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.vroom = { get race() { return R; }, renderer, held, setFx, fx };
+// menu pronto, caratteri compresi: si scopre il gioco
+(document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(() => hideWhenStill(0)));

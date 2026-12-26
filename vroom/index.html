@@ -37,10 +37,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vroom">
 <meta name="theme-color" content="#141014">
+<script>
+// prima ancora di disegnare: sul telefono in verticale il gioco nasce già girato
+(function () { var d = document.documentElement, t = innerHeight > innerWidth && matchMedia('(pointer: coarse)').matches;
+  d.classList.toggle('turned', t); d.style.setProperty('--gw', (t ? innerHeight : innerWidth) + 'px'); d.style.setProperty('--gh', (t ? innerWidth : innerHeight) + 'px'); })();
+</script>
+<link rel="preload" as="image" href="img/logo.webp">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head>
 <body>
+<div id="veil"><img src="img/logo.webp" alt="Vroom"><i></i></div>
 <canvas id="view"></canvas>
 <div id="hud">
   <div id="storm"></div>
