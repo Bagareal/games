@@ -1288,8 +1288,8 @@
     btn.onclick = openAccountPanel;
     wrap.appendChild(label);
     wrap.appendChild(btn);
-    // stesso contenitore dell'icona lingua (.topbar): scorre via con la
-    // pagina come lei, invece di restare fissa in overlay sopra i contenuti
+    // nella barra in alto della pagina (.topbar): scorre via con la
+    // pagina, invece di restare fissa in overlay sopra i contenuti
     const topbar = document.querySelector('.topbar');
     (topbar || document.body).appendChild(wrap);
     updateAccountLabel();

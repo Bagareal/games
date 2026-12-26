@@ -169,4 +169,4 @@ Got an idea for a game you'd like to see here? Write to **honest.support@freefor
 
 ## What's next
 
-There's a home page (`index.html` at the repo root) listing all the games — playable ones link out, the rest show as "coming soon". The plan is to keep growing this into a small site with a handful of free games to pick from, all built the same way: plain HTML/CSS/JS, no build step (Camo Clash, with its bundled three.js, is the one exception), hosted on GitHub Pages at [freeforreal.app](https://freeforreal.app/).
+The home page (`index.html` at the repo root) draws a game at random for whoever can't decide and lists all of them below. The language is chosen from the account panel at the top of the page. The plan is to keep growing this into a small site with a handful of free games to pick from, all built the same way: plain HTML/CSS/JS, no build step (Camo Clash, with its bundled three.js, is the one exception), hosted on GitHub Pages at [freeforreal.app](https://freeforreal.app/).
