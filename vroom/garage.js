@@ -40,8 +40,10 @@ const STYLE = ['color', 'rim', 'spoiler', 'decal'];
 const styleOf = look => Object.fromEntries(STYLE.map(k => [k, LOOKS[k].some(o => o[0] === look?.[k]) ? look[k] : LOOKS[k][0][0]]));
 export const lookOf = (save, body) => body === save.car.body ? save.car : { ...styleOf(save.looks[body]), body, num: save.car.num };
 
+// versione delle piste: quando cambiano, i tempi migliori fatti su quelle vecchie non valgono più
+export const TRACKS = 2;
 export function newSave() {
-  return { coins: 0, ups: {}, times: {}, looks: {}, car: { ...Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, v[0][0]])), num: 7 }, owned: [], done: {} };
+  return { tracks: TRACKS, coins: 0, ups: {}, times: {}, looks: {}, car: { ...Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, v[0][0]])), num: 7 }, owned: [], done: {} };
 }
 export function loadSave(text) {
   const s = newSave();
@@ -57,7 +59,7 @@ export function loadSave(text) {
     if (!d.ups && Object.values(d.up || {}).some(v => v > 0) && ['muscle', 'buggy'].includes(s.car.body)) s.car.body = 'coupe';
     for (const body in CARS) if (d.looks?.[body]) s.looks[body] = styleOf(d.looks[body]);
     if (Array.isArray(d.owned)) s.owned = d.owned.filter(x => typeof x === 'string');
-    s.times = { ...d.times }; s.done = { ...d.done };
+    s.times = d.tracks === TRACKS ? { ...d.times } : {}; s.done = { ...d.done };
   } catch { /* salvataggio nuovo */ }
   return s;
 }
