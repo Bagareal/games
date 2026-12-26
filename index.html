@@ -46,7 +46,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#15161C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Unbounded:wght@600;800&family=DM+Sans:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html{ background:#15161C; }
@@ -56,17 +56,11 @@
   #page{ overflow-x:clip; max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
     padding:max(18px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
   .topbar{ display:flex; align-items:center; gap:8px; }
-  .brand{ display:flex; align-items:center; gap:8px; margin-right:auto; min-width:0; }
+  .brand{ display:flex; align-items:center; gap:8px; margin-right:auto; flex:none; }
   .brand img{ width:40px; height:40px; flex:none; }
   .brand b{ font:800 14px 'Unbounded', sans-serif; white-space:nowrap; }
-  .topbar .ffr-auth-wrap{ margin-left:0; gap:6px; }
-  .topbar .ffr-auth-label{ max-width:72px; }
-  .icon-btn-wrap{ position:relative; display:inline-block; }
-  .icon-btn{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    background:none; border:1px solid #5A5C6B; color:#fff; font-size:23px; cursor:pointer; }
-  .icon-btn:active{ transform:scale(0.94); }
-  .lang-badge{ position:absolute; bottom:-3px; right:-5px; width:18px; height:18px; border-radius:50%; background:#FFFDF8;
-    display:flex; align-items:center; justify-content:center; font-size:11px; line-height:1; overflow:hidden; }
+  .topbar .ffr-auth-wrap{ margin-left:0; gap:8px; min-width:0; }
+  .topbar .ffr-auth-label{ min-width:0; }
   h1{ font:800 24px/1.2 'Unbounded', sans-serif; margin:24px 0 18px; }
   h2.all{ font:600 15px 'Unbounded', sans-serif; margin:28px 0 14px; }
 
@@ -98,41 +92,6 @@
   .footer-contact a, .repo-link{ text-decoration:underline; }
   .repo-link{ display:block; text-align:center; font-size:12px; line-height:1.8; color:#B7B8C4; }
 
-  /* lingua */
-  .overlay{
-    position:fixed; inset:0; z-index:30;
-    background: rgba(9,60,86,0.6);
-    display:flex; align-items:center; justify-content:center;
-    opacity:0; pointer-events:none; transition:opacity 0.2s ease;
-  }
-  .overlay.show{ opacity:1; pointer-events:auto; }
-  .card{
-    background: #FBEBC9;
-    border-radius:24px;
-    padding: 26px 24px 22px;
-    width: 82%;
-    max-width:320px;
-    text-align:center;
-    color:#0B2B3C;
-    box-shadow: 0 12px 0 #EAD3A0, 0 20px 30px rgba(0,0,0,0.35);
-  }
-  .card h2{ font-family:'Baloo 2', sans-serif; font-size:24px; margin:2px 0 4px; }
-  .card p{ font-size:14px; color:#555; margin:4px 0 16px; font-weight:700; }
-  .language-list{ display:flex; flex-direction:column; gap:10px; }
-  .language-option{
-    display:flex; align-items:center; gap:12px;
-    width:100%;
-    background:white; border-radius:14px; padding:12px 16px;
-    box-shadow: 0 3px 0 #E2D2A5;
-    border:none; cursor:pointer;
-    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:16px;
-    color: #0B2B3C;
-    text-align:left;
-  }
-  .language-option:active{ transform:translateY(2px); box-shadow:none; }
-  .language-option.active{ outline: 3px solid #14A085; outline-offset: -3px; }
-  .language-flag{ font-size:22px; }
-
   @media (min-width:700px){
     #page{ max-width:720px; padding-top:32px; }
     h1{ font-size:32px; margin-top:36px; }
@@ -152,10 +111,6 @@
   <div id="page">
     <div class="topbar">
       <div class="brand"><img src="icons/joystick.svg" alt="" width="40" height="40"><b>Free For Real</b></div>
-      <span class="icon-btn-wrap">
-        <button class="icon-btn" id="langBtn" aria-label="Language"><span class="ffr-ico" data-ico="languages"></span></button>
-        <span class="lang-badge" id="langBadge"></span>
-      </span>
     </div>
 
     <h1 data-i18n="headline">A cosa giochiamo?</h1>
@@ -206,13 +161,6 @@
     </a>
   </div>
 
-  <div class="overlay" id="languageOverlay">
-    <div class="card">
-      <h2><span class="ffr-ico ffr-ico-lead" data-ico="languages"></span><span data-i18n="languageTitle">Lingua</span></h2>
-      <p data-i18n="languageSub">Scegli la lingua del sito</p>
-      <div class="language-list" id="languageList"></div>
-    </div>
-  </div>
 
 <!-- le icone del sito. Va prima dello script qui sotto, che usa FFR.iconMarkup
      per la bandierina già al primo disegno della pagina. -->
@@ -252,8 +200,6 @@ const HOME_STRINGS = {
     play: 'Gioca',
     footer: 'Niente pubblicità · Niente pagamenti — mai. Account facoltativo, solo nickname+password.',
     contactLine: 'Un problema? Un bug? Vuoi un gioco nuovo? Scrivi a',
-    languageTitle: 'Lingua',
-    languageSub: 'Scegli la lingua del sito',
     repoLink: 'Vedi il codice sorgente',
   },
   en: {
@@ -282,8 +228,6 @@ const HOME_STRINGS = {
     play: 'Play',
     footer: 'No ads · No payments — ever. Account optional, just nickname+password.',
     contactLine: 'A problem? A bug? Want a new game? Write to',
-    languageTitle: 'Language',
-    languageSub: 'Choose the site language',
     repoLink: 'See repo here',
   },
   fr: {
@@ -312,20 +256,11 @@ const HOME_STRINGS = {
     play: 'Jouer',
     footer: 'Pas de pubs · Jamais de paiement. Compte facultatif, juste pseudo+mot de passe.',
     contactLine: "Un problème ? Un bug ? Envie d'un nouveau jeu ? Écris à",
-    languageTitle: 'Langue',
-    languageSub: 'Choisis la langue du site',
     repoLink: 'Voir le code source',
   },
 };
 
 let language = 'it';
-const els = {
-  langBtn: document.getElementById('langBtn'),
-  langBadge: document.getElementById('langBadge'),
-  languageOverlay: document.getElementById('languageOverlay'),
-  languageList: document.getElementById('languageList'),
-};
-
 function t() { return HOME_STRINGS[language] || HOME_STRINGS.it; }
 
 // la carta pescata legge copertina, nome e indirizzo dalle tessere qui sotto:
@@ -357,36 +292,10 @@ function applyTranslations() {
     if (typeof val === 'string') el.textContent = val;
   });
   renderPick();
-  window.FFR.setIcon(els.langBadge, LANGUAGES[language].flag);
 }
 
-function renderLanguageList() {
-  els.languageList.innerHTML = Object.entries(LANGUAGES).map(([code, info]) => `
-    <button class="language-option${code === language ? ' active' : ''}" data-lang="${code}">
-      <span class="ffr-ico language-flag" data-ico="${info.flag}"></span>
-      <span class="language-name">${info.label}</span>
-    </button>
-  `).join('');
-  window.FFR.icons(els.languageList);
-}
-function openLanguageModal() {
-  renderLanguageList();
-  els.languageOverlay.classList.add('show');
-}
-function closeLanguageModal() {
-  els.languageOverlay.classList.remove('show');
-}
-function selectLanguage(code) {
-  language = code;
-  try { localStorage.setItem('ffr-language', code); } catch (e) { /* ignora */ }
-  applyTranslations();
-  // l'etichetta Ospite/nickname accanto all'icona account è gestita da
-  // shared/auth.js, che non sa quando cambia la lingua della pagina
-  if (window.FFR && window.FFR.auth && window.FFR.auth.refreshLabel) window.FFR.auth.refreshLabel();
-  closeLanguageModal();
-}
-// Aggancio per shared/auth.js: alla PRIMA visita la lingua la chiede lui, prima
-// del pannello ospite/account. A quel punto questa pagina è già disegnata nella
+// Aggancio per shared/auth.js: la lingua si sceglie nelle sue finestre (alla prima
+// visita e nel pannello dell'utente). A quel punto questa pagina è già disegnata nella
 // lingua di ripiego, e va ridisegnata — senza ricaricare, che alla prima
 // apertura del sito sarebbe la cosa peggiore da vedere.
 window.FFR_APPLY_LANGUAGE = function (code) {
@@ -402,14 +311,6 @@ try {
 } catch (e) { /* ignora */ }
 applyTranslations();
 
-els.langBtn.addEventListener('click', openLanguageModal);
-els.languageOverlay.addEventListener('click', (e) => {
-  if (e.target === els.languageOverlay) closeLanguageModal();
-});
-els.languageList.addEventListener('click', (e) => {
-  const btn = e.target.closest('.language-option');
-  if (btn) selectLanguage(btn.dataset.lang);
-});
 </script>
 <script src="shared/auth.js" defer></script>
 <script src="shared/modal-x.js" defer></script>

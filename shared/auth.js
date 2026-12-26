@@ -91,7 +91,7 @@
       hidePassword: 'Nascondi la password',
       langTitle: 'Che lingua vuoi?',
       langSub: 'Scegli la lingua del sito',
-      langHint: 'Si può cambiare quando vuoi, dall\'icona della lingua in alto o dalle impostazioni di ogni gioco: vale per tutto il sito.',
+      langHint: 'Si può cambiare quando vuoi, toccando il tuo nome in alto o dalle impostazioni di ogni gioco: vale per tutto il sito.',
       signedOutTitle: 'Non sei più collegato al tuo account',
       signedOutBody: 'I progressi di questa partita restano su questo dispositivo.',
       offlineTitle: 'Non riusciamo a raggiungere il server',
@@ -156,7 +156,7 @@
       hidePassword: 'Hide password',
       langTitle: 'Which language?',
       langSub: 'Choose the site language',
-      langHint: 'You can change it whenever you like, from the language icon at the top or from any game\'s settings: it applies to the whole site.',
+      langHint: 'You can change it whenever you like, by tapping your name at the top or from any game\'s settings: it applies to the whole site.',
       signedOutTitle: 'You\'re no longer connected to your account',
       signedOutBody: 'This game\'s progress stays on this device.',
       offlineTitle: 'We can\'t reach the server',
@@ -221,7 +221,7 @@
       hidePassword: 'Masquer le mot de passe',
       langTitle: 'Quelle langue ?',
       langSub: 'Choisis la langue du site',
-      langHint: 'Tu peux la changer quand tu veux, avec l\'icône de la langue en haut ou dans les réglages de chaque jeu : elle vaut pour tout le site.',
+      langHint: 'Tu peux la changer quand tu veux, en touchant ton nom en haut ou dans les réglages de chaque jeu : elle vaut pour tout le site.',
       signedOutTitle: 'Tu n\'es plus connecté à ton compte',
       signedOutBody: 'La progression de cette partie reste sur cet appareil.',
       offlineTitle: 'Le serveur est injoignable',
@@ -653,33 +653,36 @@
   // ---------------- UI: stili ----------------
   function injectStyles() {
     if (document.getElementById('ffr-auth-styles')) return;
+    const fonts = document.createElement('link');
+    fonts.rel = 'stylesheet';
+    fonts.href = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Unbounded:wght@600;800&display=swap';
+    document.head.appendChild(fonts);
     const style = document.createElement('style');
     style.id = 'ffr-auth-styles';
     style.textContent = `
-      .ffr-auth-overlay{ position:fixed; inset:0; z-index:9999; background:rgba(9,60,86,0.6);
+      .ffr-auth-overlay{ position:fixed; inset:0; z-index:9999; background:rgba(8,9,13,0.78);
         display:flex; align-items:center; justify-content:center; padding:20px;
         opacity:0; pointer-events:none; transition:opacity 0.2s ease; }
       .ffr-auth-overlay.show{ opacity:1; pointer-events:auto; }
-      .ffr-auth-card{ background:#FBEBC9; border-radius:24px; padding:26px 24px 22px;
+      .ffr-auth-card{ box-sizing:border-box; background:#1F2029; border:1px solid #3A3C4A; border-radius:24px; padding:26px 22px 20px;
         width:100%; max-width:360px; max-height:88vh; overflow-y:auto;
-        text-align:center; color:#0B2B3C; font-family:'Nunito', sans-serif;
-        box-shadow:0 12px 0 #EAD3A0, 0 20px 30px rgba(0,0,0,0.35); }
-      .ffr-auth-card h2{ font-family:'Baloo 2', sans-serif; font-size:22px; margin:2px 0 4px; }
-      .ffr-auth-card p{ font-size:14px; color:#3d4f58; margin:6px 0 14px; font-weight:600; line-height:1.45; text-align:left; }
-      .ffr-auth-btn{ display:block; width:100%; background:white; border-radius:14px; padding:13px 16px;
-        box-shadow:0 3px 0 #E2D2A5; border:none; cursor:pointer; font-family:'Baloo 2', sans-serif;
-        font-weight:700; font-size:16px; color:#0B2B3C; margin-bottom:10px; }
-      .ffr-auth-btn:active{ transform:translateY(2px); box-shadow:none; }
-      .ffr-auth-btn.primary{ background:linear-gradient(180deg,#14A085,#0d6e5c); color:#fff; box-shadow:0 3px 0 #0a5747; }
-      .ffr-auth-btn.ghost{ background:transparent; box-shadow:none; color:#0B4F6C; text-decoration:underline; font-size:14px; padding:6px; }
+        text-align:center; color:#fff; font-family:'DM Sans', system-ui, sans-serif;
+        box-shadow:0 24px 50px rgba(0,0,0,0.5); }
+      .ffr-auth-card h2{ font-family:'Unbounded', 'DM Sans', sans-serif; font-weight:800; font-size:18px; line-height:1.35; margin:2px 0 8px; color:#fff; }
+      .ffr-auth-card p{ font-size:14px; color:#B7B8C4; margin:6px 0 14px; font-weight:400; line-height:1.45; text-align:left; }
+      .ffr-auth-btn{ display:block; width:100%; box-sizing:border-box; background:#2C2E3A; border-radius:999px; padding:14px 16px;
+        border:none; cursor:pointer; font-family:'Unbounded', 'DM Sans', sans-serif; font-weight:600; font-size:14px; color:#fff; margin-bottom:10px; }
+      .ffr-auth-btn:active{ transform:translateY(2px); }
+      .ffr-auth-btn.primary{ background:#C6FF3D; color:#15161C; }
+      .ffr-auth-btn.ghost{ background:transparent; color:#C6FF3D; text-decoration:underline; font-size:13px; padding:6px; }
       .ffr-auth-field{ text-align:left; margin-bottom:12px; }
       .ffr-auth-field label{ display:block; font-weight:700; font-size:13px; margin-bottom:4px; }
       /* box-sizing esplicito: questi campi sono larghi al 100% e hanno il loro
          bordo e imbottitura, e non tutte le pagine che includono questo file
          azzerano il box-sizing per conto proprio */
-      .ffr-auth-field input{ box-sizing:border-box; width:100%; padding:11px 12px; border-radius:10px; border:2px solid #EAD3A0;
-        font-size:15px; font-family:'Nunito', sans-serif; background:#fff; color:#0B2B3C; }
-      .ffr-auth-field input:focus{ outline:none; border-color:#14A085; }
+      .ffr-auth-field input{ box-sizing:border-box; width:100%; padding:11px 12px; border-radius:12px; border:2px solid #3A3C4A;
+        font-size:15px; font-family:'DM Sans', system-ui, sans-serif; background:#15161C; color:#fff; }
+      .ffr-auth-field input:focus{ outline:none; border-color:#C6FF3D; }
       /* occhio "mostra password": area di tocco 44x44 (la misura minima perché
          un dito poco preciso la prenda al primo colpo) sovrapposta al campo,
          che in cambio si tiene libero lo spazio a destra */
@@ -687,23 +690,23 @@
       .ffr-auth-pw input{ padding-right:48px; }
       .ffr-auth-eye{ position:absolute; top:50%; right:2px; transform:translateY(-50%);
         width:44px; height:44px; padding:0; display:flex; align-items:center; justify-content:center;
-        background:none; border:none; cursor:pointer; color:#4a6270; }
+        background:none; border:none; cursor:pointer; color:#B7B8C4; }
       .ffr-auth-eye:active{ transform:translateY(-50%) scale(0.92); }
       .ffr-auth-eye svg{ display:block; }
-      .ffr-auth-hint{ font-size:11px; color:#7a6a4a; margin-top:3px; font-weight:600; }
+      .ffr-auth-hint{ font-size:11px; color:#9A9BA8; margin-top:3px; }
       .ffr-auth-rules{ list-style:none; padding:0; margin:6px 0 14px; font-size:12px; font-weight:700; text-align:left; }
-      .ffr-auth-rules li{ padding:2px 0; color:#a04a2a; }
-      .ffr-auth-rules li.ok{ color:#14805f; }
+      .ffr-auth-rules li{ padding:2px 0; color:#FF8FB5; }
+      .ffr-auth-rules li.ok{ color:#C6FF3D; }
       .ffr-auth-rules li{ display:flex; align-items:center; gap:6px; }
       .ffr-auth-rules li .ffr-ico{ font-size:14px; }
-      .ffr-auth-error{ background:#f8d3c4; color:#8a2f0f; border-radius:10px; padding:8px 10px;
+      .ffr-auth-error{ background:#FF4F8B; color:#15161C; border-radius:12px; padding:8px 12px;
         font-size:13px; font-weight:700; margin-bottom:12px; text-align:left; }
       .ffr-auth-code{ font-family:monospace; font-size:20px; font-weight:700; letter-spacing:1px;
-        background:#fff; border-radius:12px; padding:14px; margin:10px 0; word-break:break-all; }
+        background:#15161C; color:#FFD23F; border-radius:12px; padding:14px; margin:10px 0; word-break:break-all; }
       .ffr-auth-check{ display:flex; align-items:center; gap:8px; text-align:left; font-size:13px;
         font-weight:700; margin:10px 0 16px; }
       .ffr-auth-wrap{ display:flex; align-items:center; gap:8px; margin-left:auto; }
-      .ffr-auth-label{ font-family:'Baloo 2', sans-serif; font-weight:700; font-size:13px; color:#fff;
+      .ffr-auth-label{ font-family:'Unbounded', 'DM Sans', sans-serif; font-weight:700; font-size:13px; color:#fff;
         text-shadow:0 1px 3px rgba(0,0,0,0.35); max-width:120px; overflow:hidden; text-overflow:ellipsis;
         white-space:nowrap; }
       /* Niente fondino tondo qui: l'icona account e' gia' un tondo suo, e il
@@ -714,33 +717,37 @@
         justify-content:center; background:none; border:none; padding:0;
         color:#fff; font-size:38px; line-height:0; cursor:pointer; flex:0 0 auto; }
       .ffr-auth-icon-btn:active{ transform:scale(0.94); }
-      .ffr-lang-option{ display:flex; align-items:center; gap:12px; width:100%; background:#fff;
-        border:none; border-radius:14px; padding:13px 16px; margin-bottom:10px; cursor:pointer;
-        box-shadow:0 3px 0 #E2D2A5; font-family:'Baloo 2', sans-serif; font-weight:700; font-size:16px;
-        color:#0B2B3C; text-align:left; }
-      .ffr-lang-option:active{ transform:translateY(2px); box-shadow:none; }
-      .ffr-lang-option.suggested{ outline:3px solid #14A085; outline-offset:-3px; }
+      .ffr-lang-option{ display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; background:#2C2E3A;
+        border:none; border-radius:999px; padding:13px 18px; margin-bottom:10px; cursor:pointer;
+        font-family:'Unbounded', 'DM Sans', sans-serif; font-weight:600; font-size:14px; color:#fff; text-align:left; }
+      .ffr-lang-option:active{ transform:translateY(2px); }
+      .ffr-lang-option.suggested{ outline:2px solid #C6FF3D; outline-offset:-2px; }
       .ffr-lang-flag{ font-size:22px; line-height:1; }
       /* Nastro "non sei più collegato": vive nelle pagine di gioco, dove non
          c'è l'icona account. Non blocca la partita — si posa in alto, si può
          chiudere, e sta sopra a tutto tranne i pannelli di questo file. */
       .ffr-auth-banner{ position:fixed; top:0; left:0; right:0; z-index:9998;
         display:flex; align-items:center; gap:10px; padding:10px 12px;
-        background:#FBEBC9; color:#0B2B3C; font-family:'Nunito', sans-serif;
+        background:#1F2029; color:#fff; font-family:'DM Sans', system-ui, sans-serif;
         box-shadow:0 4px 14px rgba(0,0,0,0.35);
         transform:translateY(-100%); transition:transform 0.25s ease; }
       .ffr-auth-banner.show{ transform:translateY(0); }
       .ffr-auth-banner-text{ flex:1; text-align:left; font-size:12.5px; font-weight:600; line-height:1.35; }
-      .ffr-auth-banner-text strong{ display:block; font-family:'Baloo 2', sans-serif; font-size:14px; }
-      .ffr-auth-banner-btn{ flex:0 0 auto; background:linear-gradient(180deg,#14A085,#0d6e5c); color:#fff;
-        border:none; border-radius:12px; padding:9px 14px; cursor:pointer;
-        font-family:'Baloo 2', sans-serif; font-weight:700; font-size:14px; box-shadow:0 3px 0 #0a5747; }
-      .ffr-auth-banner-btn:active{ transform:translateY(2px); box-shadow:none; }
+      .ffr-auth-banner-text strong{ display:block; font-family:'Unbounded', 'DM Sans', sans-serif; font-size:14px; }
+      .ffr-auth-banner-btn{ flex:0 0 auto; background:#C6FF3D; color:#15161C;
+        border:none; border-radius:999px; padding:9px 14px; cursor:pointer;
+        font-family:'Unbounded', 'DM Sans', sans-serif; font-weight:600; font-size:12px; }
+      .ffr-auth-banner-btn:active{ transform:translateY(2px); }
       .ffr-auth-banner-x{ flex:0 0 auto; width:34px; height:34px; padding:0; background:none; border:none;
-        cursor:pointer; color:#4a6270; font-size:20px; line-height:1; }
+        cursor:pointer; color:#B7B8C4; font-size:20px; line-height:1; }
       @media (prefers-reduced-motion: reduce){
         .ffr-auth-banner{ transition:none; }
       }
+      .ffr-auth-card a{ color:#C6FF3D; font-weight:700; }
+      .ffr-auth-card p.ffr-auth-note{ font-size:11px; text-align:center; color:#9A9BA8; margin:4px 0 0; }
+      .ffr-auth-card p.ffr-auth-alt{ font-size:13px; text-align:center; margin:6px 0; }
+      .ffr-auth-langs{ border-top:1px solid #3A3C4A; margin-top:8px; padding-top:14px; }
+      .ffr-auth-langs .ffr-lang-option{ padding:11px 18px; margin-bottom:8px; }
     `;
     document.head.appendChild(style);
   }
@@ -844,7 +851,7 @@
           <span class="ffr-ico ffr-lang-flag" data-ico="${o.flag}"></span><span>${o.label}</span>
         </button>
       `).join('')}
-      <p style="font-size:11px;text-align:center;color:#7a6a4a;margin-top:4px;">${tt('langHint')}</p>
+      <p class="ffr-auth-note">${tt('langHint')}</p>
     `;
     fillIcons(card);
     card.querySelectorAll('.ffr-lang-option').forEach(btn => {
@@ -868,7 +875,7 @@
       <p>${tt('welcomeSub')}</p>
       <button class="ffr-auth-btn primary" data-act="guest"><span class="ffr-ico ffr-ico-lead" data-ico="guest"></span>${tt('guestBtn')}</button>
       <button class="ffr-auth-btn" data-act="account">${tt('accountBtn')}</button>
-      <p style="font-size:11px;text-align:center;color:#7a6a4a;margin-top:4px;">${tt('welcomeHint')}</p>
+      <p class="ffr-auth-note">${tt('welcomeHint')}</p>
     `;
     fillIcons(card);
     card.querySelector('[data-act="guest"]').onclick = () => { hideOverlay('ffr-welcome-overlay'); openGuestWarnModal(); };
@@ -968,8 +975,8 @@
         <input type="password" id="ffr-password-confirm" autocomplete="new-password">
       </div>
       <button class="ffr-auth-btn primary" data-act="submit">${tt('createSubmit')}</button>
-      <p style="text-align:center;font-size:13px;margin-top:6px;">
-        ${tt('haveAccount')} <a href="#" data-act="login" style="color:#0B4F6C;font-weight:700;">${tt('loginLink')}</a>
+      <p class="ffr-auth-alt">
+        ${tt('haveAccount')} <a href="#" data-act="login">${tt('loginLink')}</a>
       </p>
     `;
     fillIcons(card);
@@ -1077,11 +1084,11 @@
         <input type="password" id="ffr-login-password" autocomplete="current-password">
       </div>
       <button class="ffr-auth-btn primary" data-act="submit">${tt('loginSubmit')}</button>
-      <p style="text-align:center;font-size:13px;margin-top:6px;">
-        <a href="#" data-act="forgot" style="color:#0B4F6C;font-weight:700;">${tt('forgotLink')}</a>
+      <p class="ffr-auth-alt">
+        <a href="#" data-act="forgot">${tt('forgotLink')}</a>
       </p>
-      <p style="text-align:center;font-size:13px;">
-        ${tt('noAccountYet')} <a href="#" data-act="create" style="color:#0B4F6C;font-weight:700;">${tt('createLink')}</a>
+      <p class="ffr-auth-alt">
+        ${tt('noAccountYet')} <a href="#" data-act="create">${tt('createLink')}</a>
       </p>
     `;
     fillIcons(card);
@@ -1141,8 +1148,8 @@
       </div>
       <div id="ffr-forgot-pw-rules"></div>
       <button class="ffr-auth-btn primary" data-act="submit">${tt('forgotSubmit')}</button>
-      <p style="text-align:center;font-size:13px;margin-top:6px;">
-        <a href="#" data-act="back" style="color:#0B4F6C;font-weight:700;">${tt('backToLogin')}</a>
+      <p class="ffr-auth-alt">
+        <a href="#" data-act="back">${tt('backToLogin')}</a>
       </p>
     `;
     fillIcons(card);
@@ -1234,7 +1241,29 @@
       card.querySelector('[data-act="create"]').onclick = () => { hideOverlay('ffr-panel-overlay'); openCreateAccountModal(); };
       card.querySelector('[data-act="login"]').onclick = () => { hideOverlay('ffr-panel-overlay'); openLoginModal(); };
     }
+    addLanguagePicker(card);
     addCloseX(card);
+  }
+
+  function addLanguagePicker(card) {
+    if (typeof window.FFR_APPLY_LANGUAGE !== 'function') return;
+    const current = getSiteLanguage();
+    const box = document.createElement('div');
+    box.className = 'ffr-auth-langs';
+    box.innerHTML = LANGUAGE_OPTIONS.map(o => `
+      <button class="ffr-lang-option${o.code === current ? ' suggested' : ''}" data-lang="${o.code}">
+        <span class="ffr-ico ffr-lang-flag" data-ico="${o.flag}"></span><span>${o.label}</span>
+      </button>
+    `).join('');
+    card.appendChild(box);
+    fillIcons(box);
+    box.querySelectorAll('.ffr-lang-option').forEach(btn => {
+      btn.onclick = () => {
+        setSiteLanguage(btn.dataset.lang);
+        window.FFR_APPLY_LANGUAGE(btn.dataset.lang);
+        openAccountPanel(); // ridisegna il pannello nella lingua scelta
+      };
+    });
   }
 
   function updateAccountLabel() {
@@ -1341,7 +1370,7 @@
       if (hasChosenLanguage()) { setTimeout(askWelcome, 400); return; }
       // Chi il sito lo usa già (ha superato la scelta ospite/account) non si
       // vede arrivare una domanda nuova per un aggiornamento: teneva
-      // l'italiano e continua a tenerlo, cambiabile dall'icona della lingua.
+      // l'italiano e continua a tenerlo, cambiabile dal pannello dell'utente.
       if (choice) { setSiteLanguage(getSiteLanguage()); return; }
       // prima visita vera: prima la lingua, poi il benvenuto già tradotto
       setTimeout(() => openFirstLanguageModal(askWelcome), 400);
