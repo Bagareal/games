@@ -90,7 +90,15 @@ function newRace() {
   meshes = R.cars.map(meshFor); for (const m of meshes) m.contact.visible = fx.ao; makeDots(); camPos = null;
 }
 const room = makeShowroom();
-const size = () => { renderer.setSize(innerWidth, innerHeight, false); post.size(Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (camera.view?.enabled) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.22, 0, innerWidth, innerHeight); room.size(innerWidth, innerHeight); };
+// sul telefono in verticale il gioco è girato di 90°: W e H sono le misure del gioco, gx e gy il dito in coordinate di gioco
+let turned = false, W = innerWidth, H = innerHeight;
+const gx = e => turned ? e.clientY : e.clientX, gy = e => turned ? innerWidth - e.clientX : e.clientY;
+const box = el => { const r = el.getBoundingClientRect(); return turned ? { left: r.top, top: innerWidth - r.right, bottom: innerWidth - r.left } : r; };
+const size = () => {
+  turned = innerHeight > innerWidth && matchMedia('(pointer: coarse)').matches;
+  W = turned ? innerHeight : innerWidth; H = turned ? innerWidth : innerHeight;
+  const root = document.documentElement; root.classList.toggle('turned', turned); root.style.setProperty('--gw', W + 'px'); root.style.setProperty('--gh', H + 'px');
+  renderer.setSize(W, H, false); post.size(Math.round(W * dpr), Math.round(H * dpr)); camera.aspect = W / H; camera.updateProjectionMatrix(); if (camera.view?.enabled) camera.setViewOffset(W, H, -W * 0.22, 0, W, H); room.size(W, H); };
 addEventListener('resize', size); size();
 
 /* comandi: più dita insieme, e il dito può scivolare da un tasto all'altro */
@@ -104,8 +112,8 @@ function under(e, prev) {
   const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-k]')?.dataset.k;
   if (k) return k;
   if (prev === 'gas' || prev === 'nitro' || prev === 'brake') {
-    const r = gasZone.getBoundingClientRect();
-    if (e.clientX > r.left - 30) return e.clientY < r.top ? 'nitro' : e.clientY > r.bottom ? 'brake' : 'gas';
+    const r = box(gasZone);
+    if (gx(e) > r.left - 30) return gy(e) < r.top ? 'nitro' : gy(e) > r.bottom ? 'brake' : 'gas';
   }
   return null;
 }
@@ -122,7 +130,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 
 /* menu */
 let mode = 'menu';
-const frameView = () => { if (mode === 'menu') camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.22, 0, innerWidth, innerHeight); else camera.clearViewOffset(); };
+const frameView = () => { if (mode === 'menu') camera.setViewOffset(W, H, -W * 0.22, 0, W, H); else camera.clearViewOffset(); };
 const show = id => { frameView(); for (const s of ['menu', 'pause', 'end', 'fx', 'garage', 'map', 'help', 'board']) $(s).classList.toggle('on', s === id); document.body.classList.toggle('racing', mode === 'race' || mode === 'pause'); };
 function texts() {
   const t = S[lang]; document.documentElement.lang = lang;
@@ -144,6 +152,9 @@ function goFull() {
   if (!ask || document.fullscreenElement || document.webkitFullscreenElement || !matchMedia('(pointer: coarse)').matches) return;
   try { ask.call(el)?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch { /* niente */ }
 }
+// il browser concede lo schermo intero solo dopo un tocco: si prende il primo, ovunque sia
+addEventListener('click', goFull, true);
+addEventListener('touchend', goFull, true);
 function start() {
   goFull(); A.initAudio(); release();
   newRace(); mode = 'race'; acc = 0; lastCount = 9; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; show(null); A.hush(false);
@@ -248,8 +259,8 @@ $('gBuy').onclick = e => {
   bought(); dress(); room.set({ ...save.car, ...trying }); garagePanel();
 };
 let dragX = null;
-$('gDrag').addEventListener('pointerdown', e => { dragX = e.clientX; });
-addEventListener('pointermove', e => { if (dragX !== null && mode === 'garage') { room.drag(e.clientX - dragX); dragX = e.clientX; } });
+$('gDrag').addEventListener('pointerdown', e => { dragX = gx(e); });
+addEventListener('pointermove', e => { if (dragX !== null && mode === 'garage') { room.drag(gx(e) - dragX); dragX = gx(e); } });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { dragX = null; });
 $('soundBtn').onclick = () => { A.setMuted(!A.muted); store.set('mute', A.muted ? 1 : 0); texts(); };
 $('shakeBtn').onclick = () => { shakeOn = !shakeOn; store.set('shake', shakeOn ? 1 : 0); texts(); };
