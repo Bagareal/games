@@ -17,6 +17,19 @@ function padlock() {
   return new THREE.SpriteMaterial({ map, depthTest: false, depthWrite: false, fog: false });
 }
 
+// le auto bloccate sono spente e quasi grigie: stessi materiali, colore smorzato
+const dulled = new Map();
+function dull(mat) {
+  if (!dulled.has(mat)) {
+    const m = mat.clone();
+    m.onBeforeCompile = (sh, r) => { mat.onBeforeCompile(sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.3, .6, .1))), gl_FragColor.rgb, .15) * .42;'); };
+    m.customProgramCacheKey = () => 'dull' + mat.customProgramCacheKey();
+    dulled.set(mat, m);
+  }
+  return dulled.get(mat);
+}
+
 export function makeShowroom() {
   const lock = padlock();
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x140906);
@@ -38,6 +51,7 @@ export function makeShowroom() {
     m.root.position.set(u * 7.6, -0.7 * Math.min(1, a), -7 * Math.min(1, a));
     m.root.rotation.y = a < 0.5 ? yaw : 2.4;
     m.root.visible = side ? i === 1 : a < 1.6;
+    if (m.lock) m.lock.visible = i !== 1;
   }); };
   const frame = () => { camera.aspect = W / H; camera.setViewOffset(W, H, side ? W * 0.235 : 0, side ? 0 : H * 0.13, W, H); camera.updateProjectionMatrix(); };
   return {
@@ -46,7 +60,11 @@ export function makeShowroom() {
     set(looks, dir = 0) {
       cars.forEach(disposeCar);
       cars = looks.map(l => { const m = makeCarMesh(l); m.contact.position.y = 0.01; scene.add(m.root);
-        if (l.locked) { const p = new THREE.Sprite(lock); p.position.y = 1.85; p.scale.setScalar(1.0); p.renderOrder = 9; m.root.add(p); }
+        if (l.locked) {
+          m.root.traverse(o => { if (o.isMesh) o.material = dull(o.material); });
+          // sulle auto in fondo il lucchetto è nella scena; su quella davanti lo disegna la pagina, col tasto sotto
+          const p = new THREE.Sprite(lock); p.position.y = 0.85; p.scale.setScalar(1.3); p.renderOrder = 9; m.root.add(p); m.lock = p;
+        }
         return m; });
       slide = dir; place();
     },

@@ -219,11 +219,13 @@ function look(open) { looking = open; trying = {}; armed = null; view = save.car
 // barre di confronto: fondo scala sull'auto più forte potenziata al massimo
 const BARS = [['top', s => s.top, 44, 74, s => Math.round(s.top * 3.6) + ' km/h'], ['accel', s => s.accel, 9, 33], ['grip', s => s.grip, 4, 19]];
 const bars = (t, st) => BARS.map(([k, get, lo, hi, text]) => `<span class="bar"><em>${t.stat[k]}</em><i><b style="width:${Math.round(Math.max(.06, Math.min(1, (get(st) - lo) / (hi - lo))) * 100)}%"></b></i><u>${text ? text(st) : ''}</u></span>`).join('');
+const PADLOCK = '<svg viewBox="0 0 64 72"><path d="M18 34V22a14 14 0 0 1 28 0v12" fill="none" stroke="#141014" stroke-width="13"/><path d="M18 34V22a14 14 0 0 1 28 0v12" fill="none" stroke="#e6e3ea" stroke-width="7"/><rect x="8" y="31" width="48" height="37" rx="6" fill="#ffcf1f" stroke="#141014" stroke-width="4"/><circle cx="32" cy="46" r="6" fill="#141014"/><path d="M29 48h6v12h-6z" fill="#141014"/></svg>';
 function garagePanel() {
   const t = S[lang], km = v => Math.round(v * 3.6);
   $('gCoins').textContent = save.coins;
   $('garage').classList.toggle('looking', looking);
   $('gLook').textContent = looking ? t.close : t.looks;
+  $('gLocked').innerHTML = '';
   if (!looking) {
     const mine = owns(save, 'body', view), price = priceOf('body', view), ups = upsOf(save, view), now = statsFor(ups, view);
     const prize = LEVELS.find(l => l.prize === view), tag = view === save.car.body ? t.driving : '';
@@ -237,8 +239,12 @@ function garagePanel() {
         if (armed === k && next) info = `<div class="gInfo">${t.up[k][1].replace('{a}', shown[k](now) + ' → ' + shown[k](next))}</div>`;
         return `<button class="upBtn ${armed === k ? 'armed' : ''} ${next && save.coins < cost ? 'no' : ''}" data-up="${k}" ${next ? '' : 'disabled'}><b>${t.up[k][0]}</b><span class="pips">${PRICES.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${next ? armed === k ? t.confirm : `<i class="coin"></i> ${cost}` : t.max}</small></button>`;
       }).join('') + '</div>';
-    } else if (price < 0) foot = `<button class="buy gGet" disabled>${t.prizeOf.replace('{n}', prize ? prize.name[lang] : t.boss)}</button>`;
-    else foot = `<button class="buy gGet ${save.coins >= price ? '' : 'poor'}" data-get>${t.buy} <i class="coin"></i> ${price}</button>`;
+    } else {
+      foot = '';
+      const get = price < 0 ? `<button class="buy gGet" disabled>${t.prizeOf.replace('{n}', prize ? prize.name[lang] : t.boss)}</button>`
+        : `<button class="buy gGet ${save.coins >= price ? '' : 'poor'}" data-get>${t.buy} <i class="coin"></i> ${price}</button>`;
+      $('gLocked').innerHTML = PADLOCK + get;
+    }
     $('gDock').innerHTML = head + info + foot;
     $('gBuy').innerHTML = '';
     return;
@@ -298,10 +304,12 @@ $('gDock').onclick = e => {
     // primo tocco chiede conferma, il secondo compra
     if (armed !== b.dataset.up) armed = b.dataset.up;
     else { armed = null; if (buyUpgrade(save, b.dataset.up)) bought(); }
-  } else if ('get' in b.dataset) {
-    if (pickLook(save, 'body', view)) { bought(); dress(); vetrina(); } else A.tone(160, 0.15);
   }
   garagePanel();
+};
+$('gLocked').onclick = e => {
+  if (!e.target.closest('[data-get]')) return;
+  if (pickLook(save, 'body', view)) { bought(); dress(); vetrina(); garagePanel(); } else A.tone(160, 0.15);
 };
 $('gBody').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
