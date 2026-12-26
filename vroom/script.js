@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { WORLDS, LEVELS, passed, unlocked, record, current } from './campaign.js';
 import { makeRace, stepRace, ranking, estTime } from './race.js';
-import { STEP } from './physics.js';
+import { STEP, driftLevel } from './physics.js';
 import { buildWorld, makeSky } from './world.js';
 import { makeCarMesh, materials, setRoughnessMap } from './cars.js';
 import { U, SUN, makeTextures } from './gfx.js';
@@ -87,7 +87,7 @@ function newRace() {
   for (const m of meshes) disposeCar(m);
   if (loaded !== level) { dropWorld(); R = makeRace(level, statsFor(save.up)); world = buildWorld(level, R.track); scene.add(world.group); loaded = level; applyFx(); }
   else R = makeRace(level, statsFor(save.up));
-  meshes = R.cars.map(meshFor); for (const m of meshes) m.contact.visible = fx.ao; makeDots(); camPos = null;
+  meshes = R.cars.map(meshFor); for (const m of meshes) m.contact.visible = fx.ao; makeDots(); clearDrift(); camPos = null;
 }
 const room = makeShowroom();
 // sul telefono in verticale il gioco è girato di 90°: W e H sono le misure del gioco, gx e gy il dito in coordinate di gioco
@@ -138,6 +138,8 @@ function texts() {
   $('setTitle').textContent = mode === 'pause' ? t.paused : t.settings;
   $('helpList').innerHTML = t.rules.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('lvName').textContent = t.nextUp + ': ' + level.name[lang];
+  $('fullBtn').hidden = !FULL; $('fullBtn').textContent = isFull() ? t.unfull : t.full;
+  $('addHome').hidden = !!FULL || !matchMedia('(pointer: coarse)').matches || !!navigator.standalone; $('addHome').textContent = t.addHome;
   $('soundBtn').textContent = t.sound + ': ' + (A.muted ? t.off : t.on); $('shakeBtn').textContent = t.shake + ': ' + (shakeOn ? t.on : t.off);
   for (const b of $('langs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.l === lang);
   $('fxList').innerHTML = FX.map((k, i) => `<button data-fx="${k}" class="${fx[k] ? 'on' : ''}">${i < 12 ? i + 1 + '. ' : ''}${t.fx[i]}</button>`).join('');
@@ -146,15 +148,24 @@ function texts() {
   garagePanel(); mapPanel();
 }
 let lastCount = 9;
+const FULL = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let wantFull = true;            // chi esce dallo schermo intero dal menu non ci viene rimesso al tocco dopo
 // schermo intero e orizzontale dove il browser lo permette (non su Safari per iPhone: lì serve "Aggiungi a Home")
 function goFull() {
-  const el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (!ask || document.fullscreenElement || document.webkitFullscreenElement || !matchMedia('(pointer: coarse)').matches) return;
-  try { ask.call(el)?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch { /* niente */ }
+  const el = document.documentElement, ask = FULL;
+  if (!ask || !wantFull || isFull() || !matchMedia('(pointer: coarse)').matches) return;
+  try { ask.call(el, { navigationUI: 'hide' })?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch { /* niente */ }
 }
 // il browser concede lo schermo intero solo dopo un tocco: si prende il primo, ovunque sia
-addEventListener('click', goFull, true);
-addEventListener('touchend', goFull, true);
+const autoFull = e => { if (!e.target.closest?.('#fullBtn')) goFull(); };
+addEventListener('click', autoFull, true);
+addEventListener('touchend', autoFull, true);
+$('fullBtn').onclick = () => {
+  wantFull = !isFull();
+  if (wantFull) goFull(); else (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+};
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => texts());
 function start() {
   goFull(); A.initAudio(); release();
   newRace(); mode = 'race'; acc = 0; lastCount = 9; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; show(null); A.hush(false);
@@ -337,7 +348,7 @@ function placeCamera(p, dt) {
   if (c.hit > 0.2) trauma = Math.max(trauma, c.hit * 0.7);
   trauma = Math.max(0, trauma - dt * 1.8);
   if (shakeOn) { const s = trauma * trauma + (c.boosting ? 0.06 : 0) + (c.off && sp > 0.25 ? 0.07 : 0), n = performance.now() * 0.03; camera.position.x += Math.sin(n * 1.7) * s * 0.5; camera.position.y += Math.sin(n * 2.3) * s * 0.35; }
-  const want = 60 + sp * 12 + (c.boosting ? 9 : 0); fov += (want - fov) * (1 - Math.exp(-5 * dt));
+  const want = 60 + sp * 12 + (c.boosting || c.sprint > 0 ? 9 : 0); fov += (want - fov) * (1 - Math.exp(-5 * dt));
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 
@@ -368,6 +379,44 @@ function spark(x, z, car) {
 }
 const aim = new THREE.Vector3();
 
+/* derapata: segni delle gomme, fumo e scintille che cambiano colore quando lo sprint è pronto */
+const MK = 420, marks = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b080a, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), MK);
+marks.frustumCulled = false; marks.layers.set(1); scene.add(marks);
+const mo = new THREE.Object3D(); mo.rotation.order = 'YXZ';
+let mn = 0;
+const smokeGeo = new THREE.IcosahedronGeometry(0.5, 1);
+const smoke = Array.from({ length: 70 }, () => { const s = new THREE.Mesh(smokeGeo, new THREE.MeshBasicMaterial({ color: 0xd8d2cc, transparent: true, depthWrite: false })); s.visible = false; s.layers.set(1); scene.add(s); return { s, life: 0 }; });
+const hot = Array.from({ length: 60 }, () => { const s = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffffff })); s.visible = false; s.layers.set(1); scene.add(s); return { s, life: 0, v: new THREE.Vector3() }; });
+let kn = 0, hn = 0;
+function clearDrift() {
+  for (const p of [...smoke, ...hot]) { p.life = 0; p.s.visible = false; }
+  mo.scale.set(0, 0, 0); mo.position.set(0, 0, 0); mo.updateMatrix(); for (let i = 0; i < MK; i++) marks.setMatrixAt(i, mo.matrix);
+  marks.instanceMatrix.needsUpdate = true; mn = 0;
+}
+clearDrift();
+function driftFx(c, m, dt) {
+  if (!c.drifting) { m.last = null; return; }
+  const yaw = c.h + (m.yaw || 0), fx = Math.sin(yaw), fz = Math.cos(yaw), y = R.track.yAt(c.s), lv = driftLevel(c.driftT);
+  const wheels = [-0.85, 0.85].map(side => ({ x: c.x - fx * 1.35 + fz * side, z: c.z - fz * 1.35 - fx * side }));
+  if (m.last && Math.hypot(wheels[0].x - m.last[0].x, wheels[0].z - m.last[0].z) > 0.7) {
+    wheels.forEach((w, i) => {
+      const a = m.last[i], dx = w.x - a.x, dz = w.z - a.z, len = Math.hypot(dx, dz);
+      if (len > 4) return;
+      mo.position.set((w.x + a.x) / 2, y + 0.085, (w.z + a.z) / 2); mo.rotation.set(-Math.atan(R.track.slopeAt(c.s) * Math.cos(Math.atan2(dx, dz) - R.track.h[c.i])), Math.atan2(dx, dz), 0); mo.scale.set(1, 1, len * 1.1); mo.updateMatrix();
+      marks.setMatrixAt(mn++ % MK, mo.matrix);
+    });
+    marks.instanceMatrix.needsUpdate = true; m.last = wheels;
+  } else m.last ||= wheels;
+  for (const w of wheels) {
+    if (Math.random() < dt * 22) { const p = smoke[kn++ % smoke.length]; p.life = 1; p.s.visible = true; p.s.position.set(w.x, y + 0.35, w.z); }
+    if (lv && Math.random() < dt * (lv === 2 ? 40 : 24)) { const p = hot[hn++ % hot.length]; p.life = 1; p.s.visible = true; p.s.position.set(w.x, y + 0.2, w.z); p.s.material.color.set(lv === 2 ? 0xff7a1e : 0x35c8ff); p.v.set(c.vx * 0.55 + (Math.random() - 0.5) * 7, 2 + Math.random() * 4, c.vz * 0.55 + (Math.random() - 0.5) * 7); }
+  }
+}
+function stepDrift(dt) {
+  for (const p of smoke) { if (p.life <= 0) continue; p.life -= dt * 1.5; p.s.position.y += dt * 1.2; p.s.scale.setScalar(0.5 + 2 * (1 - p.life)); p.s.material.opacity = Math.max(0, p.life * 0.22); if (p.life <= 0) p.s.visible = false; }
+  for (const p of hot) { if (p.life <= 0) continue; p.life -= dt * 3; p.v.y -= 18 * dt; p.s.position.addScaledVector(p.v, dt); p.s.lookAt(aim.copy(p.s.position).add(p.v)); p.s.scale.set(1.3, 1.3, Math.max(0.05, p.life * 0.8)); if (p.life <= 0) p.s.visible = false; }
+}
+
 /* la slavina dello Yeti: mucchio di palle di neve che cade dall'alto e resta su mezza pista */
 const slide = new THREE.Group(); slide.visible = false; scene.add(slide);
 { const mat = new THREE.MeshLambertMaterial({ color: 0xeef4ff, emissive: 0x8aa0c8, emissiveIntensity: 0.25, flatShading: true }), geo = new THREE.IcosahedronGeometry(1, 1);
@@ -382,6 +431,7 @@ function placeSlide() {
 function stepSparks(dt) { for (const p of sparks) { if (p.life <= 0) continue; p.life -= dt * 2.6; p.own.y -= 22 * dt; p.s.position.addScaledVector(p.v, dt).addScaledVector(p.own, dt); p.s.lookAt(aim.copy(p.s.position).add(p.own)); p.s.scale.set(1, 1, Math.max(0.05, p.life * 1.4)); if (p.life <= 0) p.s.visible = false; } }
 
 /* ciclo */
+let lastLv = 0;
 let last = performance.now(), acc = 0, clock = 0, fr = 0, ft = 0, slow = 0, fast = 0, odd = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -403,6 +453,8 @@ function frame(now) {
       const was = R.player.hit; stepRace(R); acc -= STEP;
       for (const r of R.rams) spark(r.x, r.z, r.to);
       if (R.player.hit > was + 0.2) { A.thud(R.player.hit); navigator.vibrate?.(30); }
+      if (R.player.fired) { A.tone(330, 0.35, 0.2, 'sawtooth', 990); navigator.vibrate?.(R.player.fired * 30); }
+      const lv = R.player.drifting ? driftLevel(R.player.driftT) : 0; if (lv > lastLv) A.tone(lv === 2 ? 1180 : 880, 0.1, 0.16); lastLv = lv;
     }
     const n = Math.ceil(-R.time);
     if (n !== lastCount) { lastCount = n; if (n > 0 && n < 4) A.tone(440, 0.18); if (n === 0) A.tone(880, 0.45); }
@@ -419,14 +471,15 @@ function frame(now) {
   R.cars.forEach((c, i) => {
     const m = meshes[i], x = c.px + (c.x - c.px) * a, z = c.pz + (c.z - c.pz) * a, h = c.ph + Math.atan2(Math.sin(c.h - c.ph), Math.cos(c.h - c.ph)) * a;
     const s = c.s, gy = R.track.yAt(s);
-    m.root.position.set(x, gy, z); m.root.rotation.order = 'YXZ'; m.root.rotation.y = h;
+    m.root.position.set(x, gy, z); m.root.rotation.order = 'YXZ'; m.root.rotation.y = h + (m.yaw || 0);                    // auto di traverso, ruote comprese
     m.root.rotation.x = -Math.atan(R.track.slopeAt(s) * Math.cos(h - R.track.h[c.i]));
     if (c === R.player) pp = { x, y: gy, z, h, s };
     if (mode === 'race') {
       for (const w of m.wheels) w.rotation.x += c.v * dt / m.wheelRadius;
-      for (const s of m.steer) s.rotation.y = -c.steer * 0.42;
+      for (const s of m.steer) s.rotation.y = c.drift ? c.drift * 0.34 : -c.steer * 0.42;   // in derapata si controsterza
+      m.yaw = (m.yaw || 0) + (-c.drift * 0.42 - (m.yaw || 0)) * (1 - Math.exp(-7 * dt));
       m.lean.rotation.z += (-c.steer * Math.min(1, c.v / 30) * 0.06 - m.lean.rotation.z) * (1 - Math.exp(-8 * dt));
-      m.flame.visible = c.boosting; dust(c, dt); if (c.boosting) m.flame.scale.set(1, 1, 0.7 + Math.random() * 0.6);
+      m.flame.visible = c.boosting || c.sprint > 0; dust(c, dt); driftFx(c, m, dt); if (m.flame.visible) m.flame.scale.set(1, 1, 0.7 + Math.random() * 0.6);
     }
     dots[i].style.left = Math.min(100, c.s / R.track.finishS * 100) + '%';
   });
@@ -434,7 +487,7 @@ function frame(now) {
   if (mode !== 'pause') placeCamera(pp, dt);
   U.uBaseY.value = pp.y;
   world.update(clock, camera);
-  U.uTime.value = clock % 1000; if (mode === 'race') { stepDust(dt); stepSparks(dt); }
+  U.uTime.value = clock % 1000; if (mode === 'race') { stepDust(dt); stepSparks(dt); stepDrift(dt); }
   const p = R.player;
   $('speed').firstElementChild.textContent = Math.round(Math.abs(p.v) * 3.6);
   const tm = fmt(p.finish || R.time);
