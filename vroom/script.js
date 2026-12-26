@@ -190,7 +190,9 @@ function start() {
 }
 function settings() { $('pause').classList.toggle('racing', mode === 'pause'); $('setTitle').textContent = S[lang][mode === 'pause' ? 'paused' : 'settings']; show('pause'); }
 function pause() { if (mode !== 'race') return; mode = 'pause'; release(); A.hush(true); settings(); }
-$('playBtn').onclick = () => { goFull(); openMap(); };
+// Corri parte subito con la prossima gara; le altre si scelgono dalla mappa
+$('playBtn').onclick = () => { level = current(save); start(); };
+$('mapBtn').onclick = () => { goFull(); openMap(); };
 $('pauseBtn').onclick = pause;
 $('gearBtn').onclick = settings; $('setClose').onclick = () => show('menu');
 $('helpBtn').onclick = () => show('help'); $('helpClose').onclick = settings;
@@ -260,7 +262,7 @@ function openGarage() {
   look(false); show('garage');
 }
 // si torna sulla griglia di partenza
-function toMenu() { mode = 'menu'; newRace(); texts(); show('menu'); }
+function toMenu() { mode = 'menu'; level = current(save); newRace(); texts(); show('menu'); }
 
 /* mappa */
 let worldId = WORLDS[0].id;

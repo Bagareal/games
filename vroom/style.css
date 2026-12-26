@@ -95,9 +95,10 @@ body.racing #hud { display: block; }
 .slab { position: absolute; left: -60px; top: 0; bottom: 0; width: calc(max(370px, 46cqw) + 60px + var(--sal)); background: var(--ink); transform: skewX(-10deg); border-right: 10px solid var(--yellow); }
 #menu .main { position: absolute; left: max(30px, var(--sal)); top: 0; bottom: 0; width: min(310px, 42cqw); display: flex; flex-direction: column; justify-content: center; gap: min(14px, 3.6cqh); }
 h1 { flex: none; line-height: 0; text-align: center; }
-.logo { max-width: 100%; max-height: 38cqh; filter: drop-shadow(0 4px 6px #000a); }
+.logo { max-width: 100%; max-height: 32cqh; filter: drop-shadow(0 4px 6px #000a); }
 #playBtn { height: clamp(52px, 19cqh, 76px); padding: 0; font-size: clamp(26px, 9cqh, 36px); flex: none; }
-#garageBtn { height: clamp(44px, 14cqh, 54px); padding: 0; background: #fff; color: var(--ink); font-size: 21px; flex: none; }
+#mapBtn { height: clamp(40px, 12cqh, 50px); padding: 0; background: var(--yellow); color: var(--ink); font-size: 19px; flex: none; }
+#garageBtn { height: clamp(40px, 12cqh, 50px); padding: 0; background: #fff; color: var(--ink); font-size: 21px; flex: none; }
 .langs { display: flex; gap: 10px; } .langs button { width: 52px; height: 40px; border: 2px solid #fff; background: none; font-size: 15px; } .langs button.on { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
 .coins { position: absolute; top: max(14px, var(--sat)); right: max(16px, var(--sar)); background: var(--ink); border-bottom: 4px solid var(--yellow); padding: 8px 16px; font-size: 20px; }
 .coins b { font-weight: 400; }
