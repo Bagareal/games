@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vroom — corse arcade in 3D contro cinque rivali | Free For Real</title>
+<meta name="description" content="Corri in 3D sul canyon: sterza, usa il nitro, sperona i rivali, batti il boss e potenzia la tua auto. Gratis, senza pubblicità, su telefono e tablet.">
+<link rel="canonical" href="https://freeforreal.app/vroom/">
+<link rel="alternate" hreflang="it" href="https://freeforreal.app/vroom/">
+<link rel="alternate" hreflang="en" href="https://freeforreal.app/vroom/?lang=en">
+<link rel="alternate" hreflang="fr" href="https://freeforreal.app/vroom/?lang=fr">
+<link rel="alternate" hreflang="x-default" href="https://freeforreal.app/vroom/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free For Real">
+<meta property="og:url" content="https://freeforreal.app/vroom/">
+<meta property="og:title" content="Vroom — corse arcade in 3D contro cinque rivali | Free For Real">
+<meta property="og:description" content="Corri in 3D sul canyon: sterza, usa il nitro, sperona i rivali, batti il boss e potenzia la tua auto. Gratis, senza pubblicità, su telefono e tablet.">
+<meta property="og:image" content="https://freeforreal.app/icons/og/vroom.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vroom — freeforreal.app">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vroom — corse arcade in 3D contro cinque rivali | Free For Real">
+<meta name="twitter:description" content="Corri in 3D sul canyon: sterza, usa il nitro, sperona i rivali, batti il boss e potenzia la tua auto. Gratis, senza pubblicità, su telefono e tablet.">
+<meta name="twitter:image" content="https://freeforreal.app/icons/og/vroom.png">
+<script type="application/ld+json" id="ld-json">{"@context":"https://schema.org","@type":"VideoGame","name":"Vroom","url":"https://freeforreal.app/vroom/","image":"https://freeforreal.app/icons/og/vroom.png","description":"Corri in 3D sul canyon: sterza, usa il nitro, sperona i rivali, batti il boss e potenzia la tua auto. Gratis, senza pubblicità, su telefono e tablet.","inLanguage":"it","genre":"Racing","playMode":["SinglePlayer"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","availability":"https://schema.org/InStock"},"publisher":{"@type":"Organization","name":"Free For Real","url":"https://freeforreal.app/"}}</script>
+<script src="../shared/seo.js" data-page="vroom"></script>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../icons/vroom.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#141014">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="storm"></div>
+  <div class="top">
+    <button id="pauseBtn" class="ico" aria-label="Impostazioni"><span class="ffr-ico" data-ico="gear"></span></button>
+    <div class="box posBox"><small data-t="pos"></small><b id="pos">6</b><i>/<span id="total">6</span></i></div>
+    <div class="track"><div id="dots"></div></div>
+    <div class="box timeBox"><b id="time">0:00.0</b></div>
+  </div>
+  <div id="speed"><b>0</b><small data-t="kmh"></small></div>
+  <div id="count"></div>
+  <div id="banner"></div>
+  <div id="pads">
+    <div class="side left">
+      <button class="pad arrow" data-k="left" aria-label="Sinistra"><svg viewBox="0 0 24 24"><path d="m5 12 10-8v16z"/></svg></button>
+      <button class="pad arrow" data-k="right" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="M19 12 9 4v16z"/></svg></button>
+    </div>
+    <div class="side right">
+      <div class="stick" id="pill">
+        <div class="zone nitro" data-k="nitro"><i id="nitroFill"></i><span>▲<br>NITRO</span></div>
+        <div class="zone gas" data-k="gas" data-t="gas"></div>
+        <div class="zone brake" data-k="brake"><span><span data-t="brake"></span><br>▼</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="menu" class="sheet on">
+  <div class="slab"></div>
+  <div class="topNav"><a class="ico" href="../" aria-label="Home"><span class="ffr-ico" data-ico="back"></span></a><button class="ico" id="gearBtn" aria-label="Impostazioni"><span class="ffr-ico" data-ico="gear"></span></button></div>
+  <div class="main">
+    <h1><img class="logo" src="img/logo.webp" alt="Vroom"></h1>
+    <button class="go" id="playBtn"><span data-t="play"></span> ▶</button>
+    <button class="alt" id="garageBtn" data-t="garage"></button>
+  </div>
+  <div class="coins"><i class="coin"></i> <b id="mCoins">0</b></div>
+  <div class="next" id="lvName"></div>
+</div>
+<div id="pause" class="sheet"><div class="card wide">
+  <h2 id="setTitle"></h2>
+  <div class="row race"><button class="go" id="resumeBtn" data-t="resume"></button><button class="alt" id="restartBtn" data-t="restart"></button><button class="alt" id="quitBtn" data-t="map"></button></div>
+  <div class="langs" id="langs"><span class="ffr-ico" data-ico="languages"></span><button data-l="it">Italiano</button><button data-l="en">English</button><button data-l="fr">Français</button></div>
+  <div class="grid">
+    <button class="alt" id="helpBtn"><span class="ffr-ico" data-ico="question"></span><span data-t="help"></span></button>
+    <button class="alt" id="boardBtn"><span class="ffr-ico" data-ico="trophy"></span><span data-t="board"></span></button>
+    <button class="alt" id="soundBtn"></button>
+    <button class="alt" id="shakeBtn"></button>
+    <button class="alt" id="fxOpen" data-t="effects"></button>
+    <a class="alt" id="homeLink" href="../" data-t="home"></a>
+  </div>
+  <button class="alt" id="setClose" data-t="close"></button>
+</div></div>
+<div id="help" class="sheet"><div class="card wide">
+  <h2 data-t="help"></h2>
+  <dl id="helpList"></dl>
+  <button class="go" id="helpClose" data-t="gotIt"></button>
+</div></div>
+<div id="board" class="sheet"><div class="card wide">
+  <h2 data-t="board"></h2>
+  <p class="sub" data-t="boardSub"></p>
+  <ol id="boardList"></ol>
+  <p class="sub" id="boardNote"></p>
+  <div class="row"><button class="alt" id="accountBtn"></button><button class="go" id="boardClose" data-t="close"></button></div>
+</div></div>
+<div id="end" class="sheet"><div class="card">
+  <h2 id="endTitle"></h2>
+  <img id="cup" alt="">
+  <ol id="endList"></ol>
+  <p id="endCoins"></p>
+  <div class="row"><button class="alt" id="endMap" data-t="map"></button><button class="alt" id="endGarage" data-t="garage"></button><button class="alt" id="retryBtn" data-t="retry"></button><button class="go" id="nextBtn" data-t="next"></button></div>
+</div></div>
+<div id="fx" class="sheet"><div class="card wide">
+  <h2 data-t="effects"></h2>
+  <div id="fxList"></div>
+  <div class="row"><button class="alt" id="fxAll"></button><button class="go" id="fxClose" data-t="close"></button></div>
+</div></div>
+<div id="map" class="sheet"><div class="card wide">
+  <div class="row mapTop"><button class="alt" id="mapBack" data-t="back"></button><h2 data-t="map"></h2><button class="alt" id="mapGarage"></button></div>
+  <div id="worlds"></div>
+  <h3 id="worldName"></h3>
+  <div id="races"></div>
+</div></div>
+<div id="garage" class="sheet">
+  <div id="gDrag"></div>
+  <div class="gTop"><button class="alt" id="gBack" data-t="back"></button><div class="box"><i class="coin"></i><b id="gCoins">0</b></div></div>
+  <button class="go" id="gRace" data-t="play"></button>
+  <div class="gPanel">
+    <div class="tabs"><button id="tabUp" data-t="upgrades"></button><button id="tabLook" data-t="looks"></button></div>
+    <div id="gBody"></div>
+    <div id="gBuy"></div>
+  </div>
+</div>
+<div id="rotate"><p data-t="turn"></p></div>
+<script src="../shared/icons.js"></script>
+<script>window.FFR_AUTH_HEADLESS = true;</script>
+<script src="../shared/auth.js"></script>
+<script type="module" src="script.js"></script>
+</body>
+</html>

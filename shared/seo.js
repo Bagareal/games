@@ -77,12 +77,12 @@
   const TEXT = {
     home: {
       en: {
-        title: 'Free For Real — sixteen free online games, no ads',
-        desc: 'Sixteen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
+        title: 'Free For Real — seventeen free online games, no ads',
+        desc: 'Seventeen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
       },
       fr: {
-        title: 'Free For Real — seize jeux gratuits en ligne, sans publicité',
-        desc: "Seize jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
+        title: 'Free For Real — dix-sept jeux gratuits en ligne, sans publicité',
+        desc: "Dix-sept jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
       },
     },
     wordio: {
@@ -213,6 +213,16 @@
       fr: {
         title: 'Troll — amène le carré du point A au point B | Free For Real',
         desc: "Cent tableaux pleins de pièges invisibles : amène le carré lumineux du point A au point B. Tu meurs, tu apprends, tu recommences. Gratuit, sans publicité.",
+      },
+    },
+    vroom: {
+      en: {
+        title: 'Vroom — 3D arcade racing against five rivals | Free For Real',
+        desc: 'A 3D canyon race: steer, hit the nitro, shove your rivals, beat the boss and upgrade your car. Free, no ads, on phone and tablet.',
+      },
+      fr: {
+        title: 'Vroom — course arcade en 3D contre cinq rivaux | Free For Real',
+        desc: "Une course en 3D dans le canyon : tourne, lance le nitro, bouscule tes rivaux, bats le boss et améliore ta voiture. Gratuit, sans publicité.",
       },
     },
     skappo: {

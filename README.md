@@ -40,6 +40,14 @@ A card game: pick a character, buy creatures between fights, combine copies to e
 
 **[freeforreal.app/bazar-creature](https://freeforreal.app/bazar-creature/)**
 
+### [Vroom](vroom/)
+
+By Bagareal. A 3D arcade race for phone and tablet, held sideways; it also works on a computer. Five drivers against you on a desert canyon road beside a lake: finish in the top three to open the next race, then beat the Scorpion, a boss who raises sandstorms and whose car is your prize. Four races in this first world, the Canyon; more worlds are coming. Steer with two arrows on the left; on the right, hold the gas and slide your thumb up for nitro or down to brake. Braking while you steer makes the car drift, and drifting refills the nitro. You can shove your rivals, and they can shove you. Coins from each race pay for five upgrades and for the look of your car: body, colour, wheels, spoiler and decals. On a computer: arrows or WASD, space or Shift for nitro, Esc to pause. One worldwide leaderboard: races passed come first, and ties are broken by the total of your best times.
+
+The cars, the track and the sounds are made by the code; the logo, the cups and the coin are images made for this game (`vroom/img/`, with the originals in `vroom/source-art/`). There is no build step: `vroom/three.module.min.js` is the three.js library as its authors publish it. Play it at:
+
+**[freeforreal.app/vroom](https://freeforreal.app/vroom/)**
+
 ### [Blokky](blokko/)
 
 A falling-blocks puzzle: rotate and slide the pieces to fill complete rows before the stack reaches the top. 9 piece shapes (two of them our own), 3 difficulty levels, and a neon arcade look of its own. Touch controls: tap to rotate, drag to move, hold to drop fast, swipe down to slam. Come back to a game you left half-played and it waits on "tap to continue" instead of dropping a piece while you're still looking. Play it at:
@@ -143,6 +151,8 @@ Camo Clash also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https:
 Skappo also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https://github.com/mrdoob) and its contributors, released under the MIT licence, included unmodified as `skappo/three.module.min.js`. Thank you.
 
 **Bazar delle Creature** belongs to a genre made popular by [**Hearthstone Battlegrounds**](https://en.wikipedia.org/wiki/Hearthstone) by **Blizzard Entertainment**: buy creatures between fights, combine copies to make them stronger, then watch the two teams fight on their own. Our rules, names, cards, graphics and code are our own; nothing is taken from that game. Its fonts, Cinzel and Alegreya Sans, are under the SIL Open Font License (texts in `bazar-creature/fonts/`). Thank you.
+
+Vroom also uses [**three.js**](https://threejs.org/) by [**mrdoob**](https://github.com/mrdoob) and its contributors (MIT licence), and the fonts **Racing Sans One** and **Russo One** under the SIL Open Font License (`vroom/fonts/OFL.txt`).
 
 ## Building Camo Clash
 
