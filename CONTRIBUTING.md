@@ -79,7 +79,9 @@ pull requests: whatever you push goes live, so test the game in a browser (phone
 1. A folder `<id>/` with `index.html`, `script.js`, `style.css`, built like an existing similar game.
 2. The id added to `KNOWN_GAMES` in `shared/auth.js` if it saves progress.
 3. Preview image `icons/og/<id>.png`, 1200x630.
-4. An entry in the home page (`index.html` at the root, including the game icon and the structured-data list), in
+4. A tile in the home page (`index.html` at the root) with a square cover `icons/covers/<id>.jpg` (400x400, a real
+   screenshot of the game), a short description `<id>-short` in `HOME_STRINGS` for the three languages and an entry in
+   the structured-data list. Do not write the number of games anywhere. Add it to
    `sitemap.xml` and in the games list of the root `README.md`, with the author and, if needed, an entry in Credits.
 5. Texts in Italian, English and French; clean words only.
 6. Tested on a phone-size screen, and on desktop if it is meant for desktop.

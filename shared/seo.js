@@ -54,7 +54,7 @@
  *     testo tradotto, così la stessa immagine vale per tutte e tre le lingue.
  *  5. Tre righe nuove in sitemap.xml (la pagina, ?lang=en, ?lang=fr), ognuna
  *     con i suoi quattro <xhtml:link>.
- *  6. La scheda in home, con la descrizione nelle tre lingue (HOME_STRINGS).
+ *  6. La tessera in home, con copertina e descrizione breve nelle tre lingue (HOME_STRINGS).
  *  7. Le parole: nessun gioco esistente nominato, mai. Si descrive il
  *     meccanismo, o si usano termini che non sono di nessuno. Se invece il
  *     gioco segue regole rese famose da qualcuno che le ha pubblicate
@@ -77,12 +77,12 @@
   const TEXT = {
     home: {
       en: {
-        title: 'Free For Real — seventeen free online games, no ads',
-        desc: 'Seventeen free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
+        title: 'Free For Real — free online games, no ads',
+        desc: 'Free games to play in your browser, on phone or computer: words, numbers, logic and reflexes. No ads, no payments, and they work offline too.',
       },
       fr: {
-        title: 'Free For Real — dix-sept jeux gratuits en ligne, sans publicité',
-        desc: "Dix-sept jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
+        title: 'Free For Real — jeux gratuits en ligne, sans publicité',
+        desc: "Jeux gratuits à ouvrir dans le navigateur, sur téléphone ou ordinateur : mots, nombres, logique et réflexes. Sans publicité, sans paiement, et jouables hors ligne.",
       },
     },
     wordio: {
