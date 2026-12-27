@@ -47,7 +47,7 @@
 
   // le bestie: la fenice rinasce, il cane colpisce anche il vicino, il gatto punge chi lo colpisce
   hero('nicoletta', 'Nicoletta', 'bestia', [[2,0,2],[3,0,2],[4,0,4],[5,1,5]], function (n) { var v = n < 4 ? n : 5; return { when: 'rinasce', eff: { t: 'reborn', n: v }, key: 'nicoletta', n: v }; });
-  hero('colore', 'Colore', 'bestia', [[1,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'zampata', eff: { t: 'swipe', n: n }, key: 'colore', n: n }; });
+  hero('colore', 'Colore', 'bestia', [[2,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'zampata', eff: { t: 'swipe', n: n }, key: 'colore', n: n }; });
   hero('tunzio', 'Tunzio', 'bestia', [[1,0,4],[2,0,5],[3,1,7],[4,1,10]], function (n) { var v = n < 3 ? 1 : n - 1; return { when: 'spine', eff: { t: 'thorns', n: v }, key: 'tunzio', n: v }; });
 
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
