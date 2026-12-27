@@ -216,7 +216,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var cw = Math.floor(Math.max(70, Math.min((innerWidth - 100) / 7.4, (innerHeight - 150) / 1.5, 230)));
       body = '<div class="cats">' + CATS.map(function (c) {
         var list = family(c[0]);
-        return '<figure data-cat="' + c[0] + '">' + cardHTML(fresh(list[0]), { small: true, cw: cw }) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>';
+        return '<figure data-cat="' + c[0] + '">' + catLogo(c[0], cw) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>';
       }).join('') + '</div>';
     } else {
       name = CATS.filter(function (c) { return c[0] === f; })[0][1];
@@ -344,8 +344,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     fr: { how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: 'Toutes les créatures', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', drawn: 'Le destin a choisi', drawnText: 'Vous jouez tous les deux avec la catégorie {c} seulement.', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
   };
   function M(k, v) { return fill(MD[LANG][k], v || {}); }
-  var MODE_PIC = { classic: 'vs', destiny: 'ugo_1' }, FAM_PIC = { fantasma: 'ciro_1', mostro: 'franco_1', insetto: 'maura_1', notte: 'mauro_1', luce: 'gennaro_1', bestia: 'nicoletta_1' };
+  var MODE_PIC = { classic: 'vs', destiny: 'ugo_1' };
   function famName(f) { return T(CATS.filter(function (c) { return c[0] === f; })[0][1]); }
+  // emblema di una categoria, con l'alone del colore della sua cornice (le magie: chiaro)
+  var CAT_GLOW = { fantasma: '#3a9be8', mostro: '#86d63a', insetto: '#e8832f', notte: '#9a45e8', luce: '#f0d63a', bestia: '#e8393f', spell: '#dfe6ff' };
+  function catLogo(f, w) { return '<img class="logo" src="img/cat_' + f + '.webp" style="--g:' + CAT_GLOW[f] + (w ? ';width:' + w + 'px' : '') + '" alt="" draggable="false">'; }
   function pickTile(img, name, sub) { return '<img src="img/' + img + '.webp" alt=""><b>' + name + '</b>' + (sub ? '<small>' + sub + '</small>' : ''); }
   function onlineText() { return !ONLINE_NOW ? O('onlineSub') : ONLINE_NOW === 1 ? O('one') : O('many', { n: ONLINE_NOW }); }
   function inviteLink(code) { return location.origin + location.pathname + '?room=' + code; }
@@ -455,7 +458,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   function showDestiny() {
     var me = N;
-    var fn = function () { return { title: M('drawn'), cls: 'destiny', text: '<div class="drawn">' + pickTile(FAM_PIC[me.fam], famName(me.fam)) + '</div><p>' + M('drawnText', { c: famName(me.fam) }) + '</p>' }; };
+    var fn = function () { return { title: M('drawn'), cls: 'destiny', text: '<div class="drawn">' + catLogo(me.fam) + '<b>' + famName(me.fam) + '</b></div><p>' + M('drawnText', { c: famName(me.fam) }) + '</p>' }; };
     overlay(fn);
     setTimeout(function () { if (N === me && G.ovFn === fn) overlay(null); }, 3500);
   }
@@ -1770,6 +1773,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   ['g', 'i', 'l', 'm', 'n', 'r', 'w', 'y'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
+  CATS.forEach(function (c) { first.push('img/cat_' + c[0] + '.webp'); });
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });

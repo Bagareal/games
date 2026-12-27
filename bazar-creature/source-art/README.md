@@ -59,3 +59,7 @@ Names, level, description and numbers are not part of the images: the game draws
 1. Put the four originals in the folder of its category, as `name-level-1.jpg` to `name-level-4.jpg`.
 2. Build `img/name_1.webp` to `img/name_4.webp` as described above.
 3. Add it with `hero(...)` in `engine.js` and its texts (it, en, fr) in `script.js`.
+
+## Category emblems
+
+`logos/category-emblems.png` is the sheet with the seven emblems (ghosts, monsters, insects, night, light, beasts, spells). The game uses `img/cat_<category>.webp`: the white shape cut from the black background; the coloured glow is added in CSS.
