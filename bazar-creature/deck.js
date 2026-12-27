@@ -326,7 +326,9 @@
   function overlayHTML() {
     var o = el('dkov'); if (!o) return;
     var S = G.S, h = '';
-    if (G.zoom) {
+    if (G.zoom && G.zoom.back) {
+      h = '<div class="dk-shade" data-k="unzoom"><img class="dk-bigback" src="img/deck_back.webp" alt=""></div>';
+    } else if (G.zoom) {
       var z = G.zoom, c = z.card;
       h = '<div class="dk-shade" data-k="unzoom">' + (z.field ? fieldCard(c, z.p, 230, true) : cardFace(c, 230, true, c.t !== 'mana'));
       if (z.field && z.p === 0 && c.lv === 4 && canAct()) h += '<button class="dk-gild" data-k="gild" data-uid="' + c.uid + '">' + t('gild', { n: E.gildCost(c) }) + '</button>';
@@ -779,6 +781,8 @@
       if (G.zoom) { if (!G.noClick || Date.now() - G.noClick > 80) { G.zoom = null; overlayHTML(); } return; }
       if (G.noClick && Date.now() - G.noClick < 80) return;
       if (e.target.closest('[data-z]')) return;
+      // toccando un mazzo si vede il dorso intero
+      if (e.target.closest('.dk-back')) { G.zoom = { back: true }; overlayHTML(); return; }
       var aim = e.target.closest('[data-t="face"]');
       if (aim && G.sel && canAct()) { act({ k: 'attack', a: G.sel, b: 'face' }); return; }
       if (G.open || G.sel) { if (!reacting()) G.open = false; G.sel = null; render(); }
