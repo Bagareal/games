@@ -4,7 +4,7 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play and three tiles: **Deck** (the 50 card mode, showing the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play and three tiles: **Deck** (the 54 card mode, showing the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
@@ -47,17 +47,17 @@ the room picks the mode.
 
 ## Deck mode
 
-A second way of playing, against the CPU: each player has a 50 card deck and pays for cards with mana. Online play and a
+A second way of playing, against the CPU: each player has a 54 card deck and pays for cards with mana. Online play and a
 deck builder are not there yet. Pick it from **How do you want to play?** after **CPU**; the **Deck** tile in the main menu
 chooses the deck that is always used.
 
 ### Ready decks
 
-| Deck | Creatures (3 copies each) | Potion / Blade / Shield / Bolt | Mana |
+| Deck | Creatures (4 copies each) | Potion / Blade / Shield / Bolt | Mana |
 | --- | --- | --- | --- |
-| Ghosts + Night | 6 creatures, 18 cards | 4 / 2 / 0 / 4 | 11 + 11 |
-| Monsters + Beasts | 6 creatures, 18 cards | 3 / 4 / 3 / 0 | 11 + 11 |
-| Insects + Light | 6 creatures, 18 cards | 4 / 0 / 4 / 2 | 11 + 11 |
+| Ghosts + Night | 6 creatures, 24 cards | 3 / 2 / 0 / 3 | 11 + 11 |
+| Monsters + Beasts | 6 creatures, 24 cards | 2 / 3 / 3 / 0 | 11 + 11 |
+| Insects + Light | 6 creatures, 24 cards | 3 / 0 / 3 / 2 | 11 + 11 |
 
 The CPU plays one of the other two.
 
@@ -75,8 +75,7 @@ The CPU plays one of the other two.
 ### Levels and spells
 
 - A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
-- A level 4 creature can be made gold for its cost + 2. This needs 4 copies, so it cannot happen with the ready decks,
-  which have 3.
+- A level 4 creature can be made gold for its cost + 2, with no copy needed.
 - Spell boosts are permanent. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
   Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6.
 

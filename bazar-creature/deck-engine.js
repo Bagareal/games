@@ -34,15 +34,15 @@
   Object.keys(FAMS).forEach(function (f) { FAMS[f].forEach(function (c, i) { CHR[c] = { fam: f, cost: COSTS[i] }; }); });
   var SPELL = { potion: { cost: 2, v: [2,4,6] }, blade: { cost: 2, v: [2,3,5] }, stone: { cost: 2, v: [1,2,3] }, bolt: { cost: 3, v: [2,4,6] } };
   var DECKS = {
-    gn: { cats: ['g', 'n'], spells: { potion: 4, blade: 2, bolt: 4 } },
-    mr: { cats: ['m', 'r'], spells: { potion: 3, blade: 4, stone: 3 } },
-    il: { cats: ['i', 'l'], spells: { potion: 4, stone: 4, bolt: 2 } }
+    gn: { cats: ['g', 'n'], spells: { potion: 3, blade: 2, bolt: 3 } },
+    mr: { cats: ['m', 'r'], spells: { potion: 2, blade: 3, stone: 3 } },
+    il: { cats: ['i', 'l'], spells: { potion: 3, stone: 3, bolt: 2 } }
   };
 
   function buildDeck(key) {
     var d = DECKS[key], out = [], i;
     d.cats.forEach(function (f) {
-      FAMS[f].forEach(function (c) { for (i = 0; i < 3; i++) out.push({ t: 'mon', chr: c }); });
+      FAMS[f].forEach(function (c) { for (i = 0; i < 4; i++) out.push({ t: 'mon', chr: c }); });
       for (i = 0; i < MANA / 2; i++) out.push({ t: 'mana', c: f });
     });
     Object.keys(d.spells).forEach(function (s) { for (i = 0; i < d.spells[s]; i++) out.push({ t: 'spell', s: s, lv: 1 }); });

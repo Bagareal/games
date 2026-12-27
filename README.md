@@ -36,7 +36,7 @@ A brick-breaker: bounce the ball off your paddle to clear every brick. 3 lives, 
 
 ### [Bazar delle Creature](bazar-creature/)
 
-A card game: pick a character, buy creatures between fights, combine copies to evolve them up to the gold card and watch them battle. A second mode plays a 50 card deck with mana against the computer. Against the computer, against a random player online or against a friend. In Italian, English and French.
+A card game: pick a character, buy creatures between fights, combine copies to evolve them up to the gold card and watch them battle. Against the computer, against a random player online or against a friend, plus a second mode with a 54 card deck and mana against the computer. In Italian, English and French.
 
 **[freeforreal.app/bazar-creature](https://freeforreal.app/bazar-creature/)**
 
