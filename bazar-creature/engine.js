@@ -45,8 +45,13 @@
   hero('peppe', 'Peppe', 'luce', [[1,1,5],[2,1,7],[3,2,8],[4,2,12]], function (n) { return { when: 'addio', eff: { t: 'farewell', n: n }, key: 'peppe', n: n }; });
   hero('adalberto', 'Adalberto', 'luce', [[3,0,2],[4,0,4],[5,0,5],[6,1,7]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'sguardo', eff: { t: 'sight', n: v }, key: 'adalberto', n: v }; });
 
+  // le bestie: la fenice rinasce, il cane colpisce anche il vicino, il gatto punge chi lo colpisce
+  hero('nicoletta', 'Nicoletta', 'bestia', [[2,0,2],[3,0,2],[4,0,4],[5,1,5]], function (n) { var v = n < 4 ? n : 5; return { when: 'rinasce', eff: { t: 'reborn', n: v }, key: 'nicoletta', n: v }; });
+  hero('colore', 'Colore', 'bestia', [[1,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'zampata', eff: { t: 'swipe', n: n }, key: 'colore', n: n }; });
+  hero('tunzio', 'Tunzio', 'bestia', [[1,0,4],[2,0,5],[3,1,7],[4,1,10]], function (n) { var v = n < 3 ? 1 : n - 1; return { when: 'spine', eff: { t: 'thorns', n: v }, key: 'tunzio', n: v }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
-  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9] };
+  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11] };
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
     for (k in four) g[k] = four[k];
@@ -336,6 +341,8 @@
     var before = u.hp;
     u.hp -= n;
     if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; }
+    // Nicoletta rinasce anche se la abbatte un fulmine (senza la fiammata della carta oro)
+    if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; }
     return before - Math.max(u.hp, 0);
   }
   // magia comprata dal mercante e usata subito, senza passare dalla mano (anche a mano piena)
@@ -359,7 +366,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.gone; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -412,7 +419,16 @@
             if (b[i].hp > 0) continue;
             // Ugo oro: la prima volta torna con 1 HP
             if (b[i].id === 'ugo_' + GOLD_LEVEL && !b[i].revived) { b[i].revived = true; b[i].hp = 1; any = true; continue; }
+            // Nicoletta: la prima volta rinasce; l'oro brucia tutti i nemici
+            var born = DEFS[b[i].id].rinasce;
+            if (born && !b[i].reborn) {
+              b[i].reborn = true; b[i].hp = born.n;
+              if (DEFS[b[i].id].gold) S[1 - si].board.forEach(function (x) { damage(x, 2); });
+              again = any = true; continue;
+            }
             var u = b.splice(i, 1)[0], d = DEFS[u.id];
+            // il Branco: quando una Bestia cade, le altre prendono 1 attacco (al massimo 2 a scontro)
+            if (d.fam === 'bestia') kin(b, u).forEach(function (x) { if ((x.pack || 0) < 2) { x.pack = (x.pack || 0) + 1; give(x, 1, 0); } });
             // Peppe cadendo cura il giocatore; l'oro ridà tutta la vita agli alleati
             if (d.addio && S[si].hp > 0) {
               heal(S[si], d.addio.n);
@@ -546,6 +562,19 @@
       // il veleno non passa al giocatore; se il colpo è stato schivato non entra
       if (dodT || !t.dodged) poison(a, t, nearT, m);
       if (!t.web && (dodA || !a.dodged)) poison(t, a, nearA, m);
+      // Colore: la zampata raggiunge anche chi sta accanto (il più debole; l'oro tutti e due)
+      var paw = DEFS[a.id].zampata;
+      if (paw && d1 > 0 && nearT.length) {
+        var side2 = DEFS[a.id].gold ? nearT : [nearT.reduce(function (x, y) { return y.hp < x.hp ? y : x; })];
+        side2.forEach(function (u) { m[u.uid] = (m[u.uid] || 0) + damage(u, paw.n, sees(si, a)); });
+      }
+      // Tunzio: chi lo colpisce si punge; le spine dell'oro saltano lo scudo
+      function thorns(from, to) {
+        var sp = DEFS[from.id].spine;
+        if (sp) m[to.uid] = (m[to.uid] || 0) + damage(to, sp.n, !!DEFS[from.id].gold);
+      }
+      if (d1 > 0) thorns(t, a);
+      if (d2 > 0) thorns(a, t);
       var killed = t.hp <= 0;
       // Furia e Morso scattano solo se si perde vita, non se il colpo si ferma sullo scudo
       if (t.hp < before) { rage(fi, t); drain(si, a); }
@@ -612,7 +641,7 @@
 
   // ---------- computer ----------
   // quanto vale l'abilità speciale degli insetti, per le scelte del computer
-  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : 0; }
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : 0; }
   // una carta vale di più se ha già compagni della sua famiglia
   function mates(side, d) { return Math.min(3, side.board.filter(function (u) { return famOf(u) === d.fam && DEFS[u.id].chr !== d.chr; }).length); }
   function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }

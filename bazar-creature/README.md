@@ -110,6 +110,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
 | Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the battlefield |
 | Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
+| Beasts (red) | Nicoletta, Colore, Tunzio | none | When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
@@ -123,6 +124,14 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Gennaro | Gains +1 attack (+2 at levels 3-4) every round of the fight | Deals 2 damage to all enemies when the fight starts |
 | Peppe | Enemies must hit him first; when he dies you recover 1 to 4 health | His allies come back to full health when he dies |
 | Adalberto | Targets the enemy with least health, with +1 damage (+2 at levels 3-4) | Excess damage to the player is doubled |
+
+### Beasts
+
+| Creature | Ability (grows with level) | Gold card also |
+|---|---|---|
+| Nicoletta | The first time she dies in a fight she returns with 1, 2, 3 or 5 health | On rebirth, 2 damage to all enemies |
+| Colore | When he attacks, 1 to 4 damage also to the weakest enemy beside the target | Hits both enemies beside the target |
+| Tunzio | Whoever hits him takes 1, 1, 2 or 3 damage | The spikes ignore shield |
 
 ### Characters
 
