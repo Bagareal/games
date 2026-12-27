@@ -162,13 +162,21 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var cost = o.cost ? '<span class="cost' + (o.costCls ? ' ' + o.costCls : '') + '">' + o.cost + '</span>' : '';
     var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
     var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
+    // modalità Mazzo: template proprio, con il costo in mana nei cerchi
+    var frame = (o.small ? 'small_' : 'frame_') + (o.small && o.bare ? 'c' : d.gold ? 'y' : k), pips = '';
+    if (o.pips && d.kind === 'mon') {
+      cls.push('tp');
+      frame = 'deck_' + (d.gold ? 'y' : k) + (o.small ? '_sm' : '');
+      for (var i = 0; i < o.pips; i++) pips += '<i>' + (i < o.need ? '<img src="' + catSrc(d.fam) + '" alt="" draggable="false">' : '<b>M</b>') + '</i>';
+      pips = '<div class="pips">' + pips + '</div>';
+    }
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
     if (o.small) {
-      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/small_' + (o.bare ? 'c' : d.gold ? 'y' : k) + '.webp" alt="" draggable="false">' +
-        art + plate + cost + evo + foot + '</div>';
+      return '<div class="' + cls.join(' ') + ' sm"' + attrs + '><img class="tpl" src="img/' + frame + '.webp" alt="" draggable="false">' +
+        art + pips + plate + cost + evo + foot + '</div>';
     }
-    return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/frame_' + (d.gold ? 'y' : k) + '.webp" alt="" draggable="false">' +
-      art + cost + evo + '<div class="nm"><span>' + esc(nameOf(u.id)) + '</span></div>' +
+    return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/' + frame + '.webp" alt="" draggable="false">' +
+      art + pips + cost + evo + '<div class="nm"><span>' + esc(nameOf(u.id)) + '</span></div>' +
       '<div class="lv">' + (d.kind === 'char' ? T('character') : d.gold ? T('goldCard') : T('level') + ' ' + d.tier) + '</div>' +
       '<div class="ds"><p>' + esc(o.desc || power(d)) + '</p></div>' + foot + '</div>';
   }

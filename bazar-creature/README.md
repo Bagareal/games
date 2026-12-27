@@ -51,6 +51,9 @@ A second way of playing, against the CPU: each player has a 54 card deck and pay
 deck builder are not there yet. Pick it from **How do you want to play?** after **CPU**; the **Deck** tile in the main menu
 chooses the deck that is always used.
 
+In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
+is in the circles under the art: the category logo for mana of that color, **M** for mana of any color.
+
 ### Ready decks
 
 | Deck | Creatures (4 copies each) | Potion / Blade / Shield / Bolt | Mana |

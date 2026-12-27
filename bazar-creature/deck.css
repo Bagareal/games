@@ -62,6 +62,7 @@
 .dk-shade.solid{background:#05060af2}
 .dk-shade h3{margin:0;font:900 26px/1.1 Cin,Georgia,serif;letter-spacing:.06em}
 .dk-shade p{margin:0;font-size:14px}
+.dk-shade .card .ds p{font-size:inherit}
 .dk-row{display:flex;gap:10px;justify-content:center;align-items:center}
 #dkS .dk-row button{min-width:130px;height:42px}
 #dkov .dk-shade>.card{cursor:default}
@@ -88,3 +89,24 @@
 #ovbox .pick .dk-fan img{position:absolute;height:auto;margin-top:0;margin-bottom:0;object-fit:fill}
 .card.mana .art img{padding:14%}
 .card.mana.sm .foot{left:8%;width:84%;top:81%;height:15%;background:#14161d;border:1px solid #9aa3b5;border-radius:4px}
+/* carte creatura del mazzo: template proprio, costo in mana nei cerchi */
+.card.tp.fantasma{--gl:#3a9be8}.card.tp.mostro{--gl:#86d63a}.card.tp.insetto{--gl:#e8832f}
+.card.tp.notte{--gl:#9a45e8}.card.tp.luce{--gl:#f0d63a}.card.tp.bestia{--gl:#e8393f}
+.card.tp .art{left:15.7%;top:11.2%;width:68.5%;height:44.9%}
+.card.tp .art img{object-fit:contain}
+.card.tp .nm{left:14.4%;top:3%;width:71.2%;height:6.1%;font-size:calc(var(--cw)*.062)}
+.card.tp .lv{left:32%;top:64.7%;width:36%;height:4.2%}
+.card.tp .ds{left:10.8%;top:70.4%;width:78.4%;height:11.7%}
+.card.tp .st{top:87%;width:10.8%;height:5.1%}
+.card.tp .st.a{left:25.6%}.card.tp .st.r{left:53.2%}.card.tp .st.h{left:82.1%}
+.pips{position:absolute;left:0;right:0;top:57.1%;display:flex;justify-content:center;gap:.5%;pointer-events:none;z-index:2}
+.pips i{flex:none;position:relative;width:calc(var(--cw)*.096);height:calc(var(--cw)*.096);display:flex;align-items:center;justify-content:center;font-style:normal;background:url(img/deck_pip.webp) center/100% 100% no-repeat}
+#dkS .pips img,.pips img{width:55%;height:55%;object-fit:contain;filter:drop-shadow(0 0 1px var(--gl))}
+.pips b{font:900 calc(var(--cw)*.038)/1 Cin,Georgia,serif;color:#fff;text-shadow:0 0 2px var(--gl)}
+.card.tp.sm{height:calc(var(--cw)*1.184)}
+.card.tp.sm .art{left:11%;top:11%;width:78%;height:60%}
+.card.tp.sm .pips{top:67.5%;gap:0}
+.card.tp.sm .pips i{width:calc(var(--cw)*.156);height:calc(var(--cw)*.156)}
+.card.tp.sm .pips b{font-size:calc(var(--cw)*.075)}
+.card.tp.sm .st{top:83.4%;width:13%;height:7%;font-size:calc(var(--cw)*.1)}
+.card.tp.sm .st.a{left:24.5%}.card.tp.sm .st.r{left:52.1%}.card.tp.sm .st.h{left:81%}

@@ -210,7 +210,8 @@
     if (onField) {
       u.atk = E.atk(G.S, p, c); u.hp = E.hp(c); u.max = E.maxHp(c); u.armor = E.shield(G.S, p, c); u.web = c.web || 0;
     } else { u.atk = s[0]; u.hp = s[1]; u.max = s[1]; u.armor = s[2]; }
-    return { u: u, o: { ref: { atk: s[0], hp: s[1], armor: s[2] }, desc: desc(c.chr, c.lv || 1) } };
+    var cost = E.CHR[c.chr].cost;
+    return { u: u, o: { ref: { atk: s[0], hp: s[1], armor: s[2] }, desc: desc(c.chr, c.lv || 1), pips: cost, need: E.colorNeed(cost) } };
   }
   function spellText(c) { var v = E.SPELL[c.s].v[c.lv - 1]; return { potion: '+' + v + ' HP', blade: '+' + v + ' ATK', stone: '+' + v + ' DEF', bolt: '\u2212' + v + ' HP' }[c.s]; }
   function merged(a, b) { for (var k in b) a[k] = b[k]; return a; }
@@ -230,7 +231,7 @@
       return U().cardHTML({ id: c.s + '_' + c.lv, uid: c.uid }, { small: !big, cw: w, cost: cost ? E.costOf(c) : 0, costCls: 'any', foot: spellText(c), desc: PW[lang()][c.s](v) });
     }
     var m = monParts(c, 0, false);
-    return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w, cost: cost ? E.costOf(c) : 0, costCls: E.CHR[c.chr].fam }));
+    return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w }));
   }
   function fieldCard(c, p, w, big) {
     var m = monParts(c, p, true);
