@@ -106,7 +106,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     en: { nicoletta: 'On rebirth, 2 damage to all enemies.', colore: 'It hits both enemies beside the target.', tunzio: 'Its spikes ignore shield.', gennaro: 'Start of combat: 2 damage to all enemies.', peppe: 'When it dies, your other creatures recover all their health.', adalberto: 'Leftover damage to the player is doubled.', mauro: 'Night creatures ignore enemy shield.', palmiro: 'On a kill it recovers all its health.', daniele: 'The first deadly hit leaves it with 1 health.', andreina: 'Insects deal the trapped enemy +2 instead of +1.', rina: 'Armour: one hit never takes more than 4 health.', maura: 'The poison also hits the two creatures beside it.', ciro: 'The first hit of every fight does no damage.', massimo: 'If alive when the fight ends, you recover 3 health.', ugo: 'The first time it dies in a fight, it returns with 1 health.', franco: 'Each fight, other allies have +1 shield.', pierpaolo: 'Start of combat: the enemy with the most attack loses 3.', tony: 'On a kill it attacks again (once per fight).' },
     fr: { nicoletta: 'En renaissant, 2 dégâts à tous les ennemis.', colore: 'Il frappe les deux ennemis à côté.', tunzio: 'Ses épines ignorent le bouclier.', gennaro: 'Début du combat : 2 dégâts à tous les ennemis.', peppe: 'À sa mort, tes autres créatures récupèrent tous leurs PV.', adalberto: 'Les dégâts en trop sur le joueur sont doublés.', mauro: 'Les créatures de la Nuit ignorent le bouclier ennemi.', palmiro: 'S\'il tue, il récupère tous ses PV.', daniele: 'Le premier coup mortel le laisse avec 1 PV.', andreina: 'Les Insectes font +2 à l’ennemi piégé au lieu de +1.', rina: 'Carapace : un coup ne lui enlève jamais plus de 4 PV.', maura: 'Le poison touche aussi les deux créatures à côté.', ciro: 'Le premier coup de chaque combat ne lui fait rien.', massimo: 'S\'il survit au combat, tu récupères 3 PV.', ugo: 'La première fois qu\'il meurt dans un combat, il revient avec 1 PV.', franco: 'À chaque combat, les autres alliés ont +1 en bouclier.', pierpaolo: 'Début du combat : l\'ennemi avec le plus d\'attaque en perd 3.', tony: 'S\'il tue, il attaque encore (une fois par combat).' }
   };
-  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra alla locanda: le creature vanno in campo o in mano; le magie si usano subito o si tengono in mano (il Fulmine va sempre in mano).", "In campo e in mano tieni al massimo 5 carte. Migliorando la locanda trovi ogni tanto anche creature già di livello 2 (locanda 2), 3 (locanda 3) e 4 (locanda 4): più sono forti, più sono rari. Costano 3, 5, 7 e 9 monete secondo il livello.", "Con tre carte uguali di livello 1 una creatura passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, 1 altra copia e 4 monete fanno la carta oro. Se hai una creatura di livello 2 o più, una delle offerte della locanda è sempre una sua copia.", "Lo scontro continua finché una delle due squadre resta senza creature. Poi ogni creatura rimasta colpisce il giocatore avversario.", "Un colpo toglie prima lo scudo e poi la vita. Lo scudo si consuma fino a 0 e torna dopo lo scontro. Il Fulmine e il veleno colpiscono direttamente la vita.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessuna creatura.", "Le creature della stessa categoria (Fantasmi, Mostri, Insetti, Notte, Luce, Bestie) si aiutano tra loro: conviene metterle insieme. Dopo lo scontro ogni creatura della Luce rimasta ti ridà 1 punto vita. Quando una Bestia cade, le altre Bestie guadagnano 1 attacco, al massimo 2 per scontro.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Online scegli Classica o Destino (una categoria estratta per tutti e due). Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy at the tavern: creatures go to the battlefield or your hand; spells are used right away or kept in hand (the Bolt always goes to your hand).", "You hold at most 5 cards on the battlefield and 5 in hand. As the tavern improves, it sometimes offers creatures already at level 2 (tavern 2), 3 (tavern 3) and 4 (tavern 4): the stronger, the rarer. They cost 3, 5, 7 and 9 coins by level.", "Three level 1 copies take a creature to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 1 more copy and 4 coins make the gold card. If you have a creature at level 2 or higher, one of the tavern's offers is always a copy of it.", "The fight goes on until one team has no creatures left. Then every surviving creature hits the player.", "A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt and poison hit health directly.", "After the fight your team comes back whole, with full health. No creature is lost.", "Ghosts, Monsters, Insects, Night, Light and Beast creatures help their own kind: grouping one category pays off. After the fight, each surviving Light creature gives you back 1 health. When a Beast falls, the other Beasts get +1 attack, up to 2 per fight.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Online you choose Classic or Destiny (one category drawn for both). Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète à l’auberge : les créatures vont sur le champ de bataille ou en main ; les sorts s’utilisent tout de suite ou se gardent en main (la Foudre va toujours en main).", "Tu gardes au plus 5 cartes sur le champ de bataille et 5 en main. Avec une meilleure auberge, elle propose parfois des créatures déjà de niveau 2 (auberge 2), 3 (auberge 3) et 4 (auberge 4) : plus ils sont forts, plus ils sont rares. Ils coûtent 3, 5, 7 et 9 pièces selon le niveau.", "Trois copies de niveau 1 font passer une créature au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 1 copie de plus et 4 pièces font la carte or. Si tu as une créature de niveau 2 ou plus, une des offres de l’auberge en est toujours une copie.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de créatures. Puis chaque créature restante frappe le joueur.", "Un coup enlève d'abord le bouclier, puis la vie. Le bouclier s'use jusqu'à 0 et revient après le combat. La Foudre et le poison touchent directement la vie.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucune créature n'est perdue.", "Fantômes, Monstres, Insectes, Nuit, Lumière et Bêtes s'entraident : réunir la même catégorie rapporte. Après le combat, chaque créature de Lumière encore debout te rend 1 PV. Quand une Bête tombe, les autres gagnent +1 en attaque, 2 au plus par combat.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "En ligne, choisis Classique ou Destin (une catégorie tirée pour les deux). En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
+  var MENU = {"it": {"title": "Impostazioni", "full": "Schermo intero", "unfull": "Esci da schermo intero", "addHome": "Per giocare senza barre: Condividi, poi Aggiungi a Home.", "again": "Ricomincia la partita", "restart": "Cambia personaggio", "quit": "Esci dal gioco", "how": "Come si gioca", "rules": ["Scegli un personaggio. Tu e l’avversario partite con 30 punti vita.", "Compra alla locanda: le creature vanno in campo o in mano; le magie si usano subito o si tengono in mano (il Fulmine va sempre in mano).", "In campo e in mano tieni al massimo 5 carte. Migliorando la locanda trovi ogni tanto anche creature già di livello 2 (locanda 2), 3 (locanda 3) e 4 (locanda 4): più sono forti, più sono rari. Costano 3, 5, 7 e 9 monete secondo il livello.", "Con tre carte uguali di livello 1 una creatura passa al livello 2; poi bastano 2 copie di livello 1 per ogni livello, fino al 4. Salire costa 2 monete. Carta di livello 4, 1 altra copia e 4 monete fanno la carta oro. Se hai una creatura di livello 2 o più, una delle offerte della locanda è sempre una sua copia.", "Lo scontro continua finché una delle due squadre resta senza creature. Poi ogni creatura rimasta colpisce il giocatore avversario.", "Un colpo toglie prima lo scudo e poi la vita. Lo scudo si consuma fino a 0 e torna dopo lo scontro. Il Fulmine e il veleno colpiscono direttamente la vita.", "Dopo lo scontro la tua squadra torna intera, con tutta la vita. Non perdi nessuna creatura.", "Le creature della stessa categoria (Fantasmi, Mostri, Insetti, Notte, Luce, Bestie) si aiutano tra loro: conviene metterle insieme. Dopo lo scontro ogni creatura della Luce rimasta ti ridà 1 punto vita. Quando una Bestia cade, le altre Bestie guadagnano 1 attacco, al massimo 2 per scontro.", "Ogni magia è più forte con una categoria: la Pozione con i Fantasmi, la Lama con i Mostri, lo Scudo con gli Insetti, il Fulmine con la Notte.", "Contro la CPU e online scegli Classica o Destino (una categoria estratta per tutti e due). Online hai 60 secondi per gli acquisti e 20 per le magie. Chi si scollega per più di 30 secondi perde."]}, "en": {"title": "Settings", "full": "Full screen", "unfull": "Exit full screen", "addHome": "To play without bars: Share, then Add to Home Screen.", "again": "Restart game", "restart": "Change character", "quit": "Quit game", "how": "How to play", "rules": ["Choose a character. You and your opponent start with 30 health.", "Buy at the tavern: creatures go to the battlefield or your hand; spells are used right away or kept in hand (the Bolt always goes to your hand).", "You hold at most 5 cards on the battlefield and 5 in hand. As the tavern improves, it sometimes offers creatures already at level 2 (tavern 2), 3 (tavern 3) and 4 (tavern 4): the stronger, the rarer. They cost 3, 5, 7 and 9 coins by level.", "Three level 1 copies take a creature to level 2; after that, 2 level 1 copies per level, up to 4. A level up costs 2 coins. A level 4 card, 1 more copy and 4 coins make the gold card. If you have a creature at level 2 or higher, one of the tavern's offers is always a copy of it.", "The fight goes on until one team has no creatures left. Then every surviving creature hits the player.", "A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt and poison hit health directly.", "After the fight your team comes back whole, with full health. No creature is lost.", "Ghosts, Monsters, Insects, Night, Light and Beast creatures help their own kind: grouping one category pays off. After the fight, each surviving Light creature gives you back 1 health. When a Beast falls, the other Beasts get +1 attack, up to 2 per fight.", "Each spell favours one category: Potion for Ghosts, Blade for Monsters, Shield for Insects, Lightning for Night.", "Against the CPU and online you choose Classic or Destiny (one category drawn for both). Online you have 60 seconds to shop and 20 for spells. Being disconnected for more than 30 seconds loses the game."]}, "fr": {"title": "Réglages", "full": "Plein écran", "unfull": "Quitter le plein écran", "addHome": "Pour jouer sans barres : Partager, puis Sur l'écran d'accueil.", "again": "Recommencer la partie", "restart": "Changer de personnage", "quit": "Quitter le jeu", "how": "Comment jouer", "rules": ["Choisis un personnage. Toi et ton adversaire commencez avec 30 PV.", "Achète à l’auberge : les créatures vont sur le champ de bataille ou en main ; les sorts s’utilisent tout de suite ou se gardent en main (la Foudre va toujours en main).", "Tu gardes au plus 5 cartes sur le champ de bataille et 5 en main. Avec une meilleure auberge, elle propose parfois des créatures déjà de niveau 2 (auberge 2), 3 (auberge 3) et 4 (auberge 4) : plus ils sont forts, plus ils sont rares. Ils coûtent 3, 5, 7 et 9 pièces selon le niveau.", "Trois copies de niveau 1 font passer une créature au niveau 2 ; ensuite 2 copies de niveau 1 par niveau, jusqu'au 4. Monter coûte 2 pièces. Une carte de niveau 4, 1 copie de plus et 4 pièces font la carte or. Si tu as une créature de niveau 2 ou plus, une des offres de l’auberge en est toujours une copie.", "Le combat continue jusqu'à ce qu'une équipe n'ait plus de créatures. Puis chaque créature restante frappe le joueur.", "Un coup enlève d'abord le bouclier, puis la vie. Le bouclier s'use jusqu'à 0 et revient après le combat. La Foudre et le poison touchent directement la vie.", "Après le combat, ton équipe revient au complet, avec toute sa vie. Aucune créature n'est perdue.", "Fantômes, Monstres, Insectes, Nuit, Lumière et Bêtes s'entraident : réunir la même catégorie rapporte. Après le combat, chaque créature de Lumière encore debout te rend 1 PV. Quand une Bête tombe, les autres gagnent +1 en attaque, 2 au plus par combat.", "Chaque sort favorise une catégorie : Potion les Fantômes, Lame les Monstres, Bouclier les Insectes, Foudre la Nuit.", "Contre la CPU et en ligne, choisis Classique ou Destin (une catégorie tirée pour les deux). En ligne, tu as 60 secondes pour acheter et 20 pour les sorts. Plus de 30 secondes déconnecté et la partie est perdue."]}};
   var LV = {
     it: { title: 'Difficoltà', facile: 'Facile', medio: 'Medio', difficile: 'Difficile', leggenda: 'Leggenda', bonus: { medio: 'Il computer ha 1 moneta in più a ogni turno.', difficile: 'Il computer ha 1 moneta in più a ogni turno.', leggenda: 'Il computer ha 2 monete in più a ogni turno.' }, next: 'La nuova difficoltà vale dalla prossima partita.' },
     en: { title: 'Difficulty', facile: 'Easy', medio: 'Medium', difficile: 'Hard', leggenda: 'Legend', bonus: { medio: 'The computer gets 1 extra coin every turn.', difficile: 'The computer gets 1 extra coin every turn.', leggenda: 'The computer gets 2 extra coins every turn.' }, next: 'The new difficulty applies from the next game.' },
@@ -261,7 +261,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (s.phase === 'result' && (G.me.hp <= 0 || G.ai.hp <= 0)) { G.done = true; later(showEnd, 600); }
   }
   function startCpu() {
-    function fresh_() { overlay(null); dropSave(); G.phase = 'pick'; render(); }
+    function fresh_() { chooseMode(function (mode) { dropSave(); cpuGame(mode); }); }
     if (!savedGame()) { fresh_(); return; }
     overlay(function () {
       return { title: T('savedTitle'), text: T('savedText', { n: savedGame() ? savedGame().turn : 0 }), buttons: [
@@ -339,16 +339,18 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // sfide online: Classica (tutte le creature) o Destino (una categoria estratta per tutti e due)
   var MODES = ['classic', 'destiny'], FAMS = ['fantasma', 'mostro', 'insetto', 'notte', 'luce', 'bestia'], ASK_SEC = 15;
   var MD = {
-    it: { how: 'Come vuoi giocare?', classic: 'Classica', classicSub: 'Tutte le creature', destiny: 'Destino', destinySub: 'Il gioco estrae la categoria per tutti e due', drawn: 'Il destino ha scelto', drawnText: 'Giocate tutti e due solo con la categoria {c}.', ask: 'Ti sfidano!', yes: 'Accetta', no: 'Rifiuta', gone: 'L’avversario non c’è più.' },
-    en: { how: 'How do you want to play?', classic: 'Classic', classicSub: 'All creatures', destiny: 'Destiny', destinySub: 'The game draws one category for both', drawn: 'Destiny has chosen', drawnText: 'You both play only with the {c} category.', ask: 'You are challenged!', yes: 'Accept', no: 'Decline', gone: 'Your opponent is gone.' },
-    fr: { how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: 'Toutes les créatures', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', drawn: 'Le destin a choisi', drawnText: 'Vous jouez tous les deux avec la catégorie {c} seulement.', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
+    it: { how: 'Come vuoi giocare?', classic: 'Classica', classicSub: 'Tutte le creature', destiny: 'Destino', destinySub: 'Il gioco estrae la categoria per tutti e due', drawing: 'Il destino sceglie', ask: 'Ti sfidano!', yes: 'Accetta', no: 'Rifiuta', gone: 'L’avversario non c’è più.' },
+    en: { how: 'How do you want to play?', classic: 'Classic', classicSub: 'All creatures', destiny: 'Destiny', destinySub: 'The game draws one category for both', drawing: 'Destiny is choosing', ask: 'You are challenged!', yes: 'Accept', no: 'Decline', gone: 'Your opponent is gone.' },
+    fr: { how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: 'Toutes les créatures', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', drawing: 'Le destin choisit', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
   };
   function M(k, v) { return fill(MD[LANG][k], v || {}); }
   var MODE_PIC = { classic: 'vs', destiny: 'ugo_1' };
   function famName(f) { return T(CATS.filter(function (c) { return c[0] === f; })[0][1]); }
   // emblema di una categoria, con l'alone del colore della sua cornice (le magie: chiaro)
   var CAT_GLOW = { fantasma: '#3a9be8', mostro: '#86d63a', insetto: '#e8832f', notte: '#9a45e8', luce: '#f0d63a', bestia: '#e8393f', spell: '#dfe6ff' };
-  function catLogo(f, w) { return '<img class="logo" src="img/cat_' + f + '.webp" style="--g:' + CAT_GLOW[f] + (w ? ';width:' + w + 'px' : '') + '" alt="" draggable="false">'; }
+  var CAT_FILE = { fantasma: 'ghosts', mostro: 'monsters', insetto: 'insects', notte: 'night', luce: 'light', bestia: 'beasts', spell: 'spells' };
+  function catSrc(f) { return 'img/cat_' + CAT_FILE[f] + '.webp'; }
+  function catLogo(f, w) { return '<img class="logo" src="' + catSrc(f) + '" style="--g:' + CAT_GLOW[f] + (w ? ';width:' + w + 'px' : '') + '" alt="" draggable="false">'; }
   function pickTile(img, name, sub) { return '<img src="img/' + img + '.webp" alt=""><b>' + name + '</b>' + (sub ? '<small>' + sub + '</small>' : ''); }
   function onlineText() { return !ONLINE_NOW ? O('onlineSub') : ONLINE_NOW === 1 ? O('one') : O('many', { n: ONLINE_NOW }); }
   function inviteLink(code) { return location.origin + location.pathname + '?room=' + code; }
@@ -357,6 +359,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // finestra sopra il gioco; si ridisegna se cambia la lingua
   function overlay(fn) {
     G.ovFn = fn;
+    if (fn) destinyStop();
     if (!fn) { $('ov').classList.remove('show'); $('ovbox').innerHTML = ''; return; }
     var v = fn();
     $('ovbox').innerHTML = '<h2>' + v.title + '</h2>' + (v.text ? '<div class="ovtext">' + v.text + '</div>' : '') + '<div class="ovbtns">' +
@@ -393,7 +396,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function searchScreen(late) {
     var me = N;
     overlay(function () {
-      return late ? { title: O('searching'), text: O('nobody'), buttons: [[O('playCpu'), function () { newGame(); G.phase = 'pick'; render(); }], [O('keep'), function () { searchScreen(false); arm(me); }], [O('cancel'), function () { newGame(); }]] }
+      return late ? { title: O('searching'), text: O('nobody'), buttons: [[O('playCpu'), function () { var mode = me.mode; newGame(); cpuGame(mode); }], [O('keep'), function () { searchScreen(false); arm(me); }], [O('cancel'), function () { newGame(); }]] }
         : { title: O('searching'), text: M(me.mode), buttons: [[O('cancel'), function () { newGame(); }]] };
     });
   }
@@ -456,11 +459,122 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     enterRoom(code, true);
     me.giveUp = setTimeout(function () { if (N === me && !me.matched) netError('gone'); }, 10000);
   }
-  function showDestiny() {
-    var me = N;
-    var fn = function () { return { title: M('drawn'), cls: 'destiny', text: '<div class="drawn">' + catLogo(me.fam) + '<b>' + famName(me.fam) + '</b></div><p>' + M('drawnText', { c: famName(me.fam) }) + '</p>' }; };
-    overlay(fn);
-    setTimeout(function () { if (N === me && G.ovFn === fn) overlay(null); }, 3500);
+  // ---------- Destino: l'animazione che estrae la categoria ----------
+  // Si disegna su un canvas di 1830x824 punti, adattato allo schermo. I sei emblemi
+  // entrano da fuori, stringono a spirale sempre piu' in fretta, poi esce la categoria.
+  var DS_W = 1830, DS_H = 824, DS_BOOM = 3.7, DS_END = 6.2, destinyNow = null;
+  function destinyStop() {
+    if (!destinyNow) return;
+    cancelAnimationFrame(destinyNow.raf); destinyNow.el.remove(); destinyNow = null;
+  }
+  function showDestiny(fam, then) {
+    destinyStop();
+    var el = document.createElement('canvas'), x = el.getContext('2d'), me = destinyNow = { el: el, raf: 0 };
+    var X = DS_W / 2, Y = DS_H / 2 + 40, start = 0, sprites = {};
+    el.id = 'destinyfx';
+    document.body.appendChild(el);
+    var imgs = FAMS.map(function (f) { var im = new Image(); im.src = catSrc(f); return im; });
+    function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function back(t) { var k = 1.9; t -= 1; return 1 + t * t * ((k + 1) * t + k); }
+    // l'alone si disegna una volta sola per emblema e grandezza: sui telefoni costa molto
+    function sprite(i, size, glow, k) {
+      var key = i + ':' + size + ':' + k;
+      if (sprites[key]) return sprites[key];
+      var im = imgs[i];
+      if (!im.complete || !im.naturalWidth) return null;
+      var c = document.createElement('canvas'), pad = glow * 2, r = size / Math.max(im.width, im.height), g = c.getContext('2d');
+      c.width = c.height = Math.ceil((size + pad * 2) * k);
+      g.shadowColor = CAT_GLOW[FAMS[i]]; g.shadowBlur = glow * k;
+      for (var n = 0; n < 2; n++) g.drawImage(im, (c.width - im.width * r * k) / 2, (c.height - im.height * r * k) / 2, im.width * r * k, im.height * r * k);
+      sprites[key] = { c: c, w: size + pad * 2, size: size };
+      return sprites[key];
+    }
+    function logo(sp, px, py, size, alpha) {
+      if (!sp) return;
+      var w = sp.w * size / sp.size;
+      x.globalAlpha = alpha; x.drawImage(sp.c, px - w / 2, py - w / 2, w, w); x.globalAlpha = 1;
+    }
+    function text(str, py, size, alpha, col) {
+      x.save(); x.globalAlpha = alpha; x.fillStyle = '#fff'; x.textAlign = 'center';
+      x.font = '900 ' + size + 'px Cin, Georgia, serif'; x.shadowColor = col; x.shadowBlur = 24;
+      x.fillText(str, X, py); x.restore();
+    }
+    function everywhere(style) { x.fillStyle = style; x.fillRect(-3000, -3000, 8000, 8000); }
+    function draw(t, k) {
+      var pick = FAMS.indexOf(fam), i, g;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#08080b'; x.fillRect(0, 0, el.width, el.height);
+      x.setTransform(k, 0, 0, k, (el.width - DS_W * k) / 2, (el.height - DS_H * k) / 2);
+      if (t < DS_BOOM) {
+        var col = cl((t - 3.25) / (DS_BOOM - 3.25));
+        var orb = function (i, t) {
+          var u = cl((t - 0.1) / (DS_BOOM - 0.1)), R = 520 * Math.pow(1 - u, 0.75) + 40 * (1 - u), a = t * 1.1 + u * u * u * 13 + i * Math.PI / 3 - Math.PI / 2;
+          return [X + Math.cos(a) * R * 1.6, Y + Math.sin(a) * R, u];
+        };
+        for (i = 0; i < 6; i++) {
+          var ap = cl((t - i * 0.05) / 0.45), sp = sprite(i, 175, 40, k);
+          if (!ap) continue;
+          for (g = 3; g >= 0; g--) {
+            var q = orb(i, t - g * 0.02);
+            if (g && q[2] < 0.35) continue;
+            logo(sp, q[0], q[1], 175 * (1 - col * 0.5), g ? 0.09 * q[2] / g : ap);
+          }
+        }
+        text(M('drawing').toUpperCase(), 80, 46, cl(t / 0.4), '#000');
+        if (col > 0) {
+          var w = x.createRadialGradient(X, Y, 0, X, Y, 60 + col * 260);
+          w.addColorStop(0, 'rgba(255,255,255,' + col + ')'); w.addColorStop(1, 'rgba(255,255,255,0)');
+          everywhere(w);
+        }
+        return;
+      }
+      var d = t - DS_BOOM, c = CAT_GLOW[fam], shake = d < 0.35 ? (1 - d / 0.35) * 18 : 0, r, n;
+      x.translate(Math.sin(d * 90) * shake, Math.cos(d * 70) * shake);
+      var bg = x.createRadialGradient(X, Y - 60, 0, X, Y - 60, 700);
+      bg.addColorStop(0, c + '66'); bg.addColorStop(1, c + '00');
+      x.globalAlpha = cl(1 - d * 0.25); everywhere(bg);
+      x.save(); x.translate(X, Y - 70); x.rotate(d * 0.25); x.fillStyle = c; x.globalAlpha = 0.13 * cl(d / 0.3);
+      for (r = 0; r < 16; r++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 0); x.lineTo(1500, -75); x.lineTo(1500, 75); x.fill(); }
+      x.restore();
+      for (n = 0; n < 2; n++) {
+        var q2 = cl((d - n * 0.14) / 0.7);
+        if (q2 > 0 && q2 < 1) { x.globalAlpha = 1 - q2; x.strokeStyle = n ? c : '#fff'; x.lineWidth = 26 * (1 - q2); x.beginPath(); x.arc(X, Y - 70, 80 + q2 * 900, 0, 7); x.stroke(); }
+      }
+      var f = cl(d / 1.3);
+      for (n = 0; n < 70; n++) {
+        var an = n * 2.399, rr = 80 + (300 + (n * 137 % 600)) * (1 - Math.pow(1 - f, 3));
+        x.globalAlpha = 1 - f; x.fillStyle = n % 3 ? c : '#fff';
+        x.beginPath(); x.arc(X + Math.cos(an) * rr, Y - 70 + Math.sin(an) * rr + f * f * 120, 3 + n % 5 * 1.6, 0, 7); x.fill();
+      }
+      x.globalAlpha = 1;
+      logo(sprite(pick, 430, 70, k), X, Y - 85, 430 * Math.max(0.05, back(cl(d / 0.45))), 1);
+      var na = cl((d - 0.3) / 0.35);
+      if (na > 0) text(famName(fam).toUpperCase(), DS_H - 85 + (1 - back(na)) * 60, 120, na, c);
+      if (d < 0.4) { x.globalAlpha = 1 - d / 0.4; everywhere('#fff'); x.globalAlpha = 1; }
+    }
+    function finish() { if (destinyNow !== me) return; destinyStop(); if (then) then(); }
+    function frame(now) {
+      if (destinyNow !== me) return;
+      if (!start) start = now;
+      var t = (now - start) / 1000, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
+      if (el.width !== w || el.height !== h) { el.width = w; el.height = h; sprites = {}; }
+      draw(t, Math.min(w / DS_W, h / DS_H));
+      if (t >= DS_END) finish(); else me.raf = requestAnimationFrame(frame);
+    }
+    // un tocco dopo il boom chiude subito
+    el.onclick = function () { if (start && (performance.now() - start) / 1000 > DS_BOOM + 0.8) finish(); };
+    me.raf = requestAnimationFrame(frame);
+  }
+  function cpuMode() { return (G.me ? G.me.fam : G.cpuFam) ? 'destiny' : 'classic'; }
+  // contro la CPU: Classica o Destino, poi la scelta del personaggio
+  function cpuGame(mode, then) {
+    var fam = mode === 'destiny' ? FAMS[Math.floor(rng() * FAMS.length)] : null;
+    var go = then || function () { G.phase = 'pick'; render(); };
+    overlay(null); G.cpuFam = fam;
+    // con un'azione da fare dopo (rivincita con lo stesso personaggio) si aspetta la fine dell'estrazione
+    if (fam && then) { showDestiny(fam, go); return; }
+    go();
+    if (fam) showDestiny(fam);
   }
   function inviteFriend(code) {
     stopOnline(); N = { name: '' };
@@ -526,11 +640,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       overlay(null);
       // comanda la modalita' di chi ospita
       if (!N.isHost) N.mode = th.hi.mode === 'destiny' ? 'destiny' : 'classic';
-      G.phase = 'pick'; G.sel = null; setClock(SEC.pick); N.since = Date.now();
+      G.phase = 'pick'; G.sel = null; setClock(SEC.pick + (N.mode === 'destiny' ? Math.ceil(DS_END) : 0)); N.since = Date.now();
       N.tick = setInterval(onlineTick, 250);
       toast(O('against', { name: N.name }) + (N.lvl > 0 ? ' · ' + S.text('level').replace('{n}', N.lvl) : ''), 2600);
       render();
-      if (N.mode === 'destiny') { N.fam = FAMS[N.seed % FAMS.length]; showDestiny(); }
+      if (N.mode === 'destiny') { N.fam = FAMS[N.seed % FAMS.length]; showDestiny(N.fam); }
     }
     if (G.done) return;
     if (N.waiting === 'pick' && th.pick) {
@@ -692,7 +806,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     levelNote();
     clearTimeout(G.timer); clearLater();
     stopOnline(true); evolveEnd();
-    G.me = null; G.ai = null; G.turn = 0; G.done = false; G.col = false; G.book = null; G.sel = null; G.aim = null; G.incoming = false; G.phase = 'mode';
+    G.me = null; G.ai = null; G.cpuFam = null; destinyStop(); G.turn = 0; G.done = false; G.col = false; G.book = null; G.sel = null; G.aim = null; G.incoming = false; G.phase = 'mode';
     overlay(null);
     render();
   }
@@ -700,6 +814,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     G.me = E.newSide('me', chr);
     G.ai = E.newSide('foe', CHARS[Math.floor(rng() * CHARS.length)]);
     G.level = LEVEL;
+    if (G.cpuFam) G.me.fam = G.ai.fam = G.cpuFam;
     G.ai.extra = E.EXTRA[LEVEL];
     G.turn = 0; nextTurn();
     if (E.EXTRA[LEVEL]) levelNote(LV[LANG].bonus[LEVEL]); else levelNote();
@@ -798,7 +913,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     overlay(function () {
       var title = draw ? O('draw') : T(won ? 'won' : 'defeat');
       var text = draw ? O('drawT', { n: turn }) : online ? O(won ? 'wonT' : 'lostT', { name: name, n: turn }) : T(won ? 'wonT' : 'lostT', { n: turn });
-      return { title: title, text: text, buttons: [[online ? O('menu') : T('again'), function () { newGame(); if (!online) { G.phase = 'pick'; render(); } }]].concat(online ? [] : [[T('mainMenu'), toMain]]) };
+      return { title: title, text: text, buttons: [[online ? O('menu') : T('again'), function () { var mode = G.me && G.me.fam ? 'destiny' : 'classic'; newGame(); if (!online) cpuGame(mode); }]].concat(online ? [] : [[T('mainMenu'), toMain]]) };
     });
   }
 
@@ -1709,8 +1824,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else if (a === 'save') { if (saveGame()) toMain(); else toast(T('saveFail')); }
     else if (a === 'drop') toMain();
     else if (a === 'back') setMenu(false);
-    else if (a === 'restart') { menuOpen = false; renderMenu(); newGame(); G.phase = 'pick'; render(); }
-    else if (a === 'again') { var chr = G.me.chr; menuOpen = false; renderMenu(); newGame(); choose(chr); }
+    else if (a === 'restart') { var m1 = cpuMode(); menuOpen = false; renderMenu(); newGame(); cpuGame(m1); }
+    else if (a === 'again') { var chr = G.me.chr, m2 = cpuMode(); menuOpen = false; renderMenu(); newGame(); cpuGame(m2, function () { choose(chr); }); }
     else if (a === 'board') { setMenu(false); S.leaderboard(); }
     else if (a === 'full') { if (isFull()) leaveFull(); else goFull(); setMenu(false); }
     else if (a === 'quit') { stopOnline(true); location.href = '../'; }
@@ -1773,7 +1888,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   ['g', 'i', 'l', 'm', 'n', 'r', 'w', 'y'].forEach(function (k) { first.push('img/frame_' + k + '.webp', 'img/small_' + k + '.webp'); });
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
-  CATS.forEach(function (c) { first.push('img/cat_' + c[0] + '.webp'); });
+  CATS.forEach(function (c) { first.push(catSrc(c[0])); });
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });

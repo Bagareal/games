@@ -4,7 +4,7 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play, a **Cards** page (one card for each category, then every card of that category at levels 1 to 4), the **Gold collection** and the **Badges** page. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play, a **Cards** page (one emblem for each category, then every card of that category at levels 1 to 4), the **Gold collection** and the **Badges** page. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
@@ -22,7 +22,7 @@ Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live th
 
 ## Opponents
 
-- **CPU:** against the computer, with four difficulty levels.
+- **CPU:** against the computer, with four difficulty levels, in Classic or Destiny mode.
 - **Online:** a random player who is searching at the same time. After 20 seconds alone, the game offers the CPU.
 - **Invite a friend:** a page where you create a named room and invite by WhatsApp, link or nickname. The room shows
   whether the friend accepted; then both press Play. Rooms last 24 hours.
@@ -33,6 +33,17 @@ Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live th
 
 Online, each player picks a character (30 seconds), then every turn has 60 seconds to shop and 20 to use spells. Being
 disconnected for more than 30 seconds loses the game. The home screen shows how many other people have the game open.
+
+## Classic and Destiny
+
+Against the CPU and online there are two modes: **Classic** (all creatures) and **Destiny** (one of the six creature
+categories is drawn for both players and the tavern only sells its creatures; spells are not affected). The draw is
+animated: the six emblems spiral in faster and faster, then the chosen one bursts out with its name (a tap after the
+burst skips the rest). A rematch or restart against the CPU keeps the mode and draws again.
+
+Online, the player who searches picks the mode; whoever has the game open and is not playing is asked to accept
+(15 seconds). Two players searching the same mode are matched directly. In a challenge between friends, whoever creates
+the room picks the mode.
 
 ## Accounts, levels and leaderboard
 
@@ -49,11 +60,6 @@ Badges are only for show and are saved in the browser. The images are in `img/ba
 No account is needed to play. Signed in players have a level and appear in the leaderboard (gear menu or home screen).
 Only wins in random Online games count: level 2 after 3 wins, then each level needs one win more than the previous.
 Wins are reported by the player's browser, so they can be faked.
-
-Online challenges come in two modes: **Classic** (all creatures) and **Destiny** (one category is drawn for both players
-and the tavern only sells its creatures). The player who searches picks the mode; whoever has the game open and is not
-playing is asked to accept (15 seconds). Two players searching the same mode are matched directly. In a challenge
-between friends, whoever creates the room picks the mode.
 
 ## Rules
 

@@ -13,6 +13,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `night/` | Mauro, Palmiro and Daniele, levels 1-4 |
 | `light/` | Gennaro, Peppe and Adalberto, levels 1-4 |
 | `beasts/` | Nicoletta, Colore and Tunzio, levels 1-4 |
+| `logos/` | The category emblems: the full sheet and one transparent PNG each |
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 | `ui/` | Interface art: the VS emblem shown between the two players and the stone battlefield used as background |
@@ -62,4 +63,4 @@ Names, level, description and numbers are not part of the images: the game draws
 
 ## Category emblems
 
-`logos/category-emblems.png` is the sheet with the seven emblems (ghosts, monsters, insects, night, light, beasts, spells). The game uses `img/cat_<category>.webp`: the white shape cut from the black background; the coloured glow is added in CSS.
+`logos/category-emblems.png` is the sheet with the seven emblems on black. `logos/<category>.png` (ghosts, monsters, insects, night, light, beasts, spells) are the single emblems with a transparent background, and `img/cat_<category>.webp` are the same pictures for the game. The coloured glow is not in the files: the game adds it, on the Cards page with CSS and in the Destiny draw on the canvas.
