@@ -251,7 +251,7 @@
     return '<div class="dk-c' + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' style="left:' + x + 'px;top:' + y + 'px;' + (style || '') + '">' + inner + '</div>';
   }
   var DECK_AT = [{ x: 656, y: 304 }, { x: 656, y: 12 }];
-  function backCard(x, y, cls) { return '<div class="dk-back' + (cls ? ' ' + cls : '') + '" style="left:' + x + 'px;top:' + y + 'px"><i></i></div>'; }
+  function backCard(x, y, cls) { return '<div class="dk-back' + (cls ? ' ' + cls : '') + '" style="left:' + x + 'px;top:' + y + 'px"></div>'; }
   function canAct() { return G && !G.busy && G.S.winner === null && G.S.active === 0 && !G.S.pending && G.started; }
   function reacting() { return G && G.S.pending && G.S.pending.p === 1 && G.waitReact; }
   function render() {
@@ -283,7 +283,7 @@
     });
     [1, 0].forEach(function (p) {
       var d = DECK_AT[p], n = S.p[p].deck.length;
-      h += (n ? backCard(d.x, d.y, 'stack') : '') + '<b class="dk-cnt" style="left:' + d.x + 'px;top:' + (d.y + 28) + 'px">' + n + '</b>';
+      h += (n ? backCard(d.x, d.y, 'stack') : '') + '<b class="dk-cnt" style="left:' + d.x + 'px;top:' + (d.y + 62) + 'px">' + n + '</b>';
     });
     var face = aim.indexOf('face') >= 0;
     h += '<div class="dk-box foe' + (face ? ' aim' : '') + '" data-t="face"><img src="img/face_' + G.chr[1] + '.webp" alt=""><b>' + Math.max(0, S.p[1].life) + '</b><small>' + t('hand', { n: S.p[1].hand.length }) + '</small></div>';
@@ -363,7 +363,7 @@
     var d = DECK_AT[p];
     top.insertAdjacentHTML('beforeend', backCard(d.x, d.y));
     var b = top.lastElementChild;
-    var mid = 'translate(' + (400 - d.x - 26) + 'px,' + (180 - d.y - 38) + 'px)';
+    var mid = 'translate(' + (400 - d.x - 26) + 'px,' + (180 - d.y - 40) + 'px)';
     if (!face) {
       return anim(b, [{ transform: 'none', opacity: 1 }, { transform: 'translate(-40px,20px) scale(1.3)', opacity: 1, offset: 0.4 }, { transform: 'translate(20px,-30px) scale(.4)', opacity: 0 }], { duration: 500, easing: 'ease-in-out', fill: 'forwards' }).then(function () { b.remove(); });
     }
