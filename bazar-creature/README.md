@@ -39,7 +39,7 @@ disconnected for more than 30 seconds loses the game. The home screen shows how 
 Against the CPU and online there are two modes: **Classic** (all creatures) and **Destiny** (one of the six creature
 categories is drawn for both players and the tavern only sells its creatures; spells are not affected). The draw is
 animated: the six emblems spiral in faster and faster, then the chosen one bursts out with its name (a tap after the
-burst skips the rest). A rematch or restart against the CPU keeps the mode and draws again.
+burst skips the rest). A rematch or restart against the CPU keeps the mode and draws again. Against the CPU the same category never comes out twice in a row.
 
 Online, the player who searches picks the mode; whoever has the game open and is not playing is asked to accept
 (15 seconds). Two players searching the same mode are matched directly. In a challenge between friends, whoever creates

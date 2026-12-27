@@ -566,9 +566,18 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     me.raf = requestAnimationFrame(frame);
   }
   function cpuMode() { return (G.me ? G.me.fam : G.cpuFam) ? 'destiny' : 'classic'; }
+  // contro la CPU non esce due volte di fila la stessa categoria, neanche riaprendo il gioco
+  var LAST_FAM = 'bazar-creature-last-destiny';
+  function drawFam() {
+    var last = null;
+    try { last = localStorage.getItem(LAST_FAM); } catch (e) {}
+    var pool = FAMS.filter(function (f) { return f !== last; }), fam = pool[Math.floor(rng() * pool.length)];
+    try { localStorage.setItem(LAST_FAM, fam); } catch (e) {}
+    return fam;
+  }
   // contro la CPU: Classica o Destino, poi la scelta del personaggio
   function cpuGame(mode, then) {
-    var fam = mode === 'destiny' ? FAMS[Math.floor(rng() * FAMS.length)] : null;
+    var fam = mode === 'destiny' ? drawFam() : null;
     var go = then || function () { G.phase = 'pick'; render(); };
     overlay(null); G.cpuFam = fam;
     // con un'azione da fare dopo (rivincita con lo stesso personaggio) si aspetta la fine dell'estrazione
