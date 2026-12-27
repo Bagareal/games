@@ -4,7 +4,7 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play and three tiles: **Deck** (the 54 card mode, showing the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
@@ -47,7 +47,7 @@ the room picks the mode.
 
 ## Deck mode
 
-A second way of playing, against the CPU: each player has a 54 card deck and pays for cards with mana. Online play and a
+A second way of playing, against the CPU: each player has a 60 card deck and pays for cards with mana. Online play and a
 deck builder are not there yet. Pick it from **How do you want to play?** after **CPU**; the **Deck** tile in the main menu
 chooses the deck that is always used.
 
@@ -59,9 +59,9 @@ that builds these images are in `source-art/`.
 
 | Deck | Creatures (4 copies each) | Potion / Blade / Shield / Bolt | Mana |
 | --- | --- | --- | --- |
-| Ghosts + Night | 6 creatures, 24 cards | 3 / 2 / 0 / 3 | 11 + 11 |
-| Monsters + Beasts | 6 creatures, 24 cards | 2 / 3 / 3 / 0 | 11 + 11 |
-| Insects + Light | 6 creatures, 24 cards | 3 / 0 / 3 / 2 | 11 + 11 |
+| Ghosts + Night | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
+| Monsters + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
+| Insects + Light | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 
 The CPU plays one of the other two.
 
@@ -85,7 +85,8 @@ The CPU plays one of the other two.
 - Abilities: Peppe must block if he can; only the enemy with the least health can block Adalberto; while an enemy is
   trapped, attacking Insects get +1 (+2 with gold Andreina).
 
-When there is nothing left to play or attack with, the turn ends by itself. Attacks and spells use the same effects as
+When there is nothing left to play or attack with, the turn ends by itself. The end of a game shows the same window as
+the other modes. Attacks and spells use the same effects as
 the classic fights, plus a potion animation.
 
 ### Levels and spells

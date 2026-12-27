@@ -117,3 +117,4 @@
 .dk-mark{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;border-radius:10px;padding:0 4px;background:#c8323a;border:2px solid #fff;font:900 11px/15px Cin,Georgia,serif;text-align:center;color:#fff;pointer-events:none;z-index:3}
 .dk-c[data-p="0"] .dk-mark{background:#1f6fc8}
 #dkS button.dk-atk{background:#9c2630;border-color:#ff8a8a}
+.dk-menupic{display:block;height:auto;border-radius:6px;filter:drop-shadow(0 3px 5px #000a)}

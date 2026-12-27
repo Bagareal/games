@@ -12,31 +12,31 @@
 
   var TXT = {
     it: {
-      you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 54 carte, con i mana', yours: 'Il tuo mazzo', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
+      you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 60 carte, con i mana', yours: 'Il tuo mazzo', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
       cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie' },
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Puoi usare una magia, oppure passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
       why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante' },
-      help: ['Mazzo da 54 carte: creature, magie e 22 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca le creature che vuoi usare e premi Attacca: un solo attacco per turno. Una creatura appena scesa attacca dal turno dopo, ma può già parare', 'Chi difende sceglie chi para: una o più creature su ogni attaccante, ognuna su uno solo. L\u2019attaccante colpisce i difensori nell\u2019ordine scelto; il danno passa al giocatore solo se muoiono tutti. Chi non è parato colpisce il giocatore. Lo scudo si ricarica a ogni turno', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: pozione, lama e scudo su una creatura valgono fino al tuo prossimo turno. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Per scegliere chi para hai 20 secondi; poi ognuno può usare una magia (10 secondi). Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
+      help: ['Mazzo da 60 carte: 24 creature, 12 magie (3 per tipo) e 24 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca le creature che vuoi usare e premi Attacca: un solo attacco per turno. Una creatura appena scesa attacca dal turno dopo, ma può già parare', 'Chi difende sceglie chi para: una o più creature su ogni attaccante, ognuna su uno solo. L\u2019attaccante colpisce i difensori nell\u2019ordine scelto; il danno passa al giocatore solo se muoiono tutti. Chi non è parato colpisce il giocatore. Lo scudo si ricarica a ogni turno', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: pozione, lama e scudo su una creatura valgono fino al tuo prossimo turno. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Per scegliere chi para hai 20 secondi; poi ognuno può usare una magia (10 secondi). Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
     },
     en: {
-      you: 'You', deck: 'Deck', deckSub: 'Your 54 card deck, with mana', yours: 'Your deck', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
+      you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', yours: 'Your deck', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
       cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts' },
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use a spell, or pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
       why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker' },
-      help: ['A 54 card deck: creatures, spells and 22 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap the creatures you want to use and press Attack: one attack per turn. A new creature attacks from the next turn, but can block right away', 'The defender chooses the blockers: one or more creatures on each attacker, each blocking only one. The attacker hits them in the order chosen; damage reaches the player only if they all die. Unblocked attackers hit the player. Shields recharge each turn', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: potion, blade and shield on a creature last until your next turn. Two equal spells in hand merge when you pay their cost (up to level 3).', 'You have 20 seconds to choose blockers; then each side may use one spell (10 seconds). With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
+      help: ['A 60 card deck: 24 creatures, 12 spells (3 of each) and 24 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap the creatures you want to use and press Attack: one attack per turn. A new creature attacks from the next turn, but can block right away', 'The defender chooses the blockers: one or more creatures on each attacker, each blocking only one. The attacker hits them in the order chosen; damage reaches the player only if they all die. Unblocked attackers hit the player. Shields recharge each turn', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: potion, blade and shield on a creature last until your next turn. Two equal spells in hand merge when you pay their cost (up to level 3).', 'You have 20 seconds to choose blockers; then each side may use one spell (10 seconds). With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
     },
     fr: {
-      you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 54 cartes, avec le mana', yours: 'Ton deck', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
+      you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', yours: 'Ton deck', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
       cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes' },
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance un sort, ou passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
       why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée', guard: 'Peppe doit bloquer', cantBlock: 'Elle ne peut pas bloquer cet attaquant' },
-      help: ['Deck de 54 cartes : créatures, sorts et 22 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Coût des créatures : 1 = un mana de sa couleur ; 3 = deux de la couleur et un au choix ; 5 = trois de la couleur et deux au choix. Les sorts utilisent n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche les créatures voulues puis Attaquer : une seule attaque par tour. Une nouvelle créature attaque au tour suivant, mais peut déjà bloquer', 'Le défenseur choisit les bloqueurs : une ou plusieurs créatures sur chaque attaquant, chacune sur un seul. L\u2019attaquant frappe dans l\u2019ordre choisi ; les dégâts passent au joueur seulement si tous meurent. Non bloqué, il frappe le joueur. Le bouclier se recharge à chaque tour', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : potion, lame et bouclier sur une créature durent jusqu\u2019à ton prochain tour. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Tu as 20 secondes pour choisir les bloqueurs ; ensuite chacun peut lancer un sort (10 secondes). Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
+      help: ['Deck de 60 cartes : 24 créatures, 12 sorts (3 de chaque) et 24 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Coût des créatures : 1 = un mana de sa couleur ; 3 = deux de la couleur et un au choix ; 5 = trois de la couleur et deux au choix. Les sorts utilisent n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche les créatures voulues puis Attaquer : une seule attaque par tour. Une nouvelle créature attaque au tour suivant, mais peut déjà bloquer', 'Le défenseur choisit les bloqueurs : une ou plusieurs créatures sur chaque attaquant, chacune sur un seul. L\u2019attaquant frappe dans l\u2019ordre choisi ; les dégâts passent au joueur seulement si tous meurent. Non bloqué, il frappe le joueur. Le bouclier se recharge à chaque tour', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : potion, lame et bouclier sur une créature durent jusqu\u2019à ton prochain tour. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Tu as 20 secondes pour choisir les bloqueurs ; ensuite chacun peut lancer un sort (10 secondes). Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
     }
   };
   // nome e micro-racconto delle carte mana
@@ -324,6 +324,17 @@
     S3.innerHTML = h;
     overlayHTML();
     U().fitText();
+    finish();
+  }
+  // a partita finita, dopo un momento, la finestra degli altri modi
+  function finish() {
+    var S = G.S, n = session;
+    if (S.winner === null || G.busy || G.ended) return;
+    G.ended = true;
+    setTimeout(function () {
+      if (!alive(n)) return;
+      U().deckEnd(S.winner === 0, Math.ceil(S.turn / 2), G.deckOut ? function () { return t('deckOut'); } : null, start, close);
+    }, 900);
   }
   function playable(c) {
     var S = G.S, me = S.p[0];
@@ -359,8 +370,6 @@
       h = '<div class="dk-shade solid"><h3>' + t('start') + '</h3><p>' + (S.active === 0 ? t('youFirst') : t('foeFirst')) + '</p><div class="dk-row">' +
         S.p[0].hand.map(function (c) { return '<span data-look="' + c.uid + '">' + cardFace(c, 94, false, c.t !== 'mana') + '</span>'; }).join('') + '</div><div class="dk-row">' +
         (S.p[0].mulled ? '' : '<button data-k="redraw">' + t('redraw') + '</button>') + '<button class="go" data-k="keep">' + t('keep') + '</button></div></div>';
-    } else if (S.winner !== null && !G.busy) {
-      h = '<div class="dk-shade"><h3>' + (S.winner === 0 ? t('win') : t('lose')) + '</h3>' + (G.deckOut ? '<p>' + t('deckOut') + '</p>' : '') + '<div class="dk-row"><button class="go" data-k="again">' + t('again') + '</button><button data-k="leave">' + t('menu') + '</button></div></div>';
     }
     o.innerHTML = h;
     U().fitText();
@@ -858,7 +867,6 @@
     else if (k === 'quit') { G.asking = true; overlayHTML(); }
     else if (k === 'stay') { G.asking = false; overlayHTML(); }
     else if (k === 'leave') close();
-    else if (k === 'again') start();
     else if (k === 'gild') { var uid = +b.getAttribute('data-uid'); G.zoom = null; overlayHTML(); act({ k: 'gild', a: uid }); }
     else {
       // il tocco che chiude una carta ingrandita arriva dopo quello che l'ha aperta
@@ -876,7 +884,7 @@
     name: function () { return deckName(chosen()); },
     label: function () { return t('deck'); },
     sub: function () { return t('deckSub'); },
-    pic: function (w) { return fanPic(chosen(), w); },
+    pic: function (w) { return '<img class="dk-menupic" src="img/deck_back.webp" alt="" style="width:' + Math.round(w * 0.85) + 'px">'; },
     choose: function () { open('choose'); renderChoose(false); },
     start: start,
     close: close

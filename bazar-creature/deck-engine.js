@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  var LIFE = 30, HAND0 = 7, MAX_HAND = 8, MAX_FIELD = 5, MANA = 22, MAX_SPELL = 3, GOLD = 5, GILD_EXTRA = 2;
+  var LIFE = 30, HAND0 = 7, MAX_HAND = 8, MAX_FIELD = 5, MANA = 24, MAX_SPELL = 3, GOLD = 5, GILD_EXTRA = 2;
   var COSTS = [1, 3, 5];
   // per categoria: le tre creature in ordine di costo
   var FAMS = {
@@ -11,8 +11,8 @@
   };
   // [attacco, HP, scudo] per i livelli 1-4 e oro
   var STATS = {
-    ugo: [[2,2,0],[3,2,0],[3,4,1],[4,10,1],[7,12,2]],
-    ciro: [[3,3,0],[4,4,0],[5,6,0],[7,8,1],[8,10,2]],
+    ugo: [[2,3,0],[3,3,0],[3,5,1],[4,11,1],[7,13,2]],
+    ciro: [[3,4,0],[4,5,0],[5,7,0],[7,9,1],[8,11,2]],
     massimo: [[4,7,0],[5,9,1],[6,11,2],[7,14,3],[8,16,4]],
     tony: [[1,2,0],[2,3,0],[3,3,1],[5,5,1],[8,8,2]],
     pierpaolo: [[4,3,0],[5,4,0],[7,5,0],[8,7,1],[10,9,2]],
@@ -20,7 +20,7 @@
     andreina: [[1,2,0],[1,3,0],[2,3,0],[3,3,0],[3,5,0]],
     maura: [[2,4,0],[3,5,0],[5,6,0],[7,7,1],[8,9,2]],
     rina: [[4,7,0],[6,8,0],[7,9,1],[9,12,1],[10,14,2]],
-    mauro: [[1,3,0],[2,4,0],[3,5,0],[5,6,1],[6,8,2]],
+    mauro: [[1,4,0],[2,5,0],[3,6,0],[5,7,1],[6,9,2]],
     palmiro: [[3,4,0],[4,5,0],[5,7,0],[6,10,0],[8,11,0]],
     daniele: [[4,7,0],[5,9,0],[6,10,1],[8,12,1],[9,14,2]],
     gennaro: [[2,3,0],[2,5,0],[3,6,1],[4,8,1],[6,10,2]],
@@ -33,10 +33,12 @@
   var CHR = {};
   Object.keys(FAMS).forEach(function (f) { FAMS[f].forEach(function (c, i) { CHR[c] = { fam: f, cost: COSTS[i] }; }); });
   var SPELL = { potion: { cost: 2, v: [2,4,6] }, blade: { cost: 2, v: [2,3,5] }, stone: { cost: 2, v: [1,2,3] }, bolt: { cost: 3, v: [2,4,6] } };
+  // ogni mazzo ha le stesse magie: 3 per tipo
+  var SPELLS = { potion: 3, blade: 3, stone: 3, bolt: 3 };
   var DECKS = {
-    gn: { cats: ['g', 'n'], spells: { potion: 3, blade: 2, bolt: 3 } },
-    mr: { cats: ['m', 'r'], spells: { potion: 2, blade: 3, stone: 3 } },
-    il: { cats: ['i', 'l'], spells: { potion: 3, stone: 3, bolt: 2 } }
+    gn: { cats: ['g', 'n'], spells: SPELLS },
+    mr: { cats: ['m', 'r'], spells: SPELLS },
+    il: { cats: ['i', 'l'], spells: SPELLS }
   };
 
   function buildDeck(key) {

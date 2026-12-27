@@ -1871,7 +1871,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
       spell: function (key, node) { spellFx(key, 0, node); }
     },
-    cardHTML: cardHTML, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
+    cardHTML: cardHTML, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },
     fitText: function () { fitNames(); fitDesc(); },
     character: function () { try { var c = localStorage.getItem(CHAR_KEY); if (CHARS.indexOf(c) >= 0) return c; } catch (e) {} return CHARS[0]; },
@@ -1908,6 +1908,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       history.replaceState(null, '', location.pathname);
       S.fromLink(code);
     } else if (/^[A-Z0-9]{8}$/.test(own || '')) inviteFriend(own);
+  }
+  // fine partita della modalità Mazzo: la stessa finestra degli altri modi
+  function deckEnd(won, turn, extra, again, menu) {
+    overlay(function () {
+      return { title: T(won ? 'won' : 'defeat'), text: T(won ? 'wonT' : 'lostT', { n: turn }) + (extra ? '<br>' + extra() : ''),
+        buttons: [[T('again'), function () { overlay(null); again(); }], [T('mainMenu'), function () { overlay(null); menu(); }]] };
+    });
   }
   S.init({
     lang: function () { return LANG; }, toast: toast, overlay: overlay,
