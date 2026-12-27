@@ -466,9 +466,9 @@
   // il computer: miss = quanto spesso smette di giocare prima; vita e carte in più ai livelli alti
   var SKILL = {
     facile: { react: false, dumb: 0.6, miss: 0.3, hold: 0.5 },
-    medio: { react: true, dumb: 0.1, miss: 0.06, hold: 1.2 },
-    difficile: { react: true, dumb: 0, hold: 2.2, life: 5 },
-    leggenda: { react: true, dumb: 0, hold: 2.2, life: 12, cards: 1 }
+    medio: { react: true, dumb: 0.1, miss: 0.06, hold: 1.2, evo: 4, keep: 8 },
+    difficile: { react: true, dumb: 0, hold: 2.2, life: 5, evo: 4, keep: 8 },
+    leggenda: { react: true, dumb: 0, hold: 2.2, life: 12, cards: 1, evo: 4, keep: 8 }
   };
   function handicap(S, p, level) {
     var sk = SKILL[level] || SKILL.medio, me = S.p[p];
@@ -527,6 +527,10 @@
     if (m.k === 'attack') return attack(S, p, m.a, m.b);
     return endTurn(S, p);
   }
+  function twin(side, uid) {
+    var c = find(side.hand, uid);
+    return side.field.some(function (u) { return u.chr === c.chr && u.lv < 4; });
+  }
   // la prossima mossa del computer: non la esegue, la restituisce
   function think(S, p, level) {
     var sk = SKILL[level] || SKILL.medio, me = S.p[p];
@@ -540,6 +544,9 @@
       var g = score(c, p, sk.hold) - now;
       // unire due magie conviene solo con mana che avanza
       if (m.k === 'merge') g = freeAll(me) >= 4 ? 0.4 : -1;
+      if (m.k === 'evolve' || m.k === 'gild') g += sk.evo || 0;
+      // una copia di una creatura già in campo si tiene per farla evolvere
+      if (m.k === 'play' && sk.keep && twin(me, m.a)) g -= sk.keep;
       if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 12;
       if (g > gainBest) { gainBest = g; best = m; }
     });
