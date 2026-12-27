@@ -1,0 +1,597 @@
+/* Modalità Mazzo: regole e computer avversario. Niente DOM: gira anche con Node. */
+(function (root) {
+  'use strict';
+
+  var LIFE = 30, HAND0 = 7, MAX_HAND = 8, MAX_FIELD = 5, MANA = 22, MAX_SPELL = 3, GOLD = 5, GILD_EXTRA = 2;
+  var COSTS = [1, 3, 5];
+  // per categoria: le tre creature in ordine di costo
+  var FAMS = {
+    g: ['ugo', 'ciro', 'massimo'], m: ['tony', 'pierpaolo', 'franco'], i: ['andreina', 'maura', 'rina'],
+    n: ['mauro', 'palmiro', 'daniele'], l: ['gennaro', 'adalberto', 'peppe'], r: ['nicoletta', 'tunzio', 'colore']
+  };
+  // [attacco, HP, scudo] per i livelli 1-4 e oro
+  var STATS = {
+    ugo: [[2,2,0],[3,2,0],[3,4,1],[4,10,1],[7,12,2]],
+    ciro: [[3,3,0],[4,4,0],[5,6,0],[7,8,1],[8,10,2]],
+    massimo: [[4,7,0],[5,9,1],[6,11,2],[7,14,3],[8,16,4]],
+    tony: [[1,2,0],[2,3,0],[3,3,1],[5,5,1],[8,8,2]],
+    pierpaolo: [[4,3,0],[5,4,0],[7,5,0],[8,7,1],[10,9,2]],
+    franco: [[5,5,0],[6,7,1],[7,9,1],[9,11,2],[10,13,3]],
+    andreina: [[1,2,0],[1,3,0],[2,3,0],[3,3,0],[3,5,0]],
+    maura: [[2,4,0],[3,5,0],[5,6,0],[7,7,1],[8,9,2]],
+    rina: [[4,7,0],[6,8,0],[7,9,1],[9,12,1],[10,14,2]],
+    mauro: [[1,3,0],[2,4,0],[3,5,0],[5,6,1],[6,8,2]],
+    palmiro: [[3,4,0],[4,5,0],[5,7,0],[6,10,0],[8,11,0]],
+    daniele: [[4,7,0],[5,9,0],[6,10,1],[8,12,1],[9,14,2]],
+    gennaro: [[2,3,0],[2,5,0],[3,6,1],[4,8,1],[6,10,2]],
+    adalberto: [[4,3,0],[5,5,0],[6,6,0],[7,8,1],[9,10,2]],
+    peppe: [[3,8,1],[4,10,1],[5,12,2],[6,15,2],[7,17,3]],
+    nicoletta: [[2,2,0],[3,2,0],[4,4,0],[5,5,1],[7,8,2]],
+    tunzio: [[2,6,0],[3,7,0],[4,9,1],[5,12,1],[6,13,2]],
+    colore: [[5,6,0],[6,7,0],[7,9,0],[9,11,1],[10,13,2]]
+  };
+  var CHR = {};
+  Object.keys(FAMS).forEach(function (f) { FAMS[f].forEach(function (c, i) { CHR[c] = { fam: f, cost: COSTS[i] }; }); });
+  var SPELL = { potion: { cost: 2, v: [2,4,6] }, blade: { cost: 2, v: [2,3,5] }, stone: { cost: 2, v: [1,2,3] }, bolt: { cost: 3, v: [2,4,6] } };
+  var DECKS = {
+    gn: { cats: ['g', 'n'], spells: { potion: 4, blade: 2, bolt: 4 } },
+    mr: { cats: ['m', 'r'], spells: { potion: 3, blade: 4, stone: 3 } },
+    il: { cats: ['i', 'l'], spells: { potion: 4, stone: 4, bolt: 2 } }
+  };
+
+  function buildDeck(key) {
+    var d = DECKS[key], out = [], i;
+    d.cats.forEach(function (f) {
+      FAMS[f].forEach(function (c) { for (i = 0; i < 3; i++) out.push({ t: 'mon', chr: c }); });
+      for (i = 0; i < MANA / 2; i++) out.push({ t: 'mana', c: f });
+    });
+    Object.keys(d.spells).forEach(function (s) { for (i = 0; i < d.spells[s]; i++) out.push({ t: 'spell', s: s, lv: 1 }); });
+    return out;
+  }
+  function shuffle(a, rng) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function newGame(o) {
+    var rng = o.rng || Math.random, uid = 0;
+    var S = { turn: 0, active: o.first === undefined ? (rng() < 0.5 ? 0 : 1) : o.first, winner: null, pending: null, ev: [], uid: 0, p: [] };
+    S.rng = rng;
+    o.decks.forEach(function (key) {
+      var deck = buildDeck(key);
+      deck.forEach(function (c) { c.uid = ++uid; });
+      shuffle(deck, rng);
+      S.p.push({ key: key, life: LIFE, deck: deck, hand: deck.splice(0, HAND0), field: [], mana: {}, used: {}, put: false, mulled: false });
+    });
+    S.uid = uid;
+    return S;
+  }
+  function mulligan(S, p) {
+    var me = S.p[p];
+    if (me.mulled || S.turn > 0) return false;
+    me.deck = shuffle(me.deck.concat(me.hand), S.rng);
+    me.hand = me.deck.splice(0, HAND0);
+    me.mulled = true;
+    return true;
+  }
+
+  // ---------- valori di una creatura sul campo ----------
+  function base(u) { return STATS[u.chr][u.lv - 1]; }
+  function find(list, uid) { for (var i = 0; i < list.length; i++) if (list[i].uid === uid) return list[i]; return null; }
+  function ownerOf(S, u) { return S.p[0].field.indexOf(u) >= 0 ? 0 : 1; }
+  function some(side, chr, gold, but) { return side.field.filter(function (x) { return x.chr === chr && x !== but && (!gold || x.lv === GOLD); }); }
+  function fam(u) { return CHR[u.chr].fam; }
+  function step(u, a, b) { return u.lv < 3 ? a : b; }
+  function atk(S, p, u) {
+    var n = base(u)[0] + u.ba + u.pack;
+    if (fam(u) === 'n') some(S.p[p], 'mauro').forEach(function (m) { n += step(m, 1, 2); });
+    return Math.max(0, n);
+  }
+  function maxHp(u) { return base(u)[1] + u.bh; }
+  function hp(u) { return maxHp(u) - u.dmg; }
+  function shieldMax(S, p, u) { return base(u)[2] + u.bs + (some(S.p[p], 'franco', true, u).length ? 1 : 0); }
+  function shield(S, p, u) { return Math.max(0, shieldMax(S, p, u) - u.worn); }
+
+  function creature(uid, chr) {
+    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, pack: 0, worn: 0, sick: true, done: false, web: 0, webbed: 0, struck: false };
+  }
+
+  function log(S, e) { S.ev.push(e); }
+  function checkWin(S) {
+    if (S.winner !== null) return;
+    var a = S.p[0].life <= 0, b = S.p[1].life <= 0;
+    if (a || b) S.winner = a && b ? S.active : a ? 1 : 0;
+  }
+  function gain(S, p, n) {
+    var me = S.p[p], got = Math.max(0, Math.min(me.top || LIFE, me.life + n) - me.life);
+    me.life += got;
+    if (got) log(S, { t: 'heal', p: p, n: got });
+  }
+  function face(S, p, n) { if (n > 0) { S.p[p].life -= n; log(S, { t: 'face', p: p, n: n }); } }
+
+  // un colpo: prima lo scudo, poi la vita. extra = veleno, ignora lo scudo
+  function hit(S, p, u, n, extra, pierce) {
+    var out = { dealt: 0, excess: 0 };
+    extra = extra || 0;
+    if (n + extra <= 0) return out;
+    if (u.chr === 'ciro' && u.lv === GOLD && !u.blocked) { u.blocked = true; log(S, { t: 'block', uid: u.uid }); return out; }
+    if (!pierce) { var soak = Math.min(shield(S, p, u), n); u.worn += soak; n -= soak; if (soak) log(S, { t: 'soak', uid: u.uid, n: soak }); }
+    n += extra;
+    if (u.chr === 'rina' && u.lv === GOLD) n = Math.min(n, 4);
+    var before = hp(u);
+    if (u.chr === 'daniele' && u.lv === GOLD && !u.saved && before > 0 && n >= before) { u.saved = true; n = before - 1; }
+    if (n <= 0 || before <= 0) return out;
+    u.dmg += n;
+    out.dealt = Math.min(n, before);
+    out.excess = n - out.dealt;
+    log(S, { t: 'hit', uid: u.uid, n: n });
+    // chi è ferito si infuria
+    if (hp(u) > 0) {
+      if (u.chr === 'daniele') u.ba += step(u, 1, 2);
+      else if (fam(u) === 'n' && some(S.p[p], 'daniele').length) u.ba += 1;
+    }
+    return out;
+  }
+  function heal(S, u, n) { n = Math.min(n, u.dmg); if (n > 0 && hp(u) > 0) { u.dmg -= n; log(S, { t: 'mend', uid: u.uid, n: n }); } }
+
+  // chi è a zero: rinasce, oppure muore e lascia i suoi effetti
+  function cleanup(S) {
+    var again = true, guard = 0;
+    while (again && guard++ < 30) {
+      again = false;
+      for (var k = 0; k < 2; k++) {
+        var p = k ? 1 - S.active : S.active, me = S.p[p];
+        for (var i = 0; i < me.field.length; i++) {
+          var u = me.field[i];
+          if (hp(u) > 0) continue;
+          again = true;
+          if (u.chr === 'nicoletta' && !u.reborn) {
+            u.reborn = true;
+            u.dmg = maxHp(u) - [1, 2, 3, 5, 5][u.lv - 1];
+            u.dmg = Math.max(0, u.dmg);
+            log(S, { t: 'reborn', uid: u.uid });
+            if (u.lv === GOLD) S.p[1 - p].field.forEach(function (x) { hit(S, 1 - p, x, 2, 0, true); });
+            continue;
+          }
+          if (u.chr === 'ugo' && u.lv === GOLD && !u.revived) { u.revived = true; u.dmg = maxHp(u) - 1; log(S, { t: 'reborn', uid: u.uid }); continue; }
+          me.field.splice(i--, 1);
+          log(S, { t: 'die', uid: u.uid, p: p });
+          die(S, p, u);
+        }
+      }
+    }
+    checkWin(S);
+  }
+  function give(S, u, a, h) { u.ba += a; u.bh += h; log(S, { t: 'buff', uid: u.uid }); }
+  function die(S, p, u) {
+    var me = S.p[p];
+    var alive = me.field.filter(function (x) { return hp(x) > 0; });
+    if (u.chr === 'ugo') {
+      if (u.lv >= 4) alive.forEach(function (x) { var n = 3 + (fam(x) === 'g' ? 1 : 0); give(S, x, n, n); });
+      else if (alive.length) {
+        var ghosts = alive.filter(function (x) { return fam(x) === 'g'; }), t = pick(ghosts.length ? ghosts : alive, S.rng);
+        var m = u.lv + (fam(t) === 'g' ? 1 : 0);
+        give(S, t, m, m);
+      }
+    }
+    if (u.chr === 'peppe') {
+      gain(S, p, Math.min(u.lv, 4));
+      if (u.lv === GOLD) alive.forEach(function (x) { heal(S, x, x.dmg); });
+    }
+    if (fam(u) === 'r') alive.forEach(function (x) { if (fam(x) === 'r' && x.pack < 2) { x.pack++; log(S, { t: 'buff', uid: x.uid }); } });
+  }
+  function pick(a, rng) { return a[Math.floor(rng() * a.length)]; }
+
+  // abilità di chi scende in campo, sale di livello o diventa oro
+  function enter(S, p, u) {
+    var me = S.p[p], foe = S.p[1 - p];
+    var others = me.field.filter(function (x) { return x !== u && hp(x) > 0; });
+    var strongest = foe.field.slice().sort(function (a, b) { return atk(S, 1 - p, b) - atk(S, 1 - p, a); });
+    var n = Math.min(u.lv, 4);
+    if (u.chr === 'ciro' && foe.field.length) {
+      hit(S, 1 - p, pick(foe.field, S.rng), n + (others.some(function (x) { return fam(x) === 'g'; }) ? 1 : 0), 0, true);
+    }
+    if (u.chr === 'massimo' && others.length) give(S, others[0], 0, 1);
+    if (u.chr === 'andreina' && strongest.length) {
+      var free = strongest.filter(function (x) { return !x.web; });
+      var prey = free[0] || strongest[0];
+      prey.web = Math.max(prey.web, n);
+      prey.webbed = u.lv === GOLD ? 2 : 1;
+      log(S, { t: 'web', uid: prey.uid });
+    }
+    if (u.chr === 'pierpaolo') {
+      if (others.length) {
+        var same = others.filter(function (x) { return fam(x) === 'm'; }), t = pick(same.length ? same : others, S.rng);
+        give(S, t, n, fam(t) === 'm' ? 1 : 0);
+      }
+      if (u.lv === GOLD && strongest.length) strongest[0].ba -= 3;
+    }
+    if (u.chr === 'franco') others.forEach(function (x) { give(S, x, 0, n + (u.lv >= 3 && fam(x) === 'm' ? 1 : 0)); });
+    if (u.chr === 'gennaro' && u.lv === GOLD) foe.field.forEach(function (x) { hit(S, 1 - p, x, 2, 0, true); });
+    cleanup(S);
+  }
+
+  // ---------- mana ----------
+  function free(side, c) { return (side.mana[c] || 0) - (side.used[c] || 0); }
+  function freeAll(side) { return Object.keys(side.mana).reduce(function (n, c) { return n + free(side, c); }, 0); }
+  function costOf(card) { return card.t === 'mon' ? CHR[card.chr].cost : card.t === 'spell' ? SPELL[card.s].cost : 0; }
+  function payColor(side, c, n) { side.used[c] = (side.used[c] || 0) + n; }
+  // le magie usano mana di qualsiasi colore: prima quello che in mano serve meno
+  function payAny(side, n) {
+    var need = {};
+    side.hand.forEach(function (c) { if (c.t === 'mon') { var f = CHR[c.chr].fam; need[f] = Math.max(need[f] || 0, CHR[c.chr].cost); } });
+    while (n > 0) {
+      var best = null, bs = -1e9;
+      Object.keys(side.mana).forEach(function (c) { if (free(side, c) > 0) { var s = free(side, c) - (need[c] || 0); if (s > bs) { bs = s; best = c; } } });
+      if (!best) return;
+      payColor(side, best, 1); n--;
+    }
+  }
+
+  function yes() { return { ok: true }; }
+  function no(why) { return { ok: false, why: why }; }
+  function mine(S, p) { return S.winner === null && S.active === p && !S.pending && S.turn > 0; }
+  function inHand(side, uid, t) { var c = find(side.hand, uid); return c && c.t === t ? c : null; }
+  function drop(side, c) { side.hand.splice(side.hand.indexOf(c), 1); }
+
+  function playMana(S, p, uid) {
+    var me = S.p[p], c = inHand(me, uid, 'mana');
+    if (!mine(S, p) || !c) return no('turn');
+    if (me.put) return no('manaDone');
+    me.put = true;
+    me.mana[c.c] = (me.mana[c.c] || 0) + 1;
+    drop(me, c);
+    return yes();
+  }
+  function playCreature(S, p, uid) {
+    var me = S.p[p], c = inHand(me, uid, 'mon');
+    if (!mine(S, p) || !c) return no('turn');
+    if (me.field.length >= MAX_FIELD) return no('full');
+    var cost = CHR[c.chr].cost, f = CHR[c.chr].fam;
+    if (free(me, f) < cost) return no('mana');
+    payColor(me, f, cost);
+    drop(me, c);
+    var u = creature(c.uid, c.chr);
+    me.field.push(u);
+    log(S, { t: 'spawn', uid: u.uid, p: p });
+    enter(S, p, u);
+    return yes();
+  }
+  function levelUp(S, p, u) {
+    u.lv++;
+    u.dmg = 0; u.worn = 0; u.struck = false;
+    log(S, { t: 'level', uid: u.uid, p: p });
+    enter(S, p, u);
+  }
+  function evolve(S, p, handUid, uid) {
+    var me = S.p[p], c = inHand(me, handUid, 'mon'), u = find(me.field, uid);
+    if (!mine(S, p) || !c || !u || u.chr !== c.chr) return no('turn');
+    if (u.lv >= 4) return no('maxLevel');
+    var cost = CHR[c.chr].cost, f = CHR[c.chr].fam;
+    if (free(me, f) < cost) return no('mana');
+    payColor(me, f, cost);
+    drop(me, c);
+    levelUp(S, p, u);
+    return yes();
+  }
+  function gildCost(u) { return CHR[u.chr].cost + GILD_EXTRA; }
+  function gild(S, p, uid) {
+    var me = S.p[p], u = find(me.field, uid);
+    if (!mine(S, p) || !u || u.lv !== 4) return no('turn');
+    if (free(me, fam(u)) < gildCost(u)) return no('mana');
+    payColor(me, fam(u), gildCost(u));
+    levelUp(S, p, u);
+    return yes();
+  }
+  function canMerge(a, b) { return !!a && !!b && a !== b && a.t === 'spell' && b.t === 'spell' && a.s === b.s && a.lv === b.lv && a.lv < MAX_SPELL; }
+  function merge(S, p, uid, onto) {
+    var me = S.p[p], a = find(me.hand, uid), b = find(me.hand, onto);
+    if (!mine(S, p) || !canMerge(a, b)) return no('turn');
+    if (freeAll(me) < costOf(a)) return no('mana');
+    drop(me, a);
+    payAny(me, costOf(b));
+    b.lv++;
+    return yes();
+  }
+
+  // ---------- magie ----------
+  function spellValue(S, p, card, target) {
+    var v = SPELL[card.s].v[card.lv - 1], f = S.p[p].field;
+    if (card.s === 'potion' && f.some(function (x) { return fam(x) === 'g'; })) v += 2;
+    if (card.s === 'blade' && target && fam(target) === 'm') v += 2;
+    if (card.s === 'stone' && target && fam(target) === 'i') v += 1;
+    if (card.s === 'bolt' && f.some(function (x) { return fam(x) === 'n'; })) v += 2;
+    return v;
+  }
+  // bersagli possibili di una magia: uid di creature, oppure 'me' per la pozione
+  function spellTargets(S, p, card) {
+    var ids = function (side) { return side.field.map(function (u) { return u.uid; }); };
+    if (card.s === 'bolt') return ids(S.p[1 - p]);
+    if (card.s === 'potion') return ids(S.p[p]).concat(S.p[p].life < (S.p[p].top || LIFE) ? ['me'] : []);
+    return ids(S.p[p]);
+  }
+  function mayCast(S, p) {
+    if (S.winner !== null || S.turn === 0) return false;
+    return S.pending ? S.pending.p !== p && !S.pending.used : S.active === p;
+  }
+  function cast(S, p, uid, target) {
+    var me = S.p[p], c = inHand(me, uid, 'spell');
+    if (!mayCast(S, p) || !c) return no('turn');
+    if (freeAll(me) < costOf(c)) return no('mana');
+    if (spellTargets(S, p, c).indexOf(target) < 0) return no('target');
+    drop(me, c);
+    payAny(me, costOf(c));
+    var t = target === 'me' ? null : find(me.field, target) || find(S.p[1 - p].field, target);
+    var v = spellValue(S, p, c, t);
+    log(S, { t: 'spell', s: c.s, p: p, uid: target });
+    if (c.s === 'bolt') hit(S, 1 - p, t, v, 0, true);
+    else if (c.s === 'potion') { if (t) { t.bh += v; log(S, { t: 'buff', uid: t.uid }); } else gain(S, p, v); }
+    else if (c.s === 'blade') give(S, t, v, 0);
+    else { t.bs += v; log(S, { t: 'buff', uid: t.uid }); }
+    if (S.pending) S.pending.used = true;
+    cleanup(S);
+    return yes();
+  }
+
+  // ---------- attacco ----------
+  function ready(u) { return !u.sick && !u.done && !u.web; }
+  function targets(S, p, uid) {
+    var me = S.p[p], foe = S.p[1 - p], u = find(me.field, uid);
+    if (!u || !ready(u) || atk(S, p, u) <= 0) return [];
+    if (!foe.field.length) return ['face'];
+    var guards = foe.field.filter(function (x) { return x.chr === 'peppe'; });
+    var list = guards.length ? guards : foe.field;
+    if (u.chr === 'adalberto') list = [list.slice().sort(function (a, b) { return hp(a) - hp(b); })[0]];
+    return list.map(function (x) { return x.uid; });
+  }
+  function canReact(S, p) {
+    var me = S.p[p], mana = freeAll(me);
+    return me.hand.some(function (c) { return c.t === 'spell' && costOf(c) <= mana && spellTargets(S, p, c).length > 0; });
+  }
+  // prima si dichiara; se chi difende può usare una magia il colpo resta in sospeso
+  function attack(S, p, uid, target) {
+    if (!mine(S, p)) return no('turn');
+    var u = find(S.p[p].field, uid);
+    if (!u || targets(S, p, uid).indexOf(target) < 0) return no(u && u.sick ? 'sick' : 'target');
+    S.pending = { p: p, uid: uid, target: target, used: false };
+    if (!canReact(S, 1 - p)) resolve(S);
+    return yes();
+  }
+  function beside(list, i) { return [list[i - 1], list[i + 1]].filter(function (x) { return x && hp(x) > 0; }); }
+  function poisonOf(S, p, u) {
+    if (u.chr !== 'maura') return 0;
+    var bugs = S.p[p].field.filter(function (x) { return x !== u && fam(x) === 'i'; }).length;
+    return Math.min(u.lv, 4) + (bugs >= 2 ? 1 : 0);
+  }
+  function drain(S, p, u) {
+    if (u.chr === 'palmiro') heal(S, u, Math.min(u.lv, 4));
+    else if (fam(u) === 'n' && some(S.p[p], 'palmiro').length) heal(S, u, 1);
+  }
+  function resolve(S) {
+    var q = S.pending;
+    if (!q) return;
+    S.pending = null;
+    var p = q.p, o = 1 - p, me = S.p[p], foe = S.p[o];
+    var a = find(me.field, q.uid);
+    if (!a) return;
+    var d = q.target === 'face' ? null : find(foe.field, q.target);
+    // il bersaglio è sparito prima del colpo: l'attacco non si consuma
+    if (q.target !== 'face' && !d) return;
+    var n = atk(S, p, a);
+    if (!a.struck) {
+      if (a.chr === 'rina') n += Math.min(a.lv, 4) + 1;
+      else if (fam(a) === 'i' && some(me, 'rina').length) n += 1;
+    }
+    if (a.chr === 'adalberto') n += step(a, 1, 2);
+    a.struck = true;
+    a.done = true;
+    log(S, { t: 'attack', uid: a.uid, target: q.target, p: p });
+    if (!d) { face(S, o, n); checkWin(S); return; }
+    if (d.web && fam(a) === 'i') n += d.webbed;
+    var back = d.web ? 0 : atk(S, o, d);
+    var piercA = fam(a) === 'n' && some(me, 'mauro', true).length > 0;
+    var piercD = fam(d) === 'n' && some(foe, 'mauro', true).length > 0;
+    var di = foe.field.indexOf(d), ai = me.field.indexOf(a);
+    var pa = poisonOf(S, p, a), pd = d.web ? 0 : poisonOf(S, o, d);
+    var nearD = beside(foe.field, di), nearA = beside(me.field, ai);
+    var got = hit(S, o, d, n, pa, piercA);
+    var ret = hit(S, p, a, back, pd, piercD);
+    if (pa && a.lv === GOLD) nearD.forEach(function (x) { hit(S, o, x, 0, pa); });
+    if (pd && d.lv === GOLD) nearA.forEach(function (x) { hit(S, p, x, 0, pd); });
+    // le spine di Tunzio
+    if (d.chr === 'tunzio' && n > 0) hit(S, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, 0, d.lv === GOLD);
+    if (a.chr === 'tunzio' && back > 0) hit(S, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, 0, a.lv === GOLD);
+    // la zampata di Colore
+    if (a.chr === 'colore' && nearD.length) {
+      var side = a.lv === GOLD ? nearD : [nearD.slice().sort(function (x, y) { return hp(x) - hp(y); })[0]];
+      side.forEach(function (x) { hit(S, o, x, Math.min(a.lv, 4), 0, false); });
+    }
+    if (got.dealt) drain(S, p, a);
+    if (ret.dealt) drain(S, o, d);
+    var killed = hp(d) <= 0;
+    // il danno avanzato su chi muore passa al giocatore
+    if (killed && got.excess) face(S, o, got.excess * (a.chr === 'adalberto' && a.lv === GOLD ? 2 : 1));
+    if (killed && hp(a) > 0 && a.lv === GOLD) {
+      if (a.chr === 'palmiro') heal(S, a, a.dmg);
+      if (a.chr === 'tony' && !a.again) { a.again = true; a.done = false; }
+    }
+    cleanup(S);
+  }
+
+  // ---------- turni ----------
+  function startTurn(S) {
+    var p = S.active, me = S.p[p];
+    S.turn++;
+    S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; }); });
+    me.used = {};
+    me.put = false;
+    me.field.forEach(function (u) {
+      u.sick = false; u.done = false; u.again = false;
+      if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); }
+    });
+    // chi comincia non pesca al primo turno
+    // con la mano piena la carta pescata si scarta, altrimenti la partita potrebbe non finire mai
+    if (S.turn > 1) {
+      if (!me.deck.length) { S.winner = 1 - p; log(S, { t: 'deckOut', p: p }); return; }
+      var c = me.deck.shift();
+      if (me.hand.length < MAX_HAND) { me.hand.push(c); log(S, { t: 'draw', p: p, uid: c.uid }); }
+      else log(S, { t: 'burn', p: p, uid: c.uid });
+    }
+  }
+  function begin(S) { if (S.turn === 0) startTurn(S); }
+  function endTurn(S, p) {
+    if (!mine(S, p)) return no('turn');
+    var me = S.p[p];
+    me.field.forEach(function (u) {
+      if (u.chr === 'tony') {
+        var mates = me.field.filter(function (x) { return x !== u && fam(x) === 'm'; }).length;
+        give(S, u, step(u, 1, 2), mates >= 2 ? 1 : 0);
+      }
+      if (u.chr === 'massimo' && u.lv === GOLD) gain(S, p, 1);
+      if (fam(u) === 'l') gain(S, p, 1);
+      if (u.web) u.web--;
+    });
+    S.active = 1 - p;
+    startTurn(S);
+    return yes();
+  }
+
+  // ---------- computer ----------
+  function clone(S) {
+    var c = JSON.parse(JSON.stringify(S));
+    c.ev = [];
+    c.rng = function () { return 0.5; };
+    return c;
+  }
+  // il computer: miss = quanto spesso smette di giocare prima; vita e carte in più ai livelli alti
+  var SKILL = {
+    facile: { react: false, dumb: 0.6, miss: 0.3, hold: 0.5 },
+    medio: { react: true, dumb: 0.1, miss: 0.06, hold: 1.2 },
+    difficile: { react: true, dumb: 0, hold: 2.2, life: 5 },
+    leggenda: { react: true, dumb: 0, hold: 2.2, life: 12, cards: 1 }
+  };
+  function handicap(S, p, level) {
+    var sk = SKILL[level] || SKILL.medio, me = S.p[p];
+    me.life += sk.life || 0;
+    me.top = me.life;
+    for (var i = 0; i < (sk.cards || 0); i++) me.hand.push(me.deck.shift());
+  }
+  function worth(S, p, u) {
+    var a = atk(S, p, u);
+    return 2.5 + a * (u.web ? 0.6 : 1.2) + Math.max(0, hp(u)) * 0.8 + shieldMax(S, p, u) * 1.2 + u.lv * 0.8;
+  }
+  function score(S, p, hold) {
+    if (S.winner !== null) return S.winner === p ? 1e6 : -1e6;
+    var v = 0;
+    for (var k = 0; k < 2; k++) {
+      var side = S.p[k], s = side.life * 0.7 - (side.life < 10 ? (10 - side.life) * 1.2 : 0);
+      side.field.forEach(function (u) { s += worth(S, k, u); });
+      side.hand.forEach(function (c) { s += c.t === 'spell' ? hold * c.lv : 0.6; });
+      v += k === p ? s : -s;
+    }
+    return v;
+  }
+  function manaChoice(S, p) {
+    var me = S.p[p], best = null, bs = -1e9;
+    me.hand.forEach(function (c) {
+      if (c.t !== 'mana') return;
+      var have = me.mana[c.c] || 0, s = -have * 0.5;
+      me.hand.forEach(function (m) { if (m.t === 'mon' && CHR[m.chr].fam === c.c) s += CHR[m.chr].cost > have ? 3 : 0.5; });
+      me.field.forEach(function (u) { if (fam(u) === c.c && CHR[u.chr].cost > have) s += 1; });
+      if (s > bs) { bs = s; best = c; }
+    });
+    return best;
+  }
+  // tutte le giocate dalla mano (esclusi mana e attacchi)
+  function plays(S, p) {
+    var me = S.p[p], out = [];
+    me.hand.forEach(function (c) {
+      if (c.t === 'mon') {
+        out.push({ k: 'play', a: c.uid });
+        me.field.forEach(function (u) { if (u.chr === c.chr && u.lv < 4) out.push({ k: 'evolve', a: c.uid, b: u.uid }); });
+      } else if (c.t === 'spell') {
+        spellTargets(S, p, c).forEach(function (t) { out.push({ k: 'cast', a: c.uid, b: t }); });
+        me.hand.forEach(function (o) { if (canMerge(c, o)) out.push({ k: 'merge', a: c.uid, b: o.uid }); });
+      }
+    });
+    me.field.forEach(function (u) { if (u.lv === 4) out.push({ k: 'gild', a: u.uid }); });
+    return out;
+  }
+  function apply(S, p, m) {
+    if (m.k === 'mana') return playMana(S, p, m.a);
+    if (m.k === 'play') return playCreature(S, p, m.a);
+    if (m.k === 'evolve') return evolve(S, p, m.a, m.b);
+    if (m.k === 'gild') return gild(S, p, m.a);
+    if (m.k === 'merge') return merge(S, p, m.a, m.b);
+    if (m.k === 'cast') return cast(S, p, m.a, m.b);
+    if (m.k === 'attack') return attack(S, p, m.a, m.b);
+    return endTurn(S, p);
+  }
+  // la prossima mossa del computer: non la esegue, la restituisce
+  function think(S, p, level) {
+    var sk = SKILL[level] || SKILL.medio, me = S.p[p];
+    if (!mine(S, p)) return null;
+    if (!me.put) { var mana = manaChoice(S, p); if (mana) return { k: 'mana', a: mana.uid }; }
+    if (sk.miss && S.rng() < sk.miss) return null;
+    var now = score(S, p, sk.hold), best = null, gainBest = 0.3;
+    plays(S, p).forEach(function (m) {
+      var c = clone(S);
+      if (!apply(c, p, m).ok) return;
+      var g = score(c, p, sk.hold) - now;
+      // unire due magie conviene solo con mana che avanza
+      if (m.k === 'merge') g = freeAll(me) >= 4 ? 0.4 : -1;
+      if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 12;
+      if (g > gainBest) { gainBest = g; best = m; }
+    });
+    if (best) return best;
+    now = score(S, p, sk.hold);
+    gainBest = -0.6;
+    me.field.forEach(function (u) {
+      targets(S, p, u.uid).forEach(function (t) {
+        var c = clone(S), m = { k: 'attack', a: u.uid, b: t };
+        attack(c, p, u.uid, t);
+        resolve(c);
+        var g = score(c, p, sk.hold) - now;
+        if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
+        if (g > gainBest) { gainBest = g; best = m; }
+      });
+    });
+    return best;
+  }
+  // una magia in risposta a un attacco, oppure null
+  function react(S, p, level) {
+    var sk = SKILL[level] || SKILL.medio;
+    if (!sk.react || !S.pending || !mayCast(S, p)) return null;
+    var c0 = clone(S);
+    resolve(c0);
+    var plain = score(c0, p, sk.hold), best = null, gainBest = 0.5;
+    S.p[p].hand.forEach(function (card) {
+      if (card.t !== 'spell') return;
+      spellTargets(S, p, card).forEach(function (t) {
+        var c = clone(S);
+        if (!cast(c, p, card.uid, t).ok) return;
+        resolve(c);
+        var g = score(c, p, sk.hold) - plain;
+        if (g > gainBest) { gainBest = g; best = { k: 'cast', a: card.uid, b: t }; }
+      });
+    });
+    return best;
+  }
+  // mano senza abbastanza mana, o quasi solo mana: si rimescola
+  function wantsMulligan(S, p) {
+    var n = S.p[p].hand.filter(function (c) { return c.t === 'mana'; }).length;
+    return n < 2 || n > 5;
+  }
+
+  var API = {
+    LIFE: LIFE, MAX_HAND: MAX_HAND, MAX_FIELD: MAX_FIELD, GOLD: GOLD, FAMS: FAMS, CHR: CHR, STATS: STATS, SPELL: SPELL, DECKS: DECKS, SKILL: SKILL,
+    buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
+    playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, merge: merge, canMerge: canMerge,
+    cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, free: free, freeAll: freeAll,
+    targets: targets, attack: attack, resolve: resolve, canReact: canReact,
+    atk: atk, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,
+    think: think, react: react, apply: apply, handicap: handicap
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.DeckEngine = API;
+})(typeof window !== 'undefined' ? window : this);

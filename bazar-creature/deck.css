@@ -1,0 +1,89 @@
+/* modalità Mazzo: un palco di 800x390 sopra il gioco */
+#dk{position:fixed;inset:0;z-index:75;display:none;overflow:hidden;background:#0b0c11;touch-action:none}
+#dk.on{display:block}
+#dkS{position:absolute;left:50%;top:50%;width:800px;height:390px;overflow:hidden;color:#f3f1ea;font-family:Cin,Georgia,serif}
+#dkS img{pointer-events:none;-webkit-user-drag:none}
+.dk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-line{position:absolute;left:115px;width:560px;top:144px;height:1px;background:#c9a94d88}
+#dkS button{position:relative;flex:none;min-height:0;font:700 13px/1.2 Cin,Georgia,serif;letter-spacing:.03em;color:#fff;background:#17181de8;border:2px solid #8a8d93;border-image:none;border-radius:8px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center}
+#dkS button.go{min-height:0;font-size:13px;letter-spacing:.03em;text-transform:none;filter:none;text-shadow:none;color:#fff;background:#1f7a35;border-color:#6fd36a}
+#dkS button:disabled{opacity:.4}
+/* carte sul palco */
+.dk-c{position:absolute}
+.dk-c .card{margin:0}
+.dk-c.hc{transition:left .18s,top .18s,transform .18s}
+.dk-c.hc.no .card{filter:brightness(.55)}
+.dk-c.gone{visibility:hidden}
+.dk-c.ready .card{filter:drop-shadow(0 0 4px #7dff6a) drop-shadow(0 2px 3px #000a)}
+.dk-c.rest .card{filter:brightness(.72)}
+.dk-c.sel{transform:translateY(-6px)}
+.dk-c.sel .card{filter:drop-shadow(0 0 4px #ffd65c) drop-shadow(0 0 9px #ffd65c)}
+.dk-c.aim .card{outline:3px dashed #ff8a5c;outline-offset:2px;border-radius:10px}
+.dk-c.hitter .card{filter:drop-shadow(0 0 5px #ff5a4a) drop-shadow(0 0 10px #ff5a4a)}
+.dk-c.prey .card{outline:3px solid #ff5a4a;outline-offset:2px;border-radius:10px}
+.dk-ghost{pointer-events:none;opacity:.95}
+.dk-ghost .card{filter:drop-shadow(0 0 4px #ffd65c) drop-shadow(0 0 9px #ffd65c)}
+.dk-shown{z-index:130;pointer-events:none}
+.dk-c.pile.empty .card{filter:brightness(.5)}
+.dk-num{position:absolute;right:-7px;bottom:-5px;min-width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:900 15px/1 Num,Cin,serif;box-shadow:0 1px 4px #000;z-index:3}
+.pile .card.sm .foot{letter-spacing:.08em}
+.card .cost.fantasma,.dk-g{background:#1668c4}
+.card .cost.mostro,.dk-m{background:#2f7d25}
+.card .cost.insetto,.dk-i{background:#8a5a14}
+.card .cost.notte,.dk-n{background:#4b2f86}
+.card .cost.luce,.dk-l{background:#a8860f}
+.card .cost.bestia,.dk-r{background:#a02a22}
+.card .cost.any{background:#3a3d45}
+.card .cost.fantasma,.card .cost.mostro,.card .cost.insetto,.card .cost.notte,.card .cost.luce,.card .cost.bestia,.card .cost.any{color:#fff;border:2px solid #fff}
+/* dorso provvisorio */
+.dk-back{position:absolute;width:52px;height:76px;border-radius:6px;background:radial-gradient(#3a3350,#15121f);border:2px solid #c9a94d;z-index:2}
+.dk-back.stack{box-shadow:-2px 2px 0 #2a2433,-3px 3px 0 #c9a94d,-5px 5px 0 #2a2433,-6px 6px 8px #000b}
+.dk-back i{position:absolute;left:50%;top:40%;width:20px;height:20px;margin:-10px;transform:rotate(45deg);border:2px solid #c9a94d;box-shadow:inset 0 0 0 4px #15121f,inset 0 0 0 10px #c9a94d}
+.dk-cnt{position:absolute;width:52px;text-align:center;font-size:13px;z-index:3;pointer-events:none;text-shadow:0 0 4px #000,0 0 4px #000}
+.dk-box{position:absolute;left:720px;width:74px;background:#0d0f16e6;border:2px solid #6b6a72;border-radius:8px;text-align:center;padding:4px 2px}
+.dk-box img{width:46px;height:52px;object-fit:cover;border-radius:6px;display:block;margin:0 auto 2px}
+.dk-box b{display:block;font:900 19px/1.1 Num,Cin,serif}
+.dk-box small{display:block;font-size:10px;color:#b9bcc4}
+.dk-box.foe{top:8px}.dk-box.foe b{color:#ff8a7a}
+.dk-box.me{top:300px}.dk-box.me b{color:#7cc0ff}
+.dk-box.aim{border-color:#ff8a5c;box-shadow:0 0 12px #ff8a5c}
+#dkS button.dk-btn{position:absolute;left:720px;width:74px;height:46px;padding:2px}
+.dk-time{position:absolute;left:720px;width:74px;height:5px;border:1px solid #8d949f;border-radius:3px;overflow:hidden}
+.dk-time i{display:block;height:100%;width:100%;background:#ffd65c;transform-origin:left;animation:dkTime linear forwards}
+@keyframes dkTime{to{transform:scaleX(0)}}
+#dkmsg{position:absolute;left:150px;width:510px;top:136px;text-align:center;font-size:13px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 0 6px #000;z-index:90;pointer-events:none}
+#dktop{position:absolute;inset:0;z-index:120;pointer-events:none}
+.dk-float{position:absolute;transform:translate(-50%,-50%);font:900 24px/1 Num,Cin,serif;text-shadow:0 0 5px #000,0 0 5px #000,0 2px 0 #000;animation:pop2 .95s ease-out forwards;white-space:nowrap}
+.dk-float.bad{color:#ff6a5a}.dk-float.good{color:#8dff6a}.dk-float.soak{color:#cfd6e4;font-size:18px}
+@keyframes pop2{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{transform:translate(-50%,-70%) scale(1.3);opacity:1}100%{transform:translate(-50%,-180%) scale(1);opacity:0}}
+/* finestre dentro il palco */
+.dk-shade{position:absolute;inset:0;z-index:200;background:#05060ae0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.dk-shade.solid{background:#05060af2}
+.dk-shade h3{margin:0;font:900 26px/1.1 Cin,Georgia,serif;letter-spacing:.06em}
+.dk-shade p{margin:0;font-size:14px}
+.dk-row{display:flex;gap:10px;justify-content:center;align-items:center}
+#dkS .dk-row button{min-width:130px;height:42px}
+#dkov .dk-shade>.card{cursor:default}
+/* scelta del mazzo */
+.dk-head{position:absolute;left:26px;right:26px;top:12px;display:flex;justify-content:space-between;align-items:center}
+.dk-head h2{margin:0;font:900 22px/1 Cin,Georgia,serif}
+#dkS .dk-head button{min-width:96px;height:36px}
+.dk-decks{position:absolute;left:26px;right:26px;top:66px;display:flex;gap:16px}
+#dkS button.dk-deck{flex:1 1 0;flex-direction:column;gap:6px;height:246px;justify-content:flex-start;padding:12px 6px;border-width:3px;border-radius:14px}
+#dkS button.dk-deck.on{border-color:#6fd36a;box-shadow:0 0 18px #3f9c3a}
+.dk-deck b{font-size:16px}
+.dk-deck small{font:700 13px/1.2 Ale,sans-serif;color:#b9bcc4}
+.dk-deck em{margin-top:auto;font-style:normal}
+.dk-deck.on em{color:#8ee889}
+.dk-fan{display:block;position:relative;flex:none;margin:0 auto}
+.dk-fan img{position:absolute;left:50%;top:8%}
+.dk-soon{position:absolute;left:26px;right:26px;top:328px;border:2px dashed #6b6e76;border-radius:12px;padding:12px;text-align:center;font-size:14px;color:#8b8e96;background:#17181daa}
+.dk-help{position:absolute;left:26px;right:26px;top:60px;bottom:10px;overflow:auto;touch-action:pan-y;margin:0;padding:12px 16px 12px 32px;background:#0d0f16f0;border:2px solid #6b6a72;border-radius:12px;font:700 13px/1.45 Ale,sans-serif}
+/* menu principale: il disegno del mazzo scelto */
+.tile i .dk-fan{margin-top:8px}
+.tile .dk-name{display:block;font:700 10px/1.2 Ale,sans-serif;letter-spacing:0;text-transform:none;opacity:.75}
+#book .bhead button#goldBtn{margin-left:auto}
+#ovbox .pick .dk-fan{height:84px!important}
+#ovbox .pick .dk-fan img{position:absolute;height:auto;margin-top:0;margin-bottom:0;object-fit:fill}
+.card.mana .art img{padding:14%}
+.card.mana.sm .foot{left:8%;width:84%;top:81%;height:15%;background:#14161d;border:1px solid #9aa3b5;border-radius:4px}

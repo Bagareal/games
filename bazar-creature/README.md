@@ -4,7 +4,7 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-The main menu has the three ways to play, a **Cards** page (one emblem for each category, then every card of that category at levels 1 to 4), the **Gold collection** and the **Badges** page. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play and three tiles: **Deck** (the 50 card mode, showing the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
@@ -22,7 +22,7 @@ Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live th
 
 ## Opponents
 
-- **CPU:** against the computer, with four difficulty levels, in Classic or Destiny mode.
+- **CPU:** against the computer, with four difficulty levels, in Classic, Destiny or Deck mode.
 - **Online:** a random player who is searching at the same time. After 20 seconds alone, the game offers the CPU.
 - **Invite a friend:** a page where you create a named room and invite by WhatsApp, link or nickname. The room shows
   whether the friend accepted; then both press Play. Rooms last 24 hours.
@@ -44,6 +44,53 @@ burst skips the rest). A rematch or restart against the CPU keeps the mode and d
 Online, the player who searches picks the mode; whoever has the game open and is not playing is asked to accept
 (15 seconds). Two players searching the same mode are matched directly. In a challenge between friends, whoever creates
 the room picks the mode.
+
+## Deck mode
+
+A second way of playing, against the CPU: each player has a 50 card deck and pays for cards with mana. Online play and a
+deck builder are not there yet. Pick it from **How do you want to play?** after **CPU**; the **Deck** tile in the main menu
+chooses the deck that is always used.
+
+### Ready decks
+
+| Deck | Creatures (3 copies each) | Potion / Blade / Shield / Bolt | Mana |
+| --- | --- | --- | --- |
+| Ghosts + Night | 6 creatures, 18 cards | 4 / 2 / 0 / 4 | 11 + 11 |
+| Monsters + Beasts | 6 creatures, 18 cards | 3 / 4 / 3 / 0 | 11 + 11 |
+| Insects + Light | 6 creatures, 18 cards | 4 / 0 / 4 / 2 | 11 + 11 |
+
+The CPU plays one of the other two.
+
+### Turn
+
+- Start: 30 health and 7 cards, with one redraw. Whoever goes first does not draw on turn 1.
+- Each turn you draw a card and may put down one mana. Creatures cost 1, 3 or 5 mana of their category; spells cost 2
+  (Bolt 3) of any color and are paid automatically. Unused mana can be spent during the opponent's turn.
+- Up to 5 creatures on the field and 8 cards in hand; with a full hand the drawn card is discarded.
+- A new creature attacks from the next turn. You choose the target, but the opponent cannot be hit while they have
+  creatures. The defender hits back; extra damage on a killed defender goes to its player. Shields recharge each turn.
+- When attacked you have 10 seconds to use one spell or pass.
+- You lose at 0 health, or if you must draw from an empty deck.
+
+### Levels and spells
+
+- A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
+- A level 4 creature can be made gold for its cost + 2. This needs 4 copies, so it cannot happen with the ready decks,
+  which have 3.
+- Spell boosts are permanent. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
+  Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6.
+
+Deck mode has its own creature stats and abilities (`deck-engine.js`, texts in `deck.js`). Character powers are not used:
+characters are only portraits. Wins do not count for badges, and a game cannot be saved.
+
+### Deck mode difficulty
+
+| Level | CPU |
+| --- | --- |
+| Easy | Makes mistakes, stops early, never answers with spells |
+| Medium | Plays properly, with a few slips |
+| Hard | No slips, 5 extra health |
+| Legend | No slips, 12 extra health and 1 extra card |
 
 ## Accounts, levels and leaderboard
 
@@ -181,6 +228,8 @@ The computer sees only what a player would see. The levels were tuned with simul
 | `social.js` | Invite page, friends, levels, leaderboard |
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
+| `deck-engine.js` | Deck mode rules and computer player. No DOM: it also runs in Node |
+| `deck.js`, `deck.css` | Deck mode: deck choice, playing field, texts in three languages |
 | `manifest.webmanifest` | Full screen landscape when added to the home screen |
 | `img/` | Images the game loads |
 | `source-art/` | Original pictures and how the game images are built: see [`source-art/README.md`](source-art/README.md) |

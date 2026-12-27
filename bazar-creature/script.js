@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  var DK = window.BazarDeck;
   var E = window.Engine, D = E.DEFS, rng = Math.random;
   var CHARS = Object.keys(E.CHARS);
   var LEVEL_KEY = 'bazar-creature-level', LEVEL = 'medio';
@@ -145,20 +146,20 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var attrs = o.z ? ' data-z="' + o.z + '" data-i="' + o.i + '"' : '';
     if (u.uid) attrs += ' data-uid="' + u.uid + '"';
     if (o.cw) attrs += ' style="--cw:' + o.cw + 'px"';
-    var foot = '';
+    var foot = '', ref = o.ref || d;
     if (d.kind === 'mon') {
       var atk = u.atk + (u.bAtk || 0), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
-      foot = '<span class="st a' + (atk > d.atk ? ' buf' : '') + '">' + atk + '</span>' +
-        '<span class="st r' + (arm > d.armor ? ' buf' : arm < d.armor ? ' hurt' : '') + '">' + arm + '</span>' +
-        '<span class="st h' + (u.hp < u.max ? ' hurt' : u.hp > d.hp ? ' buf' : '') + '">' + Math.max(u.hp, 0) + '</span>';
+      foot = '<span class="st a' + (atk > ref.atk ? ' buf' : '') + '">' + atk + '</span>' +
+        '<span class="st r' + (arm > ref.armor ? ' buf' : arm < ref.armor ? ' hurt' : '') + '">' + arm + '</span>' +
+        '<span class="st h' + (u.hp < u.max ? ' hurt' : u.hp > ref.hp ? ' buf' : '') + '">' + Math.max(u.hp, 0) + '</span>';
     } else if (d.kind === 'spell') {
       var big = { potion: '+' + d.value + ' HP', bolt: '\u2212' + d.value + ' HP', blade: '+' + d.value + ' ATK', stone: '+' + d.value + ' DEF' }[d.chr];
-      foot = '<span class="foot">' + (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost)) + '</span>';
+      foot = '<span class="foot">' + (o.foot || (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost))) + '</span>';
     } else {
       var ch = E.CHARS[d.chr], c = ch && ch.cost;
       foot = ch && !o.bare ? '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>' : '';
     }
-    var cost = o.cost ? '<span class="cost">' + o.cost + '</span>' : '';
+    var cost = o.cost ? '<span class="cost' + (o.costCls ? ' ' + o.costCls : '') + '">' + o.cost + '</span>' : '';
     var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
     var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';
@@ -169,7 +170,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     return '<div class="' + cls.join(' ') + '"' + attrs + '><img class="tpl" src="img/frame_' + (d.gold ? 'y' : k) + '.webp" alt="" draggable="false">' +
       art + cost + evo + '<div class="nm"><span>' + esc(nameOf(u.id)) + '</span></div>' +
       '<div class="lv">' + (d.kind === 'char' ? T('character') : d.gold ? T('goldCard') : T('level') + ' ' + d.tier) + '</div>' +
-      '<div class="ds"><p>' + esc(power(d)) + '</p></div>' + foot + '</div>';
+      '<div class="ds"><p>' + esc(o.desc || power(d)) + '</p></div>' + foot + '</div>';
   }
   function fresh(id) { var d = D[id], u = { id: id }; if (d.kind === 'mon') { u.atk = d.atk; u.hp = d.hp; u.max = d.hp; u.armor = d.armor; } return u; }
 
@@ -223,7 +224,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var w = Math.floor(Math.max(70, Math.min((Math.min(innerWidth, 1000) - 70) / 4.3, 220)));
       body = '<div class="grid" style="grid-template-columns:repeat(4,' + w + 'px)">' + bookCards(f).map(function (id, i) { return '<figure>' + cardHTML(fresh(id), { small: true, cw: w, z: 'book', i: i }) + '<figcaption>' + esc(nameOf(id)) + '</figcaption></figure>'; }).join('') + '</div>';
     }
-    box.innerHTML = '<div class="bhead"><button id="bookBack">' + T('bookBack') + '</button><h2>' + T(name) + '</h2></div>' + body;
+    box.innerHTML = '<div class="bhead"><button id="bookBack">' + T('bookBack') + '</button><h2>' + T(name) + '</h2>' + (f === 'home' ? '<button id="goldBtn">' + T('coll') + '</button>' : '') + '</div>' + body;
     box.setAttribute('data-page', f);
     box.scrollTop = top;
   }
@@ -261,7 +262,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (s.phase === 'result' && (G.me.hp <= 0 || G.ai.hp <= 0)) { G.done = true; later(showEnd, 600); }
   }
   function startCpu() {
-    function fresh_() { chooseMode(function (mode) { dropSave(); cpuGame(mode); }); }
+    function fresh_() { chooseMode(function (mode) { dropSave(); cpuGame(mode); }, true); }
     if (!savedGame()) { fresh_(); return; }
     overlay(function () {
       return { title: T('savedTitle'), text: T('savedText', { n: savedGame() ? savedGame().turn : 0 }), buttons: [
@@ -386,11 +387,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     Object.keys(all).slice(0, -20).forEach(function (k) { delete all[k]; });
     try { localStorage.setItem(ROOM_MODES, JSON.stringify(all)); } catch (e) {}
   }
-  function chooseMode(then) {
+  function chooseMode(then, deck) {
     overlay(function () {
-      return { title: M('how'), cls: 'wide modes', tiles: MODES.length, buttons: MODES.map(function (k) {
+      var tiles = MODES.map(function (k) {
         return [pickTile(MODE_PIC[k], M(k), M(k + 'Sub')), function () { then(k); }];
-      }).concat([[O('cancel'), function () { overlay(null); }]]) };
+      });
+      if (deck) tiles.push([DK.pic(52) + '<b>' + DK.label() + '</b><small>' + DK.sub() + '</small>', function () { overlay(null); if (PHONE) goFull(); DK.start(); }]);
+      return { title: M('how'), cls: 'wide modes', tiles: tiles.length, buttons: tiles.concat([[O('cancel'), function () { overlay(null); }]]) };
     });
   }
   function searchScreen(late) {
@@ -428,7 +431,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   var asking = null;
   function busy() {
     var searching = !!N && !!N.search && !N.room;
-    return document.hidden || G.phase !== 'mode' || menuOpen || (N ? !searching : !!G.ovFn);
+    return document.hidden || G.phase !== 'mode' || DK.active() || menuOpen || (N ? !searching : !!G.ovFn);
   }
   function askMe(q) {
     if (busy() || MODES.indexOf(q.mode) < 0) return false;
@@ -819,7 +822,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     overlay(null);
     render();
   }
+  var CHAR_KEY = 'bazar-creature-char';
   function choose(chr) {
+    try { localStorage.setItem(CHAR_KEY, chr); } catch (e) {}
     G.me = E.newSide('me', chr);
     G.ai = E.newSide('foe', CHARS[Math.floor(rng() * CHARS.length)]);
     G.level = LEVEL;
@@ -1294,14 +1299,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var info = function (one, two) { $('info').innerHTML = '<span>' + one + '</span>' + (two ? '<span>' + two + '</span>' : '') + (N && N.matched ? '<span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : ''); };
     if (G.phase === 'mode') {
       info(T('title'));
-      var tile = function (mode, pic, name) { return '<button class="tile" data-mode="' + mode + '">' + pic + '<span>' + name + '</span></button>'; };
+      var tile = function (mode, pic, name) { return '<button class="tile" data-mode="' + mode + '">' + pic + '<span' + (mode === 'deck' ? ' style="flex-direction:column"' : '') + '>' + name + '</span></button>'; };
       var mini = function (id) { return '<i>' + cardHTML(fresh(id), { small: true, cw: 112 }) + '</i>'; };
       h = '<div id="mm"><div class="mmrow"><div id="modes">' + lab(O('vsTitle')) + ['cpu', 'online', 'invite'].map(function (k) {
         var sub = k === 'cpu' ? O('cpuSub') : k === 'online' ? '<span id="onlineCount">' + onlineText() + '</span>' : S.summary() || O('inviteSub');
         var n = k === 'invite' ? S.pending() : 0;
         return '<button class="go" data-mode="' + k + '">' + O(k) + '<small>' + sub + '</small>' + (n ? '<i class="dot">' + n + '</i>' : '') + '</button>';
       }).join('') + '</div><div class="side">' +
-        tile('book', mini('ciro_1'), T('cards')) + tile('gold', mini('ugo_' + E.GOLD_LEVEL), T('coll')) +
+        tile('deck', '<i>' + DK.pic(70) + '</i>', DK.label() + '<small class="dk-name">' + DK.name() + '</small>') +
+        tile('book', mini('ciro_1'), T('cards')) +
         tile('badges', '<img src="img/badge_online_3.webp" alt="">', T('badges')) +
         '</div></div><div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
     } else if (G.phase === 'pick') {
@@ -1457,7 +1463,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // ---------- animazione dell'evoluzione ----------
   // le carte si staccano, diventano bianche, girano, si uniscono ed esce quella nuova
   var evo = null;
-  function evolveShow(from, card, text) {
+  function evolveShow(from, card, text, opts) {
     evolveEnd();
     var box = $('evo'), W = innerWidth, H = innerHeight;
     var cw = Math.round(Math.max(60, Math.min(120, Math.min(W, H) * 0.2))), R = Math.min(W, H) * 0.27;
@@ -1472,7 +1478,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var b = f.box;
       return { el: el, x: b ? b.left + b.width / 2 : W / 2, y: b ? b.top + b.height / 2 : H, s: b ? b.width / cw : 1 };
     });
-    evo = { raf: 0, timer: 0, shown: false, card: card, text: text };
+    evo = { raf: 0, timer: 0, shown: false, card: card, text: text, opts: opts };
     var me = evo, t0 = null, GATHER = 500, SPIN = 1400;
     function step(now) {
       if (evo !== me) return;
@@ -1496,7 +1502,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     evo.shown = true;
     cancelAnimationFrame(evo.raf);
     var box = $('evo'), cw = Math.floor(Math.min(innerWidth * 0.8, (innerHeight - 76) / 1.5, 360));
-    box.innerHTML = '<span class="flash"></span><div class="new">' + cardHTML(evo.card, { cw: cw }) + '<p>' + esc(evo.text) + '</p></div>';
+    box.innerHTML = '<span class="flash"></span><div class="new">' + cardHTML(evo.card, Object.assign({}, evo.opts, { cw: cw })) + '<p>' + esc(evo.text) + '</p></div>';
     fitNames(); fitDesc();
     // si chiude da sola, o prima con un tocco
     evo.timer = setTimeout(evolveEnd, 3500);
@@ -1701,7 +1707,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (mb) {
       var mode = mb.getAttribute('data-mode');
       if (PHONE && (mode === 'cpu' || mode === 'online')) goFull();
-      if (mode === 'cpu') startCpu(); else if (mode === 'online') chooseMode(findOpponent); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'gold') { G.col = true; render(); } else if (mode === 'badges') { G.book = 'badges'; render(); } else S.show();
+      if (mode === 'cpu') startCpu(); else if (mode === 'online') chooseMode(findOpponent); else if (mode === 'board') S.leaderboard(); else if (mode === 'book') { G.book = 'home'; render(); } else if (mode === 'deck') { if (PHONE) goFull(); DK.choose(); } else if (mode === 'badges') { G.book = 'badges'; render(); } else S.show();
       return;
     }
     if (G.noClick || G.incoming) return;
@@ -1740,6 +1746,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   });
   $('book').addEventListener('click', function (e) {
     if (e.target.closest('#bookBack')) { G.book = G.book === 'home' || G.book === 'badges' ? null : 'home'; render(); return; }
+    if (e.target.closest('#goldBtn')) { G.col = true; render(); return; }
     var f = e.target.closest('figure[data-cat]');
     if (f) { G.book = f.getAttribute('data-cat'); render(); return; }
     var c = e.target.closest('.card[data-z="book"]');
@@ -1843,6 +1850,14 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
   window.__G = G; window.__newGame = newGame; window.__render = render;
+  // quello che serve alla modalità Mazzo (deck.js)
+  window.BazarUI = {
+    cardHTML: cardHTML, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
+    lang: function () { return LANG; }, level: function () { return LEVEL; },
+    fitText: function () { fitNames(); fitDesc(); },
+    character: function () { try { var c = localStorage.getItem(CHAR_KEY); if (CHARS.indexOf(c) >= 0) return c; } catch (e) {} return CHARS[0]; },
+    rerender: function () { if (G.phase === 'mode') render(); }
+  };
   // ---------- caricamento immagini ----------
   // prima quello che serve subito; le carte dei livelli 2-4 arrivano mentre si gioca
   function imagesFor(levels) {
@@ -1878,9 +1893,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   S.init({
     lang: function () { return LANG; }, toast: toast, overlay: overlay,
     redraw: function (fn) { if (G.ovFn === fn) overlay(fn); },
-    idle: function () { return G.phase === 'mode'; },
+    idle: function () { return G.phase === 'mode' && !DK.active(); },
     changed: function () { if (G.phase === 'mode') render(); },
-    free: function () { return G.phase === 'mode' && !N; }, canAsk: function () { return !busy(); },
+    free: function () { return G.phase === 'mode' && !N && !DK.active(); }, canAsk: function () { return !busy(); },
     duel: duel, joinLink: joinFriend,
     linkOnly: function () { chooseMode(function (k) { var code = window.BazarOnline.randomCode(); setRoomMode(code, k); inviteFriend(code); }); },
     modes: function () { return MODES.map(function (k) { return { key: k, name: M(k), pic: 'img/' + MODE_PIC[k] + '.webp' }; }); },

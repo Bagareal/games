@@ -1,0 +1,705 @@
+/* Modalità Mazzo: scelta del mazzo e campo di gioco. Le regole stanno in deck-engine.js.
+   Tutto è disegnato su un palco di 800x390 che si adatta allo schermo. */
+(function () {
+  'use strict';
+
+  var E = window.DeckEngine;
+  var DECK_KEY = 'bazar-creature-deck';
+  var REACT_SECONDS = 10, W = 800, H = 390;
+  var KEYS = ['gn', 'mr', 'il'];
+  var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts' };
+  var SPELLS = ['potion', 'blade', 'stone', 'bolt'];
+
+  var TXT = {
+    it: {
+      deck: 'Mazzo', deckSub: 'Il tuo mazzo da 50 carte, con i mana', yours: 'Il tuo mazzo', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
+      cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie' },
+      start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
+      mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Ti attaccano! Usa una magia o passa', pass: 'Passa', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
+      win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
+      why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata' },
+      help: ['Mazzo da 50 carte: creature, magie e 22 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Le creature si pagano con i mana del loro colore, le magie con qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca la tua creatura e poi il bersaglio. Una creatura appena scesa attacca dal turno dopo.', 'Non puoi colpire l\u2019avversario finché ha creature. Se la creatura colpita muore, il danno in più passa a lui. Lo scudo si ricarica a ogni turno.', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta: servono 4 copie, e i mazzi pronti ne hanno 3.', 'Magie: i potenziamenti durano per sempre. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Quando ti attaccano hai 10 secondi per usare una magia. Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
+    },
+    en: {
+      deck: 'Deck', deckSub: 'Your 50 card deck, with mana', yours: 'Your deck', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
+      cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts' },
+      start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
+      mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'You are attacked! Use a spell or pass', pass: 'Pass', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
+      win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
+      why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped' },
+      help: ['A 50 card deck: creatures, spells and 22 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creatures are paid with mana of their color, spells with any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap your creature and then the target. A new creature attacks from the next turn.', 'You cannot hit your opponent while they have creatures. If the creature you hit dies, extra damage goes to them. Shields recharge each turn.', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2: that takes 4 copies, and the ready decks have 3.', 'Spells: boosts last forever. Two equal spells in hand merge when you pay their cost (up to level 3).', 'When attacked you have 10 seconds to use a spell. With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
+    },
+    fr: {
+      deck: 'Deck', deckSub: 'Ton deck de 50 cartes, avec le mana', yours: 'Ton deck', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
+      cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes' },
+      start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
+      mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'On t\u2019attaque ! Lance un sort ou passe', pass: 'Passer', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
+      win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
+      why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée' },
+      help: ['Deck de 50 cartes : créatures, sorts et 22 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Les créatures se paient avec le mana de leur couleur, les sorts avec n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche ta créature puis la cible. Une nouvelle créature attaque au tour suivant.', 'Impossible de frapper l\u2019adversaire tant qu\u2019il a des créatures. Si la créature frappée meurt, les dégâts en trop passent à lui. Le bouclier se recharge à chaque tour.', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2) : il faut 4 copies, les decks prêts en ont 3.', 'Sorts : les bonus sont permanents. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Attaqué, tu as 10 secondes pour lancer un sort. Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
+    }
+  };
+  // nome e micro-racconto delle carte mana
+  var MANA = {
+    it: { g: ['Lenzuolo smarrito', 'Uscì per spaventare qualcuno. Da allora cerca la strada di casa.'], m: ['Tana del ringhio', 'Sotto il letto qualcosa russa. Meglio non chiedergli di spostarsi.'], i: ['Il formicaio', 'Mille zampe, una sola briciola. Nessuna vuole lasciarla.'], n: ['Luna storta', 'Chi la guarda troppo a lungo dimentica che deve dormire.'], l: ['Ultima lanterna', 'Il buio bussò tre volte. Lei rimase accesa.'], r: ['Il richiamo', 'Un fischio nel bosco: risposero in tre, tutti affamati.'] },
+    en: { g: ['Lost Sheet', 'It went out to scare someone. It is still looking for the way home.'], m: ['Growling Den', 'Something snores under the bed. Better not ask it to move.'], i: ['The Anthill', 'A thousand legs, one crumb. None of them will let go.'], n: ['Crooked Moon', 'Stare at it too long and you forget you have to sleep.'], l: ['Last Lantern', 'The dark knocked three times. She stayed lit.'], r: ['The Call', 'A whistle in the woods: three answered, all hungry.'] },
+    fr: { g: ['Drap égaré', 'Il est sorti faire peur à quelqu\u2019un. Depuis, il cherche sa maison.'], m: ['La tanière qui gronde', 'Sous le lit, quelque chose ronfle. Mieux vaut ne pas le déranger.'], i: ['La fourmilière', 'Mille pattes, une seule miette. Aucune ne veut la lâcher.'], n: ['Lune de travers', 'Qui la fixe trop longtemps oublie qu\u2019il doit dormir.'], l: ['La dernière lanterne', 'La nuit frappa trois fois. Elle resta allumée.'], r: ['L\u2019appel', 'Un sifflement dans les bois : trois répondirent, tous affamés.'] }
+  };
+  function v12(lv) { return lv < 3 ? 1 : 2; }
+  function upTo4(lv) { return Math.min(lv, 4); }
+  // abilità: [testo secondo il livello, aggiunta della carta oro] per lingua
+  var PW = {
+    it: {
+      ugo: [function (l) { return l < 4 ? 'Quando muore, un\u2019altra tua creatura riceve +' + l + ' attacco e +' + l + ' HP (1 in più se è un Fantasma).' : 'Quando muore, tutte le tue creature ricevono +3 attacco e +3 HP (i Fantasmi 4).'; }, 'La prima volta che muore torna con 1 HP.'],
+      ciro: [function (l) { return 'Quando scende o sale di livello: ' + upTo4(l) + ' danni a un nemico a caso (1 in più con un altro Fantasma).'; }, 'Il primo colpo di ogni turno non gli fa niente.'],
+      massimo: [function () { return 'Quando scende o sale di livello: +1 HP a un\u2019altra tua creatura, la prima a sinistra.'; }, 'A fine di ogni tuo turno recuperi 1 HP.'],
+      tony: [function (l) { return 'A fine del tuo turno: +' + v12(l) + ' attacco. Con altri 2 Mostri anche +1 HP.'; }, 'Se uccide, attacca di nuovo.'],
+      pierpaolo: [function (l) { return 'Quando scende o sale di livello: +' + upTo4(l) + ' attacco a un\u2019altra tua creatura (+1 HP se è un Mostro).'; }, 'Il nemico più forte perde 3 attacco.'],
+      franco: [function (l) { return 'Quando scende o sale di livello: le altre tue creature +' + upTo4(l) + ' HP' + (l >= 3 ? ' (i Mostri 1 in più).' : '.'); }, 'Le altre tue creature hanno +1 scudo.'],
+      andreina: [function (l) { return 'Intrappola il nemico più forte: salta ' + upTo4(l) + (l === 1 ? ' attacco' : ' attacchi') + ' e non contrattacca. I tuoi Insetti gli fanno +1.'; }, 'Gli Insetti fanno +2.'],
+      maura: [function (l) { return 'Veleno: ogni colpo fa ' + upTo4(l) + ' danni in più che ignorano lo scudo (1 in più con altri 2 Insetti).'; }, 'Colpisce anche i due nemici accanto.'],
+      rina: [function (l) { return 'Il suo primo attacco fa +' + (upTo4(l) + 1) + '. Il primo attacco degli altri Insetti +1.'; }, 'Un colpo solo non le toglie più di 4 HP.'],
+      mauro: [function (l) { return 'Lui e le altre creature della Notte hanno +' + v12(l) + ' attacco.'; }, 'La Notte ignora lo scudo nemico.'],
+      palmiro: [function (l) { return 'Quando ferisce recupera ' + upTo4(l) + ' HP; le altre creature della Notte 1.'; }, 'Se uccide recupera tutta la vita.'],
+      daniele: [function (l) { return 'Ogni volta che è ferito: +' + v12(l) + ' attacco. Le altre creature della Notte +1.'; }, 'Il primo colpo mortale lo lascia con 1 HP.'],
+      gennaro: [function (l) { return 'A ogni tuo turno: +' + v12(l) + ' attacco.'; }, 'Quando diventa oro: 2 danni a tutti i nemici.'],
+      adalberto: [function (l) { return 'Attacca sempre il nemico con meno HP, con +' + v12(l) + ' danni.'; }, 'Il danno avanzato al giocatore raddoppia.'],
+      peppe: [function (l) { return 'I nemici devono colpire lui. Quando muore recuperi ' + upTo4(l) + ' HP.'; }, 'Morendo guarisce le tue creature.'],
+      nicoletta: [function (l) { return 'La prima volta che muore torna con ' + [1, 2, 3, 5, 5][l - 1] + ' HP.'; }, 'Rinascendo fa 2 danni a tutti i nemici.'],
+      tunzio: [function (l) { var n = l < 3 ? 1 : upTo4(l) - 1; return 'Spine: chi lo colpisce subisce ' + n + (n === 1 ? ' danno.' : ' danni.'); }, 'Le spine ignorano lo scudo.'],
+      colore: [function (l) { return 'Quando attacca: ' + upTo4(l) + ' danni anche a un nemico accanto.'; }, 'Colpisce entrambi i nemici accanto.'],
+      potion: function (v) { return 'Per sempre: +' + v + ' HP a una tua creatura, o a te (massimo 30). Con un Fantasma in campo, 2 in più.'; },
+      blade: function (v) { return 'Per sempre: +' + v + ' attacco a una tua creatura. Su un Mostro, 2 in più.'; },
+      stone: function (v) { return 'Per sempre: +' + v + ' scudo a una tua creatura. Su un Insetto, 1 in più.'; },
+      bolt: function (v) { return v + ' danni a una creatura nemica. Con una creatura della Notte, 2 in più.'; }
+    },
+    en: {
+      ugo: [function (l) { return l < 4 ? 'When it dies, another creature of yours gets +' + l + ' attack and +' + l + ' HP (1 more if it is a Ghost).' : 'When it dies, all your creatures get +3 attack and +3 HP (Ghosts 4).'; }, 'The first time it dies it returns with 1 HP.'],
+      ciro: [function (l) { return 'When played or leveled up: ' + upTo4(l) + ' damage to a random enemy (1 more with another Ghost).'; }, 'The first hit of each turn does nothing.'],
+      massimo: [function () { return 'When played or leveled up: +1 HP to another creature of yours, the leftmost.'; }, 'At the end of your turn you recover 1 HP.'],
+      tony: [function (l) { return 'At the end of your turn: +' + v12(l) + ' attack. With 2 other Monsters also +1 HP.'; }, 'On a kill it attacks again.'],
+      pierpaolo: [function (l) { return 'When played or leveled up: +' + upTo4(l) + ' attack to another creature of yours (+1 HP if Monster).'; }, 'The strongest enemy loses 3 attack.'],
+      franco: [function (l) { return 'When played or leveled up: your other creatures get +' + upTo4(l) + ' HP' + (l >= 3 ? ' (Monsters 1 more).' : '.'); }, 'Your other creatures get +1 shield.'],
+      andreina: [function (l) { return 'Traps the strongest enemy: it skips ' + upTo4(l) + (l === 1 ? ' attack' : ' attacks') + ' and does not hit back. Your Insects deal it +1.'; }, 'Insects deal +2.'],
+      maura: [function (l) { return 'Poison: each hit deals ' + upTo4(l) + ' extra damage that ignores shields (1 more with 2 other Insects).'; }, 'Also hits the two enemies beside.'],
+      rina: [function (l) { return 'Its first attack gets +' + (upTo4(l) + 1) + '. The first attack of other Insects gets +1.'; }, 'One hit cannot take more than 4 HP.'],
+      mauro: [function (l) { return 'It and your other Night creatures get +' + v12(l) + ' attack.'; }, 'Night creatures ignore enemy shields.'],
+      palmiro: [function (l) { return 'When it wounds it recovers ' + upTo4(l) + ' HP; other Night creatures 1.'; }, 'On a kill it fully heals.'],
+      daniele: [function (l) { return 'Each time it is wounded: +' + v12(l) + ' attack. Other Night creatures +1.'; }, 'The first deadly hit leaves it at 1 HP.'],
+      gennaro: [function (l) { return 'Each of your turns: +' + v12(l) + ' attack.'; }, 'On turning gold: 2 damage to all enemies.'],
+      adalberto: [function (l) { return 'Always attacks the enemy with least HP, with +' + v12(l) + ' damage.'; }, 'Leftover damage to the player is doubled.'],
+      peppe: [function (l) { return 'Enemies must hit it first. When it dies you recover ' + upTo4(l) + ' HP.'; }, 'When it dies your creatures fully heal.'],
+      nicoletta: [function (l) { return 'The first time it dies it returns with ' + [1, 2, 3, 5, 5][l - 1] + ' HP.'; }, 'On rebirth, 2 damage to all enemies.'],
+      tunzio: [function (l) { return 'Spikes: whoever hits it takes ' + (l < 3 ? 1 : upTo4(l) - 1) + ' damage.'; }, 'Its spikes ignore shields.'],
+      colore: [function (l) { return 'When attacking: ' + upTo4(l) + ' damage also to an adjacent enemy.'; }, 'Hits both adjacent enemies.'],
+      potion: function (v) { return 'Forever: +' + v + ' HP to your creature, or to you (up to 30). With a Ghost on the field, 2 more.'; },
+      blade: function (v) { return 'Forever: +' + v + ' attack to your creature. On a Monster, 2 more.'; },
+      stone: function (v) { return 'Forever: +' + v + ' shield to your creature. On an Insect, 1 more.'; },
+      bolt: function (v) { return v + ' damage to an enemy creature. With a Night creature, 2 more.'; }
+    },
+    fr: {
+      ugo: [function (l) { return l < 4 ? 'À sa mort, une autre de tes créatures gagne +' + l + ' attaque et +' + l + ' PV (1 de plus si Fantôme).' : 'À sa mort, toutes tes créatures gagnent +3 attaque et +3 PV (Fantômes 4).'; }, 'La première mort, il revient avec 1 PV.'],
+      ciro: [function (l) { return 'En arrivant ou en montant : ' + upTo4(l) + ' dégâts à un ennemi au hasard (1 de plus avec un autre Fantôme).'; }, 'Le premier coup de chaque tour ne fait rien.'],
+      massimo: [function () { return 'En arrivant ou en montant : +1 PV à une autre de tes créatures, la plus à gauche.'; }, 'À la fin de ton tour tu récupères 1 PV.'],
+      tony: [function (l) { return 'À la fin de ton tour : +' + v12(l) + ' attaque. Avec 2 autres Monstres, +1 PV aussi.'; }, 'S\u2019il tue, il attaque encore.'],
+      pierpaolo: [function (l) { return 'En arrivant ou en montant : +' + upTo4(l) + ' attaque à une autre de tes créatures (+1 PV si Monstre).'; }, 'L\u2019ennemi le plus fort perd 3 attaque.'],
+      franco: [function (l) { return 'En arrivant ou en montant : tes autres créatures gagnent +' + upTo4(l) + ' PV' + (l >= 3 ? ' (Monstres 1 de plus).' : '.'); }, 'Tes autres créatures ont +1 bouclier.'],
+      andreina: [function (l) { return 'Piège l\u2019ennemi le plus fort : il saute ' + upTo4(l) + (l === 1 ? ' attaque' : ' attaques') + ' et ne riposte pas. Tes Insectes lui font +1.'; }, 'Les Insectes font +2.'],
+      maura: [function (l) { return 'Poison : chaque coup fait ' + upTo4(l) + ' dégâts en plus qui ignorent le bouclier (1 de plus avec 2 autres Insectes).'; }, 'Touche aussi les deux ennemis voisins.'],
+      rina: [function (l) { return 'Sa première attaque gagne +' + (upTo4(l) + 1) + '. Celle des autres Insectes +1.'; }, 'Un coup ne lui retire jamais plus de 4 PV.'],
+      mauro: [function (l) { return 'Lui et tes autres créatures de la Nuit ont +' + v12(l) + ' attaque.'; }, 'La Nuit ignore le bouclier ennemi.'],
+      palmiro: [function (l) { return 'Quand il blesse, il récupère ' + upTo4(l) + ' PV ; les autres de la Nuit 1.'; }, 'S\u2019il tue, il récupère tout.'],
+      daniele: [function (l) { return 'Chaque fois qu\u2019il est blessé : +' + v12(l) + ' attaque. Autres créatures de la Nuit +1.'; }, 'Le premier coup mortel le laisse à 1 PV.'],
+      gennaro: [function (l) { return 'À chacun de tes tours : +' + v12(l) + ' attaque.'; }, 'En devenant or : 2 dégâts à tous les ennemis.'],
+      adalberto: [function (l) { return 'Attaque toujours l\u2019ennemi qui a le moins de PV, avec +' + v12(l) + ' dégâts.'; }, 'Les dégâts en trop sur le joueur doublent.'],
+      peppe: [function (l) { return 'Les ennemis doivent le frapper. À sa mort tu récupères ' + upTo4(l) + ' PV.'; }, 'À sa mort tes créatures sont soignées.'],
+      nicoletta: [function (l) { return 'La première mort, elle revient avec ' + [1, 2, 3, 5, 5][l - 1] + ' PV.'; }, 'En renaissant, 2 dégâts à tous les ennemis.'],
+      tunzio: [function (l) { return 'Épines : qui le frappe subit ' + (l < 3 ? 1 : upTo4(l) - 1) + ' dégât(s).'; }, 'Ses épines ignorent le bouclier.'],
+      colore: [function (l) { return 'En attaquant : ' + upTo4(l) + ' dégâts aussi à un ennemi voisin.'; }, 'Touche les deux ennemis voisins.'],
+      potion: function (v) { return 'Pour toujours : +' + v + ' PV à ta créature, ou à toi (30 maximum). Avec un Fantôme, 2 de plus.'; },
+      blade: function (v) { return 'Pour toujours : +' + v + ' attaque à ta créature. Sur un Monstre, 2 de plus.'; },
+      stone: function (v) { return 'Pour toujours : +' + v + ' bouclier à ta créature. Sur un Insecte, 1 de plus.'; },
+      bolt: function (v) { return v + ' dégâts à une créature adverse. Avec une créature de la Nuit, 2 de plus.'; }
+    }
+  };
+
+  function U() { return window.BazarUI; }
+  function lang() { return U() ? U().lang() : 'it'; }
+  function t(k, v) {
+    var s = TXT[lang()][k];
+    return v ? s.replace(/\{(\w+)\}/g, function (m, x) { return v[x]; }) : s;
+  }
+  function chosen() {
+    var k = null;
+    try { k = localStorage.getItem(DECK_KEY); } catch (e) {}
+    return KEYS.indexOf(k) >= 0 ? k : KEYS[0];
+  }
+  function choose_(k) { try { localStorage.setItem(DECK_KEY, k); } catch (e) {} }
+  function deckName(k) { return E.DECKS[k].cats.map(function (c) { return t('cats')[c]; }).join(' + '); }
+  // tre cornicette a ventaglio con l'emblema: il disegno di un mazzo
+  function fanPic(k, w) {
+    var c = E.DECKS[k].cats, frames = [[c[0], -13, -0.23], [c[1], 13, 0.23], [c[0], 0, 0]];
+    return '<span class="dk-fan" style="width:' + w * 1.6 + 'px;height:' + w * 1.3 + 'px">' + frames.map(function (f) {
+      return '<img src="img/small_' + f[0] + '.webp" alt="" style="width:' + w + 'px;margin-left:' + (-w / 2) + 'px;transform:translateX(' + f[2] * w + 'px) rotate(' + f[1] + 'deg)">';
+    }).join('') + '<img class="dk-em" src="img/cat_' + CAT[c[1]] + '.webp" alt="" style="width:' + w * 0.6 + 'px;margin-left:' + (-w * 0.3) + 'px;top:' + w * 0.32 + 'px"></span>';
+  }
+
+  // ---------- il palco ----------
+  var box = null, S3 = null, scale = 1;
+  var G = null;      // partita in corso
+  var page = null;   // 'choose' | 'play'
+  var session = 0;   // cambia a ogni uscita: le attese vecchie si fermano
+  function el(id) { return document.getElementById(id); }
+  function mount() {
+    if (box) return;
+    box = document.createElement('div'); box.id = 'dk';
+    box.innerHTML = '<div id="dkS"></div>';
+    document.body.appendChild(box);
+    S3 = box.firstChild;
+    box.addEventListener('pointerdown', down);
+    box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    box.addEventListener('click', click);
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    window.addEventListener('resize', fit);
+  }
+  function fit() {
+    if (!box || !page) return;
+    var w = box.clientWidth, h = box.clientHeight;
+    scale = Math.min(w / W, h / H);
+    S3.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
+  }
+  // coordinate sul palco
+  function pt(x, y) { var r = S3.getBoundingClientRect(); return { x: (x - r.left) / scale, y: (y - r.top) / scale }; }
+  function center(node) { var r = node.getBoundingClientRect(); return pt(r.left + r.width / 2, r.top + r.height / 2); }
+  function open(p) { mount(); page = p; box.className = 'on ' + p; fit(); }
+  function close() {
+    session++;
+    clearTimeout(reactTimer); clearTimeout(press && press.timer);
+    G = null; page = null; press = null; drag = null; reactTimer = 0;
+    if (U()) U().evolveEnd();
+    if (box) { box.className = ''; S3.innerHTML = ''; }
+    if (U()) U().rerender();
+  }
+
+  // ---------- scelta del mazzo ----------
+  function renderChoose(help) {
+    var mine = chosen();
+    var cards = KEYS.map(function (k) {
+      var d = E.DECKS[k], on = k === mine;
+      return '<button class="dk-deck' + (on ? ' on' : '') + '" data-deck="' + k + '">' + fanPic(k, 74) +
+        '<b>' + deckName(k) + '</b><small>' + SPELLS.filter(function (s) { return d.spells[s]; }).map(function (s) { return U().nameOf(s + '_1'); }).join(', ') + '</small>' +
+        '<em>' + (on ? t('inUse') : t('use')) + '</em></button>';
+    }).join('');
+    S3.innerHTML = '<img class="dk-bg" src="img/battlefield.webp" alt=""><div class="dk-head"><button data-k="back">' + t('back') + '</button><h2>' + t('yours') + '</h2><button data-k="help">' + t('rules') + '</button></div>' +
+      (help ? '<ul class="dk-help">' + t('help').map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' : '<div class="dk-decks">' + cards + '</div><div class="dk-soon">' + t('soon') + '</div>');
+    S3.setAttribute('data-help', help ? '1' : '');
+  }
+
+  // ---------- carte ----------
+  function monId(u) { return u.chr + '_' + u.lv; }
+  function desc(chr, lv) {
+    var p = PW[lang()][chr];
+    return p[0](lv) + (lv === E.GOLD ? ' ' + p[1] : '');
+  }
+  // i valori che servono alla carta del gioco; ref sono quelli di partenza, per colorare i cambiamenti
+  function monParts(c, p, onField) {
+    var s = E.STATS[c.chr][(c.lv || 1) - 1], u = { id: c.chr + '_' + (c.lv || 1), uid: c.uid };
+    if (onField) {
+      u.atk = E.atk(G.S, p, c); u.hp = E.hp(c); u.max = E.maxHp(c); u.armor = E.shield(G.S, p, c); u.web = c.web || 0;
+    } else { u.atk = s[0]; u.hp = s[1]; u.max = s[1]; u.armor = s[2]; }
+    return { u: u, o: { ref: { atk: s[0], hp: s[1], armor: s[2] }, desc: desc(c.chr, c.lv || 1) } };
+  }
+  function spellText(c) { var v = E.SPELL[c.s].v[c.lv - 1]; return { potion: '+' + v + ' HP', blade: '+' + v + ' ATK', stone: '+' + v + ' DEF', bolt: '\u2212' + v + ' HP' }[c.s]; }
+  function merged(a, b) { for (var k in b) a[k] = b[k]; return a; }
+  function manaCard(color, w, big) {
+    var m = MANA[lang()][color];
+    if (big) {
+      return '<div class="card spell mana" style="--cw:' + w + 'px"><img class="tpl" src="img/frame_' + color + '.webp" alt=""><div class="art"><img src="img/cat_' + CAT[color] + '.webp" alt=""></div>' +
+        '<div class="nm"><span>' + U().esc(m[0]) + '</span></div><div class="lv">' + t('cats')[color] + '</div><div class="ds"><p>' + U().esc(m[1]) + '</p></div><span class="foot">MANA</span></div>';
+    }
+    return '<div class="card spell mana sm" style="--cw:' + w + 'px"><img class="tpl" src="img/small_' + color + '.webp" alt=""><div class="art"><img src="img/cat_' + CAT[color] + '.webp" alt=""></div><span class="foot">MANA</span></div>';
+  }
+  // una carta della mano (o ingrandita)
+  function cardFace(c, w, big, cost) {
+    if (c.t === 'mana') return manaCard(c.c, w, big);
+    if (c.t === 'spell') {
+      var v = E.SPELL[c.s].v[c.lv - 1];
+      return U().cardHTML({ id: c.s + '_' + c.lv, uid: c.uid }, { small: !big, cw: w, cost: cost ? E.costOf(c) : 0, costCls: 'any', foot: spellText(c), desc: PW[lang()][c.s](v) });
+    }
+    var m = monParts(c, 0, false);
+    return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w, cost: cost ? E.costOf(c) : 0, costCls: E.CHR[c.chr].fam }));
+  }
+  function fieldCard(c, p, w, big) {
+    var m = monParts(c, p, true);
+    return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w }));
+  }
+
+  // ---------- disegno del campo ----------
+  function geo(n, p) {
+    var gap = 8, wide = p ? 520 : 580, max = p ? 100 : 116, w = Math.min(max, (wide - gap * (Math.max(n, 1) - 1)) / Math.max(n, 1));
+    return { w: w, gap: gap, x0: (p ? 375 : 405) - (n * (w + gap) - gap) / 2, y: p ? 6 : 158 };
+  }
+  function fanPos(j, n) {
+    var d = j - (n - 1) / 2, o = G.open, w = o ? 96 : 76, stepX = o ? Math.min(88, 560 / n) : Math.min(44, 320 / n);
+    return { w: w, x: 405 + d * stepX - w / 2, y: (o ? 262 : 338) + d * d * (o ? 1.8 : 2.2), r: d * (o ? 3 : 5) };
+  }
+  function at(x, y, inner, attrs, cls, style) {
+    return '<div class="dk-c' + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' style="left:' + x + 'px;top:' + y + 'px;' + (style || '') + '">' + inner + '</div>';
+  }
+  var DECK_AT = [{ x: 656, y: 304 }, { x: 656, y: 12 }];
+  function backCard(x, y, cls) { return '<div class="dk-back' + (cls ? ' ' + cls : '') + '" style="left:' + x + 'px;top:' + y + 'px"><i></i></div>'; }
+  function canAct() { return G && !G.busy && G.S.winner === null && G.S.active === 0 && !G.S.pending && G.started; }
+  function reacting() { return G && G.S.pending && G.S.pending.p === 1 && G.waitReact; }
+  function render() {
+    if (page !== 'play') return;
+    var S = G.S, h = '<img class="dk-bg" src="img/battlefield.webp" alt=""><div class="dk-line"></div>';
+    var aim = G.sel && canAct() ? E.targets(S, 0, G.sel) : [];
+    [1, 0].forEach(function (p) {
+      var list = S.p[p].field, g = geo(list.length, p);
+      list.forEach(function (c, j) {
+        var cls = [];
+        if (p === 0) {
+          if (canAct() && E.targets(S, 0, c.uid).length) cls.push('ready');
+          if (c.sick || c.done) cls.push('rest');
+          if (G.sel === c.uid) cls.push('sel');
+        } else if (aim.indexOf(c.uid) >= 0) cls.push('aim');
+        if (S.pending && S.pending.uid === c.uid) cls.push('hitter');
+        if (S.pending && S.pending.target === c.uid) cls.push('prey');
+        h += at(g.x0 + j * (g.w + g.gap), g.y, fieldCard(c, p, g.w), ' data-z="field" data-p="' + p + '" data-t="' + c.uid + '"', cls.join(' '));
+      });
+    });
+    // i mana: i miei grandi col numero di quelli liberi, i suoi piccoli
+    [1, 0].forEach(function (p) {
+      var side = S.p[p];
+      E.DECKS[side.key].cats.forEach(function (color, j) {
+        if (!side.mana[color]) return;
+        var n = E.free(side, color), w = p ? 44 : 84;
+        h += at(p ? 8 + j * 52 : 10, p ? 14 : 158 + j * 104, manaCard(color, w) + '<b class="dk-num dk-' + color + '">' + n + '</b>', ' data-z="pile" data-k="' + color + '"', n ? 'pile' : 'pile empty');
+      });
+    });
+    [1, 0].forEach(function (p) {
+      var d = DECK_AT[p], n = S.p[p].deck.length;
+      h += (n ? backCard(d.x, d.y, 'stack') : '') + '<b class="dk-cnt" style="left:' + d.x + 'px;top:' + (d.y + 28) + 'px">' + n + '</b>';
+    });
+    var face = aim.indexOf('face') >= 0;
+    h += '<div class="dk-box foe' + (face ? ' aim' : '') + '" data-t="face"><img src="img/face_' + G.chr[1] + '.webp" alt=""><b>' + Math.max(0, S.p[1].life) + '</b><small>' + t('hand', { n: S.p[1].hand.length }) + '</small></div>';
+    h += '<div class="dk-box me" data-t="me"><img src="img/face_' + G.chr[0] + '.webp" alt=""><b>' + Math.max(0, S.p[0].life) + '</b></div>';
+    if (reacting()) {
+      h += '<button class="dk-btn go" data-k="pass" style="top:150px">' + t('pass') + '</button><div class="dk-time" style="top:200px"><i style="animation-duration:' + REACT_SECONDS + 's;animation-delay:-' + ((Date.now() - G.reactFrom) / 1000).toFixed(2) + 's"></i></div>';
+    } else {
+      h += '<button class="dk-btn go" data-k="end" style="top:150px"' + (canAct() ? '' : ' disabled') + '>' + t('end') + '</button>';
+    }
+    h += '<button class="dk-btn" data-k="quit" style="top:206px">' + t('quit') + '</button>';
+    h += '<div id="dkmsg">' + (reacting() ? t('attacked') : G.note) + '</div>';
+    var hand = S.p[0].hand;
+    if (G.started) hand.forEach(function (c, j) {
+      var p = fanPos(j, hand.length);
+      h += at(p.x, p.y, cardFace(c, p.w, false, c.t !== 'mana'), ' data-z="hand" data-uid="' + c.uid + '"', 'hc' + (G.open && !playable(c) ? ' no' : '') + (G.hide === c.uid ? ' gone' : ''), 'transform:rotate(' + p.r + 'deg);z-index:' + (10 + j));
+    });
+    h += '<div id="dktop"></div><div id="dkov"></div>';
+    S3.innerHTML = h;
+    overlayHTML();
+    U().fitText();
+  }
+  function playable(c) {
+    var S = G.S, me = S.p[0];
+    if (reacting()) return c.t === 'spell' && E.costOf(c) <= E.freeAll(me);
+    if (!canAct()) return false;
+    if (c.t === 'mana') return !me.put;
+    if (c.t === 'spell') return E.costOf(c) <= E.freeAll(me);
+    return E.costOf(c) <= E.free(me, E.CHR[c.chr].fam);
+  }
+  function say(text, keep) {
+    if (!G) return;
+    G.note = text;
+    var m = el('dkmsg'); if (m && !reacting()) m.textContent = text;
+    clearTimeout(G.sayT);
+    var mineG = G;
+    if (!keep) G.sayT = setTimeout(function () { if (G === mineG) { G.note = ''; var n = el('dkmsg'); if (n && !reacting()) n.textContent = ''; } }, 2200);
+  }
+
+  // ---------- finestre ----------
+  function overlayHTML() {
+    var o = el('dkov'); if (!o) return;
+    var S = G.S, h = '';
+    if (G.zoom) {
+      var z = G.zoom, c = z.card;
+      h = '<div class="dk-shade" data-k="unzoom">' + (z.field ? fieldCard(c, z.p, 230, true) : cardFace(c, 230, true, c.t !== 'mana'));
+      if (z.field && z.p === 0 && c.lv === 4 && canAct()) h += '<button class="dk-gild" data-k="gild" data-uid="' + c.uid + '">' + t('gild', { n: E.gildCost(c) }) + '</button>';
+      h += '</div>';
+    } else if (G.asking) {
+      h = '<div class="dk-shade"><p>' + t('quitAsk') + '</p><div class="dk-row"><button data-k="stay">' + t('stay') + '</button><button data-k="leave">' + t('leave') + '</button></div></div>';
+    } else if (!G.started) {
+      h = '<div class="dk-shade solid"><h3>' + t('start') + '</h3><p>' + (S.active === 0 ? t('youFirst') : t('foeFirst')) + '</p><div class="dk-row">' +
+        S.p[0].hand.map(function (c) { return '<span data-look="' + c.uid + '">' + cardFace(c, 94, false, c.t !== 'mana') + '</span>'; }).join('') + '</div><div class="dk-row">' +
+        (S.p[0].mulled ? '' : '<button data-k="redraw">' + t('redraw') + '</button>') + '<button class="go" data-k="keep">' + t('keep') + '</button></div></div>';
+    } else if (S.winner !== null && !G.busy) {
+      h = '<div class="dk-shade"><h3>' + (S.winner === 0 ? t('win') : t('lose')) + '</h3>' + (G.deckOut ? '<p>' + t('deckOut') + '</p>' : '') + '<div class="dk-row"><button class="go" data-k="again">' + t('again') + '</button><button data-k="leave">' + t('menu') + '</button></div></div>';
+    }
+    o.innerHTML = h;
+    U().fitText();
+  }
+
+  // ---------- animazioni ----------
+  function alive(n) { return G && n === session; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function calm() { return window.matchMedia('(prefers-reduced-motion:reduce)').matches; }
+  function anim(node, frames, opts) {
+    if (!node || !node.animate || calm()) return Promise.resolve();
+    var a = node.animate(frames, opts);
+    return a.finished.catch(function () {});
+  }
+  function nodeOf(target, p) {
+    if (target === 'face') return S3.querySelector(p === 0 ? '.dk-box.foe' : '.dk-box.me');
+    if (target === 'me') return S3.querySelector(p === 0 ? '.dk-box.me' : '.dk-box.foe');
+    return S3.querySelector('.dk-c[data-t="' + target + '"]');
+  }
+  function floatAt(p, text, cls) {
+    var top = el('dktop'); if (!top || !p) return;
+    var f = document.createElement('b');
+    f.className = 'dk-float ' + cls;
+    f.textContent = text;
+    f.style.left = p.x + 'px'; f.style.top = p.y + 'px';
+    top.appendChild(f);
+    setTimeout(function () { f.remove(); }, 1000);
+  }
+  function flyBack(p, face) {
+    var top = el('dktop'); if (!top || calm()) return Promise.resolve();
+    var d = DECK_AT[p];
+    top.insertAdjacentHTML('beforeend', backCard(d.x, d.y));
+    var b = top.lastElementChild;
+    var mid = 'translate(' + (400 - d.x - 26) + 'px,' + (180 - d.y - 38) + 'px)';
+    if (!face) {
+      return anim(b, [{ transform: 'none', opacity: 1 }, { transform: 'translate(-40px,20px) scale(1.3)', opacity: 1, offset: 0.4 }, { transform: 'translate(20px,-30px) scale(.4)', opacity: 0 }], { duration: 500, easing: 'ease-in-out', fill: 'forwards' }).then(function () { b.remove(); });
+    }
+    return anim(b, [{ transform: 'none' }, { transform: mid + ' scale(1.7) rotateY(0deg)', offset: 0.7 }, { transform: mid + ' scale(1.7) rotateY(90deg)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).then(function () {
+      b.remove();
+      top.insertAdjacentHTML('beforeend', '<div class="dk-c" style="left:345px;top:114px">' + cardFace(face, 110, false, face.t !== 'mana') + '</div>');
+      var f = top.lastElementChild;
+      return anim(f, [{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 180 }).then(function () { return wait(420); })
+        .then(function () { return anim(f, [{ transform: 'none' }, { transform: 'translate(0,230px) scale(.7)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); })
+        .then(function () { f.remove(); });
+    });
+  }
+  // la magia o la carta che il computer sta giocando, mostrata un momento
+  function show(card) {
+    var top = el('dktop'); if (!top) return Promise.resolve();
+    top.insertAdjacentHTML('beforeend', '<div class="dk-c dk-shown" style="left:330px;top:70px">' + cardFace(card, 140, true, card.t !== 'mana') + '</div>');
+    var n = top.lastElementChild;
+    U().fitText();
+    return wait(1100).then(function () { n.remove(); });
+  }
+  function evolution(n) {
+    return new Promise(function (done) {
+      (function look() { if (!alive(n) || !el('evo').className) done(); else setTimeout(look, 120); })();
+    });
+  }
+  // dopo ogni mossa: prima gli affondi sul campo com'era, poi il campo nuovo con numeri ed effetti
+  function play(n) {
+    if (!alive(n)) return Promise.resolve();
+    var S = G.S, ev = S.ev.splice(0), where = {}, snaps = {};
+    [].forEach.call(S3.querySelectorAll('.dk-c[data-t]'), function (x) { where[x.getAttribute('data-t')] = center(x); snaps[x.getAttribute('data-t')] = x; });
+    var boxes = { p0: { x: 755, y: 340 }, p1: { x: 755, y: 45 } };
+    var hit = ev.filter(function (e) { return e.t === 'attack'; })[0], lunge = Promise.resolve();
+    if (hit) {
+      var from = nodeOf(hit.uid), to = hit.target === 'face' ? nodeOf('face', hit.p) : nodeOf(hit.target);
+      if (from && to) {
+        var a = center(from), b = center(to);
+        from.style.zIndex = 60;
+        lunge = anim(from, [{ transform: 'none' }, { transform: 'translate(' + (b.x - a.x) * 0.72 + 'px,' + (b.y - a.y) * 0.72 + 'px) scale(1.08)', offset: 0.55 }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
+      }
+    }
+    return lunge.then(function () {
+      if (!alive(n)) return;
+      var level = ev.filter(function (e) { return e.t === 'level'; })[0];
+      if (level && level.p === 0) { var made = E.find(S.p[0].field, level.uid); if (made && made.lv === E.GOLD) U().unlock(made.chr); }
+      var draw = ev.filter(function (e) { return e.t === 'draw' || e.t === 'burn'; })[0];
+      // la carta appena pescata compare in mano solo quando ci arriva
+      if (draw && draw.p === 0 && draw.t === 'draw') G.hide = draw.uid;
+      render();
+      var top = el('dktop');
+      ev.forEach(function (e) {
+        var p = e.uid !== undefined && where[e.uid], node = e.uid !== undefined && nodeOf(e.uid);
+        if (!p && node) p = center(node);
+        if (e.t === 'hit') floatAt(p, '-' + e.n, 'bad');
+        else if (e.t === 'soak') floatAt(p && { x: p.x - 22, y: p.y - 14 }, '-' + e.n, 'soak');
+        else if (e.t === 'mend') floatAt(p, '+' + e.n, 'good');
+        else if (e.t === 'block') floatAt(p, t('blocked'), 'soak');
+        else if (e.t === 'face') floatAt(boxes['p' + e.p], '-' + e.n, 'bad');
+        else if (e.t === 'heal') floatAt(boxes['p' + e.p], '+' + e.n, 'good');
+        else if (e.t === 'spawn' && node) node.firstChild.classList.add('spawn');
+        else if ((e.t === 'buff' || e.t === 'reborn') && node) node.firstChild.classList.add('buffed');
+        else if (e.t === 'die' && snaps[e.uid]) {
+          var ghost = snaps[e.uid]; ghost.removeAttribute('data-t'); ghost.removeAttribute('data-z');
+          ghost.classList.remove('ready', 'sel', 'hitter', 'prey');
+          top.appendChild(ghost); ghost.firstChild.classList.add('dead');
+          setTimeout(function () { ghost.remove(); }, 950);
+        } else if (e.t === 'burn' && e.p === 0) say(t('burn'));
+        else if (e.t === 'deckOut') G.deckOut = true;
+      });
+      var after = wait(ev.length ? 350 : 80);
+      if (level) {
+        var u = E.find(S.p[level.p].field, level.uid), node2 = u && nodeOf(u.uid);
+        if (node2) {
+          var card = node2.firstChild, r = card.getBoundingClientRect(), m = monParts(u, level.p, true);
+          var parts = [{ html: fieldCard(u, level.p, 100), box: r }, { html: fieldCard(u, level.p, 100), box: G.dropAt || r }];
+          G.dropAt = null;
+          U().evolveShow(parts, m.u, U().nameOf(monId(u)) + ' \u00b7 ' + (u.lv === E.GOLD ? t('gold') : t('level') + ' ' + u.lv), m.o);
+          after = evolution(n);
+        }
+      }
+      return after.then(function () {
+        if (!alive(n) || !draw || draw.t !== 'draw') return;
+        var c = draw.p === 0 && E.find(S.p[0].hand, draw.uid);
+        return flyBack(draw.p, c || null).then(function () { if (alive(n)) { G.hide = null; render(); } });
+      });
+    });
+  }
+
+  // ---------- svolgimento ----------
+  function start() {
+    open('play');
+    session++;
+    var mine = chosen(), others = KEYS.filter(function (k) { return k !== mine; }), level = U().level();
+    var S = E.newGame({ decks: [mine, others[Math.floor(Math.random() * others.length)]] });
+    E.handicap(S, 1, level);
+    if (E.wantsMulligan(S, 1)) E.mulligan(S, 1);
+    var chr = U().character(), all = ['guardiano', 'guaritrice', 'condottiero', 'addestratore'].filter(function (c) { return c !== chr; });
+    G = { S: S, level: level, chr: [chr, all[Math.floor(Math.random() * all.length)]], open: false, sel: null, note: '', busy: false, started: false };
+    render();
+  }
+  function begin() {
+    G.started = true;
+    E.begin(G.S);
+    G.S.ev.length = 0;
+    render();
+    if (G.S.active === 1) cpu(); else say(t('mine'));
+  }
+  // una mossa mia
+  function act(move) {
+    if (!canAct()) return;
+    var S = G.S, n = session;
+    var r = E.apply(S, 0, move);
+    if (!r.ok) { G.dropAt = null; say(t('why')[r.why] || ''); render(); return; }
+    G.busy = true; G.sel = null;
+    if (move.k !== 'attack') G.open = false;
+    var step = Promise.resolve();
+    if (S.pending) {
+      // il computer risponde all'attacco
+      render();
+      var m = E.react(S, 1, G.level);
+      step = wait(350).then(function () {
+        if (!alive(n)) return;
+        if (!m) { E.resolve(S); return; }
+        var c = E.find(S.p[1].hand, m.a), copy = merged({}, c);
+        E.apply(S, 1, m);
+        return show(copy).then(function () { return play(n); }).then(function () { if (alive(n)) E.resolve(S); });
+      });
+    }
+    step.then(function () { return play(n); }).then(function () {
+      if (!alive(n)) return;
+      G.busy = false;
+      render();
+      if (move.k === 'end' && S.winner === null) cpu();
+    });
+  }
+  // il turno del computer, una mossa alla volta
+  function cpu() {
+    var n = session, S = G.S;
+    G.busy = true; G.open = false; G.sel = null;
+    say(t('theirs'), true);
+    render();
+    var next = function () {
+      if (!alive(n)) return;
+      if (S.winner !== null) { G.busy = false; render(); return; }
+      if (S.active === 0) { G.busy = false; say(t('mine')); render(); return; }
+      // con la finestra d'uscita aperta il computer aspetta
+      if (G.asking || G.zoom) { setTimeout(next, 300); return; }
+      var m = E.think(S, 1, G.level) || { k: 'end' };
+      var card = m.k === 'cast' || m.k === 'merge' ? merged({}, E.find(S.p[1].hand, m.a)) : null;
+      var r = E.apply(S, 1, m);
+      if (!r.ok) { E.endTurn(S, 1); }
+      var step = card ? show(card) : Promise.resolve();
+      step.then(function () {
+        if (!alive(n)) return;
+        if (S.pending) return askReact().then(function () { return play(n); });
+        return play(n);
+      }).then(function () { return wait(380); }).then(next);
+    };
+    wait(600).then(next);
+  }
+  // vengo attaccato e ho una magia: 10 secondi
+  var reactTimer = 0, reactDone = null;
+  function askReact() {
+    var n = session;
+    return new Promise(function (done) {
+      G.waitReact = true; G.open = true; G.reactFrom = Date.now();
+      reactDone = function () {
+        clearTimeout(reactTimer); reactDone = null;
+        if (!alive(n)) return done();
+        G.waitReact = false; G.open = false;
+        E.resolve(G.S);
+        done();
+      };
+      reactTimer = setTimeout(function () { if (reactDone) reactDone(); }, REACT_SECONDS * 1000);
+      render();
+    });
+  }
+  function reactWith(move) {
+    var S = G.S, n = session, r = E.apply(S, 0, move);
+    if (!r.ok) { say(t('why')[r.why] || ''); render(); return; }
+    clearTimeout(reactTimer);
+    G.waitReact = false;
+    var done = reactDone;
+    play(n).then(function () { if (done) done(); });
+  }
+
+  // ---------- tocco e trascinamento ----------
+  var press = null, drag = null;
+  function handCard(uid) { return G && E.find(G.S.p[0].hand, uid); }
+  function cardAt(node) {
+    var z = node.getAttribute('data-z');
+    if (z === 'hand') return { card: handCard(+node.getAttribute('data-uid')) };
+    if (z === 'field') { var p = +node.getAttribute('data-p'), c = E.find(G.S.p[p].field, +node.getAttribute('data-t')); return { card: c, field: true, p: p }; }
+    return { card: { t: 'mana', c: node.getAttribute('data-k') } };
+  }
+  function down(e) {
+    if (page !== 'play' || !G || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('button') || G.zoom || G.asking) return;
+    var look = e.target.closest('[data-look]'), node = e.target.closest('[data-z]');
+    if (!node && !look) return;
+    var info = look ? { card: handCard(+look.getAttribute('data-look')) } : cardAt(node);
+    if (!info.card) return;
+    press = { info: info, node: node, x: e.clientX, y: e.clientY, long: false, moved: false };
+    press.timer = setTimeout(function () { if (press && !press.moved) { press.long = true; G.zoom = press.info; overlayHTML(); } }, 420);
+  }
+  function move(e) {
+    if (!press || press.long) return;
+    if (!drag) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 9) return;
+      press.moved = true;
+      clearTimeout(press.timer);
+      var z = press.node && press.node.getAttribute('data-z');
+      var mine = z === 'hand' ? (canAct() || reacting()) : z === 'field' && press.info.p === 0 && canAct();
+      if (!mine) return;
+      drag = { info: press.info, z: z };
+      var ghost = press.node.cloneNode(true);
+      ghost.removeAttribute('data-z'); ghost.removeAttribute('data-t'); ghost.removeAttribute('data-uid');
+      ghost.classList.remove('hc', 'no');
+      ghost.classList.add('dk-ghost');
+      ghost.style.transform = 'none'; ghost.style.zIndex = 150;
+      el('dktop').appendChild(ghost);
+      drag.ghost = ghost;
+      press.node.style.opacity = '.3';
+    }
+    var p = pt(e.clientX, e.clientY);
+    drag.ghost.style.left = (p.x - drag.ghost.offsetWidth / 2) + 'px';
+    drag.ghost.style.top = (p.y - drag.ghost.offsetHeight / 2) + 'px';
+    e.preventDefault();
+  }
+  function up(e) {
+    if (!press || !G) { press = null; return; }
+    var pr = press, d = drag;
+    press = null; drag = null;
+    clearTimeout(pr.timer);
+    if (pr.long) { G.noClick = Date.now(); return; }
+    if (d) {
+      var ghostBox = d.ghost.getBoundingClientRect();
+      d.ghost.remove();
+      pr.node.style.opacity = '';
+      if (e.type === 'pointerup') dropped(d, e.clientX, e.clientY, ghostBox); else render();
+      G.noClick = Date.now();
+      return;
+    }
+    if (pr.moved) return;
+    tapped(pr);
+    G.noClick = Date.now();
+  }
+  function dropped(d, x, y, ghostBox) {
+    var under = document.elementFromPoint(x, y), p = pt(x, y), c = d.info.card;
+    var aimed = under && under.closest('#dk [data-t]');
+    var target = aimed ? aimed.getAttribute('data-t') : null;
+    if (target && target !== 'me' && target !== 'face') target = +target;
+    if (d.z === 'field') {
+      if (target !== null && target !== 'me') act({ k: 'attack', a: c.uid, b: target }); else render();
+      return;
+    }
+    if (reacting()) {
+      if (c.t === 'spell' && target !== null) reactWith({ k: 'cast', a: c.uid, b: target });
+      else render();
+      return;
+    }
+    if (c.t === 'spell') {
+      // unire: lasciata sopra una magia uguale della mano
+      var onHand = under && under.closest('#dk .dk-c[data-z="hand"]');
+      var other = onHand && handCard(+onHand.getAttribute('data-uid'));
+      if (other && E.canMerge(c, other)) { act({ k: 'merge', a: c.uid, b: other.uid }); return; }
+      if (target !== null) { act({ k: 'cast', a: c.uid, b: target }); return; }
+      // la pozione lasciata sul campo senza un bersaglio preciso non va sprecata
+      render();
+      return;
+    }
+    if (p.y > 300) { render(); return; }
+    if (c.t === 'mana') { act({ k: 'mana', a: c.uid }); return; }
+    var onto = typeof target === 'number' && E.find(G.S.p[0].field, target);
+    if (onto && onto.chr === c.chr && onto.lv < 4) { G.dropAt = ghostBox; act({ k: 'evolve', a: c.uid, b: onto.uid }); return; }
+    act({ k: 'play', a: c.uid });
+  }
+  function tapped(pr) {
+    var z = pr.node && pr.node.getAttribute('data-z'), c = pr.info.card;
+    if (z === 'hand') { G.open = !G.open; G.sel = null; render(); return; }
+    if (z === 'field') {
+      if (pr.info.p === 0) {
+        if (!canAct()) return;
+        if (G.sel === c.uid) G.sel = null;
+        else if (E.targets(G.S, 0, c.uid).length) G.sel = c.uid;
+        else { G.sel = null; say(t('why')[c.sick ? 'sick' : c.web ? 'web' : c.done ? 'done' : 'target']); }
+        G.open = false; render();
+      } else if (G.sel && canAct()) act({ k: 'attack', a: G.sel, b: c.uid });
+    }
+  }
+  function click(e) {
+    var b = e.target.closest('button'), k = b && b.getAttribute('data-k');
+    if (page === 'choose') {
+      var deck = b && b.getAttribute('data-deck');
+      if (deck) { choose_(deck); renderChoose(false); return; }
+      if (k === 'help') renderChoose(!S3.getAttribute('data-help'));
+      else if (k === 'back') { if (S3.getAttribute('data-help')) renderChoose(false); else close(); }
+      return;
+    }
+    if (!G) return;
+    if (k === 'keep') begin();
+    else if (k === 'redraw') { E.mulligan(G.S, 0); render(); }
+    else if (k === 'end') act({ k: 'end' });
+    else if (k === 'pass') { if (reactDone) reactDone(); }
+    else if (k === 'quit') { G.asking = true; overlayHTML(); }
+    else if (k === 'stay') { G.asking = false; overlayHTML(); }
+    else if (k === 'leave') close();
+    else if (k === 'again') start();
+    else if (k === 'gild') { var uid = +b.getAttribute('data-uid'); G.zoom = null; overlayHTML(); act({ k: 'gild', a: uid }); }
+    else {
+      // il tocco che chiude una carta ingrandita arriva dopo quello che l'ha aperta
+      if (G.zoom) { if (!G.noClick || Date.now() - G.noClick > 80) { G.zoom = null; overlayHTML(); } return; }
+      if (G.noClick && Date.now() - G.noClick < 80) return;
+      if (e.target.closest('[data-z]')) return;
+      var aim = e.target.closest('[data-t="face"]');
+      if (aim && G.sel && canAct()) { act({ k: 'attack', a: G.sel, b: 'face' }); return; }
+      if (G.open || G.sel) { if (!reacting()) G.open = false; G.sel = null; render(); }
+    }
+  }
+
+  window.BazarDeck = {
+    active: function () { return !!page; },
+    name: function () { return deckName(chosen()); },
+    label: function () { return t('deck'); },
+    sub: function () { return t('deckSub'); },
+    pic: function (w) { return fanPic(chosen(), w); },
+    choose: function () { open('choose'); renderChoose(false); },
+    start: start,
+    close: close
+  };
+  window.__deck = function () { return G; };
+})();
