@@ -24,7 +24,8 @@ function billboards(list, frag, opts) {
   m.frustumCulled = false; m.layers.set(1); return m;
 }
 
-export function buildWorld(level, T) {
+// baked: altezze già calcolate (vedi terrain.js). keep: le restituisce, per generare quei file
+export function buildWorld(level, T, baked, keep) {
   const snow = level.world === 'snow', city = level.world === 'city', jungle = level.world === 'jungle', volcano = level.world === 'volcano';
   const W0 = level.world || '', deco = level.deco || {}, drop = deco.drop, dropY = { clouds: -13, lava: -12, mist: -12, haze: -16, sea: -1.6 }[drop];
   const th = level.theme, g = new THREE.Group(), rnd = mulberry(7), col = new THREE.Color();
@@ -78,10 +79,16 @@ export function buildWorld(level, T) {
   for (let i = 0; i < T.n; i++) { minX = Math.min(minX, T.x[i]); maxX = Math.max(maxX, T.x[i]); minZ = Math.min(minZ, T.z[i]); maxZ = Math.max(maxZ, T.z[i]); }
   const M = 160, ST = 3.6, TILE = 32, x0 = minX - M, z0 = minZ - M, nx = Math.ceil((maxX - minX + 2 * M) / ST / TILE) * TILE, nz = Math.ceil((maxZ - minZ + 2 * M) / ST / TILE) * TILE, W = nx + 1;
   const H = new Float32Array(W * (nz + 1)), P = new Float32Array(H.length * 3), N = new Float32Array(H.length * 3), AO = new Float32Array(H.length);
+  // il file vale solo se è della pista di adesso: si ricalcolano 200 punti e devono tornare
+  let ready = baked && baked.length === H.length ? baked : null;
+  for (let n = 0; ready && n < 200; n++) { const k = Math.floor(n * (H.length - 1) / 199); if (Math.abs(height(x0 + (k % W) * ST, z0 + Math.floor(k / W) * ST) - (ready[k] >> 1) / 50) > 0.05) ready = null; }
+  const out = keep ? new Int16Array(H.length) : null;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const k = j * W + i; let x = x0 + i * ST, z = z0 + j * ST;
-    const y = height(x, z); H[k] = y;
-    const rough = Math.abs(y - (level.hills ? T.y[near(x, z).i] : 0)) > 1 ? 2.4 : 0;                                               // pareti frastagliate
+    const y = ready ? (ready[k] >> 1) / 50 : height(x, z); H[k] = y;
+    const jagged = ready ? ready[k] & 1 : Math.abs(y - (level.hills ? T.y[near(x, z).i] : 0)) > 1 ? 1 : 0;
+    if (out) out[k] = Math.round(y * 50) * 2 + jagged;
+    const rough = jagged ? 2.4 : 0;                                               // pareti frastagliate
     P[3 * k] = x + (noise(x * 0.23, z * 0.23) - 0.5) * rough; P[3 * k + 1] = y; P[3 * k + 2] = z + (noise(z * 0.23, x * 0.23 + 9) - 0.5) * rough;
   }
   const at = (i, j) => H[Math.max(0, Math.min(nz, j)) * W + Math.max(0, Math.min(nx, i))];
@@ -339,7 +346,7 @@ export function buildWorld(level, T) {
   const weather = deco.snowfall ? makeWeather(deco.snowfall, 0xf2f6ff, 7, 9) : deco.ash ? makeWeather(deco.ash, 0xff8a3a, 1.6, 6, 1.8) : null;
   if (weather) g.add(weather);
   const update = (t, cam) => { sky.position.copy(cam.position); if (weather) weather.visible = !T.tun[near(cam.position.x, cam.position.z).i]; };
-  return { group: g, update, water, blobs, mist };
+  return { heights: out, baked: !!ready, group: g, update, water, blobs, mist };
 }
 
 export function makeSky(th) {

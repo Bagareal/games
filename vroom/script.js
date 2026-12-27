@@ -3,6 +3,7 @@ import { WORLDS, LEVELS, passed, unlocked, record, current, rivalBoost } from '.
 import { makeRace, stepRace, ranking, estTime } from './race.js';
 import { STEP, driftLevel } from './physics.js';
 import { buildWorld, makeSky } from './world.js';
+import { terrain } from './terrain.js';
 import { makeCarMesh, materials, setRoughnessMap } from './cars.js';
 import { U, SUN, makeTextures } from './gfx.js';
 import { makePost } from './post.js';
@@ -48,7 +49,7 @@ const envScene = new THREE.Scene(); envScene.add(makeSky(level.theme)); const fl
 const pm = new THREE.PMREMGenerator(renderer); materials(pm.fromScene(envScene, 0.02, 0.1, 500).texture);
 
 const race = () => makeRace(level, myStats(save), rivalBoost(save, level));
-let R = race(), world = buildWorld(level, R.track); scene.add(world.group);
+let R = race(), world = buildWorld(level, R.track, await terrain(level)); scene.add(world.group);
 const meshFor = c => { const m = makeCarMesh(c.rival ? { body: c.rival.body, color: c.rival.color, spoiler: c.rival.body === 'buggy' || c.rival.boss ? 'none' : 'std', decal: c.rival.body === 'scorpion' ? 'flames' : c.rival.boss ? 'none' : 'stripes' } : save.car); scene.add(m.root); return m; };
 let meshes = R.cars.map(meshFor), loaded = level;
 
@@ -91,21 +92,33 @@ function dropWorld(old = world, shade = U.uShade.value) {
 // la pista dopo si prepara mentre si guarda la classifica, così "Avanti" non fa aspettare
 let ready = null;
 function dropReady() { if (ready) { dropWorld(ready.world, ready.shade); ready = null; } }
-function prepare(next) {
-  if (ready?.level === next || loaded === next) return;
+async function prepare(next) {
+  const data = await terrain(next);
+  if (ready?.level === next || loaded === next || mode !== 'race' || !R.over) return;
   dropReady();
   const shade = U.uShade.value, rect = U.uShadeRect.value.clone();          // le ombre sono di quella in vista: si rimettono
-  const built = buildWorld(next, makeRace(next).track);
+  const built = buildWorld(next, makeRace(next).track, data);
   ready = { level: next, world: built, shade: U.uShade.value, rect: U.uShadeRect.value.clone() };
   U.uShade.value = shade; U.uShadeRect.value.copy(rect);
 }
-function newRace() {
+// se la pista non è ancora in memoria: prima compare la barra, poi si scarica il terreno e si monta
+let loading = false;
+async function withTrack(then) {
+  if (loading) return;
+  const next = level;
+  if (loaded === next || ready?.level === next) return then(null);
+  loading = true; release(); veilRun++; veil.classList.remove('off');
+  await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
+  const data = await terrain(next);
+  loading = false; level = next; then(data); hideWhenStill(250);
+}
+function newRace(data) {
   for (const m of meshes) disposeCar(m);
   R = race();
   if (loaded !== level) {
     dropWorld();
     if (ready?.level === level) { world = ready.world; U.uShade.value = ready.shade; U.uShadeRect.value.copy(ready.rect); ready = null; }
-    else { dropReady(); world = buildWorld(level, R.track); }
+    else { dropReady(); world = buildWorld(level, R.track, data); }
     scene.add(world.group); loaded = level; applyFx();
   }
   props.clear(); meshes = R.cars.map(meshFor); for (const m of meshes) m.contact.visible = fx.ao; makeDots(); clearDrift(); camPos = null;
@@ -205,10 +218,7 @@ $('fullBtn').onclick = () => {
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => texts());
 function start() {
   goFull(); A.initAudio(); release();
-  const go = () => { newRace(); mode = 'race'; acc = 0; lit = 0; launchShown = 0; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; $('lights').className = ''; show(null); A.hush(false); };
-  if (loaded === level || ready?.level === level) return go();
-  show(null); veil.classList.remove('off'); mode = 'load';
-  requestAnimationFrame(() => setTimeout(() => { go(); hideWhenStill(250); }, 30));
+  withTrack(data => { newRace(data); mode = 'race'; acc = 0; lit = 0; launchShown = 0; endShown = false; $('storm').classList.remove('on'); $('banner').textContent = ''; $('lights').className = ''; show(null); A.hush(false); });
 }
 let lit = 0, launchShown = 0;
 function settings() { $('pause').classList.toggle('racing', mode === 'pause'); $('setTitle').textContent = S[lang][mode === 'pause' ? 'paused' : 'settings']; show('pause'); }
@@ -312,7 +322,7 @@ $('menu').addEventListener('pointerdown', e => {
   taps = e.timeStamp - tapAt < 1200 ? taps + 1 : 1; tapAt = e.timeStamp;
   if (taps === 7) { taps = 0; testMode(); }
 });
-function toMenu() { mode = 'menu'; level = current(save); newRace(); texts(); show('menu'); }
+function toMenu() { level = current(save); withTrack(data => { mode = 'menu'; newRace(data); texts(); show('menu'); }); }
 
 /* mappa */
 let worldId = WORLDS[0].id;
@@ -439,7 +449,7 @@ async function sync() {
   const cloud = await A.loadProgress('vroom');
   if (cloud) Object.assign(real || save, P.merge(real || save, cloud));
   synced = true; keep();
-  if (mode !== 'race' && mode !== 'pause') { level = current(save); if (mode === 'menu') newRace(); else if (mode === 'garage') { view = save.car.body; vetrina(); garagePanel(); } texts(); }
+  if (mode !== 'race' && mode !== 'pause') { level = current(save); if (mode === 'menu') withTrack(newRace); else if (mode === 'garage') { view = save.car.body; vetrina(); garagePanel(); } texts(); }
 }
 if (auth()) auth().onChange(({ user }) => { if (synced && user && user.id !== who) sync().then(() => { if ($('board').classList.contains('on')) board(); }); });
 sync();
