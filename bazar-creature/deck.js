@@ -12,31 +12,31 @@
 
   var TXT = {
     it: {
-      deck: 'Mazzo', deckSub: 'Il tuo mazzo da 54 carte, con i mana', yours: 'Il tuo mazzo', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
+      deck: 'Mazzo', deckSub: 'Il tuo mazzo da 54 carte, con i mana', yours: 'Il tuo mazzo', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
       cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie' },
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Ti attaccano! Usa una magia o passa', pass: 'Passa', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
       why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata' },
-      help: ['Mazzo da 54 carte: creature, magie e 22 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Le creature si pagano con i mana del loro colore, le magie con qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca la tua creatura e poi il bersaglio. Una creatura appena scesa attacca dal turno dopo.', 'Non puoi colpire l\u2019avversario finché ha creature. Se la creatura colpita muore, il danno in più passa a lui. Lo scudo si ricarica a ogni turno.', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: i potenziamenti durano per sempre. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Quando ti attaccano hai 10 secondi per usare una magia. Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
+      help: ['Mazzo da 54 carte: creature, magie e 22 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca la tua creatura e poi il bersaglio. Una creatura appena scesa attacca dal turno dopo. Quando non hai più mosse il turno passa da solo.', 'Non puoi colpire l\u2019avversario finché ha creature. Se la creatura colpita muore, il danno in più passa a lui. Lo scudo si ricarica a ogni turno.', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: i potenziamenti durano per sempre. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Quando ti attaccano hai 10 secondi per usare una magia. Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
     },
     en: {
-      deck: 'Deck', deckSub: 'Your 54 card deck, with mana', yours: 'Your deck', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
+      deck: 'Deck', deckSub: 'Your 54 card deck, with mana', yours: 'Your deck', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
       cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts' },
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'You are attacked! Use a spell or pass', pass: 'Pass', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
       why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped' },
-      help: ['A 54 card deck: creatures, spells and 22 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creatures are paid with mana of their color, spells with any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap your creature and then the target. A new creature attacks from the next turn.', 'You cannot hit your opponent while they have creatures. If the creature you hit dies, extra damage goes to them. Shields recharge each turn.', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: boosts last forever. Two equal spells in hand merge when you pay their cost (up to level 3).', 'When attacked you have 10 seconds to use a spell. With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
+      help: ['A 54 card deck: creatures, spells and 22 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap your creature and then the target. A new creature attacks from the next turn. When you have no moves left the turn ends by itself.', 'You cannot hit your opponent while they have creatures. If the creature you hit dies, extra damage goes to them. Shields recharge each turn.', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: boosts last forever. Two equal spells in hand merge when you pay their cost (up to level 3).', 'When attacked you have 10 seconds to use a spell. With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
     },
     fr: {
-      deck: 'Deck', deckSub: 'Ton deck de 54 cartes, avec le mana', yours: 'Ton deck', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
+      deck: 'Deck', deckSub: 'Ton deck de 54 cartes, avec le mana', yours: 'Ton deck', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
       cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes' },
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'On t\u2019attaque ! Lance un sort ou passe', pass: 'Passer', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
       why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée' },
-      help: ['Deck de 54 cartes : créatures, sorts et 22 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Les créatures se paient avec le mana de leur couleur, les sorts avec n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche ta créature puis la cible. Une nouvelle créature attaque au tour suivant.', 'Impossible de frapper l\u2019adversaire tant qu\u2019il a des créatures. Si la créature frappée meurt, les dégâts en trop passent à lui. Le bouclier se recharge à chaque tour.', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : les bonus sont permanents. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Attaqué, tu as 10 secondes pour lancer un sort. Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
+      help: ['Deck de 54 cartes : créatures, sorts et 22 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Coût des créatures : 1 = un mana de sa couleur ; 3 = deux de la couleur et un au choix ; 5 = trois de la couleur et deux au choix. Les sorts utilisent n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche ta créature puis la cible. Une nouvelle créature attaque au tour suivant. Sans coup possible, le tour se termine tout seul.', 'Impossible de frapper l\u2019adversaire tant qu\u2019il a des créatures. Si la créature frappée meurt, les dégâts en trop passent à lui. Le bouclier se recharge à chaque tour.', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : les bonus sont permanents. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Attaqué, tu as 10 secondes pour lancer un sort. Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
     }
   };
   // nome e micro-racconto delle carte mana
@@ -174,12 +174,12 @@
   // coordinate sul palco
   function pt(x, y) { var r = S3.getBoundingClientRect(); return { x: (x - r.left) / scale, y: (y - r.top) / scale }; }
   function center(node) { var r = node.getBoundingClientRect(); return pt(r.left + r.width / 2, r.top + r.height / 2); }
-  function open(p) { mount(); page = p; box.className = 'on ' + p; fit(); }
+  function open(p) { mount(); U().fx.on(p === 'play'); page = p; box.className = 'on ' + p; fit(); }
   function close() {
     session++;
     clearTimeout(reactTimer); clearTimeout(press && press.timer);
     G = null; page = null; press = null; drag = null; reactTimer = 0;
-    if (U()) U().evolveEnd();
+    if (U()) { U().evolveEnd(); U().fx.on(false); }
     if (box) { box.className = ''; S3.innerHTML = ''; }
     if (U()) U().rerender();
   }
@@ -310,7 +310,7 @@
     if (!canAct()) return false;
     if (c.t === 'mana') return !me.put;
     if (c.t === 'spell') return E.costOf(c) <= E.freeAll(me);
-    return E.costOf(c) <= E.free(me, E.CHR[c.chr].fam);
+    return E.canPay(me, E.CHR[c.chr].fam, E.costOf(c));
   }
   function say(text, keep) {
     if (!G) return;
@@ -357,15 +357,6 @@
     if (target === 'me') return S3.querySelector(p === 0 ? '.dk-box.me' : '.dk-box.foe');
     return S3.querySelector('.dk-c[data-t="' + target + '"]');
   }
-  function floatAt(p, text, cls) {
-    var top = el('dktop'); if (!top || !p) return;
-    var f = document.createElement('b');
-    f.className = 'dk-float ' + cls;
-    f.textContent = text;
-    f.style.left = p.x + 'px'; f.style.top = p.y + 'px';
-    top.appendChild(f);
-    setTimeout(function () { f.remove(); }, 1000);
-  }
   function flyBack(p, face) {
     var top = el('dktop'); if (!top || calm()) return Promise.resolve();
     var d = DECK_AT[p];
@@ -397,22 +388,90 @@
       (function look() { if (!alive(n) || !el('evo').className) done(); else setTimeout(look, 120); })();
     });
   }
-  // dopo ogni mossa: prima gli affondi sul campo com'era, poi il campo nuovo con numeri ed effetti
+  // gli effetti sono quelli dello scontro normale
+  function fx() { return U().fx; }
+  function boxOf(p) { return S3.querySelector(p === 0 ? '.dk-box.me' : '.dk-box.foe'); }
+  // porta sulla carta i numeri nuovi senza ridisegnare il campo, così le animazioni continuano
+  function showNums(node, uid) {
+    var S = G.S, u = null, p = 0;
+    [0, 1].forEach(function (k) { var x = E.find(S.p[k].field, uid); if (x) { u = x; p = k; } });
+    var old = node.querySelectorAll('.st');
+    if (!u) { var h = node.querySelector('.st.h'); if (h) h.textContent = '0'; return; }
+    var tmp = document.createElement('div'); tmp.innerHTML = fieldCard(u, p, 80);
+    tmp.querySelectorAll('.st').forEach(function (s, i) { if (old[i]) { old[i].className = s.className; old[i].textContent = s.textContent; } });
+  }
+  // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
+  function impacts(ev, cardOf) {
+    var S = G.S, f = fx(), total = {};
+    ev.forEach(function (e) {
+      var card = e.uid !== undefined && cardOf(e.uid);
+      if (e.t === 'face' || e.t === 'heal') {
+        var bx = boxOf(e.p); if (!bx) return;
+        var c = f.ctr(bx), w = c.w;
+        bx.querySelector('b').textContent = Math.max(0, S.p[e.p].life);
+        if (e.t === 'face') { f.impact(c, '#ff5a4a', w); f.shake(bx, 400, 6); f.screenShake(Math.min(10, 3 + e.n / 2), box); }
+        f.text({ x: c.x - (e.t === 'face' ? w * 0.6 : 0), y: c.y }, (e.t === 'face' ? '-' : '+') + e.n, e.t === 'face' ? '#ff5a4a' : '#8dff6a', Math.round(w * 0.45));
+        return;
+      }
+      if (!card) return;
+      var at = f.ctr(card), cw = at.w;
+      if (e.t === 'hit') total[e.uid] = (total[e.uid] || 0) + e.n;
+      else if (e.t === 'soak') f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34));
+      else if (e.t === 'mend') f.text(at, '+' + e.n, '#8dff6a', Math.round(cw * 0.4));
+      else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
+      else return;
+      showNums(card, e.uid);
+    });
+    Object.keys(total).forEach(function (uid) {
+      var card = cardOf(+uid), n = total[uid], c = f.ctr(card);
+      f.shake(card, 320, Math.max(4, c.w * 0.1));
+      f.text(c, '-' + n, '#ff5a4a', Math.round(c.w * (n >= 6 ? 0.62 : 0.46)));
+      if (n >= 6) f.screenShake(Math.min(10, 3 + n / 2), box);
+    });
+  }
+  // l'affondo dello scontro: indietro, avanti sul bersaglio, ritorno
+  function lunge(node, a, b) {
+    var dx = (b.x - a.x) * 0.8, dy = (b.y - a.y) * 0.8;
+    return anim(node, [
+      { transform: 'translate(0,0) scale(1)', offset: 0 },
+      { transform: 'translate(' + (-dx * 0.125) + 'px,' + (-dy * 0.125) + 'px) scale(1.06) rotate(' + (dx > 0 ? -4 : 4) + 'deg)', offset: 0.22 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.14)', offset: 0.46 },
+      { transform: 'translate(' + dx * 0.92 + 'px,' + dy * 0.92 + 'px) scale(1.1)', offset: 0.56 },
+      { transform: 'translate(0,0) scale(1)', offset: 1 }
+    ], { duration: LUNGE, easing: 'ease-in-out' });
+  }
+  var LUNGE = 780;
+  // dopo ogni mossa: attacchi e magie sul campo com'era, poi il campo nuovo
   function play(n) {
     if (!alive(n)) return Promise.resolve();
-    var S = G.S, ev = S.ev.splice(0), where = {}, snaps = {};
-    [].forEach.call(S3.querySelectorAll('.dk-c[data-t]'), function (x) { where[x.getAttribute('data-t')] = center(x); snaps[x.getAttribute('data-t')] = x; });
-    var boxes = { p0: { x: 755, y: 340 }, p1: { x: 755, y: 45 } };
-    var hit = ev.filter(function (e) { return e.t === 'attack'; })[0], lunge = Promise.resolve();
+    var S = G.S, ev = S.ev.splice(0), snaps = {};
+    [].forEach.call(S3.querySelectorAll('.dk-c[data-t]'), function (x) { snaps[x.getAttribute('data-t')] = x; });
+    var cardOf = function (uid) { var x = nodeOf(uid) || snaps[uid]; return x && x.firstChild; };
+    var hit = ev.filter(function (e) { return e.t === 'attack'; })[0];
+    var spells = ev.filter(function (e) { return e.t === 'spell'; });
+    var before = Promise.resolve();
     if (hit) {
-      var from = nodeOf(hit.uid), to = hit.target === 'face' ? nodeOf('face', hit.p) : nodeOf(hit.target);
+      var from = nodeOf(hit.uid), to = hit.target === 'face' ? boxOf(1 - hit.p) : nodeOf(hit.target);
       if (from && to) {
-        var a = center(from), b = center(to);
         from.style.zIndex = 60;
-        lunge = anim(from, [{ transform: 'none' }, { transform: 'translate(' + (b.x - a.x) * 0.72 + 'px,' + (b.y - a.y) * 0.72 + 'px) scale(1.08)', offset: 0.55 }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
+        var bump = wait(calm() ? 0 : LUNGE * 0.46).then(function () {
+          if (!alive(n)) return;
+          var c = fx().ctr(to), w = fx().ctr(from.firstChild).w;
+          var big = ev.some(function (e) { return e.t === 'hit' && e.uid === hit.target && e.n >= 6; });
+          fx().impact(c, big ? '#ff7a3a' : '#ffd25a', w * (big ? 1.7 : 1.3));
+          impacts(ev, cardOf);
+        });
+        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(250); });
       }
+    } else if (spells.length) {
+      spells.forEach(function (e) {
+        var target = e.uid === 'me' ? boxOf(e.p) : cardOf(e.uid);
+        if (target) fx().spell(e.s, target);
+      });
+      before = wait(spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
+        .then(function () { return wait(650); });
     }
-    return lunge.then(function () {
+    return before.then(function () {
       if (!alive(n)) return;
       var level = ev.filter(function (e) { return e.t === 'level'; })[0];
       if (level && level.p === 0) { var made = E.find(S.p[0].field, level.uid); if (made && made.lv === E.GOLD) U().unlock(made.chr); }
@@ -420,35 +479,54 @@
       // la carta appena pescata compare in mano solo quando ci arriva
       if (draw && draw.p === 0 && draw.t === 'draw') G.hide = draw.uid;
       render();
-      var top = el('dktop');
+      var top = el('dktop'), ghosts = [];
       ev.forEach(function (e) {
-        var p = e.uid !== undefined && where[e.uid], node = e.uid !== undefined && nodeOf(e.uid);
-        if (!p && node) p = center(node);
-        if (e.t === 'hit') floatAt(p, '-' + e.n, 'bad');
-        else if (e.t === 'soak') floatAt(p && { x: p.x - 22, y: p.y - 14 }, '-' + e.n, 'soak');
-        else if (e.t === 'mend') floatAt(p, '+' + e.n, 'good');
-        else if (e.t === 'block') floatAt(p, t('blocked'), 'soak');
-        else if (e.t === 'face') floatAt(boxes['p' + e.p], '-' + e.n, 'bad');
-        else if (e.t === 'heal') floatAt(boxes['p' + e.p], '+' + e.n, 'good');
-        else if (e.t === 'spawn' && node) node.firstChild.classList.add('spawn');
+        var node = e.uid !== undefined && e.uid !== 'me' && nodeOf(e.uid);
+        if (e.t === 'spawn' && node) node.firstChild.classList.add('spawn');
         else if ((e.t === 'buff' || e.t === 'reborn') && node) node.firstChild.classList.add('buffed');
         else if (e.t === 'die' && snaps[e.uid]) {
           var ghost = snaps[e.uid]; ghost.removeAttribute('data-t'); ghost.removeAttribute('data-z');
           ghost.classList.remove('ready', 'sel', 'hitter', 'prey');
-          top.appendChild(ghost); ghost.firstChild.classList.add('dead');
-          setTimeout(function () { ghost.remove(); }, 950);
+          top.appendChild(ghost); ghost.getAnimations().forEach(function (a) { a.cancel(); });
+          ghosts.push({ uid: e.uid, node: ghost });
+          snaps[e.uid] = ghost;
         } else if (e.t === 'burn' && e.p === 0) say(t('burn'));
         else if (e.t === 'deckOut') G.deckOut = true;
       });
+      // abilità di chi scende in campo: parte un colpo verso i bersagli
       var after = wait(ev.length ? 350 : 80);
+      if (!hit && !spells.length) {
+        var src = ev.filter(function (e) { return e.t === 'spawn' || e.t === 'level'; })[0];
+        var aims = ev.filter(function (e) { return e.t === 'hit' || e.t === 'soak' || e.t === 'web' || e.t === 'block'; });
+        var origin = src && nodeOf(src.uid);
+        if (origin && aims.length) {
+          origin.firstChild.classList.add('cast');
+          var c1 = fx().ctr(origin.firstChild), seen = {};
+          aims.forEach(function (e) {
+            var card = cardOf(e.uid); if (!card || seen[e.uid]) return;
+            seen[e.uid] = 1;
+            var c2 = fx().ctr(card), orb = fx().add('fxo', c1, { '--c': '#ffb13c', '--s': c1.w * 0.8 + 'px' }, 1000);
+            orb.style.animation = 'none';
+            anim(orb, [{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+            setTimeout(function () { orb.remove(); if (alive(n)) fx().impact(c2, '#ff9a3a', c1.w * 1.4); }, 330);
+          });
+          after = wait(340).then(function () { if (alive(n)) impacts(ev, cardOf); }).then(function () { return wait(500); });
+        } else impacts(ev, cardOf);
+      }
+      after = after.then(function () {
+        ghosts.forEach(function (g) { g.node.firstChild.classList.add('dead'); setTimeout(function () { g.node.remove(); }, 950); });
+      });
       if (level) {
         var u = E.find(S.p[level.p].field, level.uid), node2 = u && nodeOf(u.uid);
         if (node2) {
           var card = node2.firstChild, r = card.getBoundingClientRect(), m = monParts(u, level.p, true);
           var parts = [{ html: fieldCard(u, level.p, 100), box: r }, { html: fieldCard(u, level.p, 100), box: G.dropAt || r }];
           G.dropAt = null;
-          U().evolveShow(parts, m.u, U().nameOf(monId(u)) + ' \u00b7 ' + (u.lv === E.GOLD ? t('gold') : t('level') + ' ' + u.lv), m.o);
-          after = evolution(n);
+          after = after.then(function () {
+            if (!alive(n)) return;
+            U().evolveShow(parts, m.u, U().nameOf(monId(u)) + ' \u00b7 ' + (u.lv === E.GOLD ? t('gold') : t('level') + ' ' + u.lv), m.o);
+            return evolution(n);
+          });
         }
       }
       return after.then(function () {
@@ -457,6 +535,19 @@
         return flyBack(draw.p, c || null).then(function () { if (alive(n)) { G.hide = null; render(); } });
       });
     });
+  }
+
+  // finite le azioni il turno passa da solo
+  function autoEnd() {
+    if (!G || !canAct() || E.hasMove(G.S, 0)) return;
+    var n = session;
+    say(t('auto'), true);
+    clearTimeout(G.endT);
+    G.endT = setTimeout(function () {
+      if (!alive(n)) return;
+      if (G.zoom || G.asking) autoEnd();
+      else if (canAct() && !E.hasMove(G.S, 0)) act({ k: 'end' });
+    }, 1300);
   }
 
   // ---------- svolgimento ----------
@@ -476,7 +567,7 @@
     E.begin(G.S);
     G.S.ev.length = 0;
     render();
-    if (G.S.active === 1) cpu(); else say(t('mine'));
+    if (G.S.active === 1) cpu(); else { say(t('mine')); autoEnd(); }
   }
   // una mossa mia
   function act(move) {
@@ -485,6 +576,7 @@
     var r = E.apply(S, 0, move);
     if (!r.ok) { G.dropAt = null; say(t('why')[r.why] || ''); render(); return; }
     G.busy = true; G.sel = null;
+    clearTimeout(G.endT); G.note = '';
     if (move.k !== 'attack') G.open = false;
     var step = Promise.resolve();
     if (S.pending) {
@@ -503,7 +595,8 @@
       if (!alive(n)) return;
       G.busy = false;
       render();
-      if (move.k === 'end' && S.winner === null) cpu();
+      if (S.winner !== null) return;
+      if (move.k === 'end') cpu(); else autoEnd();
     });
   }
   // il turno del computer, una mossa alla volta
@@ -515,7 +608,7 @@
     var next = function () {
       if (!alive(n)) return;
       if (S.winner !== null) { G.busy = false; render(); return; }
-      if (S.active === 0) { G.busy = false; say(t('mine')); render(); return; }
+      if (S.active === 0) { G.busy = false; say(t('mine')); render(); autoEnd(); return; }
       // con la finestra d'uscita aperta il computer aspetta
       if (G.asking || G.zoom) { setTimeout(next, 300); return; }
       var m = E.think(S, 1, G.level) || { k: 'end' };

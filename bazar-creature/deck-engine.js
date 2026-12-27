@@ -228,6 +228,11 @@
     }
   }
 
+  // le creature chiedono poco più di metà dei mana del loro colore, il resto di qualsiasi colore
+  function colorNeed(cost) { return (cost + 1) >> 1; }
+  function canPay(side, f, cost) { return free(side, f) >= colorNeed(cost) && freeAll(side) >= cost; }
+  function payMon(side, f, cost) { payColor(side, f, colorNeed(cost)); payAny(side, cost - colorNeed(cost)); }
+
   function yes() { return { ok: true }; }
   function no(why) { return { ok: false, why: why }; }
   function mine(S, p) { return S.winner === null && S.active === p && !S.pending && S.turn > 0; }
@@ -248,9 +253,9 @@
     if (!mine(S, p) || !c) return no('turn');
     if (me.field.length >= MAX_FIELD) return no('full');
     var cost = CHR[c.chr].cost, f = CHR[c.chr].fam;
-    if (free(me, f) < cost) return no('mana');
-    payColor(me, f, cost);
+    if (!canPay(me, f, cost)) return no('mana');
     drop(me, c);
+    payMon(me, f, cost);
     var u = creature(c.uid, c.chr);
     me.field.push(u);
     log(S, { t: 'spawn', uid: u.uid, p: p });
@@ -268,9 +273,9 @@
     if (!mine(S, p) || !c || !u || u.chr !== c.chr) return no('turn');
     if (u.lv >= 4) return no('maxLevel');
     var cost = CHR[c.chr].cost, f = CHR[c.chr].fam;
-    if (free(me, f) < cost) return no('mana');
-    payColor(me, f, cost);
+    if (!canPay(me, f, cost)) return no('mana');
     drop(me, c);
+    payMon(me, f, cost);
     levelUp(S, p, u);
     return yes();
   }
@@ -278,8 +283,8 @@
   function gild(S, p, uid) {
     var me = S.p[p], u = find(me.field, uid);
     if (!mine(S, p) || !u || u.lv !== 4) return no('turn');
-    if (free(me, fam(u)) < gildCost(u)) return no('mana');
-    payColor(me, fam(u), gildCost(u));
+    if (!canPay(me, fam(u), gildCost(u))) return no('mana');
+    payMon(me, fam(u), gildCost(u));
     levelUp(S, p, u);
     return yes();
   }
@@ -531,6 +536,14 @@
     var c = find(side.hand, uid);
     return side.field.some(function (u) { return u.chr === c.chr && u.lv < 4; });
   }
+  // resta qualcosa da fare in questo turno?
+  function hasMove(S, p) {
+    var me = S.p[p];
+    if (!mine(S, p)) return false;
+    if (!me.put && me.hand.some(function (c) { return c.t === 'mana'; })) return true;
+    if (me.field.some(function (u) { return targets(S, p, u.uid).length > 0; })) return true;
+    return plays(S, p).some(function (m) { return apply(clone(S), p, m).ok; });
+  }
   // la prossima mossa del computer: non la esegue, la restituisce
   function think(S, p, level) {
     var sk = SKILL[level] || SKILL.medio, me = S.p[p];
@@ -594,7 +607,7 @@
     LIFE: LIFE, MAX_HAND: MAX_HAND, MAX_FIELD: MAX_FIELD, GOLD: GOLD, FAMS: FAMS, CHR: CHR, STATS: STATS, SPELL: SPELL, DECKS: DECKS, SKILL: SKILL,
     buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
     playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, merge: merge, canMerge: canMerge,
-    cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, free: free, freeAll: freeAll,
+    cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, free: free, freeAll: freeAll,
     targets: targets, attack: attack, resolve: resolve, canReact: canReact,
     atk: atk, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,
     think: think, react: react, apply: apply, handicap: handicap

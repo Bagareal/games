@@ -64,13 +64,16 @@ The CPU plays one of the other two.
 ### Turn
 
 - Start: 30 health and 7 cards, with one redraw. Whoever goes first does not draw on turn 1.
-- Each turn you draw a card and may put down one mana. Creatures cost 1, 3 or 5 mana of their category; spells cost 2
+- Each turn you draw a card and may put down one mana. Creatures cost 1, 3 or 5 mana: 1 of their category; 2 of it plus 1 of any; 3 of it plus 2 of any. Spells cost 2
   (Bolt 3) of any color and are paid automatically. Unused mana can be spent during the opponent's turn.
 - Up to 5 creatures on the field and 8 cards in hand; with a full hand the drawn card is discarded.
 - A new creature attacks from the next turn. You choose the target, but the opponent cannot be hit while they have
   creatures. The defender hits back; extra damage on a killed defender goes to its player. Shields recharge each turn.
 - When attacked you have 10 seconds to use one spell or pass.
 - You lose at 0 health, or if you must draw from an empty deck.
+
+When there is nothing left to play or attack with, the turn ends by itself. Attacks and spells use the same effects as
+the classic fights, plus a potion animation.
 
 ### Levels and spells
 

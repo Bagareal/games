@@ -961,13 +961,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       { transform: 'translate(0,0)', filter: 'none' }
     ], { duration: ms / G.speed });
   }
-  function screenShake(px) {
-    var st = $('stage'); if (!st.animate) return;
+  function screenShake(px, root) {
+    var st = root || $('stage'); if (!st.animate) return;
     st.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(0,0)' }], { duration: 260 / G.speed });
   }
   // effetto sulla carta che riceve una magia: saetta, scudo o spada
-  function spellFx(key, uid) {
-    var el = elOf(uid); if (!el || !el.animate) return;
+  function spellFx(key, uid, node) {
+    var el = node || elOf(uid); if (!el || !el.animate) return;
     var c = ctr(el), sp = G.speed, w = c.w, h = c.h;
     function box(cls, x, y, bw, bh, html) {
       var d = document.createElement('div');
@@ -984,7 +984,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var z = pic('bolt', c.x - wb / 2, 0, wb, hb);
       z.firstChild.style.objectFit = 'fill';
       z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 750 / sp, fill: 'forwards' });
-      later(function () { impact(c, '#5ab8ff', w * 1.6); shake(elOf(uid), 320, Math.max(4, w * 0.1)); }, 180 / sp);
+      later(function () { impact(c, '#5ab8ff', w * 1.6); shake(el, 320, Math.max(4, w * 0.1)); }, 180 / sp);
+    } else if (key === 'potion' && node) {
+      // solo nella modalità Mazzo: la pozione si versa sul bersaglio
+      var pw = Math.max(w * 0.95, 54), pv = box('spx', c.x - pw / 2, c.y - pw * 0.65, pw, pw * 1.3, '<img src="img/potion.webp" alt="">');
+      pv.animate([{ transform: 'translateY(-30px) scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.5 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.75 }, { transform: 'translateY(14px) scale(.7)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
+      later(function () { impact(c, '#6dff6a', pw * 1.3); }, 320 / sp);
     } else if (key === 'stone' || key === 'blade') {
       // scudo e spada compaiono un momento sulla carta
       var sw = w * (key === 'stone' ? 0.95 : 1.05), sh = sw * (key === 'stone' ? 1.45 : 1.42);
@@ -1852,6 +1857,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   window.__G = G; window.__newGame = newGame; window.__render = render;
   // quello che serve alla modalità Mazzo (deck.js)
   window.BazarUI = {
+    fx: {
+      // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
+      on: function (yes) { G.speed = 1; $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
+      ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
+      spell: function (key, node) { spellFx(key, 0, node); }
+    },
     cardHTML: cardHTML, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },
     fitText: function () { fitNames(); fitDesc(); },
