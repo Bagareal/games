@@ -61,7 +61,7 @@
       var deck = buildDeck(key);
       deck.forEach(function (c) { c.uid = ++uid; });
       shuffle(deck, rng);
-      S.p.push({ key: key, life: LIFE, deck: deck, hand: deck.splice(0, HAND0), field: [], mana: {}, used: {}, put: false, mulled: false });
+      S.p.push({ key: key, life: LIFE, deck: deck, hand: deck.splice(0, HAND0), field: [], mana: {}, used: {}, put: false, attacked: false, mulled: false });
     });
     S.uid = uid;
     return S;
@@ -323,7 +323,8 @@
   }
   function mayCast(S, p) {
     if (S.winner !== null || S.turn === 0) return false;
-    return S.pending ? S.pending.p !== p && !S.pending.used : S.active === p;
+    // durante un attacco: una magia a testa, dopo che sono stati scelti i difensori
+    return S.pending ? S.pending.stage === 'react' && !S.pending.used[p] : S.active === p;
   }
   function cast(S, p, uid, target) {
     var me = S.p[p], c = inHand(me, uid, 'spell');
@@ -343,33 +344,68 @@
       else t.ts = (t.ts || 0) + v;
       log(S, { t: 'buff', uid: t.uid });
     }
-    if (S.pending) S.pending.used = true;
+    if (S.pending) S.pending.used[p] = true;
     cleanup(S);
     return yes();
   }
 
-  // ---------- attacco ----------
+  // ---------- attacco e difesa ----------
+  // si attacca tutti insieme; chi difende decide chi para chi (anche in più d'uno sulla stessa creatura)
   function ready(u) { return !u.sick && !u.done && !u.web; }
-  function targets(S, p, uid) {
-    var me = S.p[p], foe = S.p[1 - p], u = find(me.field, uid);
-    if (!u || !ready(u) || atk(S, p, u) <= 0) return [];
-    if (!foe.field.length) return ['face'];
-    var guards = foe.field.filter(function (x) { return x.chr === 'peppe'; });
-    var list = guards.length ? guards : foe.field;
-    if (u.chr === 'adalberto') list = [list.slice().sort(function (a, b) { return hp(a) - hp(b); })[0]];
-    return list.map(function (x) { return x.uid; });
+  function canAttack(S, p, uid) {
+    var me = S.p[p], u = find(me.field, uid);
+    // un solo attacco per turno; chi può attaccare di nuovo (Tony oro) fa eccezione
+    return !!u && mine(S, p) && ready(u) && atk(S, p, u) > 0 && (!me.attacked || !!u.again);
+  }
+  function attackers(S, p) { return S.p[p].field.filter(function (u) { return canAttack(S, p, u.uid); }).map(function (u) { return u.uid; }); }
+  // chi può parare quell'attaccante: non chi è intrappolato; Adalberto lo para solo la creatura con meno HP
+  function canBlock(S, p, uid, att) {
+    var d = find(S.p[p].field, uid), a = find(S.p[1 - p].field, att);
+    if (!d || !a || d.web) return false;
+    if (a.chr !== 'adalberto') return true;
+    return hp(d) === Math.min.apply(null, S.p[p].field.map(hp));
   }
   function canReact(S, p) {
     var me = S.p[p], mana = freeAll(me);
+    if (S.pending && S.pending.used[p]) return false;
     return me.hand.some(function (c) { return c.t === 'spell' && costOf(c) <= mana && spellTargets(S, p, c).length > 0; });
   }
-  // prima si dichiara; se chi difende può usare una magia il colpo resta in sospeso
-  function attack(S, p, uid, target) {
+  function attack(S, p, uids) {
     if (!mine(S, p)) return no('turn');
-    var u = find(S.p[p].field, uid);
-    if (!u || targets(S, p, uid).indexOf(target) < 0) return no(u && u.sick ? 'sick' : 'target');
-    S.pending = { p: p, uid: uid, target: target, used: false };
-    if (!canReact(S, 1 - p)) resolve(S);
+    var list = [].concat(uids);
+    if (!list.length) return no('target');
+    for (var i = 0; i < list.length; i++) {
+      if (!canAttack(S, p, list[i]) || list.indexOf(list[i]) !== i) { var u = find(S.p[p].field, list[i]); return no(u && u.sick ? 'sick' : 'target'); }
+    }
+    S.p[p].attacked = true;
+    S.pending = { p: p, list: list, i: 0, blocks: {}, stage: 'block', used: [false, false] };
+    var o = 1 - p;
+    if (!S.p[o].field.some(function (d) { return list.some(function (a) { return canBlock(S, o, d.uid, a); }); })) S.pending.stage = 'react';
+    return yes();
+  }
+  // Peppe deve parare, se c'è un attaccante che può fermare
+  function freeGuards(S, p, blocks) {
+    var used = [];
+    Object.keys(blocks).forEach(function (a) { used = used.concat(blocks[a]); });
+    return S.p[p].field.filter(function (d) {
+      return d.chr === 'peppe' && used.indexOf(d.uid) < 0 && S.pending.list.some(function (a) { return canBlock(S, p, d.uid, a); });
+    });
+  }
+  // blocks = { uidAttaccante: [uidDifensori in ordine] }
+  function block(S, p, blocks) {
+    var q = S.pending;
+    if (!q || q.stage !== 'block' || q.p === p) return no('turn');
+    var seen = {}, ok = true;
+    Object.keys(blocks).forEach(function (a) {
+      if (q.list.indexOf(+a) < 0) ok = false;
+      blocks[a].forEach(function (d) { if (seen[d] || !canBlock(S, p, d, +a)) ok = false; seen[d] = 1; });
+    });
+    if (!ok) return no('cantBlock');
+    if (freeGuards(S, p, blocks).length) return no('guard');
+    var copy = {};
+    Object.keys(blocks).forEach(function (a) { if (blocks[a].length) copy[a] = blocks[a].slice(); });
+    q.blocks = copy;
+    q.stage = 'react';
     return yes();
   }
   function beside(list, i) { return [list[i - 1], list[i + 1]].filter(function (x) { return x && hp(x) > 0; }); }
@@ -382,56 +418,81 @@
     if (u.chr === 'palmiro') heal(S, u, Math.min(u.lv, 4));
     else if (fam(u) === 'n' && some(S.p[p], 'palmiro').length) heal(S, u, 1);
   }
-  function resolve(S) {
-    var q = S.pending;
-    if (!q) return;
-    S.pending = null;
-    var p = q.p, o = 1 - p, me = S.p[p], foe = S.p[o];
-    var a = find(me.field, q.uid);
+  // il combattimento di un solo attaccante; blockers = le creature che lo parano, in ordine
+  function strike(S, p, uid, blockers) {
+    var o = 1 - p, me = S.p[p], foe = S.p[o];
+    var a = find(me.field, uid);
     if (!a) return;
-    var d = q.target === 'face' ? null : find(foe.field, q.target);
-    // il bersaglio è sparito prima del colpo: l'attacco non si consuma
-    if (q.target !== 'face' && !d) return;
+    var ds = (blockers || []).map(function (id) { return find(foe.field, id); }).filter(Boolean);
+    // era parato ma i difensori non ci sono più: il colpo va a vuoto
+    var blocked = !!(blockers && blockers.length);
     var n = atk(S, p, a);
     if (!a.struck) {
       if (a.chr === 'rina') n += Math.min(a.lv, 4) + 1;
       else if (fam(a) === 'i' && some(me, 'rina').length) n += 1;
     }
     if (a.chr === 'adalberto') n += step(a, 1, 2);
+    // le ragnatele di Andreina aiutano gli Insetti
+    if (fam(a) === 'i') n += foe.field.reduce(function (m, x) { return x.web ? Math.max(m, x.webbed) : m; }, 0);
     a.struck = true;
     a.done = true;
-    log(S, { t: 'attack', uid: a.uid, target: q.target, p: p });
-    if (!d) { face(S, o, n); checkWin(S); return; }
-    if (d.web && fam(a) === 'i') n += d.webbed;
-    var back = d.web ? 0 : atk(S, o, d);
+    a.again = false;
+    log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
+    if (!blocked) { face(S, o, n); checkWin(S); return; }
+    if (!ds.length) return;
     var piercA = fam(a) === 'n' && some(me, 'mauro', true).length > 0;
-    var piercD = fam(d) === 'n' && some(foe, 'mauro', true).length > 0;
-    var di = foe.field.indexOf(d), ai = me.field.indexOf(a);
-    var pa = poisonOf(S, p, a), pd = d.web ? 0 : poisonOf(S, o, d);
-    var nearD = beside(foe.field, di), nearA = beside(me.field, ai);
-    var got = hit(S, o, d, n, pa, piercA);
-    var ret = hit(S, p, a, back, pd, piercD);
-    if (pa && a.lv === GOLD) nearD.forEach(function (x) { hit(S, o, x, 0, pa); });
-    if (pd && d.lv === GOLD) nearA.forEach(function (x) { hit(S, p, x, 0, pd); });
-    // le spine di Tunzio
-    if (d.chr === 'tunzio' && n > 0) hit(S, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, 0, d.lv === GOLD);
-    if (a.chr === 'tunzio' && back > 0) hit(S, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, 0, a.lv === GOLD);
+    var pa = poisonOf(S, p, a);
+    // i colpi sono contemporanei: la forza dei difensori si legge prima
+    var back = ds.map(function (d) {
+      return { n: atk(S, o, d), poison: poisonOf(S, o, d), pierce: fam(d) === 'n' && some(foe, 'mauro', true).length > 0, near: beside(foe.field, foe.field.indexOf(d)) };
+    });
+    var ai = me.field.indexOf(a), nearA = beside(me.field, ai), nearFirst = back[0].near;
+    var left = n, over = 0, dealt = false, dead = 0;
+    ds.forEach(function (d, k) {
+      var share = left, got = { dealt: 0, excess: 0 };
+      if (share > 0) {
+        got = hit(S, o, d, share, pa, piercA);
+        if (pa && a.lv === GOLD) back[k].near.forEach(function (x) { if (ds.indexOf(x) < 0) hit(S, o, x, 0, pa); });
+      }
+      var b = back[k], ret = hit(S, p, a, b.n, b.poison, b.pierce);
+      if (b.poison && d.lv === GOLD) nearA.forEach(function (x) { hit(S, p, x, 0, b.poison); });
+      // le spine di Tunzio
+      if (d.chr === 'tunzio' && share > 0) hit(S, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, 0, d.lv === GOLD);
+      if (a.chr === 'tunzio' && b.n > 0) hit(S, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, 0, a.lv === GOLD);
+      if (got.dealt) dealt = true;
+      if (ret.dealt) drain(S, o, d);
+      over = hp(d) <= 0 ? got.excess : 0;
+      left = hp(d) <= 0 ? Math.max(0, got.excess - pa) : 0;
+      if (hp(d) <= 0) dead++;
+    });
     // la zampata di Colore
-    if (a.chr === 'colore' && nearD.length) {
-      var side = a.lv === GOLD ? nearD : [nearD.slice().sort(function (x, y) { return hp(x) - hp(y); })[0]];
-      side.forEach(function (x) { hit(S, o, x, Math.min(a.lv, 4), 0, false); });
+    if (a.chr === 'colore') {
+      var near = nearFirst.filter(function (x) { return ds.indexOf(x) < 0; });
+      if (near.length) {
+        var side = a.lv === GOLD ? near : [near.slice().sort(function (x, y) { return hp(x) - hp(y); })[0]];
+        side.forEach(function (x) { hit(S, o, x, Math.min(a.lv, 4), 0, false); });
+      }
     }
-    if (got.dealt) drain(S, p, a);
-    if (ret.dealt) drain(S, o, d);
-    var killed = hp(d) <= 0;
-    // il danno avanzato su chi muore passa al giocatore
-    if (killed && got.excess) face(S, o, got.excess * (a.chr === 'adalberto' && a.lv === GOLD ? 2 : 1));
-    if (killed && hp(a) > 0 && a.lv === GOLD) {
+    if (dealt) drain(S, p, a);
+    // il danno avanzato passa al giocatore solo se muoiono tutti i difensori
+    if (dead === ds.length && over) face(S, o, over * (a.chr === 'adalberto' && a.lv === GOLD ? 2 : 1));
+    if (dead && hp(a) > 0 && a.lv === GOLD) {
       if (a.chr === 'palmiro') heal(S, a, a.dmg);
-      if (a.chr === 'tony' && !a.again) { a.again = true; a.done = false; }
+      if (a.chr === 'tony' && !a.didAgain) { a.didAgain = true; a.again = true; a.done = false; }
     }
     cleanup(S);
   }
+  // risolve il prossimo attaccante; torna true se ne restano
+  function next(S) {
+    var q = S.pending;
+    if (!q) return false;
+    q.stage = 'hit';
+    var uid = q.list[q.i++];
+    strike(S, q.p, uid, q.blocks[uid]);
+    if (q.i >= q.list.length || S.winner !== null) { S.pending = null; return false; }
+    return true;
+  }
+  function resolve(S) { while (next(S)); }
 
   // ---------- turni ----------
   function startTurn(S) {
@@ -440,9 +501,10 @@
     S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; }); });
     me.used = {};
     me.put = false;
+    me.attacked = false;
     me.field.forEach(expire);
     me.field.forEach(function (u) {
-      u.sick = false; u.done = false; u.again = false;
+      u.sick = false; u.done = false; u.again = false; u.didAgain = false;
       if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); }
     });
     // chi comincia non pesca al primo turno
@@ -481,8 +543,8 @@
   }
   // il computer: miss = quanto spesso smette di giocare prima; vita e carte in più ai livelli alti
   var SKILL = {
-    facile: { react: false, dumb: 0.6, miss: 0.3, hold: 0.5 },
-    medio: { react: true, dumb: 0.1, miss: 0.06, hold: 1.2, evo: 4, keep: 8 },
+    facile: { react: false, lazy: 0.5, dumb: 0.6, miss: 0.3, hold: 0.5 },
+    medio: { react: true, lazy: 0.15, dumb: 0.1, miss: 0.06, hold: 1.2, evo: 4, keep: 8 },
     difficile: { react: true, dumb: 0, hold: 2.2, life: 5, evo: 4, keep: 8 },
     leggenda: { react: true, dumb: 0, hold: 2.2, life: 12, cards: 1, evo: 4, keep: 8 }
   };
@@ -498,7 +560,8 @@
     return 2.5 + a * (u.web ? 0.6 : 1.2) + Math.max(0, hp(u)) * 0.8 + shieldMax(S, p, u) * 1.2 + u.lv * 0.8;
   }
   function score(S, p, hold) {
-    if (S.winner !== null) return S.winner === p ? 1e6 : -1e6;
+    // anche quando è persa, restare con più vita vale di più: aiuta a scegliere le parate
+    if (S.winner !== null) return S.winner === p ? 1e6 : -1e6 + S.p[p].life * 100;
     var v = 0;
     for (var k = 0; k < 2; k++) {
       var side = S.p[k], s = side.life * 0.7 - (side.life < 10 ? (10 - side.life) * 1.2 : 0);
@@ -541,7 +604,7 @@
     if (m.k === 'gild') return gild(S, p, m.a);
     if (m.k === 'merge') return merge(S, p, m.a, m.b);
     if (m.k === 'cast') return cast(S, p, m.a, m.b);
-    if (m.k === 'attack') return attack(S, p, m.a, m.b);
+    if (m.k === 'attack') return attack(S, p, m.a);
     return endTurn(S, p);
   }
   function twin(side, uid) {
@@ -553,8 +616,65 @@
     var me = S.p[p];
     if (!mine(S, p)) return false;
     if (!me.put && me.hand.some(function (c) { return c.t === 'mana'; })) return true;
-    if (me.field.some(function (u) { return targets(S, p, u.uid).length > 0; })) return true;
+    if (attackers(S, p).length) return true;
     return plays(S, p).some(function (m) { return apply(clone(S), p, m).ok; });
+  }
+  // chi para chi: si aggiunge ogni volta la parata (una o due creature) che migliora di più la posizione
+  function chooseBlocks(S, p, level) {
+    var sk = SKILL[level] || SKILL.medio, q = S.pending, blocks = {}, used = {};
+    function value(b) {
+      var c = clone(S);
+      c.pending.blocks = b;
+      c.pending.stage = 'react';
+      resolve(c);
+      return score(c, p, sk.hold);
+    }
+    function plus(att, ids) {
+      var b = {};
+      Object.keys(blocks).forEach(function (a) { b[a] = blocks[a].slice(); });
+      b[att] = (b[att] || []).concat(ids);
+      return b;
+    }
+    function take(att, ids) { blocks = plus(att, ids); ids.forEach(function (d) { used[d] = 1; }); }
+    freeGuards(S, p, blocks).forEach(function (d) {
+      var best = null, bv = -Infinity;
+      q.list.forEach(function (a) {
+        if (!canBlock(S, p, d.uid, a)) return;
+        var v = value(plus(a, [d.uid]));
+        if (v > bv) { bv = v; best = a; }
+      });
+      if (best !== null) take(best, [d.uid]);
+    });
+    for (var turn = 0; turn < MAX_FIELD; turn++) {
+      // ai livelli bassi a volte lascia passare
+      if (sk.lazy && S.rng() < sk.lazy) break;
+      var now = value(blocks), pick = null, gainBest = 0.05;
+      var spare = S.p[p].field.filter(function (d) { return !used[d.uid]; }).map(function (d) { return d.uid; });
+      var groups = [];
+      spare.forEach(function (x) {
+        groups.push([x]);
+        spare.forEach(function (y) { if (x !== y) groups.push([x, y]); });
+      });
+      q.list.forEach(function (a) {
+        groups.forEach(function (g) {
+          if (!g.every(function (d) { return canBlock(S, p, d, a); })) return;
+          var gain = value(plus(a, g)) - now;
+          if (sk.dumb) gain += (S.rng() - 0.5) * sk.dumb * 8;
+          if (gain > gainBest) { gainBest = gain; pick = [a, g]; }
+        });
+      });
+      if (!pick) break;
+      take(pick[0], pick[1]);
+    }
+    return blocks;
+  }
+  // quanto vale attaccare con quel gruppo, contro la difesa migliore
+  function attackValue(S, p, list, sk) {
+    var c = clone(S);
+    if (!attack(c, p, list).ok) return -Infinity;
+    if (c.pending.stage === 'block') block(c, 1 - p, chooseBlocks(c, 1 - p, 'difficile'));
+    resolve(c);
+    return score(c, p, sk.hold);
   }
   // la prossima mossa del computer: non la esegue, la restituisce
   function think(S, p, level) {
@@ -576,30 +696,26 @@
       if (g > gainBest) { gainBest = g; best = m; }
     });
     if (best) return best;
+    var can = attackers(S, p), group = null;
+    if (!can.length) return null;
     now = score(S, p, sk.hold);
     gainBest = -0.6;
-    me.field.forEach(function (u) {
-      targets(S, p, u.uid).forEach(function (t) {
-        var c = clone(S), m = { k: 'attack', a: u.uid, b: t };
-        attack(c, p, u.uid, t);
-        resolve(c);
-        var g = score(c, p, sk.hold) - now;
-        if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
-        if (g > gainBest) { gainBest = g; best = m; }
-      });
-      // prima il potenziamento e poi l'attacco, se insieme rendono di più
-      me.hand.forEach(function (card) {
-        if (card.t !== 'spell' || card.s === 'bolt') return;
+    for (var mask = 1; mask < (1 << can.length); mask++) {
+      var list = can.filter(function (x, i) { return mask & (1 << i); });
+      var g = attackValue(S, p, list, sk) - now;
+      if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
+      if (g > gainBest) { gainBest = g; group = list; best = { k: 'attack', a: list }; }
+    }
+    // prima il potenziamento e poi l'attacco, se insieme rendono di più
+    me.hand.forEach(function (card) {
+      if (card.t !== 'spell' || card.s === 'bolt') return;
+      can.forEach(function (uid) {
         var boosted = clone(S);
-        if (!cast(boosted, p, card.uid, u.uid).ok) return;
-        targets(boosted, p, u.uid).forEach(function (t) {
-          var c = clone(boosted);
-          attack(c, p, u.uid, t);
-          resolve(c);
-          var g = score(c, p, sk.hold) - now;
-          if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
-          if (g > gainBest) { gainBest = g; best = { k: 'cast', a: card.uid, b: u.uid }; }
-        });
+        if (!cast(boosted, p, card.uid, uid).ok) return;
+        var list = group && group.indexOf(uid) >= 0 ? group : (group || []).concat(uid);
+        var g = attackValue(boosted, p, list, sk) - now;
+        if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
+        if (g > gainBest + 0.5) { gainBest = g; best = { k: 'cast', a: card.uid, b: uid }; }
       });
     });
     return best;
@@ -634,7 +750,8 @@
     buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
     playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, merge: merge, canMerge: canMerge,
     cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, free: free, freeAll: freeAll,
-    targets: targets, attack: attack, resolve: resolve, canReact: canReact,
+    canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks,
+    next: next, resolve: resolve, canReact: canReact,
     atk: atk, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,
     think: think, react: react, apply: apply, handicap: handicap
   };

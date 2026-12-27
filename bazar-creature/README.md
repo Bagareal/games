@@ -52,7 +52,7 @@ deck builder are not there yet. Pick it from **How do you want to play?** after 
 chooses the deck that is always used.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Spells use a silver version of the card with their cost in **M** circles. Both decks show the card back: tap one to see it full size. The originals and the script
+is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Spells use a silver version of the card with their cost in **M** circles. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
 that builds these images are in `source-art/`.
 
 ### Ready decks
@@ -71,10 +71,19 @@ The CPU plays one of the other two.
 - Each turn you draw a card and may put down one mana. Creatures cost 1, 3 or 5 mana: 1 of their category; 2 of it plus 1 of any; 3 of it plus 2 of any. Spells cost 2
   (Bolt 3) of any color and are paid automatically. Unused mana can be spent during the opponent's turn.
 - Up to 5 creatures on the field and 8 cards in hand; with a full hand the drawn card is discarded.
-- A new creature attacks from the next turn. You choose the target, but the opponent cannot be hit while they have
-  creatures. The defender hits back; extra damage on a killed defender goes to its player. Shields recharge each turn.
-- When attacked you have 10 seconds to use one spell or pass.
+- A new creature attacks from the next turn, but can block right away.
 - You lose at 0 health, or if you must draw from an empty deck.
+
+### Combat
+
+- Tap the creatures you want to attack with, then **Attack**. One attack per turn.
+- The defender has 20 seconds: tap one or more of their creatures, then the attacker they block, and press **Block**.
+  Each creature blocks one attacker; several can block the same one. Trapped creatures cannot attack or block.
+- After the blocks each side may use one spell (10 seconds), defender first. Then the attackers strike one at a time.
+- Unblocked attackers hit the player. A blocked attacker hits its blockers in the order they were chosen; damage goes on
+  to the player only if they all die. All blockers hit back. Shields recharge each turn.
+- Abilities: Peppe must block if he can; only the enemy with the least health can block Adalberto; while an enemy is
+  trapped, attacking Insects get +1 (+2 with gold Andreina).
 
 When there is nothing left to play or attack with, the turn ends by itself. Attacks and spells use the same effects as
 the classic fights, plus a potion animation.
