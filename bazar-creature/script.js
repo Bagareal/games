@@ -164,7 +164,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
     // modalità Mazzo: template proprio, con il costo in mana nei cerchi
     var frame = (o.small ? 'small_' : 'frame_') + (o.small && o.bare ? 'c' : d.gold ? 'y' : k), pips = '';
-    if (o.pips && d.kind === 'mon') {
+    if (o.pips) {
       cls.push('tp');
       frame = 'deck_' + (d.gold ? 'y' : k) + (o.small ? '_sm' : '');
       for (var i = 0; i < o.pips; i++) pips += '<i>' + (i < o.need ? '<img src="' + catSrc(d.fam) + '" alt="" draggable="false">' : '<b>M</b>') + '</i>';

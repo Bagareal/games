@@ -29,7 +29,11 @@ cv2.imwrite(str(IMG / 'deck_pip.webp'), ring, [WEBP, 92])
 dark = (base.max(axis=2) < 34).astype(np.uint8)
 pad = cv2.copyMakeBorder(dark, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=1)
 cv2.floodFill(pad, None, (0, 0), 2)
-alpha = cv2.GaussianBlur(np.where(pad[1:-1, 1:-1] == 2, 0, 255).astype(np.uint8), (0, 0), 0.8)
+solid = np.where(pad[1:-1, 1:-1] == 2, 0, 255).astype(np.uint8)
+# the dark stat slots touch the outer black through thin gaps: everything inside the metal border stays opaque
+inner = np.array([[70, 34], [762, 34], [806, 78], [806, 1180], [762, 1222], [70, 1222], [26, 1180], [26, 78]])
+cv2.fillConvexPoly(solid, inner, 255)
+alpha = cv2.GaussianBlur(solid, (0, 0), 0.8)
 
 hsv = cv2.cvtColor(base, cv2.COLOR_BGR2HSV)
 flame = (hsv[:, :, 0] > 85) & (hsv[:, :, 0] < 135) & (hsv[:, :, 1] > 30)
@@ -44,10 +48,20 @@ def hue(h):
 gold = hue(19).astype(np.float32)
 gold[~flame] *= np.array([0.45, 0.82, 1.12], np.float32)
 
+# spells: silver flames, and a plain plate over the three stat slots
+silver = hsv.copy()
+silver[:, :, 1][flame] = (silver[:, :, 1][flame] * 0.12).astype(np.uint8)
+silver = cv2.cvtColor(silver, cv2.COLOR_HSV2BGR)
+x0, y0, x1, y1 = 74, 1058, 758, 1184
+plate = cv2.resize(silver[890:985, 120:712], (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+cv2.rectangle(plate, (1, 1), (x1 - x0 - 2, y1 - y0 - 2), (60, 58, 56), 3, cv2.LINE_AA)
+cv2.rectangle(plate, (7, 7), (x1 - x0 - 8, y1 - y0 - 8), (150, 146, 140), 2, cv2.LINE_AA)
+silver[y0:y1, x0:x1] = plate
+
 # file letter: (name of the full-size template, picture)
 cards = {
     'g': ('ghosts', base), 'm': ('monsters', hue(56)), 'i': ('insects', hue(13)), 'n': ('night', hue(136)),
-    'l': ('light', hue(27)), 'r': ('beasts', hue(179)), 'y': ('gold', np.clip(gold, 0, 255).astype(np.uint8)),
+    'w': ('spells', silver), 'l': ('light', hue(27)), 'r': ('beasts', hue(179)), 'y': ('gold', np.clip(gold, 0, 255).astype(np.uint8)),
 }
 for k, (name, im) in cards.items():
     cv2.imwrite(str(SRC / 'templates' / f'deck-{name}.png'), im)

@@ -36,6 +36,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | Original | Content | Game files |
 |---|---|---|
 | `templates/deck-creature.png` | Creature card of the deck mode, 832x1248, with five circles for the mana cost | `deck_pip.webp` (one circle) |
+| `templates/deck-spells.png` | Silver card for spells, with a plain plate at the bottom | `deck_w.webp`, `deck_w_sm.webp` |
 | `templates/deck-<category>.png`, `deck-gold.png` | The same card without circles, one colour each (made by the script) | `deck_*.webp` (640x960), `deck_*_sm.webp` (416x493, without description and level plate) |
 | `ui/deck-back.png` | Card back | `deck_back.webp` (624x964) |
 

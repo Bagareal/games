@@ -83,17 +83,23 @@
   function fam(u) { return CHR[u.chr].fam; }
   function step(u, a, b) { return u.lv < 3 ? a : b; }
   function atk(S, p, u) {
-    var n = base(u)[0] + u.ba + u.pack;
+    var n = base(u)[0] + u.ba + u.pack + (u.ta || 0);
     if (fam(u) === 'n') some(S.p[p], 'mauro').forEach(function (m) { n += step(m, 1, 2); });
     return Math.max(0, n);
   }
-  function maxHp(u) { return base(u)[1] + u.bh; }
+  function maxHp(u) { return base(u)[1] + u.bh + (u.th || 0); }
   function hp(u) { return maxHp(u) - u.dmg; }
-  function shieldMax(S, p, u) { return base(u)[2] + u.bs + (some(S.p[p], 'franco', true, u).length ? 1 : 0); }
+  function shieldMax(S, p, u) { return base(u)[2] + u.bs + (u.ts || 0) + (some(S.p[p], 'franco', true, u).length ? 1 : 0); }
   function shield(S, p, u) { return Math.max(0, shieldMax(S, p, u) - u.worn); }
 
+  // pozione, lama e scudo su una creatura valgono fino all'inizio del prossimo turno di chi li ha usati.
+  // Gli HP in più assorbono per primi i danni presi nel frattempo, quindi alla scadenza non muore nessuno
+  function expire(u) {
+    if (u.th) u.dmg -= Math.min(u.th, Math.max(0, u.dmg - u.d0));
+    u.ta = u.th = u.ts = 0;
+  }
   function creature(uid, chr) {
-    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, pack: 0, worn: 0, sick: true, done: false, web: 0, webbed: 0, struck: false };
+    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, d0: 0, pack: 0, worn: 0, sick: true, done: false, web: 0, webbed: 0, struck: false };
   }
 
   function log(S, e) { S.ev.push(e); }
@@ -330,9 +336,13 @@
     var v = spellValue(S, p, c, t);
     log(S, { t: 'spell', s: c.s, p: p, uid: target });
     if (c.s === 'bolt') hit(S, 1 - p, t, v, 0, true);
-    else if (c.s === 'potion') { if (t) { t.bh += v; log(S, { t: 'buff', uid: t.uid }); } else gain(S, p, v); }
-    else if (c.s === 'blade') give(S, t, v, 0);
-    else { t.bs += v; log(S, { t: 'buff', uid: t.uid }); }
+    else if (!t) gain(S, p, v);
+    else {
+      if (c.s === 'potion') { if (!t.th) t.d0 = t.dmg; t.th = (t.th || 0) + v; }
+      else if (c.s === 'blade') t.ta = (t.ta || 0) + v;
+      else t.ts = (t.ts || 0) + v;
+      log(S, { t: 'buff', uid: t.uid });
+    }
     if (S.pending) S.pending.used = true;
     cleanup(S);
     return yes();
@@ -430,6 +440,7 @@
     S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; }); });
     me.used = {};
     me.put = false;
+    me.field.forEach(expire);
     me.field.forEach(function (u) {
       u.sick = false; u.done = false; u.again = false;
       if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); }
@@ -482,6 +493,7 @@
     for (var i = 0; i < (sk.cards || 0); i++) me.hand.push(me.deck.shift());
   }
   function worth(S, p, u) {
+    if (u.ta || u.th || u.ts) { u = JSON.parse(JSON.stringify(u)); expire(u); }
     var a = atk(S, p, u);
     return 2.5 + a * (u.web ? 0.6 : 1.2) + Math.max(0, hp(u)) * 0.8 + shieldMax(S, p, u) * 1.2 + u.lv * 0.8;
   }
@@ -574,6 +586,20 @@
         var g = score(c, p, sk.hold) - now;
         if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
         if (g > gainBest) { gainBest = g; best = m; }
+      });
+      // prima il potenziamento e poi l'attacco, se insieme rendono di più
+      me.hand.forEach(function (card) {
+        if (card.t !== 'spell' || card.s === 'bolt') return;
+        var boosted = clone(S);
+        if (!cast(boosted, p, card.uid, u.uid).ok) return;
+        targets(boosted, p, u.uid).forEach(function (t) {
+          var c = clone(boosted);
+          attack(c, p, u.uid, t);
+          resolve(c);
+          var g = score(c, p, sk.hold) - now;
+          if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 14;
+          if (g > gainBest) { gainBest = g; best = { k: 'cast', a: card.uid, b: u.uid }; }
+        });
       });
     });
     return best;

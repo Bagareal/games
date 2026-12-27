@@ -52,7 +52,7 @@ deck builder are not there yet. Pick it from **How do you want to play?** after 
 chooses the deck that is always used.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Both decks show the card back: tap one to see it full size. The originals and the script
+is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Spells use a silver version of the card with their cost in **M** circles. Both decks show the card back: tap one to see it full size. The originals and the script
 that builds these images are in `source-art/`.
 
 ### Ready decks
@@ -83,7 +83,8 @@ the classic fights, plus a potion animation.
 
 - A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
 - A level 4 creature can be made gold for its cost + 2, with no copy needed.
-- Spell boosts are permanent. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
+- Potion, blade and shield used on a creature last until the start of the caster's next turn (extra HP absorb damage first,
+  so nothing dies when they wear off). A potion used on a player heals for good. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
   Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6.
 
 Deck mode has its own creature stats and abilities (`deck-engine.js`, texts in `deck.js`). Character powers are not used:
