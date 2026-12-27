@@ -31,6 +31,16 @@ Original, full-quality images used to build the cards. The game does not load an
 | `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
 | `turquoise.png` | Free, for a future category (recoloured from the blue one) | `frame_t.webp`, `small_t.webp` |
 
+## Deck mode
+
+| Original | Content | Game files |
+|---|---|---|
+| `templates/deck-creature.png` | Creature card of the deck mode, 832x1248, with five circles for the mana cost | `deck_pip.webp` (one circle) |
+| `templates/deck-<category>.png`, `deck-gold.png` | The same card without circles, one colour each (made by the script) | `deck_*.webp` (640x960), `deck_*_sm.webp` (416x493, without description and level plate) |
+| `ui/deck-back.png` | Card back | `deck_back.webp` (624x964) |
+
+`python3 build_deck.py` rebuilds all of them (needs `opencv-python` and `numpy`).
+
 ## How the game files are built
 
 - `frame_*.webp` (640x960): the template with everything outside the card border made transparent.

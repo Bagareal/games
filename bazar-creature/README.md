@@ -52,7 +52,8 @@ deck builder are not there yet. Pick it from **How do you want to play?** after 
 chooses the deck that is always used.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art: the category logo for mana of that color, **M** for mana of any color.
+is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Both decks show the card back: tap one to see it full size. The originals and the script
+that builds these images are in `source-art/`.
 
 ### Ready decks
 
