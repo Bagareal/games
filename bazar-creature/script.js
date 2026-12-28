@@ -2138,13 +2138,24 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     });
   }
   preload.keep = [];
-  var started = false;
+  var started = false, born = Date.now();
+  var TAP = { it: 'Tocca per giocare', en: 'Tap to play', fr: 'Touche pour jouer' };
   function start() {
     if (started) return;
     started = true;
-    $('loading').classList.add('gone');
     fit();
     preload(imagesFor([2, 3, 4]));
+    // sul computer il logo resta un attimo e sparisce; sul telefono serve un tocco,
+    // perché il browser va a tutto schermo solo se lo chiede chi gioca
+    if (!PHONE) { setTimeout(enter, Math.max(0, 1500 - (Date.now() - born))); return; }
+    var box = $('loading'), tap = document.createElement('div');
+    tap.className = 'tap'; tap.textContent = TAP[LANG];
+    box.appendChild(tap); box.classList.add('ready');
+    box.addEventListener('click', function () { goFull(); enter(); }, { once: true });
+  }
+  function enter() {
+    $('loading').classList.add('gone');
+    fit();
     // chi apre il link di un amico entra subito nella sua stanza
     var code = new URLSearchParams(location.search).get('room'), own = null;
     try { own = sessionStorage.getItem(ROOM_KEY); } catch (e) {}

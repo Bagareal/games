@@ -87,4 +87,8 @@ Names, level, description and numbers are not part of the images: the game draws
 tiles; `img/mode_classic.webp` and `img/mode_deck.webp` are the same on a transparent background. The VS emblem is
 shown only between the two players.
 
+`logos/splash_wide.jpg` and `logos/splash_tall.jpg` are the title screen, landscape and portrait
+(`img/splash_wide.webp`, `img/splash_tall.webp`): it is shown while the game loads and, on a phone, until it is tapped
+to enter full screen.
+
 `logos/destiny.png` is the puppet hand of the Destiny mode tile; `img/destiny.webp` is the same on a transparent background.

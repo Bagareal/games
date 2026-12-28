@@ -12,6 +12,10 @@ The character is chosen in the same carousel. Against the CPU the difficulty but
 
 The gear has a **Main menu** button. Against the CPU a running game can be saved (one slot, on this device) or given up; online, leaving means losing.
 
+
+The game opens on its title screen while it loads. On a phone, tapping it enters full screen in landscape (browsers do
+not allow full screen without a tap; on iPhone it takes adding the game to the Home screen).
+
 ## Run it
 
 Plain HTML, CSS and JavaScript, with no build step. From the repository root:

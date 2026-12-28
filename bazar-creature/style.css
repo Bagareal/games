@@ -270,10 +270,22 @@ body.narrow #btns button svg{display:none}
 /* le barre del telefono (tacca, angoli tondi) */
 #col,#menu,#pv,#ov{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 /* caricamento */
-#loading{position:fixed;inset:0;z-index:120;background:#0a0a0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:900 22px/1.2 Num,Cin,Georgia,serif;color:#fff;letter-spacing:.08em;text-align:center;padding:16px;transition:opacity .25s}
-#loading.gone{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
-#loading .track{width:min(70vw,320px);height:8px;border:1px solid #8d949f;border-radius:4px;overflow:hidden}
+/* schermata iniziale: il logo del gioco, sotto la barra di caricamento e poi l'invito a toccare.
+   L'immagine si vede sempre intera; ai lati la stessa, sfocata e scura */
+#loading{position:fixed;inset:0;z-index:120;overflow:hidden;background:#000;display:flex;flex-direction:column;align-items:center;font:900 18px/1.2 Num,Cin,Georgia,serif;color:#fff;letter-spacing:.14em;text-align:center;padding:0 0 env(safe-area-inset-bottom);transition:opacity .25s}
+#loading::before{content:'';position:absolute;inset:-30px;background:#000 url(img/splash_wide.webp) center/cover no-repeat;filter:blur(18px) brightness(.45)}
+#loading::after{content:'';flex:1;order:-1;align-self:stretch;position:relative;z-index:1;background:url(img/splash_wide.webp) center/contain no-repeat}
+#loading b{display:none}
+#loading .track,#loading .tap{position:relative;z-index:1;flex:none}
+#loading .track{width:min(60vw,300px);height:6px;margin:14px 0 18px;border:1px solid #8d949f;border-radius:4px;overflow:hidden}
 #loading i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+#loading .tap{display:none;height:40px;line-height:40px;animation:tapme 1.4s ease-in-out infinite alternate}
+#loading.ready{cursor:pointer}
+#loading.ready .track{display:none}
+#loading.ready .tap{display:block}
+@keyframes tapme{from{opacity:.45}to{opacity:1}}
+@media (orientation:portrait){#loading::before{display:none}#loading::after{background-image:url(img/splash_tall.webp)}}
+#loading.gone{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 /* difficolta' */
 .lvs{display:flex;gap:5px;width:100%}
 #menubox .lvs button{flex:1 1 0;min-width:0;min-height:34px;font-size:12px;letter-spacing:0;padding:0;border-width:7px;border-image-width:9px}
