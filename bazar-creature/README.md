@@ -263,6 +263,7 @@ The computer sees only what a player would see. The levels were tuned with simul
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `deck-engine.js` | Deck mode rules and computer player. No DOM: it also runs in Node |
+| `burn.js` | The death animation, the same in every mode: the card burns from the inside and embers fly away |
 | `deck.js`, `deck.css` | Deck mode: deck choice, playing field, texts in three languages |
 | `manifest.webmanifest` | Full screen landscape when added to the home screen |
 | `img/` | Images the game loads |

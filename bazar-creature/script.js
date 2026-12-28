@@ -1880,7 +1880,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   window.BazarUI = {
     fx: {
       // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
-      on: function (yes) { G.speed = 1; $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
+      on: function (yes) { G.speed = 1; document.documentElement.style.setProperty('--sp', 1); $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
       spell: function (key, node) { spellFx(key, 0, node); }
     },
