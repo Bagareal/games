@@ -1212,10 +1212,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     $('pvhead').textContent = $('pvn').textContent = '';
     if (browsing) {
       var col = s.z === 'col', ids = col ? null : bookCards(G.book), n = col ? E.MONSTERS.length : ids.length;
-      cw = Math.floor(Math.max(110, Math.min((innerHeight - 110) / 1.5, innerWidth < 600 ? innerWidth - 150 : (innerWidth - 200) / 2.7, 440)));
+      cw = Math.floor(Math.max(110, Math.min((innerHeight - 56) / 1.5, innerWidth < 600 ? innerWidth - 150 : (innerWidth - 200) / 2.7, 440)));
       pv.style.setProperty('--ccw', cw + 'px');
       $('pvcard').innerHTML = carousel(s.i, n, function (k) { var id = col ? goldId(k) : ids[k]; return cardHTML(fresh(id), { locked: col && COLL.indexOf(D[id].chr) < 0 }); });
-      $('pvhead').textContent = col ? T('coll') : T(CATS.filter(function (c) { return c[0] === G.book; })[0][1]);
       $('pvn').textContent = (s.i + 1) + ' / ' + n;
     } else $('pvcard').innerHTML = cardHTML(u, { cw: cw });
     var info = [];
