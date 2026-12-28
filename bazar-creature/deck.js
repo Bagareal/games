@@ -5,7 +5,9 @@
 
   var E = window.DeckEngine;
   var DECK_KEY = 'bazar-creature-deck';
-  var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, W = 800, H = 390;
+  var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, BASE = 800, H = 390;
+  // il palco è largo almeno 800 e si allarga quanto lo schermo; DX sposta al centro ciò che era pensato per 800
+  var W = BASE, DX = 0;
   var KEYS = ['gn', 'mr', 'il'];
   var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts' };
   var SPELLS = ['potion', 'blade', 'stone', 'bolt'];
@@ -167,9 +169,19 @@
   }
   function fit() {
     if (!box || !page) return;
-    var w = box.clientWidth, h = box.clientHeight;
+    var cs = getComputedStyle(box), l = parseFloat(cs.paddingLeft) || 0, r = parseFloat(cs.paddingRight) || 0;
+    var w = box.clientWidth - l - r, h = box.clientHeight, old = W;
+    W = Math.max(BASE, Math.floor(H * w / h)); DX = (W - BASE) / 2;
     scale = Math.min(w / W, h / H);
+    DECK_AT[0].x = DECK_AT[1].x = W - 148;
+    S3.style.width = W + 'px';
+    // se avanza spazio in altezza resta in alto: la mano tocca sempre il bordo sotto
+    S3.style.left = (l + w / 2) + 'px';
+    S3.style.top = (h - H * scale / 2) + 'px';
     S3.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
+    if (W === old || !S3.firstChild) return;
+    if (page === 'choose') renderChoose(S3.getAttribute('data-help') === '1');
+    else if (G && !G.busy) render();
   }
   // coordinate sul palco
   function pt(x, y) { var r = S3.getBoundingClientRect(); return { x: (x - r.left) / scale, y: (y - r.top) / scale }; }
@@ -193,7 +205,7 @@
         '<b>' + deckName(k) + '</b><small>' + SPELLS.filter(function (s) { return d.spells[s]; }).map(function (s) { return U().nameOf(s + '_1'); }).join(', ') + '</small>' +
         '<em>' + (on ? t('inUse') : t('use')) + '</em></button>';
     }).join('');
-    S3.innerHTML = '<img class="dk-bg" src="img/battlefield.webp" alt=""><div class="dk-head"><button data-k="back">' + t('back') + '</button><h2>' + t('yours') + '</h2><button data-k="help">' + t('rules') + '</button></div>' +
+    S3.innerHTML = '<div class="dk-head"><button data-k="back">' + t('back') + '</button><h2>' + t('yours') + '</h2><button data-k="help">' + t('rules') + '</button></div>' +
       (help ? '<ul class="dk-help">' + t('help').map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' : '<div class="dk-decks">' + cards + '</div><div class="dk-soon">' + t('soon') + '</div>');
     S3.setAttribute('data-help', help ? '1' : '');
   }
@@ -242,11 +254,11 @@
   // ---------- disegno del campo ----------
   function geo(n, p) {
     var gap = 8, wide = p ? 520 : 580, max = p ? 100 : 116, w = Math.min(max, (wide - gap * (Math.max(n, 1) - 1)) / Math.max(n, 1));
-    return { w: w, gap: gap, x0: (p ? 375 : 405) - (n * (w + gap) - gap) / 2, y: p ? 6 : 158 };
+    return { w: w, gap: gap, x0: DX + (p ? 375 : 405) - (n * (w + gap) - gap) / 2, y: p ? 6 : 158 };
   }
   function fanPos(j, n) {
     var d = j - (n - 1) / 2, o = G.open, w = o ? 96 : 76, stepX = o ? Math.min(88, 560 / n) : Math.min(44, 320 / n);
-    return { w: w, x: 405 + d * stepX - w / 2, y: (o ? 262 : 338) + d * d * (o ? 1.8 : 2.2), r: d * (o ? 3 : 5) };
+    return { w: w, x: DX + 405 + d * stepX - w / 2, y: (o ? 262 : 338) + d * d * (o ? 1.8 : 2.2), r: d * (o ? 3 : 5) };
   }
   function at(x, y, inner, attrs, cls, style) {
     return '<div class="dk-c' + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' style="left:' + x + 'px;top:' + y + 'px;' + (style || '') + '">' + inner + '</div>';
@@ -304,12 +316,12 @@
         if (b[a].length > 1) nums += '<b class="dk-ord" style="left:' + (from.x + (to.x - from.x) * 0.7) + 'px;top:' + (from.y + (to.y - from.y) * 0.7) + 'px;border-color:' + tag[a].color + '">' + (k + 1) + '</b>';
       });
     });
-    return '<svg class="dk-links" width="800" height="390" viewBox="0 0 800 390">' + svg + '</svg>' + nums;
+    return '<svg class="dk-links" width="' + W + '" height="390" viewBox="0 0 ' + W + ' 390">' + svg + '</svg>' + nums;
   }
   function reacting() { return G && G.S.pending && G.S.pending.stage === 'react' && G.waitReact; }
   function render() {
     if (page !== 'play') return;
-    var S = G.S, h = '<img class="dk-bg" src="img/battlefield.webp" alt=""><div class="dk-line"></div>';
+    var S = G.S, h = '<div class="dk-line"></div>';
     var sel = picked(), tag = marks(), q = S.pending, df = G.defend;
     [1, 0].forEach(function (p) {
       var list = S.p[p].field, g = geo(list.length, p);
@@ -438,13 +450,13 @@
     var d = DECK_AT[p];
     top.insertAdjacentHTML('beforeend', backCard(d.x, d.y));
     var b = top.lastElementChild;
-    var mid = 'translate(' + (400 - d.x - 26) + 'px,' + (180 - d.y - 40) + 'px)';
+    var mid = 'translate(' + (W / 2 - d.x - 26) + 'px,' + (180 - d.y - 40) + 'px)';
     if (!face) {
       return anim(b, [{ transform: 'none', opacity: 1 }, { transform: 'translate(-40px,20px) scale(1.3)', opacity: 1, offset: 0.4 }, { transform: 'translate(20px,-30px) scale(.4)', opacity: 0 }], { duration: 500, easing: 'ease-in-out', fill: 'forwards' }).then(function () { b.remove(); });
     }
     return anim(b, [{ transform: 'none' }, { transform: mid + ' scale(1.7) rotateY(0deg)', offset: 0.7 }, { transform: mid + ' scale(1.7) rotateY(90deg)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).then(function () {
       b.remove();
-      top.insertAdjacentHTML('beforeend', '<div class="dk-c" style="left:345px;top:114px">' + cardFace(face, 110, false, face.t !== 'mana') + '</div>');
+      top.insertAdjacentHTML('beforeend', '<div class="dk-c" style="left:' + (DX + 345) + 'px;top:114px">' + cardFace(face, 110, false, face.t !== 'mana') + '</div>');
       var f = top.lastElementChild;
       return anim(f, [{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 180 }).then(function () { return wait(420); })
         .then(function () { return anim(f, [{ transform: 'none' }, { transform: 'translate(0,230px) scale(.7)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); })
@@ -454,7 +466,7 @@
   // la magia o la carta che il computer sta giocando, mostrata un momento
   function show(card) {
     var top = el('dktop'); if (!top) return Promise.resolve();
-    top.insertAdjacentHTML('beforeend', '<div class="dk-c dk-shown" style="left:330px;top:70px">' + cardFace(card, 140, true, card.t !== 'mana') + '</div>');
+    top.insertAdjacentHTML('beforeend', '<div class="dk-c dk-shown" style="left:' + (DX + 330) + 'px;top:70px">' + cardFace(card, 140, true, card.t !== 'mana') + '</div>');
     var n = top.lastElementChild;
     U().fitText();
     return wait(1100).then(function () { n.remove(); });

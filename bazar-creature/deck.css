@@ -1,11 +1,10 @@
 /* modalità Mazzo: un palco di 800x390 sopra il gioco */
 #fx.over{z-index:80}
-#dk{position:fixed;inset:0;z-index:75;display:none;overflow:hidden;background:#0b0c11;touch-action:none}
+#dk{position:fixed;inset:0;z-index:75;display:none;overflow:hidden;background:#0b0c11 url(img/battlefield.webp) center/cover no-repeat;touch-action:none;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #dk.on{display:block}
 #dkS{position:absolute;left:50%;top:50%;width:800px;height:390px;overflow:hidden;color:#f3f1ea;font-family:Cin,Georgia,serif}
 #dkS img{pointer-events:none;-webkit-user-drag:none}
-.dk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dk-line{position:absolute;left:115px;width:560px;top:144px;height:1px;background:#c9a94d88}
+.dk-line{position:absolute;left:calc(50% - 285px);width:560px;top:144px;height:1px;background:#c9a94d88}
 #dkS button{position:relative;flex:none;min-height:0;font:700 13px/1.2 Cin,Georgia,serif;letter-spacing:.03em;color:#fff;background:#17181de8;border:2px solid #8a8d93;border-image:none;border-radius:8px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center}
 #dkS button.go{min-height:0;font-size:13px;letter-spacing:.03em;text-transform:none;filter:none;text-shadow:none;color:#fff;background:#1f7a35;border-color:#6fd36a}
 #dkS button:disabled{opacity:.4}
@@ -40,7 +39,7 @@
 .dk-back.stack{box-shadow:-2px 2px 0 #15161b,-3px 3px 0 #8a8d93,-5px 5px 0 #15161b,-6px 6px 0 #8a8d93,-8px 8px 8px #000b}
 .dk-bigback{width:233px;height:360px;border-radius:14px;box-shadow:0 0 24px #000}
 .dk-cnt{position:absolute;width:28px;margin-left:12px;border-radius:9px;background:#0d0f16e6;text-align:center;font-size:13px;z-index:3;pointer-events:none}
-.dk-box{position:absolute;left:720px;width:74px;background:#0d0f16e6;border:2px solid #6b6a72;border-radius:8px;text-align:center;padding:4px 2px}
+.dk-box{position:absolute;right:10px;width:74px;background:#0d0f16e6;border:2px solid #6b6a72;border-radius:8px;text-align:center;padding:4px 2px}
 .dk-box span{display:block;font:900 17px/1.4 Cin,Georgia,serif}
 .dk-box b{display:block;font:900 19px/1.1 Num,Cin,serif}
 .dk-box small{display:block;font-size:10px;color:#b9bcc4}
@@ -48,11 +47,11 @@
 .dk-box.me{top:300px}.dk-box.me b{color:#7cc0ff}
 .dk-box.turn{border-color:#6fd36a;box-shadow:0 0 12px #3f9c3a}
 .dk-box.aim{border-color:#ff8a5c;box-shadow:0 0 12px #ff8a5c}
-#dkS button.dk-btn{position:absolute;left:720px;width:74px;height:46px;padding:2px}
-.dk-time{position:absolute;left:720px;width:74px;height:5px;border:1px solid #8d949f;border-radius:3px;overflow:hidden}
+#dkS button.dk-btn{position:absolute;right:10px;width:74px;height:46px;padding:2px}
+.dk-time{position:absolute;right:10px;width:74px;height:5px;border:1px solid #8d949f;border-radius:3px;overflow:hidden}
 .dk-time i{display:block;height:100%;width:100%;background:#ffd65c;transform-origin:left;animation:dkTime linear forwards}
 @keyframes dkTime{to{transform:scaleX(0)}}
-#dkmsg{position:absolute;left:150px;width:510px;top:136px;text-align:center;font-size:13px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 0 6px #000;z-index:90;pointer-events:none}
+#dkmsg{position:absolute;left:calc(50% - 250px);width:510px;top:136px;text-align:center;font-size:13px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 0 6px #000;z-index:90;pointer-events:none}
 #dktop{position:absolute;inset:0;z-index:120;pointer-events:none}
 .dk-float{position:absolute;transform:translate(-50%,-50%);font:900 24px/1 Num,Cin,serif;text-shadow:0 0 5px #000,0 0 5px #000,0 2px 0 #000;animation:pop2 .95s ease-out forwards;white-space:nowrap}
 .dk-float.bad{color:#ff6a5a}.dk-float.good{color:#8dff6a}.dk-float.soak{color:#cfd6e4;font-size:18px}
@@ -60,6 +59,10 @@
 /* finestre dentro il palco */
 .dk-shade{position:absolute;inset:0;z-index:200;background:#05060ae0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .dk-shade.solid{background:#05060af2}
+/* la velatura delle finestre copre anche lo spazio fuori dal palco */
+#dkS:has(.dk-shade){overflow:visible}
+.dk-shade{box-shadow:0 0 0 100vmax #05060ae0}
+.dk-shade.solid{box-shadow:0 0 0 100vmax #05060af2}
 .dk-shade h3{margin:0;font:900 26px/1.1 Cin,Georgia,serif;letter-spacing:.06em}
 .dk-shade p{margin:0;font-size:14px}
 .dk-shade .card .ds p{font-size:inherit}
