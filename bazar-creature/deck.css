@@ -50,6 +50,8 @@
 .dk-box.turn{border-color:#6fd36a;box-shadow:0 0 12px #3f9c3a}
 .dk-box.aim{border-color:#ff8a5c;box-shadow:0 0 12px #ff8a5c}
 #dkS button.dk-btn{position:absolute;right:10px;width:74px;height:46px;padding:2px}
+.dk-cost{position:absolute;left:50%;top:-4%;transform:translateX(-50%);width:calc(var(--cw)*.36);height:calc(var(--cw)*.36);box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #8a8d96;background:#3a3d46;box-shadow:0 1px 3px #000;font:900 calc(var(--cw)*.24)/1 Num,Cin,serif;color:#fff;z-index:5;pointer-events:none}
+.dk-cost.ok{border-color:#c8ffb0;background:#2e8b2a;box-shadow:0 0 9px #6fe04f}
 .dk-time{position:absolute;right:10px;width:74px;height:5px;border:1px solid #8d949f;border-radius:3px;overflow:hidden}
 .dk-time i{display:block;height:100%;width:100%;background:#ffd65c;transform-origin:left;animation:dkTime linear forwards}
 #dkclock{position:absolute;right:10px;top:262px;width:74px;text-align:center;font-size:14px;font-weight:800;line-height:1.1;color:#ffd65c;text-shadow:0 0 4px #000,0 0 4px #000;z-index:90;pointer-events:none}

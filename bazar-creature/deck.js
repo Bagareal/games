@@ -280,6 +280,13 @@
     var m = monParts(c, ME, false);
     return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w }));
   }
+  // in mano, al posto del livello c'è il costo: verde se la carta si può giocare adesso, grigio se no
+  function handFace(c, w) {
+    if (c.t === 'mana') return cardFace(c, w, false);
+    var S = G.S, me = S.p[ME], cost = E.costOf(c);
+    var ok = c.t === 'spell' ? cost <= E.freeAll(me) : S.active === ME && E.canPay(me, E.CHR[c.chr].fam, cost);
+    return cardFace(c, w, false, true).replace(/<div class="plv">[^<]*<\/div>/, '<div class="dk-cost' + (ok ? ' ok' : '') + '">' + cost + '</div>');
+  }
   function fieldCard(c, p, w, big) {
     var m = monParts(c, p, true);
     if (!big) { delete m.o.pips; delete m.o.need; }
@@ -410,7 +417,7 @@
     var hand = S.p[ME].hand;
     if (G.started) hand.forEach(function (c, j) {
       var p = fanPos(j, hand.length);
-      h += at(p.x, p.y, cardFace(c, p.w, false, c.t !== 'mana'), ' data-z="hand" data-uid="' + c.uid + '"', 'hc' + (G.open && !playable(c) ? ' no' : '') + (G.hide === c.uid ? ' gone' : ''), 'transform:rotate(' + p.r + 'deg);z-index:' + (10 + j));
+      h += at(p.x, p.y, handFace(c, p.w), ' data-z="hand" data-uid="' + c.uid + '"', 'hc' + (G.open && !playable(c) ? ' no' : '') + (G.hide === c.uid ? ' gone' : ''), 'transform:rotate(' + p.r + 'deg);z-index:' + (10 + j));
     });
     h += '<div id="dktop"></div><div id="dkov"></div>';
     S3.innerHTML = h;

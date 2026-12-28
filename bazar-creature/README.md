@@ -109,6 +109,9 @@ When there is nothing left to play or attack with, the turn ends by itself. The 
 the other modes. Attacks and spells use the same effects as
 the classic fights, plus a potion animation.
 
+In the hand, the number on top of each card is its mana cost: green when the card can be played right now, grey when
+it cannot.
+
 ### Levels and spells
 
 - A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
