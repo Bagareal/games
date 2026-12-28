@@ -34,14 +34,14 @@ html,body{margin:0;height:var(--H);background:#0a0a0e;color:var(--ink);font-fami
 .st{top:86.6%;width:10.8%;height:6%;font-size:calc(var(--cw)*.062);z-index:2}
 .st.a{left:22.7%}.st.r{left:50.4%}.st.h{left:78.9%}
 .st.buf{color:#9dff7a}
-.cost{position:absolute;top:-6%;left:-7%;width:calc(var(--cw)*.23);height:calc(var(--cw)*.23);border-radius:50%;background:#15161b;border:1.5px solid var(--gold);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #0008;color:#ffd978;font:900 calc(var(--cw)*.13)/1 Num,Cin,Georgia,serif;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.cost{position:absolute;top:-6%;left:-7%;width:calc(var(--cw)*.23);height:calc(var(--cw)*.23);background:url(img/coin.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);color:#fff;-webkit-text-stroke:3px #1c1102;paint-order:stroke fill;text-shadow:0 1px 3px #000;font:900 calc(var(--cw)*.17)/1 Num,Cin,Georgia,serif;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
 .dt{outline:3px dashed #7dff6a;outline-offset:2px;border-radius:10px}
 .card.sm{height:calc(var(--cw)*1.107)}
 .card.sm .art{left:6.76%;top:2.78%;width:86.48%;height:76.92%}
 .card.sm .st{top:82.6%;width:13%;height:10%;font-size:calc(var(--cw)*.13)}
 .card.sm .st.a{left:21.3%}.card.sm .st.r{left:50%}.card.sm .st.h{left:79.6%}
 .plv{position:absolute;left:28%;width:44%;top:-4%;height:14%;background:var(--hexa) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;font:900 calc(var(--cw)*.095)/1 Num,Cin,Georgia,serif;color:#f3f1ea;pointer-events:none;z-index:2}
-.card.sm .cost{top:-7%;left:-8%;width:calc(var(--cw)*.27);height:calc(var(--cw)*.27);font-size:calc(var(--cw)*.16)}
+.card.sm .cost{top:-7%;left:-8%;width:calc(var(--cw)*.27);height:calc(var(--cw)*.27);font-size:calc(var(--cw)*.2)}
 .card.sel{transform:translateY(-6px);filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 8px var(--gold)) drop-shadow(0 6px 8px #000a);z-index:5}
 /* la carta morta sparisce dal tavolo e al suo posto burn.js la brucia */
 @keyframes die{to{visibility:hidden}}
@@ -109,7 +109,9 @@ button.on{color:#fff;border-image-source:var(--plate-on)}
 #pvbtns button{flex:1 1 90px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px}
 #pvbtns button.act{border-image:var(--plate-on) 20 fill/14px stretch}
 #pvbtns button.sell{color:var(--gold)}
-.pvc{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e8b64c 55%,#9a6d1c);color:#2a1c00;font:900 13px/1 Num,Cin,serif;text-shadow:none;box-shadow:0 1px 3px #000a;flex:none}
+.pvc{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:inherit;font:900 15px/1 Num,Cin,serif;font-style:normal;flex:none}
+/* la moneta del gioco */
+.pvc::after{content:'';width:22px;height:22px;background:url(img/coin.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000a)}
 body.narrow #top{font-size:12px;gap:3px;padding:4px 5px}
 body.narrow .pill{border-width:6px;border-image-width:8px;padding:0 2px}
 body.narrow #detail{font-size:12px;padding:0 4px;min-height:40px}
@@ -175,11 +177,11 @@ body.narrow button#coll svg{width:17px;height:17px;display:block}
 .purse{display:grid;grid-template-columns:repeat(5,max-content);gap:4px;margin-top:3px}
 #info{font-size:16px;font-weight:bold}
 #top .pill.hp.keeper{border-width:4px;border-image-width:6px}
-.coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c14e 45%,#9a6b14);box-shadow:inset 0 0 0 1.5px #7a5410,0 1px 2px #000a}
-.coin.off{background:#15161b;box-shadow:inset 0 0 0 1.5px #5a5030}
+.coin{width:20px;height:20px;background:url(img/coin.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px #000a)}
+.coin.off{filter:grayscale(1) brightness(.32)}
 .coin.out{animation:coinOut .5s ease-in backwards}
 .coin.got{animation:pop .45s ease-out}
-@keyframes coinOut{0%{background:#f2c14e;transform:none}50%{background:#f2c14e;transform:translateY(-9px) scale(1.35)}100%{transform:none}}
+@keyframes coinOut{0%{filter:none;transform:none}50%{filter:none;transform:translateY(-9px) scale(1.35)}100%{transform:none}}
 @keyframes pop{40%{transform:scale(1.45)}}
 @keyframes spentNum{from{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.coin.out,.coin.got,#coins .num.pop b{animation:none}}
@@ -189,7 +191,7 @@ body.picking #info{align-items:center;margin:0 auto;font-family:Cin,Georgia,seri
 body.picking #dock,body.picking .pill.hp{display:none}
 body.narrow #band{border-width:8px;border-image-width:10px}
 body.narrow #band .por{width:78px;height:94px}
-body.narrow .coin{width:14px;height:14px}
+body.narrow .coin{width:17px;height:17px}
 body.narrow .gl{font-size:13px}
 .st.hurt{color:#ff7b6b}
 /* carte oro */
@@ -244,7 +246,7 @@ body.narrow #btns button svg{display:none}
   .myhp b{font-size:19px}
   #coins .num b{font-size:19px}
   #coins .num span{font-size:10px}
-  .coin{width:11px;height:11px}
+  .coin{width:14px;height:14px}
   .purse{gap:3px;margin-top:2px}
   #info{font-size:13px}
   #detail{font-size:10.5px;line-height:1.2;min-height:0}
@@ -468,10 +470,10 @@ body.picking #info{flex:1;justify-content:center;min-width:0}
 #book .brow figcaption{margin-top:2px;font:700 11px Alegreya,Georgia,serif;letter-spacing:0;text-transform:none;color:#fff}
 #book .brow figure.off figcaption{color:#8a909c}
 
-/* badge appena vinto: moneta bianca che gira, poi il badge */
+/* badge appena vinto: la moneta che gira, poi il badge */
 #medal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:#05060ae8;cursor:pointer;perspective:700px}
 #medal.show{display:flex}
-#medal .coin{width:min(36vh,180px);height:min(36vh,180px);border-radius:50%;background:radial-gradient(circle,#fff 0 55%,#e9f2ff 62%,#fff 68%,#cfe4ff 100%);box-shadow:0 0 30px 10px #fff,0 0 90px 36px #cfe4ffaa;animation:coinspin 1.7s cubic-bezier(.45,0,.8,.55) forwards}
+#medal .coin{width:min(36vh,180px);height:min(36vh,180px);background:url(img/coin.webp) center/contain no-repeat;filter:drop-shadow(0 0 24px #ffd97a);animation:coinspin 1.7s cubic-bezier(.45,0,.8,.55) forwards}
 @keyframes coinspin{from{transform:rotateY(0) scale(.3)}30%{transform:rotateY(360deg) scale(1)}to{transform:rotateY(2160deg) scale(1.12)}}
 #medal .got{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-align:center;animation:coinpop .5s cubic-bezier(.2,1.6,.4,1)}
 #medal .got img{width:min(52vh,240px);height:min(52vh,240px);filter:drop-shadow(0 0 22px #cfe4ff)}

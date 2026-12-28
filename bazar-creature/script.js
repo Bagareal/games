@@ -1952,7 +1952,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
   CATS.forEach(function (c) { first.push(catSrc(c[0])); });
-  first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp');
+  first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
   ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
