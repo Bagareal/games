@@ -592,7 +592,7 @@
         else if (e.t === 'deckOut') G.deckOut = true;
       });
       // abilità di chi scende in campo: parte un colpo verso i bersagli
-      var after = wait(ev.length ? 350 : 80);
+      var after = settle().then(function () { return wait(ev.length ? 250 : 60); });
       if (!hit && !spells.length) {
         var src = ev.filter(function (e) { return e.t === 'spawn' || e.t === 'level'; })[0];
         var aims = ev.filter(function (e) { return e.t === 'hit' || e.t === 'soak' || e.t === 'web' || e.t === 'block'; });
@@ -635,6 +635,48 @@
     });
   }
 
+  // la carta lasciata dal dito plana al suo posto: la creatura si posa in campo, il mana va nella sua pila
+  function settle() {
+    var l = G.land; G.land = null;
+    var top = el('dktop');
+    if (!l || !top || calm()) return Promise.resolve();
+    var dest = l.color ? S3.querySelector('.dk-c[data-z="pile"][data-k="' + l.color + '"]') : nodeOf(l.uid);
+    if (!dest) return Promise.resolve();
+    var card = dest.querySelector('.card'), to = center(card), from = pt(l.box.left + l.box.width / 2, l.box.top + l.box.height / 2);
+    var k = l.box.width / scale / card.offsetWidth, dx = from.x - to.x, dy = from.y - to.y;
+    var fly = dest.cloneNode(true);
+    fly.removeAttribute('data-t'); fly.removeAttribute('data-z'); fly.classList.remove('rest', 'ready');
+    var num = fly.querySelector('.dk-num'); if (num) num.remove();
+    fly.querySelectorAll('.spawn').forEach(function (x) { x.classList.remove('spawn'); });
+    fly.style.zIndex = 60; fly.style.pointerEvents = 'none';
+    top.appendChild(fly);
+    dest.style.visibility = 'hidden';
+    function tf(x, y, sc, rot) { return 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ') rotate(' + rot + 'deg)'; }
+    var shadow = 'drop-shadow(0 18px 14px #000c)', flat = 'drop-shadow(0 2px 3px #000a)', move;
+    if (l.color) {
+      move = anim(fly, [
+        { transform: tf(dx, dy, k, -3), filter: flat },
+        { transform: tf(dx * 0.55, dy * 0.55 - 34, k * 0.95, -12), filter: shadow, offset: 0.4 },
+        { transform: tf(0, -10, 1.08, 3), filter: shadow, offset: 0.84 },
+        { transform: tf(0, 0, 1, 0), filter: flat }
+      ], { duration: 460, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+    } else {
+      move = anim(fly, [
+        { transform: tf(dx, dy, k, -3), filter: flat },
+        { transform: tf(dx * 0.3, dy * 0.3 - 26, 1.3, 2), filter: shadow, offset: 0.5, easing: 'cubic-bezier(.6,0,1,.6)' },
+        { transform: tf(0, 0, 0.93, 0), filter: flat, offset: 0.82 },
+        { transform: tf(0, 0, 1, 0), filter: flat }
+      ], { duration: 460, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(function () { if (dest.isConnected) fx().impact(fx().ctr(card), '#f3e2b0', card.offsetWidth * scale * 1.5); }, 375);
+    }
+    return move.then(function () {
+      fly.remove(); dest.style.visibility = '';
+      if (!l.color) return;
+      var glow = { g: '#3a9be8', m: '#2fd6c8', i: '#e8832f', n: '#9a45e8', l: '#f0d63a', r: '#e8393f', v: '#86d63a' }[l.color];
+      return anim(dest, [{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.14)', filter: 'brightness(1.5) drop-shadow(0 0 14px ' + glow + ')', offset: 0.35 }, { transform: 'scale(1)', filter: 'none' }], { duration: 300, easing: 'ease-out' });
+    });
+  }
+
   // finite le azioni il turno passa da solo
   function autoEnd() {
     if (!G || !canAct() || E.hasMove(G.S, 0)) return;
@@ -671,7 +713,7 @@
     if (!canAct()) return;
     var S = G.S, n = session;
     var r = E.apply(S, 0, move);
-    if (!r.ok) { G.dropAt = null; say(t('why')[r.why] || ''); render(); return; }
+    if (!r.ok) { G.dropAt = G.land = null; say(t('why')[r.why] || ''); render(); return; }
     G.busy = true; G.sel = [];
     clearTimeout(G.endT); G.note = '';
     if (move.k !== 'attack') G.open = false;
@@ -951,9 +993,10 @@
       return;
     }
     if (p.y > 300) { render(); return; }
-    if (c.t === 'mana') { act({ k: 'mana', a: c.uid }); return; }
+    if (c.t === 'mana') { G.land = { box: ghostBox, color: c.c }; act({ k: 'mana', a: c.uid }); return; }
     var onto = typeof target === 'number' && E.find(G.S.p[0].field, target);
     if (onto && onto.chr === c.chr && onto.lv < 4) { G.dropAt = ghostBox; act({ k: 'evolve', a: c.uid, b: onto.uid }); return; }
+    G.land = { box: ghostBox, uid: c.uid };
     act({ k: 'play', a: c.uid });
   }
   function tapped(pr) {
