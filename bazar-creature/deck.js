@@ -640,7 +640,7 @@
     var l = G.land; G.land = null;
     var top = el('dktop');
     if (!l || !top || calm()) return Promise.resolve();
-    var dest = l.color ? S3.querySelector('.dk-c[data-z="pile"][data-k="' + l.color + '"]') : nodeOf(l.uid);
+    var dest = l.color ? S3.querySelector('.dk-c[data-z="pile"][data-k="' + l.color + '"]') : l.hand ? S3.querySelector('.dk-c[data-z="hand"][data-uid="' + l.uid + '"]') : nodeOf(l.uid);
     if (!dest) return Promise.resolve();
     var card = dest.querySelector('.card'), to = center(card), from = pt(l.box.left + l.box.width / 2, l.box.top + l.box.height / 2);
     var k = l.box.width / scale / card.offsetWidth, dx = from.x - to.x, dy = from.y - to.y;
@@ -648,7 +648,7 @@
     fly.removeAttribute('data-t'); fly.removeAttribute('data-z'); fly.classList.remove('rest', 'ready');
     var num = fly.querySelector('.dk-num'); if (num) num.remove();
     fly.querySelectorAll('.spawn').forEach(function (x) { x.classList.remove('spawn'); });
-    fly.style.zIndex = 60; fly.style.pointerEvents = 'none';
+    fly.style.transition = 'none'; fly.style.zIndex = 60; fly.style.pointerEvents = 'none';
     top.appendChild(fly);
     dest.style.visibility = 'hidden';
     function tf(x, y, sc, rot) { return 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ') rotate(' + rot + 'deg)'; }
@@ -937,7 +937,7 @@
       press.moved = true;
       clearTimeout(press.timer);
       var z = press.node && press.node.getAttribute('data-z');
-      var mine = z === 'hand' && (canAct() || reacting());
+      var mine = (z === 'hand' && (canAct() || reacting())) || (z === 'field' && press.info.p === 0 && canAct());
       if (!mine) return;
       drag = { info: press.info, z: z };
       var ghost = press.node.cloneNode(true);
@@ -947,12 +947,72 @@
       ghost.style.transform = 'none'; ghost.style.zIndex = 150;
       el('dktop').appendChild(ghost);
       drag.ghost = ghost;
+      drag.node = press.node;
       press.node.style.opacity = '.3';
     }
     var p = pt(e.clientX, e.clientY);
     drag.ghost.style.left = (p.x - drag.ghost.offsetWidth / 2) + 'px';
     drag.ghost.style.top = (p.y - drag.ghost.offsetHeight / 2) + 'px';
+    var room = makeRoom(drag, e.clientX, e.clientY);
+    drag.node.style.visibility = room ? 'hidden' : '';
     e.preventDefault();
+  }
+  // mentre trascini le carte si scostano: il posto libero segue il dito
+  function slotAt(n, x, where) {
+    var k = 0, bd = 1e9;
+    for (var j = 0; j <= n; j++) { var q = where(j), d = Math.abs(x - (q.x + q.w / 2)); if (d < bd) { bd = d; k = j; } }
+    return k;
+  }
+  // dove andrebbe la carta se la lasciassi adesso (null: non si mette in fila)
+  function place(d, x, y) {
+    var p = pt(x, y), c = d.info.card, under = document.elementFromPoint(x, y);
+    var aimed = under && under.closest('#dk [data-t]'), target = aimed ? aimed.getAttribute('data-t') : null;
+    var field = G.S.p[0].field, hand = G.S.p[0].hand;
+    if (d.z === 'field') {
+      if (p.y > 300 || p.y < 120 || !canAct()) return null;
+      var g = geo(field.length, 0);
+      return { row: 'field', k: slotAt(field.length - 1, p.x, function (j) { return { x: g.x0 + j * (g.w + g.gap), w: g.w }; }) };
+    }
+    if (p.y > 300) {
+      // sopra una magia uguale si uniscono: li' non ci si scosta
+      var onHand = under && under.closest('#dk .dk-c[data-z="hand"]'), other = onHand && handCard(+onHand.getAttribute('data-uid'));
+      if (other && other !== c && c.t === 'spell' && E.canMerge(c, other)) return null;
+      return { row: 'hand', k: slotAt(hand.length - 1, p.x, function (j) { return fanPos(j, hand.length); }) };
+    }
+    if (p.y < 120 || c.t !== 'mon' || !canAct() || field.length >= E.MAX_FIELD) return null;
+    var onto = target && target !== 'me' && target !== 'face' && E.find(field, +target);
+    // sopra la stessa creatura sale di livello, a meno di puntare il bordo per passarle accanto
+    if (onto && onto.chr === c.chr && onto.lv < 4) {
+      var r = aimed.getBoundingClientRect();
+      if (Math.abs(x - (r.left + r.width / 2)) < r.width * 0.35) return null;
+    }
+    var f = geo(field.length + 1, 0);
+    return { row: 'field', k: slotAt(field.length, p.x, function (j) { return { x: f.x0 + j * (f.w + f.gap), w: f.w }; }) };
+  }
+  function makeRoom(d, x, y) {
+    var at_ = place(d, x, y), uid = d.info.card.uid;
+    var field = G.S.p[0].field, hand = G.S.p[0].hand;
+    var inField = at_ && at_.row === 'field', inHand_ = at_ && at_.row === 'hand';
+    var others = field.filter(function (u) { return u.uid !== uid; });
+    var n = inField ? others.length + 1 : field.length, g = geo(n, 0);
+    others.forEach(function (u, i) {
+      var node = S3.querySelector('.dk-c[data-z="field"][data-p="0"][data-t="' + u.uid + '"]'); if (!node) return;
+      var j = inField ? (i < at_.k ? i : i + 1) : field.indexOf(u);
+      node.style.transition = 'left .18s cubic-bezier(.2,.8,.3,1)';
+      node.style.left = (g.x0 + j * (g.w + g.gap)) + 'px';
+    });
+    hand.filter(function (c) { return c.uid !== uid; }).forEach(function (c, i) {
+      var node = S3.querySelector('.dk-c[data-z="hand"][data-uid="' + c.uid + '"]'); if (!node) return;
+      var j = inHand_ ? (i < at_.k ? i : i + 1) : hand.indexOf(c), q = fanPos(j, hand.length);
+      node.style.left = q.x + 'px'; node.style.top = q.y + 'px'; node.style.transform = 'rotate(' + q.r + 'deg)'; node.style.zIndex = 10 + j;
+    });
+    return at_;
+  }
+  // cambia solo l'ordine: la carta lasciata si posa nel posto nuovo
+  function reorder(list, uid, k, land) {
+    var c = E.find(list, uid);
+    list.splice(k, 0, list.splice(list.indexOf(c), 1)[0]);
+    G.land = land; render(); settle();
   }
   function up(e) {
     if (!press || !G) { press = null; return; }
@@ -963,7 +1023,7 @@
     if (d) {
       var ghostBox = d.ghost.getBoundingClientRect();
       d.ghost.remove();
-      pr.node.style.opacity = '';
+      pr.node.style.opacity = ''; pr.node.style.visibility = '';
       if (e.type === 'pointerup') dropped(d, e.clientX, e.clientY, ghostBox); else render();
       G.noClick = Date.now();
       return;
@@ -973,6 +1033,9 @@
     G.noClick = Date.now();
   }
   function dropped(d, x, y, ghostBox) {
+    var slot = place(d, x, y), uid = d.info.card.uid;
+    if (slot && slot.row === 'hand') { reorder(G.S.p[0].hand, uid, slot.k, { box: ghostBox, uid: uid, hand: true }); return; }
+    if (d.z === 'field') { if (slot) reorder(G.S.p[0].field, uid, slot.k, { box: ghostBox, uid: uid }); else render(); return; }
     var under = document.elementFromPoint(x, y), p = pt(x, y), c = d.info.card;
     var aimed = under && under.closest('#dk [data-t]');
     var target = aimed ? aimed.getAttribute('data-t') : null;
@@ -994,10 +1057,10 @@
     }
     if (p.y > 300) { render(); return; }
     if (c.t === 'mana') { G.land = { box: ghostBox, color: c.c }; act({ k: 'mana', a: c.uid }); return; }
-    var onto = typeof target === 'number' && E.find(G.S.p[0].field, target);
+    var onto = !slot && typeof target === 'number' && E.find(G.S.p[0].field, target);
     if (onto && onto.chr === c.chr && onto.lv < 4) { G.dropAt = ghostBox; act({ k: 'evolve', a: c.uid, b: onto.uid }); return; }
     G.land = { box: ghostBox, uid: c.uid };
-    act({ k: 'play', a: c.uid });
+    act({ k: 'play', a: c.uid, at: slot ? slot.k : undefined });
   }
   function tapped(pr) {
     var z = pr.node && pr.node.getAttribute('data-z'), c = pr.info.card;

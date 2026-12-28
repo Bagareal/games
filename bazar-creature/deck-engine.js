@@ -267,7 +267,8 @@
     drop(me, c);
     return yes();
   }
-  function playCreature(S, p, uid) {
+  // at: il posto in campo scelto trascinando (senza, va in fondo)
+  function playCreature(S, p, uid, at) {
     var me = S.p[p], c = inHand(me, uid, 'mon');
     if (!mine(S, p) || !c) return no('turn');
     if (me.field.length >= MAX_FIELD) return no('full');
@@ -276,7 +277,7 @@
     drop(me, c);
     payMon(me, f, cost);
     var u = creature(c.uid, c.chr);
-    me.field.push(u);
+    me.field.splice(at === undefined ? me.field.length : at, 0, u);
     log(S, { t: 'spawn', uid: u.uid, p: p });
     enter(S, p, u);
     return yes();
@@ -689,7 +690,7 @@
   }
   function apply(S, p, m) {
     if (m.k === 'mana') return playMana(S, p, m.a);
-    if (m.k === 'play') return playCreature(S, p, m.a);
+    if (m.k === 'play') return playCreature(S, p, m.a, m.at);
     if (m.k === 'evolve') return evolve(S, p, m.a, m.b);
     if (m.k === 'gild') return gild(S, p, m.a);
     if (m.k === 'merge') return merge(S, p, m.a, m.b);

@@ -1718,17 +1718,66 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     }
     return G.phase === 'recruit' && inside(sr, x, y, pad) ? { t: 'sell', el: sr } : null;
   }
+  // mentre trascini le carte si scostano: il posto libero segue il dito
+  var plan = null;
+  function rowPlan(row) {
+    if (plan && plan.row === row) return plan;
+    var kids = [].slice.call(row.children), pos = kids.map(function (el) {
+      el.style.transform = ''; var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width };
+    });
+    var cards = kids.filter(function (el) { return el.classList.contains('card') && el !== drag.el; });
+    return { row: row, cards: cards, pos: pos, k: -1 };
+  }
+  function calm() {
+    if (!plan) return;
+    plan.cards.forEach(function (el) { el.style.transform = ''; });
+    plan = null;
+  }
+  function makeRoom(x, y, tg) {
+    var st = $('stage'), br = st.querySelector('.boardrow'), hr = st.querySelector('.handrow'), row = null;
+    if (tg && (tg.t === 'move' || tg.t === 'place' || tg.t === 'buyt')) row = br;
+    else if (drag.z === 'h' && G.phase === 'recruit' && inside(hr, x, y, cwNow * 0.15)) row = hr;
+    if (plan && plan.row !== row) calm();
+    if (!row) return false;
+    var p = rowPlan(row), n = p.cards.length;
+    if (p.pos.length <= n) return false; // campo pieno
+    plan = p;
+    var k = 0, bd = 1e9;
+    for (var j = 0; j <= n; j++) { var d = Math.abs(x - (p.pos[j].x + p.pos[j].w / 2)); if (d < bd) { bd = d; k = j; } }
+    p.k = k;
+    p.cards.forEach(function (el, i) {
+      if (!el.__home) el.__home = el.getBoundingClientRect();
+      var to = p.pos[i < k ? i : i + 1];
+      el.style.transition = 'transform .18s cubic-bezier(.2,.8,.3,1)'; el.style.zIndex = 1;
+      el.style.transform = 'translate(' + (to.x - el.__home.left) + 'px,' + (to.y - el.__home.top) + 'px)';
+    });
+    return true;
+  }
+  // la carta lasciata scivola nel suo posto e ci si posa
+  function settle(g, el) {
+    if (!el) { g.remove(); return; }
+    var r = el.getBoundingClientRect(), from = g.style.transform;
+    el.style.visibility = 'hidden';
+    var to = 'translate(' + (r.left + r.width / 2 - g.__w / 2) + 'px,' + (r.top + r.height / 2 - g.__h / 2) + 'px) ';
+    g.animate([{ transform: from }, { transform: to + 'scale(1.09) rotate(0deg)', offset: 0.65 }, { transform: to + 'scale(0.96) rotate(0deg)', offset: 0.85 }, { transform: to + 'scale(1) rotate(0deg)' }],
+      { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { el.style.visibility = ''; g.remove(); };
+  }
   function clearDT() { var o = document.querySelectorAll('.drop'); for (var i = 0; i < o.length; i++) o[i].classList.remove('drop'); }
   function endDrag(e, cancel) {
     if (!drag) return;
     var d = drag; drag = null;
     if (!d.on) return;
     var tg = cancel ? null : dropTarget(e.clientX, e.clientY, d.z, d.i);
-    if (ghost) { ghost.remove(); ghost = null; }
-    clearDT(); d.el.style.opacity = '';
+    var slot = !cancel && plan && plan.k >= 0 ? { k: plan.k, board: plan.row.classList.contains('boardrow') } : null;
+    var g = ghost; ghost = null; plan = null;
+    clearDT(); d.el.style.opacity = ''; d.el.style.visibility = '';
     G.noClick = true; setTimeout(function () { G.noClick = false; }, 60);
     var m = G.me;
     G.sel = null; G.aim = null;
+    if (slot && !slot.board) {
+      // riordino della mano
+      m.hand.splice(slot.k, 0, m.hand.splice(d.i, 1)[0]); tg = null;
+    } else if (slot && tg) tg.i = slot.k;
     if (tg) {
       if (tg.t === 'buy') fail(E.buy(m, d.z === 'p' ? 's' : 'm', d.i));
       else if (tg.t === 'buyt') fail(E.buy(m, 'm', d.i, true, Math.min(tg.i, m.board.length), rng));
@@ -1739,6 +1788,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       else if (tg.t === 'buyuse') fail(fxLater(E.buyUse(m, d.i, tg.uid)));
     }
     render();
+    if (g && slot) settle(g, $('stage').querySelector((slot.board ? '.boardrow' : '.handrow') + ' > :nth-child(' + (slot.k + 1) + ')'));
+    else if (g) g.remove();
   }
   $('stage').addEventListener('pointerdown', function (e) {
     if ((G.phase !== 'recruit' && G.phase !== 'prep') || G.aim || G.incoming || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -1763,7 +1814,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     ghost.style.transform = 'translate(' + (e.clientX - ghost.__w / 2) + 'px,' + (e.clientY - ghost.__h / 2) + 'px) scale(1.12) rotate(-3deg)';
     clearDT();
     var tg = dropTarget(e.clientX, e.clientY, drag.z, drag.i);
-    if (tg && tg.el) tg.el.classList.add('drop');
+    var room = makeRoom(e.clientX, e.clientY, tg);
+    drag.el.style.visibility = room ? 'hidden' : '';
+    if (!room && tg && tg.el) tg.el.classList.add('drop');
     ghost.classList.toggle('no', !!tg && tg.t === 'no');
     e.preventDefault();
   }, { passive: false });
