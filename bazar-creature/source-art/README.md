@@ -83,4 +83,8 @@ Names, level, description and numbers are not part of the images: the game draws
 
 `logos/plants-original.png` is the Plants emblem as supplied, on black.
 
+`logos/mode_classic.png` (crossed swords) and `logos/mode_deck.png` (a BC card pile) are the Classic and Deck mode
+tiles; `img/mode_classic.webp` and `img/mode_deck.webp` are the same on a transparent background. The VS emblem is
+shown only between the two players.
+
 `logos/destiny.png` is the puppet hand of the Destiny mode tile; `img/destiny.webp` is the same on a transparent background.

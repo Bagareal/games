@@ -365,7 +365,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     fr: { deck: 'Deck', deckSub: 'Avec le deck choisi', field: 'Dans cette partie', shuffle: 'Tirage des catégories', how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: '4 catégories au hasard par partie', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', drawing: 'Le destin choisit', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
   };
   function M(k, v) { return fill(MD[LANG][k], v || {}); }
-  var MODE_PIC = { classic: 'vs', destiny: 'destiny', deck: 'deck_back' };
+  var MODE_PIC = { classic: 'mode_classic', destiny: 'destiny', deck: 'mode_deck' };
   function famName(f) { return T(CATS.filter(function (c) { return c[0] === f; })[0][1]); }
   // emblema di una categoria, con l'alone del colore della sua cornice (le magie: chiaro)
   var CAT_GLOW = { fantasma: '#3a9be8', mostro: '#2fd6c8', insetto: '#e8832f', notte: '#9a45e8', luce: '#f0d63a', bestia: '#e8393f', pianta: '#86d63a', spell: '#dfe6ff' };
@@ -415,7 +415,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var tiles = MODES.filter(function (k) { return !deck || k !== 'deck'; }).map(function (k) {
         return [pickTile(MODE_PIC[k], M(k), M(k + 'Sub')), function () { then(k); }];
       });
-      if (deck) tiles.push([DK.pic(52) + '<b>' + DK.label() + '</b><small>' + DK.sub() + '</small>', function () { overlay(null); if (PHONE) goFull(); DK.pick(DK.start); }]);
+      if (deck) tiles.push(['<img src="img/' + MODE_PIC.deck + '.webp" alt=""><b>' + DK.label() + '</b><small>' + DK.sub() + '</small>', function () { overlay(null); if (PHONE) goFull(); DK.pick(DK.start); }]);
       return { title: M('how'), cls: 'wide modes', tiles: tiles.length, buttons: tiles.concat([[O('cancel'), function () { overlay(null); }]]) };
     });
   }
