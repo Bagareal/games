@@ -164,7 +164,7 @@ Wins are reported by the player's browser, so they can be faked.
 ### Tavern, hand and battlefield
 
 - The tavern offers **4 creatures and 2 spells**.
-- A creature costs 3, 5, 7 or 9 coins at level 1, 2, 3 or 4, and always sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
+- A creature costs 3, 7, 9 or 10 coins at level 1, 2, 3 or 4, and always sells for 1. A new offer costs 1 coin. You can freeze the offer for the next turn.
 - If you have a creature at level 2 or higher, one of the 4 offers is always a level 1 copy of it.
 - The tavern level decides how often a creature shows up already levelled (chance for each of the 4 offers):
 
@@ -185,6 +185,12 @@ Wins are reported by the player's browser, so they can be faked.
 | Level 3 | level 2 + 2 level 1 | 5 | 2 |
 | Level 4 | level 3 + 2 level 1 | 7 | 2 |
 | Gold | level 4 + 1 level 1 | 8 | 4 |
+
+Two identical cards of level 2 or of level 3 also make the next level, for 2 coins, instead of the two level 1 copies.
+Level 1 copies are used first when you have them.
+
+Selling from an open card asks for confirmation; dragging a card onto the tavern sells it at once. While the tavern is
+open the table is a wooden board.
 
 Cards can come from the hand or the battlefield. Permanent bonuses are kept. A gold card has its normal ability plus an extra one, and stays in your collection (saved in the browser) after the match.
 

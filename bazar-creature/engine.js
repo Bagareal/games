@@ -5,7 +5,7 @@
   var MAX_TIER = 4, MAX_GOLD = 10, START_HP = 30, MAX_LEVEL = 4, EVOLVE_COST = 2, GOLD_COST = 4, GOLD_LEVEL = 5;
   var SHOP_MONSTERS = 4, SHOP_SPELLS = 2;
   // prezzo di un mostro secondo il livello, e probabilità (%) di ogni livello nel mercante secondo la locanda
-  var MON_COST = [3, 5, 7, 9];
+  var MON_COST = [3, 7, 9, 10];
   var TIER_ODDS = { 1: [100], 2: [90, 10], 3: [78, 17, 5], 4: [68, 21, 8, 3] };
   var UP_BASE = { 2: 4, 3: 6, 4: 8 };
   var DEFS = {}, MONSTERS = [], SPELLS = [];
@@ -232,7 +232,13 @@
     if (d.kind !== 'mon' || d.tier >= GOLD_LEVEL) return null;
     var need = d.tier === MAX_LEVEL ? 1 : 2, want = d.chr + '_1';
     var others = allMons(side).filter(function (x) { return x !== u && x.id === want; });
-    if (others.length < need) return null;
+    if (others.length < need) {
+      // due uguali dello stesso livello (2+2 o 3+3) salgono di uno
+      if (d.tier !== 2 && d.tier !== 3) return null;
+      var twins = allMons(side).filter(function (x) { return x !== u && x.id === u.id; });
+      twins.sort(function (a, b) { return (side.hand.indexOf(b) >= 0) - (side.hand.indexOf(a) >= 0); });
+      return twins.length ? [u, twins[0]] : null;
+    }
     // prima quelle in mano, così il tavolo resta com'è
     others.sort(function (a, b) { return (side.hand.indexOf(b) >= 0) - (side.hand.indexOf(a) >= 0); });
     return [u].concat(others.slice(0, need));
@@ -758,6 +764,7 @@
   // quanto serve una carta del mercante
   function want(side, id) {
     var d = DEFS[id], top = bestOf(side, d.chr), v = d.atk + d.hp + d.armor * 2 + venom(d) + mates(side, d) * 1.5, room = side.board.length < MAX_BOARD;
+    if (top && d.tier > 1 && d.tier < MAX_LEVEL && DEFS[top.id].tier === d.tier) return v + 30 + 6 * d.tier; // il doppione lo fa salire
     // un mostro già di livello alto: vale se supera quello che ha
     if (d.tier > 1) return !top || d.tier > DEFS[top.id].tier ? (room || top ? v + 12 * d.tier : -1) : (room ? v : -1);
     if (!top) return room ? v + 4 : -1;
@@ -886,7 +893,7 @@
     trial.hand.push(makeCard(id));
     place(trial, 0, undefined, function () { return 0.37; });
     var v = (d.atk + d.hp + d.armor * 2 + venom(d)) * 0.5;
-    if (d.tier > 1) v += !top || d.tier > DEFS[top.id].tier ? 10 * d.tier : 0;
+    if (d.tier > 1) v += !top || d.tier > DEFS[top.id].tier ? 10 * d.tier : d.tier < MAX_LEVEL && DEFS[top.id].tier === d.tier ? 30 * PLAN.copy : 0;
     else if (top && DEFS[top.id].tier < GOLD_LEVEL) v += (copies >= (DEFS[top.id].tier === 1 ? 2 : 1) ? 30 : 12 + copies * 4) * PLAN.copy;
     else if (top) v += 2;
     v += d.fam === side.plan ? PLAN.fam + mates(side, d) * 2 : 0;

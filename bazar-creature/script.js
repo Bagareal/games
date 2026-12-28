@@ -29,10 +29,10 @@
       fighting: 'Scontro', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo il computer.',
       inShop: 'Alla locanda', inHand: 'In mano', onTable: 'In campo', armor: 'Scudo {n}: toglie {n} al danno di ogni colpo che riceve.',
       roll: 'Aggiorna (1)', freeze: 'Blocca', isFrozen: 'Bloccata', fight: 'Combatti!', start: 'Inizia lo scontro', next: 'Prossimo turno', speed: 'Velocità', skip: 'Salta', heal: 'Cura (1)', boost: 'Rinforza (4)', boostSoon: 'Dal turno 4', early: 'Il potere si usa dal turno 4.', used: 'Già usata', cancel: 'Annulla',
-      buy: 'Compra ({n})', sell: 'Vendi (+1)', place: 'Schiera', use: 'Usa', evolve: 'Evolvi ({n})', close: 'Chiudi', boltLater: 'Si usa subito prima dello scontro.',
+      buy: 'Compra ({n})', sell: 'Vendi (+1)', sellAsk: 'Vuoi vendere questa carta?', sellYes: 'Sì, vendi (+1)', keepIt: 'Annulla', place: 'Schiera', use: 'Usa', evolve: 'Evolvi ({n})', close: 'Chiudi', boltLater: 'Si usa subito prima dello scontro.',
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Locanda bloccata per il prossimo turno.', freezeOff: 'Locanda sbloccata.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
-      none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il campo è pieno (5).', handFull: 'La mano è piena (5).', max: 'Livello massimo.', copies: 'Ti servono altre carte uguali di livello 1.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quella creatura ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e schiera', aimHeal: 'Tocca una tua creatura ferita, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
+      none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il campo è pieno (5).', handFull: 'La mano è piena (5).', max: 'Livello massimo.', copies: 'Ti servono altre copie di questa creatura.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quella creatura ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e schiera', aimHeal: 'Tocca una tua creatura ferita, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
       goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', lights: 'Luce', beasts: 'Bestie', plants: 'Piante', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', badges: 'Badge', earned: '{n} di {m} vinti', newBadge: 'Nuovo badge!', bCpu: 'Contro la CPU', bOnline: 'Online', bStreak: 'Di fila online', bWins: 'Vittorie: {n}', bBest: 'Record: {n}', win1: '1 vittoria', winN: '{n} vittorie', inRow: '{n} di fila', useNow: 'Usa subito ({n})', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
     en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Tavern', frozen: ' (frozen)', table: 'Battlefield', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
       pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster', insect: 'Insect', night: 'Night',
@@ -40,10 +40,10 @@
       fighting: 'Fight', youStart: 'You attack first.', foeStart: 'The computer attacks first.',
       inShop: 'At the tavern', inHand: 'In your hand', onTable: 'On the battlefield', armor: 'Shield {n}: every attack received deals {n} less damage.',
       roll: 'Refresh (1)', freeze: 'Freeze', isFrozen: 'Frozen', fight: 'Fight!', start: 'Start the fight', next: 'Next turn', speed: 'Speed', skip: 'Skip', heal: 'Heal (1)', boost: 'Boost (4)', boostSoon: 'From turn 4', early: 'The power works from turn 4.', used: 'Used', cancel: 'Cancel',
-      buy: 'Buy ({n})', sell: 'Sell (+1)', place: 'Deploy', use: 'Use', evolve: 'Evolve ({n})', close: 'Close', boltLater: 'Used right before the fight.',
+      buy: 'Buy ({n})', sell: 'Sell (+1)', sellAsk: 'Sell this card?', sellYes: 'Yes, sell (+1)', keepIt: 'Cancel', place: 'Deploy', use: 'Use', evolve: 'Evolve ({n})', close: 'Close', boltLater: 'Used right before the fight.',
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Tavern frozen for the next turn.', freezeOff: 'Tavern unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
-      none: 'Nothing there.', gold: 'Not enough coins.', full: 'The battlefield is full (5).', handFull: 'Your hand is full (5).', max: 'Maximum level.', copies: 'You need more level 1 cards.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That creature already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and deploy', aimHeal: 'Tap one of your wounded creatures, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
+      none: 'Nothing there.', gold: 'Not enough coins.', full: 'The battlefield is full (5).', handFull: 'Your hand is full (5).', max: 'Maximum level.', copies: 'You need more copies of this creature.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That creature already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and deploy', aimHeal: 'Tap one of your wounded creatures, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
       goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Creature Bazaar', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', lights: 'Light', beasts: 'Beasts', plants: 'Plants', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', badges: 'Badges', earned: '{n} of {m} earned', newBadge: 'New badge!', bCpu: 'Against the CPU', bOnline: 'Online', bStreak: 'Online streak', bWins: 'Wins: {n}', bBest: 'Best: {n}', win1: '1 win', winN: '{n} wins', inRow: '{n} in a row', useNow: 'Use now ({n})', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
     fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Auberge', frozen: ' (bloquée)', table: 'Champ de bataille', hand: 'Main', vs: 'contre', tavern: 'Auberge',
       pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre', insect: 'Insecte', night: 'Nuit',
@@ -51,10 +51,10 @@
       fighting: 'Combat', youStart: 'Tu attaques en premier.', foeStart: 'L\'ordi attaque en premier.',
       inShop: 'À l\'auberge', inHand: 'En main', onTable: 'Sur le champ de bataille', armor: 'Bouclier {n} : chaque attaque reçue fait {n} dégâts de moins.',
       roll: 'Actualiser (1)', freeze: 'Bloquer', isFrozen: 'Bloqué', fight: 'Au combat !', start: 'Lancer le combat', next: 'Tour suivant', speed: 'Vitesse', skip: 'Passer', heal: 'Soigner (1)', boost: 'Renforcer (4)', boostSoon: 'Dès le tour 4', early: 'Le pouvoir s’utilise dès le tour 4.', used: 'Déjà utilisé', cancel: 'Annuler',
-      buy: 'Acheter ({n})', sell: 'Vendre (+1)', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
+      buy: 'Acheter ({n})', sell: 'Vendre (+1)', sellAsk: 'Vendre cette carte ?', sellYes: 'Oui, vendre (+1)', keepIt: 'Annuler', place: 'Poser', use: 'Utiliser', evolve: 'Évoluer ({n})', close: 'Fermer', boltLater: 'Se joue juste avant le combat.',
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Auberge bloquée pour le prochain tour.', freezeOff: 'Auberge débloquée.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
-      none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'Le champ de bataille est plein (5).', handFull: 'Ta main est pleine (5).', max: 'Niveau maximum.', copies: 'Il faut d\'autres cartes de niveau 1.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Cette créature a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche une de tes créatures blessées, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
+      none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'Le champ de bataille est plein (5).', handFull: 'Ta main est pleine (5).', max: 'Niveau maximum.', copies: 'Il faut d\'autres copies de cette créature.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Cette créature a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche une de tes créatures blessées, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
       goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', lights: 'Lumière', beasts: 'Bêtes', plants: 'Plantes', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', badges: 'Badges', earned: '{n} sur {m} gagnés', newBadge: 'Nouveau badge !', bCpu: 'Contre la CPU', bOnline: 'En ligne', bStreak: 'Série en ligne', bWins: 'Victoires : {n}', bBest: 'Record : {n}', win1: '1 victoire', winN: '{n} victoires', inRow: '{n} d’affilée', useNow: 'Utiliser ({n})', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
@@ -1371,11 +1371,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (browsing) b += '';
     else if (s.z === 's') {
       var poor = m.gold < E.costOf(u.id);
-      b += btn('buy', T('buyHand'), 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable'), 'pri', poor || m.board.length >= E.MAX_BOARD);
+      var price = ' (' + E.costOf(u.id) + ')';
+      b += btn('buy', T('buyHand') + price, 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable') + price, 'pri', poor || m.board.length >= E.MAX_BOARD);
     } else if (s.z === 'p') {
       var cost = E.costOf(u.id), full = m.hand.length >= E.MAX_HAND, short = m.gold < cost;
       if (d.chr === 'bolt') { b += btn('buy', T('buy', { n: coins(cost) }), 'pri', short || full); info.push(T('boltLater')); }
-      else b += btn('usenow', T('useNow', { n: coins(cost) }), 'pri', short || (d.chr === 'potion' ? m.hp >= E.START_HP : !m.board.length)) + btn('buy', T('buyHand'), '', short || full);
+      else b += btn('usenow', T('useNow', { n: coins(cost) }), 'pri', short || (d.chr === 'potion' ? m.hp >= E.START_HP : !m.board.length)) + btn('buy', T('buyHand') + ' (' + cost + ')', '', short || full);
     }
     else if (s.z === 'h' || s.z === 'b') {
       if (d.kind === 'mon') {
@@ -1390,6 +1391,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       } else if (d.chr === 'bolt' && G.phase === 'recruit') info.push(T('boltLater'));
       else b += btn('use', T('use'), 'pri');
       if (G.phase === 'recruit') b += btn('sell', T('sell'), 'sell');
+      // la vendita si conferma: al posto dei tasti restano solo sì e annulla
+      if (G.phase === 'recruit' && s.ask) { b = btn('sell', T('sellYes'), 'sell') + btn('keepit', T('keepIt'), 'pri'); info = [T('sellAsk')]; }
     }
     $('pvtxt').innerHTML = info.join(' ');
     $('pvtxt').hidden = !info.length;
@@ -1465,6 +1468,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var shopping = !!m && G.phase === 'recruit';
     var duel = !!m && (G.phase === 'prep' || G.phase === 'wait' || G.phase === 'battle' || G.phase === 'result');
     document.body.classList.toggle('duel', duel);
+    document.body.classList.toggle('tavern', G.phase === 'recruit');
     $('nmFoe').textContent = duel ? NM[LANG][a.chr] : '';
     $('lvFoe').textContent = !duel ? '' : foeName() + (N ? '' : ' \u00b7 ' + LV[LANG][G.level]);
     $('gear').setAttribute('aria-label', MENU[LANG].title);
@@ -1781,6 +1785,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (a === 'fight') { fightPressed(); return; }
     if (a === 'start') { startBattle(); return; }
     if (!m) return;
+    if (a === 'sell' && !s.ask) { s.ask = true; renderPreview(); return; }
+    if (a === 'keepit') { s.ask = false; renderPreview(); return; }
     G.sel = null;
     if (a === 'cancel') G.aim = null;
     else if (a === 'buy') fail(E.buy(m, s.z === 'p' ? 's' : 'm', s.i));
@@ -2175,7 +2181,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   CHARS.concat('mercante').forEach(function (c) { first.push('img/face_' + c + '.webp'); });
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
   CATS.forEach(function (c) { first.push(catSrc(c[0])); });
-  first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/coin.webp');
+  first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
   ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });

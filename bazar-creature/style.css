@@ -515,6 +515,9 @@ body.side.duel #btns button.go{font-size:13px}
 /* sfondo di pietra in tutte le schermate: in orizzontale si adatta per intero, cosi' la cornice resta */
 body{background:transparent}
 body::before{content:'';position:fixed;inset:0;z-index:-1;background:#0a0a0e url(img/battlefield.webp) center/cover no-repeat}
+/* con la locanda aperta (Classica e Destino) il tavolo di legno, tutta la cornice nello schermo */
+body.tavern::before{background:#1a0f08 url(img/tavern.webp) center/cover no-repeat}
+@media (orientation:landscape){body.tavern::before{background-size:100% 100%}}
 @media (orientation:landscape){body::before{background-size:100% 100%}}
 /* menu centrato: la tacca del telefono sta da un lato solo, il margine si mette da tutti e due */
 body.picking #app{padding-left:max(env(safe-area-inset-left),env(safe-area-inset-right));padding-right:max(env(safe-area-inset-left),env(safe-area-inset-right))}
