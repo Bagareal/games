@@ -337,8 +337,8 @@
   }
   function mayCast(S, p) {
     if (S.winner !== null || S.turn === 0) return false;
-    // durante un attacco: una magia a testa, dopo che sono stati scelti i difensori
-    return S.pending ? S.pending.stage === 'react' && !S.pending.used[p] : S.active === p;
+    // durante un attacco: dopo che sono stati scelti i difensori, quante magie permettono i mana
+    return S.pending ? S.pending.stage === 'react' : S.active === p;
   }
   function cast(S, p, uid, target) {
     var me = S.p[p], c = inHand(me, uid, 'spell');
@@ -358,7 +358,6 @@
       else t.ts = (t.ts || 0) + v;
       log(S, { t: 'buff', uid: t.uid });
     }
-    if (S.pending) S.pending.used[p] = true;
     cleanup(S);
     return yes();
   }
@@ -381,7 +380,6 @@
   }
   function canReact(S, p) {
     var me = S.p[p], mana = freeAll(me);
-    if (S.pending && S.pending.used[p]) return false;
     return me.hand.some(function (c) { return c.t === 'spell' && costOf(c) <= mana && spellTargets(S, p, c).length > 0; });
   }
   function attack(S, p, uids) {
@@ -392,7 +390,7 @@
       if (!canAttack(S, p, list[i]) || list.indexOf(list[i]) !== i) { var u = find(S.p[p].field, list[i]); return no(u && u.sick ? 'sick' : 'target'); }
     }
     S.p[p].attacked = true;
-    S.pending = { p: p, list: list, i: 0, blocks: {}, stage: 'block', used: [false, false] };
+    S.pending = { p: p, list: list, i: 0, blocks: {}, stage: 'block' };
     var o = 1 - p;
     if (!S.p[o].field.some(function (d) { return list.some(function (a) { return canBlock(S, o, d.uid, a); }); })) S.pending.stage = 'react';
     return yes();

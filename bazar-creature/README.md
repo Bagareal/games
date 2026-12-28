@@ -95,7 +95,8 @@ for level and badges, wins against friends do not.
   Each creature blocks one attacker; several can block the same one. A colored line links each blocker to its
   attacker. Trapped creatures cannot attack or block.
 - An attacker with several blockers chooses the order to hit them in (15 seconds).
-- After that each side may use one spell (10 seconds), defender first. Then the attackers strike one at a time.
+- After that each side casts as many spells as its mana allows, even on the same creature, defender first. There are
+  10 seconds for each spell; press Pass to stop. Then the attackers strike one at a time.
 - Unblocked attackers hit the player. A blocked attacker hits its blockers in that order; damage goes on
   to the player only if they all die. All blockers hit back.
 - When the combat is over every surviving creature gets all its health and shield back.
