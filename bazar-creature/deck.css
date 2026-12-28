@@ -43,6 +43,7 @@
 .dk-box{position:absolute;right:10px;width:74px;background:#0d0f16e6;border:2px solid #6b6a72;border-radius:8px;text-align:center;padding:4px 2px}
 .dk-box span{display:block;font:900 17px/1.4 Cin,Georgia,serif}
 .dk-box b{display:block;font:900 19px/1.1 Num,Cin,serif}
+.dk-box span.nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dk-box small{display:block;font-size:10px;color:#b9bcc4}
 .dk-box.foe{top:8px}.dk-box.foe b{color:#ff8a7a}
 .dk-box.me{top:300px}.dk-box.me b{color:#7cc0ff}
@@ -51,6 +52,7 @@
 #dkS button.dk-btn{position:absolute;right:10px;width:74px;height:46px;padding:2px}
 .dk-time{position:absolute;right:10px;width:74px;height:5px;border:1px solid #8d949f;border-radius:3px;overflow:hidden}
 .dk-time i{display:block;height:100%;width:100%;background:#ffd65c;transform-origin:left;animation:dkTime linear forwards}
+#dkclock{position:absolute;right:10px;top:262px;width:74px;text-align:center;font-size:14px;font-weight:800;line-height:1.1;color:#ffd65c;text-shadow:0 0 4px #000,0 0 4px #000;z-index:90;pointer-events:none}
 @keyframes dkTime{to{transform:scaleX(0)}}
 #dkmsg{position:absolute;left:calc(50% - 250px);width:510px;top:136px;text-align:center;font-size:13px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000,0 0 6px #000;z-index:90;pointer-events:none}
 #dktop{position:absolute;inset:0;z-index:120;pointer-events:none}

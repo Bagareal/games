@@ -358,14 +358,14 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function foeName() { return N ? N.name : T('foe'); }
   var ONLINE_NOW = 0, S = window.BazarSocial;
   // sfide online: Classica (quattro categorie estratte) o Destino (una categoria estratta per tutti e due)
-  var MODES = ['classic', 'destiny'], FAMS = ['fantasma', 'mostro', 'insetto', 'notte', 'luce', 'bestia', 'pianta'], ASK_SEC = 15;
+  var MODES = ['classic', 'destiny', 'deck'], FAMS = ['fantasma', 'mostro', 'insetto', 'notte', 'luce', 'bestia', 'pianta'], ASK_SEC = 15;
   var MD = {
-    it: { field: 'In questa partita', shuffle: 'Si estraggono le categorie', how: 'Come vuoi giocare?', classic: 'Classica', classicSub: '4 categorie a caso per partita', destiny: 'Destino', destinySub: 'Il gioco estrae la categoria per tutti e due', drawing: 'Il destino sceglie', ask: 'Ti sfidano!', yes: 'Accetta', no: 'Rifiuta', gone: 'L’avversario non c’è più.' },
-    en: { field: 'In this match', shuffle: 'Drawing the categories', how: 'How do you want to play?', classic: 'Classic', classicSub: '4 random categories per match', destiny: 'Destiny', destinySub: 'The game draws one category for both', drawing: 'Destiny is choosing', ask: 'You are challenged!', yes: 'Accept', no: 'Decline', gone: 'Your opponent is gone.' },
-    fr: { field: 'Dans cette partie', shuffle: 'Tirage des catégories', how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: '4 catégories au hasard par partie', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', drawing: 'Le destin choisit', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
+    it: { deck: 'Mazzo', deckSub: 'Con il mazzo che hai scelto', field: 'In questa partita', shuffle: 'Si estraggono le categorie', how: 'Come vuoi giocare?', classic: 'Classica', classicSub: '4 categorie a caso per partita', destiny: 'Destino', destinySub: 'Il gioco estrae la categoria per tutti e due', drawing: 'Il destino sceglie', ask: 'Ti sfidano!', yes: 'Accetta', no: 'Rifiuta', gone: 'L’avversario non c’è più.' },
+    en: { deck: 'Deck', deckSub: 'With the deck you picked', field: 'In this match', shuffle: 'Drawing the categories', how: 'How do you want to play?', classic: 'Classic', classicSub: '4 random categories per match', destiny: 'Destiny', destinySub: 'The game draws one category for both', drawing: 'Destiny is choosing', ask: 'You are challenged!', yes: 'Accept', no: 'Decline', gone: 'Your opponent is gone.' },
+    fr: { deck: 'Deck', deckSub: 'Avec le deck choisi', field: 'Dans cette partie', shuffle: 'Tirage des catégories', how: 'Comment veux-tu jouer ?', classic: 'Classique', classicSub: '4 catégories au hasard par partie', destiny: 'Destin', destinySub: 'Le jeu tire une catégorie pour les deux', drawing: 'Le destin choisit', ask: 'On te défie !', yes: 'Accepter', no: 'Refuser', gone: 'Ton adversaire n’est plus là.' }
   };
   function M(k, v) { return fill(MD[LANG][k], v || {}); }
-  var MODE_PIC = { classic: 'vs', destiny: 'destiny' };
+  var MODE_PIC = { classic: 'vs', destiny: 'destiny', deck: 'deck_back' };
   function famName(f) { return T(CATS.filter(function (c) { return c[0] === f; })[0][1]); }
   // emblema di una categoria, con l'alone del colore della sua cornice (le magie: chiaro)
   var CAT_GLOW = { fantasma: '#3a9be8', mostro: '#2fd6c8', insetto: '#e8832f', notte: '#9a45e8', luce: '#f0d63a', bestia: '#e8393f', pianta: '#86d63a', spell: '#dfe6ff' };
@@ -392,6 +392,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function stopOnline(bye) {
     if (!N) return;
     clearInterval(N.tick); clearTimeout(N.offer); clearTimeout(N.giveUp);
+    if (N.began) DK.close();
     if (N.search) N.search.stop();
     if (N.room) N.room.leave(bye);
     N = null; forgetRoom();
@@ -401,7 +402,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // nelle sfide tra amici la modalita' la decide chi crea la stanza: resta sul suo dispositivo
   var ROOM_MODES = 'bazar-creature-room-modes';
   function roomModes() { try { return JSON.parse(localStorage.getItem(ROOM_MODES) || '{}') || {}; } catch (e) { return {}; } }
-  function roomMode(code) { return roomModes()[code] === 'destiny' ? 'destiny' : 'classic'; }
+  function asMode(m) { return MODES.indexOf(m) >= 0 ? m : 'classic'; }
+  function roomMode(code) { return asMode(roomModes()[code]); }
   function setRoomMode(code, mode) {
     var all = roomModes(); all[code] = mode;
     Object.keys(all).slice(0, -20).forEach(function (k) { delete all[k]; });
@@ -409,7 +411,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   function chooseMode(then, deck) {
     overlay(function () {
-      var tiles = MODES.map(function (k) {
+      // contro la CPU il Mazzo ha il suo riquadro, che apre la sua partita
+      var tiles = MODES.filter(function (k) { return !deck || k !== 'deck'; }).map(function (k) {
         return [pickTile(MODE_PIC[k], M(k), M(k + 'Sub')), function () { then(k); }];
       });
       if (deck) tiles.push([DK.pic(52) + '<b>' + DK.label() + '</b><small>' + DK.sub() + '</small>', function () { overlay(null); if (PHONE) goFull(); DK.start(); }]);
@@ -646,6 +649,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function keepFour(four) { try { localStorage.setItem(LAST_FOUR, four.slice().sort().join()); } catch (e) {} return four; }
   // contro la CPU: Classica o Destino, poi la scelta del personaggio
   function cpuGame(mode, then) {
+    if (mode === 'deck') { overlay(null); if (PHONE) goFull(); DK.start(); return; }
     var fam = mode === 'destiny' ? drawFam() : keepFour(fourOf(freshSeed()));
     var go = then || function () { G.phase = 'pick'; render(); };
     overlay(null); G.cpuFam = fam;
@@ -684,23 +688,66 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var me = N;
     me.isHost = isHost;
     me.room = window.BazarOnline.room(code, isHost, {
-      data: function () { if (N === me) progress(); },
+      data: function () { if (N === me) { progress(); deckPump(); } },
       presence: function (up, there) {
         if (N !== me || !me.matched) return;
         me.meGone = up ? 0 : me.meGone || Date.now();
         me.gone = up && !there ? me.gone || Date.now() : 0;
       },
-      bye: function () { if (N === me && me.matched && !G.done) endByLeave(true); else if (N === me && !me.matched) netError('noRoom'); },
+      bye: function () { if (N === me && me.matched && !G.done) { if (me.began) DK.gone(); else endByLeave(true); } else if (N === me && !me.matched) netError('noRoom'); },
       full: function () { if (N === me) netError('noRoom'); },
       fail: function () { if (N === me) netError('netFail'); }
     });
-    var hi = { name: S.name(), lvl: S.level() };
+    var hi = { name: S.name(), lvl: S.level(), deck: DK.chosen() };
     if (isHost) {
       hi.seed = Math.floor(rng() * 4294967296);
       me.mode = me.mode || roomMode(code);
       hi.mode = me.mode;
     }
     me.room.put('hi', hi);
+  }
+  // ---------- Mazzo online ----------
+  // chi ospita è il giocatore 0; i due telefoni fanno la stessa partita e si mandano solo le mosse
+  function deckStart() {
+    var me = N, host = me.isHost, mine = me.room.mine.hi, th = me.room.theirs.hi;
+    var decks = host ? [mine.deck, th.deck] : [th.deck, mine.deck];
+    if (!decks.every(function (k) { return Object.prototype.hasOwnProperty.call(window.DeckEngine.DECKS, k); })) { netError('netFail'); return; }
+    me.began = true; me.sent = 0; me.got = 0; me.since = Date.now();
+    me.tick = setInterval(onlineTick, 250);
+    if (PHONE) goFull();
+    render();
+    var letter = host ? 'h' : 'g';
+    DK.online({
+      me: host ? 0 : 1, seed: me.seed, decks: decks, name: me.name,
+      send: function (msg) { if (N === me) me.room.put(letter + (++me.sent), msg); },
+      started: function () { if (N !== me) return; me.played = true; if (me.ranked) streakStart(); },
+      over: function (won) {
+        if (N !== me) return;
+        G.done = true;
+        if (me.ranked) { if (won) S.recordWin(); countResult('online', won); }
+      },
+      // si esce solo dopo: l'ultima mossa potrebbe essere ancora in viaggio
+      leave: function () { if (N === me) { me.began = false; stopOnline(true); newGame(); } },
+      quit: function () {
+        if (N !== me) return;
+        if (me.ranked && me.played && !G.done) countResult('online', false);
+        me.began = false; stopOnline(true); newGame();
+      },
+      left: function () { if (N === me) endByLeave(true); },
+      broken: function () { if (N === me) netError('netFail'); }
+    });
+    toast(O('against', { name: me.name }) + (me.lvl > 0 ? ' · ' + S.text('level').replace('{n}', me.lvl) : ''), 2600);
+    deckPump();
+  }
+  // consegna al gioco le mosse dell'altro, in ordine, e conferma di averle avute
+  function deckPump() {
+    if (!N || !N.began) return;
+    var letter = N.isHost ? 'g' : 'h', key;
+    while (N && N.began && (key = letter + (N.got + 1)) in N.room.theirs) {
+      N.got++;
+      N.room.put(key, 1);
+      DK.receive(N.room.theirs[key]);
+    }
   }
   function setClock(sec) { N.deadline = sec ? Date.now() + sec * 1000 : 0; }
   // controlla quello che e' arrivato dall'altro e passa alla fase dopo
@@ -717,7 +764,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       N.seed = (N.isHost ? mine.hi.seed : th.hi.seed) >>> 0;
       overlay(null);
       // comanda la modalita' di chi ospita
-      if (!N.isHost) N.mode = th.hi.mode === 'destiny' ? 'destiny' : 'classic';
+      if (!N.isHost) N.mode = asMode(th.hi.mode);
+      if (N.mode === 'deck') { deckStart(); return; }
       G.phase = 'pick'; G.sel = null; setClock(SEC.pick + Math.ceil(N.mode === 'destiny' ? DS_END : DS_END4)); N.since = Date.now();
       N.tick = setInterval(onlineTick, 250);
       toast(O('against', { name: N.name }) + (N.lvl > 0 ? ' · ' + S.text('level').replace('{n}', N.lvl) : ''), 2600);
@@ -838,10 +886,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (G.phase === 'result') render();
   }
   function endByLeave(won) {
+    // nel Mazzo, se la partita è già decisa, l'uscita dell'altro non cambia il risultato
+    if (N.began && DK.over()) return;
     G.done = true; dropAll(); clearTimeout(G.timer); clearLater(); setClock(0);
-    var name = N.name;
-    if (won && N.ranked && G.turn) S.recordWin();
-    if (N.ranked && G.turn) countResult('online', won);
+    var name = N.name, played = N.mode === 'deck' ? N.played : G.turn;
+    if (N.began) { N.began = false; DK.close(); }
+    if (won && N.ranked && played) S.recordWin();
+    if (N.ranked && played) countResult('online', won);
     stopOnline(won === false); // chi resta lo deve sapere
     overlay(function () { return { title: T(won ? 'won' : 'defeat'), text: won ? O('left', { name: name }) : O('meLeft'), buttons: [[O('menu'), function () { newGame(); }]] }; });
   }
@@ -852,6 +903,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var away = N.meGone || N.gone, rest = away ? AWAY - Math.floor((now - away) / 1000) : 0;
     if (away && rest <= 0) { endByLeave(!N.meGone); return; }
     var el = $('clock');
+    if (N.began) DK.away(away ? O(N.meGone ? 'meGone' : 'goneIn', { name: N.name, n: rest }) : '');
     if (el) el.textContent = away ? O(N.meGone ? 'meGone' : 'goneIn', { name: N.name, n: rest }) : N.deadline ? clockText(left) : '';
     // l'altro e' collegato ma fermo da troppo tempo
     var max = { pick: 60, ready: 100, go: 60, next: 180 }[N.waiting];
@@ -2064,10 +2116,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     } else if (/^[A-Z0-9]{8}$/.test(own || '')) inviteFriend(own);
   }
   // fine partita della modalità Mazzo: la stessa finestra degli altri modi
-  function deckEnd(won, turn, extra, again, menu) {
+  function deckEnd(won, turn, extra, again, menu, name) {
     overlay(function () {
-      return { title: T(won ? 'won' : 'defeat'), text: T(won ? 'wonT' : 'lostT', { n: turn }) + (extra ? '<br>' + extra() : ''),
-        buttons: [[T('again'), function () { overlay(null); again(); }], [T('mainMenu'), function () { overlay(null); menu(); }]] };
+      return { title: T(won ? 'won' : 'defeat'), text: (name ? O(won ? 'wonT' : 'lostT', { name: name, n: turn }) : T(won ? 'wonT' : 'lostT', { n: turn })) + (extra ? '<br>' + extra() : ''),
+        buttons: (again ? [[T('again'), function () { overlay(null); again(); }]] : []).concat([[T('mainMenu'), function () { overlay(null); menu(); }]]) };
     });
   }
   S.init({

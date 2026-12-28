@@ -5,7 +5,7 @@
 
   var E = window.DeckEngine;
   var DECK_KEY = 'bazar-creature-deck';
-  var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, BASE = 800, H = 390;
+  var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, TURN_SECONDS = 60, START_SECONDS = 30, IDLE_SECONDS = 120, BASE = 800, H = 390;
   // il palco è largo almeno 800 e si allarga quanto lo schermo; DX sposta al centro ciò che era pensato per 800
   var W = BASE, DX = 0;
   var KEYS = ['gn', 'mr', 'il', 'vr'];
@@ -14,7 +14,7 @@
 
   var TXT = {
     it: {
-      you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 60 carte, con i mana', yours: 'Il tuo mazzo', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
+      you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 60 carte, con i mana', quitOnline: 'Se esci vince il tuo avversario.', waitFoe: 'Aspetto {name}\u2026', yours: 'Il tuo mazzo', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
       cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie', v: 'Piante' },
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Puoi usare una magia, oppure passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
@@ -23,7 +23,7 @@
       help: ['Piante: con almeno due in campo, una Pianta ferita che sopravvive a uno scambio recupera 1 HP.', 'Mazzo da 60 carte: 24 creature, 12 magie (3 per tipo) e 24 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca le creature che vuoi usare e premi Attacca: si scelgono tutte le creature pronte, togli quelle che non vuoi e premi di nuovo. Un solo attacco per turno. Una creatura appena scesa attacca dal turno dopo, ma può già parare', 'Chi difende sceglie chi para: una o più creature su ogni attaccante, ognuna su uno solo. L\u2019attaccante colpisce i difensori nell\u2019ordine che sceglie lui; il danno passa al giocatore solo se muoiono tutti. Chi non è parato colpisce il giocatore. Dopo il combattimento le creature rimaste tornano con tutta la vita e lo scudo', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: pozione, lama e scudo su una creatura valgono fino al tuo prossimo turno. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Per scegliere chi para hai 20 secondi; poi ognuno può usare una magia (10 secondi). Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
     },
     en: {
-      you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', yours: 'Your deck', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
+      you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', quitOnline: 'If you leave, your opponent wins.', waitFoe: 'Waiting for {name}\u2026', yours: 'Your deck', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
       cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts', v: 'Plants' },
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use a spell, or pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
@@ -32,7 +32,7 @@
       help: ['Plants: with at least two on the field, a wounded Plant that survives an exchange recovers 1 HP.', 'A 60 card deck: 24 creatures, 12 spells (3 of each) and 24 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap the creatures you want to use and press Attack: it picks every ready creature, tap the ones to leave out and press it again. One attack per turn. A new creature attacks from the next turn, but can block right away', 'The defender chooses the blockers: one or more creatures on each attacker, each blocking only one. The attacker chooses the order to hit them in; damage reaches the player only if they all die. Unblocked attackers hit the player. After the combat the creatures left get all their health and shield back', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: potion, blade and shield on a creature last until your next turn. Two equal spells in hand merge when you pay their cost (up to level 3).', 'You have 20 seconds to choose blockers; then each side may use one spell (10 seconds). With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
     },
     fr: {
-      you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', yours: 'Ton deck', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
+      you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', quitOnline: 'Si tu quittes, ton adversaire gagne.', waitFoe: 'En attente de {name}\u2026', yours: 'Ton deck', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
       cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes', v: 'Plantes' },
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance un sort, ou passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
@@ -160,6 +160,11 @@
   var G = null;      // partita in corso
   var page = null;   // 'choose' | 'play'
   var session = 0;   // cambia a ogni uscita: le attese vecchie si fermano
+  // il mio posto nella partita: contro la CPU sono sempre 0, online chi ospita è 0 e l'altro 1
+  var ME = 0, FOE = 1;
+  // riga del campo: 0 la mia (in basso), 1 quella dell'avversario
+  function side(p) { return p === ME ? 0 : 1; }
+  function seat(n) { ME = n; FOE = 1 - n; }
   function el(id) { return document.getElementById(id); }
   function mount() {
     if (box) return;
@@ -199,6 +204,7 @@
   function close() {
     session++;
     clearTimeout(reactTimer); clearTimeout(blockTimer); clearTimeout(orderTimer); clearTimeout(press && press.timer);
+    clearInterval(ticker); ticker = 0;
     G = null; page = null; press = null; drag = null; reactTimer = 0; blockTimer = 0; blockDone = null; reactDone = null; orderDone = null;
     if (U()) { U().evolveEnd(); U().fx.on(false); }
     if (box) { box.className = ''; S3.innerHTML = ''; }
@@ -251,7 +257,7 @@
       var v = E.SPELL[c.s].v[c.lv - 1];
       return U().cardHTML({ id: c.s + '_' + c.lv, uid: c.uid }, { small: !big, cw: w, pips: E.costOf(c), need: 0, foot: spellText(c), desc: PW[lang()][c.s](v) });
     }
-    var m = monParts(c, 0, false);
+    var m = monParts(c, ME, false);
     return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w }));
   }
   function fieldCard(c, p, w, big) {
@@ -274,9 +280,9 @@
   }
   var DECK_AT = [{ x: 656, y: 304 }, { x: 656, y: 12 }];
   function backCard(x, y, cls) { return '<div class="dk-back' + (cls ? ' ' + cls : '') + '" style="left:' + x + 'px;top:' + y + 'px"></div>'; }
-  function canAct() { return G && !G.busy && G.S.winner === null && G.S.active === 0 && !G.S.pending && G.started; }
+  function canAct() { return G && !G.busy && G.S.winner === null && G.S.active === ME && !G.S.pending && G.started; }
   // le creature scelte per attaccare, ancora valide
-  function picked() { return canAct() ? G.sel.filter(function (u) { return E.canAttack(G.S, 0, u); }) : []; }
+  function picked() { return canAct() ? G.sel.filter(function (u) { return E.canAttack(G.S, ME, u); }) : []; }
   // numero dell'attacco sulla carta: 1 sull'attaccante, 1 (o 1a, 1b) su chi lo para
   function marks() {
     var q = G.S.pending, out = {};
@@ -310,8 +316,8 @@
     if (!q) return '';
     var b = blocksNow(), tag = marks(), svg = '', nums = '';
     function spot(p, uid) {
-      var list = S.p[p].field, g = geo(list.length, p);
-      for (var j = 0; j < list.length; j++) if (list[j].uid === uid) return { x: g.x0 + j * (g.w + g.gap) + g.w / 2, y: p ? g.y + g.w * 1.11 + 1 : g.y - 2 };
+      var list = S.p[p].field, g = geo(list.length, side(p));
+      for (var j = 0; j < list.length; j++) if (list[j].uid === uid) return { x: g.x0 + j * (g.w + g.gap) + g.w / 2, y: side(p) ? g.y + g.w * 1.11 + 1 : g.y - 2 };
       return null;
     }
     q.list.forEach(function (a, i) {
@@ -332,39 +338,39 @@
     if (page !== 'play') return;
     var S = G.S, h = '<div class="dk-line"></div>';
     var sel = picked(), tag = marks(), q = S.pending, df = G.defend;
-    [1, 0].forEach(function (p) {
-      var list = S.p[p].field, g = geo(list.length, p);
+    [FOE, ME].forEach(function (p) {
+      var list = S.p[p].field, g = geo(list.length, side(p));
       list.forEach(function (c, j) {
         var cls = [];
-        if (p === 0) {
-          if (E.canAttack(S, 0, c.uid) && canAct()) cls.push('ready');
-          if (S.active === 0 && (c.sick || c.done) && !q) cls.push('rest');
+        if (p === ME) {
+          if (E.canAttack(S, ME, c.uid) && canAct()) cls.push('ready');
+          if (S.active === ME && (c.sick || c.done) && !q) cls.push('rest');
           if (sel.indexOf(c.uid) >= 0 || (df && df.picked.indexOf(c.uid) >= 0)) cls.push('sel');
           if (df && !c.web) cls.push('ready');
         }
         if (q && q.p === p && q.list.indexOf(c.uid) >= q.i) cls.push('hitter');
         if (q && q.p !== p && tag[c.uid]) cls.push('prey');
-        if (G.ordering && p === 1 && tag[c.uid]) cls.push('ready');
+        if (G.ordering && p === FOE && tag[c.uid]) cls.push('ready');
         h += at(g.x0 + j * (g.w + g.gap), g.y, fieldCard(c, p, g.w) + (tag[c.uid] ? '<b class="dk-mark" style="background:' + tag[c.uid].color + '">' + tag[c.uid].n + '</b>' : ''), ' data-z="field" data-p="' + p + '" data-t="' + c.uid + '"', cls.join(' '));
       });
     });
     h += linesHTML();
     // i mana: i miei grandi col numero di quelli liberi, i suoi piccoli
-    [1, 0].forEach(function (p) {
-      var side = S.p[p];
-      E.DECKS[side.key].cats.forEach(function (color, j) {
-        if (!side.mana[color]) return;
-        var n = E.free(side, color), w = p ? 44 : 84;
-        h += at(p ? 8 + j * 52 : 10, p ? 14 : 158 + j * 104, manaCard(color, w) + '<b class="dk-num dk-' + color + '">' + n + '</b>', ' data-z="pile" data-k="' + color + '"', n ? 'pile' : 'pile empty');
+    [FOE, ME].forEach(function (p) {
+      var me_ = S.p[p], far = side(p);
+      E.DECKS[me_.key].cats.forEach(function (color, j) {
+        if (!me_.mana[color]) return;
+        var n = E.free(me_, color), w = far ? 44 : 84;
+        h += at(far ? 8 + j * 52 : 10, far ? 14 : 158 + j * 104, manaCard(color, w) + '<b class="dk-num dk-' + color + '">' + n + '</b>', ' data-z="pile" data-k="' + color + '"', n ? 'pile' : 'pile empty');
       });
     });
-    [1, 0].forEach(function (p) {
-      var d = DECK_AT[p], n = S.p[p].deck.length;
+    [FOE, ME].forEach(function (p) {
+      var d = DECK_AT[side(p)], n = S.p[p].deck.length;
       h += (n ? backCard(d.x, d.y, 'stack') : '') + '<b class="dk-cnt" style="left:' + d.x + 'px;top:' + (d.y + 62) + 'px">' + n + '</b>';
     });
     var turn = G.started && S.winner === null ? S.active : -1;
-    h += '<div class="dk-box foe' + (turn === 1 ? ' turn' : '') + '" data-t="face"><span>CPU</span><b>' + Math.max(0, S.p[1].life) + '</b><small>' + t('hand', { n: S.p[1].hand.length }) + '</small></div>';
-    h += '<div class="dk-box me' + (turn === 0 ? ' turn' : '') + '" data-t="me"><span>' + t('you') + '</span><b>' + Math.max(0, S.p[0].life) + '</b></div>';
+    h += '<div class="dk-box foe' + (turn === FOE ? ' turn' : '') + '" data-t="face"><span' + (G.net ? ' class="nm"' : '') + '>' + (G.net ? U().esc(G.net.name) : 'CPU') + '</span><b>' + Math.max(0, S.p[FOE].life) + '</b><small>' + t('hand', { n: S.p[FOE].hand.length }) + '</small></div>';
+    h += '<div class="dk-box me' + (turn === ME ? ' turn' : '') + '" data-t="me"><span>' + t('you') + '</span><b>' + Math.max(0, S.p[ME].life) + '</b></div>';
     function timer(secs, from) { return '<div class="dk-time" style="top:200px"><i style="animation-duration:' + secs + 's;animation-delay:-' + ((Date.now() - from) / 1000).toFixed(2) + 's"></i></div>'; }
     if (df) {
       var none = !Object.keys(df.blocks).length;
@@ -375,12 +381,13 @@
       h += '<button class="dk-btn go" data-k="pass" style="top:150px">' + t('pass') + '</button>' + timer(REACT_SECONDS, G.reactFrom);
     } else {
       // il bottone c'è sempre nel mio turno: il primo tocco le sceglie tutte, il secondo attacca
-      if (G.started && S.winner === null && S.active === 0) h += '<button class="dk-btn dk-atk" data-k="attack" style="top:96px"' + (canAct() && E.attackers(S, 0).length ? '' : ' disabled') + '>' + t('attack') + (sel.length ? ' (' + sel.length + ')' : '') + '</button>';
+      if (G.started && S.winner === null && S.active === ME) h += '<button class="dk-btn dk-atk" data-k="attack" style="top:96px"' + (canAct() && E.attackers(S, ME).length ? '' : ' disabled') + '>' + t('attack') + (sel.length ? ' (' + sel.length + ')' : '') + '</button>';
       h += '<button class="dk-btn go" data-k="end" style="top:150px"' + (canAct() ? '' : ' disabled') + '>' + t('end') + '</button>';
     }
     h += '<button class="dk-btn" data-k="quit" style="top:206px">' + t('quit') + '</button>';
     h += '<div id="dkmsg">' + (df ? df.warn || t('blockHint') : G.ordering ? t('orderHint') : reacting() ? t('attacked') : G.note) + '</div>';
-    var hand = S.p[0].hand;
+    if (G.net) h += '<div id="dkclock">' + clockText() + '</div>';
+    var hand = S.p[ME].hand;
     if (G.started) hand.forEach(function (c, j) {
       var p = fanPos(j, hand.length);
       h += at(p.x, p.y, cardFace(c, p.w, false, c.t !== 'mana'), ' data-z="hand" data-uid="' + c.uid + '"', 'hc' + (G.open && !playable(c) ? ' no' : '') + (G.hide === c.uid ? ' gone' : ''), 'transform:rotate(' + p.r + 'deg);z-index:' + (10 + j));
@@ -396,13 +403,16 @@
     var S = G.S, n = session;
     if (S.winner === null || G.busy || G.ended) return;
     G.ended = true;
+    var net = G.net;
+    if (net) net.over(S.winner === ME);
     setTimeout(function () {
       if (!alive(n)) return;
-      U().deckEnd(S.winner === 0, Math.ceil(S.turn / 2), G.deckOut ? function () { return t('deckOut'); } : null, start, close);
+      U().deckEnd(S.winner === ME, Math.ceil(S.turn / 2), G.deckOut ? function () { return t('deckOut'); } : null,
+        net ? null : start, net ? function () { net.leave(); close(); } : close, net && net.name);
     }, 900);
   }
   function playable(c) {
-    var S = G.S, me = S.p[0];
+    var S = G.S, me = S.p[ME];
     if (reacting()) return c.t === 'spell' && E.costOf(c) <= E.freeAll(me);
     if (!canAct()) return false;
     if (c.t === 'mana') return !me.put;
@@ -429,14 +439,15 @@
       // sul telefono: carta a tutta altezza a sinistra, scheda con il testo a destra
       var sheet = U().sheetOn(), cw = sheet ? 252 : 230;
       h = '<div class="dk-shade' + (sheet ? ' sheetview' : '') + '" data-k="unzoom">' + (z.field ? fieldCard(c, z.p, cw, true) : cardFace(c, cw, true, c.t !== 'mana'));
-      var gild = z.field && z.p === 0 && c.lv === 4 && canAct() ? '<button class="dk-gild" data-k="gild" data-uid="' + c.uid + '">' + t('gild', { n: E.gildCost(c) }) + '</button>' : '';
+      var gild = z.field && z.p === ME && c.lv === 4 && canAct() ? '<button class="dk-gild" data-k="gild" data-uid="' + c.uid + '">' + t('gild', { n: E.gildCost(c) }) + '</button>' : '';
       h += sheet ? '<div class="dk-side"><div class="dk-sheet"></div>' + gild + '</div></div>' : gild + '</div>';
     } else if (G.asking) {
-      h = '<div class="dk-shade"><p>' + t('quitAsk') + '</p><div class="dk-row"><button data-k="stay">' + t('stay') + '</button><button data-k="leave">' + t('leave') + '</button></div></div>';
+      h = '<div class="dk-shade"><p>' + t(G.net ? 'quitOnline' : 'quitAsk') + '</p><div class="dk-row"><button data-k="stay">' + t('stay') + '</button><button data-k="leave">' + t('leave') + '</button></div></div>';
     } else if (!G.started) {
-      h = '<div class="dk-shade solid"><h3>' + t('start') + '</h3><p>' + (S.active === 0 ? t('youFirst') : t('foeFirst')) + '</p><div class="dk-row">' +
-        S.p[0].hand.map(function (c) { return '<span data-look="' + c.uid + '">' + cardFace(c, 94, false, c.t !== 'mana') + '</span>'; }).join('') + '</div><div class="dk-row">' +
-        (S.p[0].mulled ? '' : '<button data-k="redraw">' + t('redraw') + '</button>') + '<button class="go" data-k="keep">' + t('keep') + '</button></div></div>';
+      h = '<div class="dk-shade solid"><h3>' + t('start') + '</h3><p>' + (S.active === ME ? t('youFirst') : t('foeFirst')) + '</p><div class="dk-row">' +
+        S.p[ME].hand.map(function (c) { return '<span data-look="' + c.uid + '">' + cardFace(c, 94, false, c.t !== 'mana') + '</span>'; }).join('') + '</div><div class="dk-row">' +
+        (G.kept ? '<p>' + t('waitFoe', { name: U().esc(G.net.name) }) + '</p>' :
+          (S.p[ME].mulled ? '' : '<button data-k="redraw">' + t('redraw') + '</button>') + '<button class="go" data-k="keep">' + t('keep') + '</button>') + '</div></div>';
     }
     o.innerHTML = h;
     U().fitText();
@@ -454,13 +465,13 @@
     return a.finished.catch(function () {});
   }
   function nodeOf(target, p) {
-    if (target === 'face') return S3.querySelector(p === 0 ? '.dk-box.foe' : '.dk-box.me');
-    if (target === 'me') return S3.querySelector(p === 0 ? '.dk-box.me' : '.dk-box.foe');
+    if (target === 'face') return S3.querySelector(p === ME ? '.dk-box.foe' : '.dk-box.me');
+    if (target === 'me') return S3.querySelector(p === ME ? '.dk-box.me' : '.dk-box.foe');
     return S3.querySelector('.dk-c[data-t="' + target + '"]');
   }
   function flyBack(p, face) {
     var top = el('dktop'); if (!top || calm()) return Promise.resolve();
-    var d = DECK_AT[p];
+    var d = DECK_AT[side(p)];
     top.insertAdjacentHTML('beforeend', backCard(d.x, d.y));
     var b = top.lastElementChild;
     var mid = 'translate(' + (W / 2 - d.x - 26) + 'px,' + (180 - d.y - 40) + 'px)';
@@ -491,7 +502,7 @@
   }
   // gli effetti sono quelli dello scontro normale
   function fx() { return U().fx; }
-  function boxOf(p) { return S3.querySelector(p === 0 ? '.dk-box.me' : '.dk-box.foe'); }
+  function boxOf(p) { return S3.querySelector(p === ME ? '.dk-box.me' : '.dk-box.foe'); }
   // porta sulla carta i numeri nuovi senza ridisegnare il campo, così le animazioni continuano
   function showNums(node, uid) {
     var S = G.S, u = null, p = 0;
@@ -575,10 +586,10 @@
     return before.then(function () {
       if (!alive(n)) return;
       var level = ev.filter(function (e) { return e.t === 'level'; })[0];
-      if (level && level.p === 0) { var made = E.find(S.p[0].field, level.uid); if (made && made.lv === E.GOLD) U().unlock(made.chr); }
+      if (level && level.p === ME) { var made = E.find(S.p[ME].field, level.uid); if (made && made.lv === E.GOLD) U().unlock(made.chr); }
       var draw = ev.filter(function (e) { return e.t === 'draw' || e.t === 'burn'; })[0];
       // la carta appena pescata compare in mano solo quando ci arriva
-      if (draw && draw.p === 0 && draw.t === 'draw') G.hide = draw.uid;
+      if (draw && draw.p === ME && draw.t === 'draw') G.hide = draw.uid;
       render();
       var top = el('dktop'), ghosts = [];
       ev.forEach(function (e) {
@@ -592,7 +603,7 @@
           top.appendChild(ghost); ghost.getAnimations().forEach(function (a) { a.cancel(); });
           ghosts.push({ uid: e.uid, node: ghost });
           snaps[e.uid] = ghost;
-        } else if (e.t === 'burn' && e.p === 0) say(t('burn'));
+        } else if (e.t === 'burn' && e.p === ME) say(t('burn'));
         else if (e.t === 'deckOut') G.deckOut = true;
       });
       // abilità di chi scende in campo: parte un colpo verso i bersagli
@@ -633,7 +644,7 @@
       }
       return after.then(function () {
         if (!alive(n) || !draw || draw.t !== 'draw') return;
-        var c = draw.p === 0 && E.find(S.p[0].hand, draw.uid);
+        var c = draw.p === ME && E.find(S.p[ME].hand, draw.uid);
         return flyBack(draw.p, c || null).then(function () { if (alive(n)) { G.hide = null; render(); } });
       });
     });
@@ -683,14 +694,14 @@
 
   // finite le azioni il turno passa da solo
   function autoEnd() {
-    if (!G || !canAct() || E.hasMove(G.S, 0)) return;
+    if (!G || !canAct() || E.hasMove(G.S, ME)) return;
     var n = session;
     say(t('auto'), true);
     clearTimeout(G.endT);
     G.endT = setTimeout(function () {
       if (!alive(n)) return;
       if (G.zoom || G.asking) autoEnd();
-      else if (canAct() && !E.hasMove(G.S, 0)) act({ k: 'end' });
+      else if (canAct() && !E.hasMove(G.S, ME)) act({ k: 'end' });
     }, 1300);
   }
 
@@ -698,6 +709,7 @@
   function start() {
     open('play');
     session++;
+    seat(0);
     var mine = chosen(), others = KEYS.filter(function (k) { return k !== mine; }), level = U().level();
     var S = E.newGame({ decks: [mine, others[Math.floor(Math.random() * others.length)]] });
     E.handicap(S, 1, level);
@@ -705,19 +717,62 @@
     G = { S: S, level: level, open: false, sel: [], defend: null, ordering: null, note: '', busy: false, started: false };
     render();
   }
+  // generatore con seme: i due telefoni mescolano e pescano allo stesso modo
+  function seeded(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // net: { me, seed, decks, name, send, started, over, quit, leave, left, broken }
+  function startOnline(net) {
+    close();
+    open('play');
+    session++;
+    seat(net.me);
+    var S = E.newGame({ decks: net.decks, rng: seeded(net.seed) });
+    G = { S: S, net: net, open: false, sel: [], defend: null, ordering: null, note: '', busy: false, started: false, inbox: [], waiting: null, kept: false, left: START_SECONDS * 1000, last: Date.now() };
+    ticker = setInterval(tick, 250);
+    render();
+  }
+  // il rimescolo ha un generatore suo: così non conta chi dei due sceglie per primo
+  function mull(p) {
+    var S = G.S, keep = S.rng;
+    if (G.net) S.rng = seeded((G.net.seed ^ Math.imul(p + 1, 2654435761)) | 0);
+    E.mulligan(S, p);
+    S.rng = keep;
+  }
+  function keepHand() {
+    if (!G.net) return begin();
+    if (G.kept) return;
+    var n = session;
+    G.kept = true; G.zoom = null;
+    G.net.send({ t: 'mull', v: G.S.p[ME].mulled });
+    render();
+    recv('mull').then(function (m) {
+      if (!alive(n)) return;
+      if (m.v) mull(FOE);
+      begin();
+    });
+  }
   function begin() {
     G.started = true;
+    if (G.net) G.net.started();
     E.begin(G.S);
     G.S.ev.length = 0;
     render();
-    if (G.S.active === 1) cpu(); else { say(t('mine')); autoEnd(); }
+    if (G.S.active === FOE) foeTurn(); else myTurn();
   }
+  function myTurn() { G.left = TURN_SECONDS * 1000; say(t('mine')); autoEnd(); }
   // una mossa mia
   function act(move) {
     if (!canAct()) return;
     var S = G.S, n = session;
-    var r = E.apply(S, 0, move);
+    var r = E.apply(S, ME, move);
     if (!r.ok) { G.dropAt = G.land = null; say(t('why')[r.why] || ''); render(); return; }
+    if (G.net) G.net.send({ t: 'move', v: move });
     G.busy = true; G.sel = [];
     clearTimeout(G.endT); G.note = '';
     if (move.k !== 'attack') G.open = false;
@@ -726,8 +781,37 @@
       G.busy = false;
       render();
       if (S.winner !== null) return;
-      if (move.k === 'end') cpu(); else autoEnd();
+      if (move.k === 'end') foeTurn(); else autoEnd();
     });
+  }
+  // ---------- messaggi dell'avversario ----------
+  // arrivano in ordine; chi li aspetta dice che tipo si aspetta
+  function recv(type) {
+    return new Promise(function (done) {
+      G.waiting = { type: type, done: done, from: Date.now() };
+      deliver();
+    });
+  }
+  function deliver() {
+    var w = G && G.waiting;
+    if (!w || !G.inbox.length) return;
+    var m = G.inbox.shift();
+    G.waiting = null;
+    if (!m || m.t !== w.type) { G.net.broken(); return; }
+    w.done(m);
+  }
+  function receive(m) { if (G && G.net) { G.inbox.push(m); deliver(); } }
+  // se i due telefoni non sono più d'accordo la partita si chiude senza risultato
+  function must(r) { if (!r || !r.ok) { G.net.broken(); return false; } return true; }
+  // una mossa dell'avversario: dal computer o dall'altro telefono
+  function foeMove() {
+    if (!G.net) return Promise.resolve(E.think(G.S, FOE, G.level) || { k: 'end' });
+    return recv('move').then(function (m) { return m.v; });
+  }
+  function foeCast(m) {
+    var S = G.S, card = m.k === 'cast' || m.k === 'merge' ? merged({}, E.find(S.p[FOE].hand, m.a)) : null;
+    var r = E.apply(S, FOE, m);
+    return { r: r, card: card };
   }
   // un attacco dichiarato: parate, magie, poi i colpi uno alla volta
   function fight() {
@@ -735,31 +819,42 @@
     render();
     var step = Promise.resolve();
     if (q.stage === 'block') {
-      if (d === 0) step = askBlock();
+      if (d === ME) step = askBlock();
+      else if (G.net) step = recv('block').then(function (m) {
+        if (!alive(n) || !must(E.block(S, FOE, m.v))) return;
+        render();
+        return wait(900);
+      });
       else step = wait(450).then(function () {
         if (!alive(n)) return;
-        E.block(S, 1, E.chooseBlocks(S, 1, G.level));
+        E.block(S, FOE, E.chooseBlocks(S, FOE, G.level));
         render();
         return wait(900);
       });
     } else step = wait(450);
     step = step.then(function () {
       if (!alive(n) || !S.pending || S.pending.stage !== 'order') return;
-      if (a === 0) return askOrder();
-      E.order(S, 1, E.chooseOrder(S, G.level));
-      render();
-      return wait(1100);
+      if (a === ME) return askOrder();
+      var got = G.net ? recv('order').then(function (m) { return m.v; }) : Promise.resolve(E.chooseOrder(S, G.level));
+      return got.then(function (orders) {
+        if (!alive(n)) return;
+        E.order(S, FOE, orders);
+        render();
+        return wait(1100);
+      });
     });
     // prima chi difende, poi chi attacca
     [d, a].forEach(function (p) {
       step = step.then(function () {
         if (!alive(n) || !S.pending || !E.canReact(S, p)) return;
-        if (p === 0) return askReact();
-        var m = E.react(S, 1, G.level);
-        if (!m) return;
-        var copy = merged({}, E.find(S.p[1].hand, m.a));
-        E.apply(S, 1, m);
-        return show(copy).then(function () { return play(n); });
+        if (p === ME) return askReact();
+        var got = G.net ? recv('react').then(function (m) { return m.v; }) : Promise.resolve(E.react(S, FOE, G.level));
+        return got.then(function (m) {
+          if (!alive(n) || !m) return;
+          var x = foeCast(m);
+          if (G.net && !must(x.r)) return;
+          return show(x.card).then(function () { return play(n); });
+        });
       });
     });
     var blow = function () {
@@ -788,8 +883,8 @@
     };
     return step.then(blow);
   }
-  // il turno del computer, una mossa alla volta
-  function cpu() {
+  // il turno dell'avversario, una mossa alla volta
+  function foeTurn() {
     var n = session, S = G.S;
     G.busy = true; G.open = false; G.sel = [];
     say(t('theirs'), true);
@@ -797,20 +892,51 @@
     var next = function () {
       if (!alive(n)) return;
       if (S.winner !== null) { G.busy = false; render(); return; }
-      if (S.active === 0) { G.busy = false; say(t('mine')); render(); autoEnd(); return; }
+      if (S.active === ME) { G.busy = false; render(); myTurn(); return; }
       // con la finestra d'uscita aperta il computer aspetta
-      if (G.asking || G.zoom) { setTimeout(next, 300); return; }
-      var m = E.think(S, 1, G.level) || { k: 'end' };
-      var card = m.k === 'cast' || m.k === 'merge' ? merged({}, E.find(S.p[1].hand, m.a)) : null;
-      var r = E.apply(S, 1, m);
-      if (!r.ok) { E.endTurn(S, 1); }
-      var step = card ? show(card) : Promise.resolve();
-      step.then(function () {
+      if (!G.net && (G.asking || G.zoom)) { setTimeout(next, 300); return; }
+      foeMove().then(function (m) {
         if (!alive(n)) return;
-        return S.pending ? fight() : play(n);
-      }).then(function () { return wait(380); }).then(next);
+        var x = foeCast(m);
+        if (!x.r.ok) { if (G.net) { G.net.broken(); return; } E.endTurn(S, FOE); }
+        var step = x.card ? show(x.card) : Promise.resolve();
+        step.then(function () {
+          if (!alive(n)) return;
+          return S.pending ? fight() : play(n);
+        }).then(function () { return wait(380); }).then(next);
+      });
     };
-    wait(600).then(next);
+    wait(G.net ? 0 : 600).then(next);
+  }
+  // ---------- tempi e collegamento, solo online ----------
+  var ticker = 0;
+  function clockText() {
+    if (!G.net) return '';
+    if (G.awayText) return G.awayText;
+    if (G.S.winner !== null) return '';
+    var mine = G.started ? canAct() : !G.kept;
+    return mine ? String(Math.max(0, Math.ceil(G.left / 1000))) : '';
+  }
+  function tick() {
+    if (!G || !G.net) return;
+    var now = Date.now(), dt = now - G.last;
+    G.last = now;
+    // il mio tempo scorre solo quando tocca a me scegliere
+    if (!G.started ? !G.kept : canAct()) {
+      G.left -= dt;
+      if (G.left <= 0) { if (!G.started) keepHand(); else timeUp(); return; }
+    }
+    var c = el('dkclock'); if (c) c.textContent = clockText();
+    if (G.S.winner !== null) return;
+    // se l'altro è uscito si finisce quando non resta più niente di suo da mostrare
+    if (G.gone && (!G.busy || (G.waiting && !G.inbox.length))) { G.net.left(); return; }
+    if (G.waiting && now - G.waiting.from > IDLE_SECONDS * 1000) G.net.left();
+  }
+  function timeUp() {
+    if (drag) { drag.ghost.remove(); drag = null; }
+    if (press) { clearTimeout(press.timer); press = null; }
+    G.zoom = null; G.asking = false;
+    act({ k: 'end' });
   }
   // vengo attaccato: scelgo chi para, 20 secondi
   var blockTimer = 0, blockDone = null;
@@ -823,12 +949,13 @@
         if (!alive(n) || !G.defend) return;
         var blocks = G.defend.blocks;
         // a tempo scaduto Peppe para da solo
-        if (late) E.freeGuards(S, 0, blocks).forEach(function (g) {
-          var att = S.pending.list.filter(function (x) { return E.canBlock(S, 0, g.uid, x); })[0];
+        if (late) E.freeGuards(S, ME, blocks).forEach(function (g) {
+          var att = S.pending.list.filter(function (x) { return E.canBlock(S, ME, g.uid, x); })[0];
           if (att !== undefined) blocks[att] = (blocks[att] || []).concat(g.uid);
         });
-        var r = E.block(S, 0, blocks);
+        var r = E.block(S, ME, blocks);
         if (!r.ok) { G.defend.warn = t('why')[r.why] || ''; render(); return; }
+        if (G.net) G.net.send({ t: 'block', v: blocks });
         clearTimeout(blockTimer); blockDone = null;
         G.defend = null;
         render();
@@ -843,7 +970,7 @@
     var df = G.defend, S = G.S;
     df.warn = '';
     var list = df.picked;
-    if (p === 0) {
+    if (p === ME) {
       // una creatura già assegnata torna libera
       var was = Object.keys(df.blocks).filter(function (a) { return df.blocks[a].indexOf(c.uid) >= 0; })[0];
       if (was) {
@@ -853,7 +980,7 @@
       else if (c.web) df.warn = t('why').web;
       else list.push(c.uid);
     } else if (S.pending.list.indexOf(c.uid) >= 0 && list.length) {
-      var ok = list.filter(function (x) { return E.canBlock(S, 0, x, c.uid); });
+      var ok = list.filter(function (x) { return E.canBlock(S, ME, x, c.uid); });
       if (ok.length < list.length) df.warn = t('why').cantBlock;
       if (ok.length) df.blocks[c.uid] = (df.blocks[c.uid] || []).concat(ok);
       df.picked = [];
@@ -872,7 +999,8 @@
         var orders = {};
         Object.keys(S.pending.blocks).forEach(function (a) { orders[a] = orderOf(a); });
         G.ordering = null;
-        E.order(S, 0, orders);
+        E.order(S, ME, orders);
+        if (G.net) G.net.send({ t: 'order', v: orders });
         render();
         wait(350).then(done);
       };
@@ -894,10 +1022,11 @@
   function askReact() {
     var n = session;
     return new Promise(function (done) {
-      G.waitReact = true; G.open = true; G.reactFrom = Date.now();
+      G.waitReact = true; G.open = true; G.reactFrom = Date.now(); G.reacted = false;
       reactDone = function () {
         clearTimeout(reactTimer); reactDone = null;
         if (!alive(n)) return done();
+        if (G.net && !G.reacted) { G.reacted = true; G.net.send({ t: 'react', v: null }); }
         G.waitReact = false; G.open = false;
         render();
         done();
@@ -907,8 +1036,9 @@
     });
   }
   function reactWith(move) {
-    var S = G.S, n = session, r = E.apply(S, 0, move);
+    var S = G.S, n = session, r = E.apply(S, ME, move);
     if (!r.ok) { say(t('why')[r.why] || ''); render(); return; }
+    if (G.net) { G.reacted = true; G.net.send({ t: 'react', v: move }); }
     clearTimeout(reactTimer);
     G.waitReact = false;
     var done = reactDone;
@@ -917,7 +1047,7 @@
 
   // ---------- tocco e trascinamento ----------
   var press = null, drag = null;
-  function handCard(uid) { return G && E.find(G.S.p[0].hand, uid); }
+  function handCard(uid) { return G && E.find(G.S.p[ME].hand, uid); }
   function cardAt(node) {
     var z = node.getAttribute('data-z');
     if (z === 'hand') return { card: handCard(+node.getAttribute('data-uid')) };
@@ -941,7 +1071,7 @@
       press.moved = true;
       clearTimeout(press.timer);
       var z = press.node && press.node.getAttribute('data-z');
-      var mine = (z === 'hand' && (canAct() || reacting())) || (z === 'field' && press.info.p === 0 && canAct());
+      var mine = (z === 'hand' && (canAct() || reacting())) || (z === 'field' && press.info.p === ME && canAct());
       if (!mine) return;
       drag = { info: press.info, z: z };
       var ghost = press.node.cloneNode(true);
@@ -971,7 +1101,7 @@
   function place(d, x, y) {
     var p = pt(x, y), c = d.info.card, under = document.elementFromPoint(x, y);
     var aimed = under && under.closest('#dk [data-t]'), target = aimed ? aimed.getAttribute('data-t') : null;
-    var field = G.S.p[0].field, hand = G.S.p[0].hand;
+    var field = G.S.p[ME].field, hand = G.S.p[ME].hand;
     if (d.z === 'field') {
       if (p.y > 300 || p.y < 120 || !canAct()) return null;
       var g = geo(field.length, 0);
@@ -995,12 +1125,12 @@
   }
   function makeRoom(d, x, y) {
     var at_ = place(d, x, y), uid = d.info.card.uid;
-    var field = G.S.p[0].field, hand = G.S.p[0].hand;
+    var field = G.S.p[ME].field, hand = G.S.p[ME].hand;
     var inField = at_ && at_.row === 'field', inHand_ = at_ && at_.row === 'hand';
     var others = field.filter(function (u) { return u.uid !== uid; });
     var n = inField ? others.length + 1 : field.length, g = geo(n, 0);
     others.forEach(function (u, i) {
-      var node = S3.querySelector('.dk-c[data-z="field"][data-p="0"][data-t="' + u.uid + '"]'); if (!node) return;
+      var node = S3.querySelector('.dk-c[data-z="field"][data-p="' + ME + '"][data-t="' + u.uid + '"]'); if (!node) return;
       var j = inField ? (i < at_.k ? i : i + 1) : field.indexOf(u);
       node.style.transition = 'left .18s cubic-bezier(.2,.8,.3,1)';
       node.style.left = (g.x0 + j * (g.w + g.gap)) + 'px';
@@ -1038,8 +1168,8 @@
   }
   function dropped(d, x, y, ghostBox) {
     var slot = place(d, x, y), uid = d.info.card.uid;
-    if (slot && slot.row === 'hand') { reorder(G.S.p[0].hand, uid, slot.k, { box: ghostBox, uid: uid, hand: true }); return; }
-    if (d.z === 'field') { if (slot) reorder(G.S.p[0].field, uid, slot.k, { box: ghostBox, uid: uid }); else render(); return; }
+    if (slot && slot.row === 'hand') { reorder(G.S.p[ME].hand, uid, slot.k, { box: ghostBox, uid: uid, hand: true }); return; }
+    if (d.z === 'field') { if (slot) reorder(G.S.p[ME].field, uid, slot.k, { box: ghostBox, uid: uid }); else render(); return; }
     var under = document.elementFromPoint(x, y), p = pt(x, y), c = d.info.card;
     var aimed = under && under.closest('#dk [data-t]');
     var target = aimed ? aimed.getAttribute('data-t') : null;
@@ -1061,7 +1191,7 @@
     }
     if (p.y > 300) { render(); return; }
     if (c.t === 'mana') { G.land = { box: ghostBox, color: c.c }; act({ k: 'mana', a: c.uid }); return; }
-    var onto = !slot && typeof target === 'number' && E.find(G.S.p[0].field, target);
+    var onto = !slot && typeof target === 'number' && E.find(G.S.p[ME].field, target);
     if (onto && onto.chr === c.chr && onto.lv < 4) { G.dropAt = ghostBox; act({ k: 'evolve', a: c.uid, b: onto.uid }); return; }
     G.land = { box: ghostBox, uid: c.uid };
     act({ k: 'play', a: c.uid, at: slot ? slot.k : undefined });
@@ -1072,11 +1202,11 @@
     if (z !== 'field') return;
     if (G.defend) { defendTap(pr.info.p, c); return; }
     if (G.ordering) { orderTap(pr.info.p, c); return; }
-    if (pr.info.p === 0 && canAct()) {
+    if (pr.info.p === ME && canAct()) {
       var i = G.sel.indexOf(c.uid);
       if (i >= 0) G.sel.splice(i, 1);
-      else if (E.canAttack(G.S, 0, c.uid)) G.sel.push(c.uid);
-      else say(t('why')[c.sick ? 'sick' : c.web ? 'web' : c.done || G.S.p[0].attacked ? 'done' : 'target']);
+      else if (E.canAttack(G.S, ME, c.uid)) G.sel.push(c.uid);
+      else say(t('why')[c.sick ? 'sick' : c.web ? 'web' : c.done || G.S.p[ME].attacked ? 'done' : 'target']);
       G.open = false; render();
     }
   }
@@ -1090,8 +1220,8 @@
       return;
     }
     if (!G) return;
-    if (k === 'keep') begin();
-    else if (k === 'redraw') { E.mulligan(G.S, 0); render(); }
+    if (k === 'keep') keepHand();
+    else if (k === 'redraw') { if (!G.kept) { mull(ME); render(); } }
     else if (k === 'end') act({ k: 'end' });
     else if (k === 'pass') { if (reactDone) reactDone(); }
     else if (k === 'block') { if (blockDone) blockDone(false); }
@@ -1099,11 +1229,11 @@
     else if (k === 'attack') {
       var who = picked();
       if (who.length) act({ k: 'attack', a: who });
-      else if (canAct()) { G.sel = E.attackers(G.S, 0); G.open = false; render(); }
+      else if (canAct()) { G.sel = E.attackers(G.S, ME); G.open = false; render(); }
     }
     else if (k === 'quit') { G.asking = true; overlayHTML(); }
     else if (k === 'stay') { G.asking = false; overlayHTML(); }
-    else if (k === 'leave') close();
+    else if (k === 'leave') { if (G.net) G.net.quit(); close(); }
     else if (k === 'gild') { var uid = +b.getAttribute('data-uid'); G.zoom = null; overlayHTML(); act({ k: 'gild', a: uid }); }
     else {
       // il tocco che chiude una carta ingrandita arriva dopo quello che l'ha aperta
@@ -1124,6 +1254,12 @@
     pic: function (w) { return '<img class="dk-menupic" src="img/deck_back.webp" alt="" style="width:' + Math.round(w * 0.85) + 'px">'; },
     choose: function () { open('choose'); renderChoose(false); },
     start: start,
+    chosen: chosen,
+    online: startOnline,
+    receive: receive,
+    gone: function () { if (G && G.net) G.gone = true; },
+    away: function (text) { if (G && G.net) { G.awayText = text; var c = el('dkclock'); if (c) c.textContent = clockText(); } },
+    over: function () { return !!G && G.S.winner !== null; },
     close: close
   };
   window.__deck = function () { return G; };

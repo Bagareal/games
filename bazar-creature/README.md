@@ -51,9 +51,9 @@ the room picks the mode.
 
 ## Deck mode
 
-A second way of playing, against the CPU: each player has a 60 card deck and pays for cards with mana. Online play and a
-deck builder are not there yet. Pick it from **How do you want to play?** after **CPU**; the **Deck** tile in the main menu
-chooses the deck that is always used.
+A second way of playing: each player has a 60 card deck and pays for cards with mana. It is played against the CPU,
+against a random opponent (**Online**) or with a friend (**Invite a friend**). Pick it from **How do you want to play?**;
+the **Deck** tile in the main menu chooses the deck that is always used, online too. A deck builder is not there yet.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
 is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Spells use a silver version of the card with their cost in **M** circles. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
@@ -68,7 +68,14 @@ that builds these images are in `source-art/`.
 | Insects + Light | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 | Plants + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 
-The CPU plays one of the other three.
+The CPU plays one of the other three. Online, both players use their own deck, even if it is the same one.
+
+### Online
+
+Both devices play the same game from the host's seed and send each other only the moves (`deck.js`). Time limits: 30
+seconds for the first hand, 60 per turn, 20 to block, 15 to order the blows and 10 to use a spell; when time runs out
+the game moves on by itself. A player who stays disconnected for 30 seconds loses. Wins against random opponents count
+for level and badges, wins against friends do not.
 
 ### Turn
 
@@ -108,7 +115,7 @@ the classic fights, plus a potion animation.
   Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6.
 
 Deck mode has its own creature stats and abilities (`deck-engine.js`, texts in `deck.js`). Character powers are not used:
-characters are only portraits. Wins do not count for badges, and a game cannot be saved.
+characters are only portraits. Wins against the CPU do not count for badges, and a game cannot be saved.
 
 ### Deck mode difficulty
 
@@ -277,6 +284,8 @@ The computer sees only what a player would see. The levels were tuned with simul
 Matches use Supabase Realtime (broadcast and presence) on the project the site already uses. Saved rooms need
 `supabase/migrations/0005_bazar_rooms.sql`; without it, inviting falls back to a plain link. Friends need
 `supabase/migrations/0006_bazar_friends.sql`; without it, the invite page stays as it was, with invites by nickname.
+`supabase/migrations/0008_bazar_deck_mode.sql` lets a room remember Deck mode; without it, an invite by nickname to a
+Deck game is announced as Classic, but the game that starts is still in Deck mode.
 The two browsers exchange their teams and each computes the
 same fight from a shared random seed, so a rule change in `engine.js` needs both players on the same version.
 
