@@ -72,7 +72,8 @@
       message: message,
       peers: function (l) {
         peers = l;
-        if (host.count) host.count(Math.max(1, l.length));
+        // chi guarda non si conta
+        if (host.count) host.count(l.filter(function (p) { return p.id !== me; }).length);
         if (asked && !here(asked.from)) withdraw();
         if (seek) seek.next();
       },
