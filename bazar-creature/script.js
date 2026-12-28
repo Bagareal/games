@@ -346,7 +346,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
 
   // ---------- online ----------
   // tempi in secondi: scelta del personaggio, acquisti, magie, passaggio al turno dopo
-  var SEC = { pick: 30, recruit: 60, prep: 20, result: 8 }, AWAY = 30, SEARCH_OFFER = 20;
+  var SEC = { pick: 30, recruit: 60, prep: 20, result: 8 }, AWAY = 30, SEARCH_OFFER = 20, DECK_PICK = 30;
   var ROOM_KEY = 'bazar-creature-room';
   var ON = {
     it: { vsTitle: 'Gioca contro', cpu: 'CPU', online: 'Online', invite: 'Invita amico', cpuSub: 'Sfida il computer', onlineSub: 'Cerca un avversario', one: '1 giocatore online', many: '{n} giocatori online', inviteSub: 'Sfida un amico a duello', searching: 'Cerco un avversario…', nobody: 'Non c’è nessuno online in questo momento.', playCpu: 'Gioca contro la CPU', keep: 'Continua a cercare', cancel: 'Annulla', ready: 'Stanza pronta', sendHelp: 'Manda il link a un amico e aspetta qui.', send: 'Invia il link', copied: 'Link copiato.', joining: 'Entro nella stanza…', noRoom: 'Questa stanza non c’è più o è già piena.', netFail: 'Non riesco a collegarmi. Controlla la rete e riprova.', back: 'Indietro', waitFor: 'Aspetto {name}…', against: 'Contro {name}', opp: 'Avversario', left: '{name} ha lasciato la partita.', meLeft: 'Sei rimasto scollegato troppo a lungo.', goneIn: '{name} si è scollegato: {n}', meGone: 'Connessione persa: {n}', youStart: 'Attacchi per primo.', foeStart: 'Attacca per primo {name}.', uses: '{name} usa: {l}', wonT: 'Hai battuto {name} al turno {n}.', lostT: '{name} ti ha battuto al turno {n}.', draw: 'Pareggio', drawT: 'Siete caduti insieme al turno {n}.', menu: 'Torna al menu', leave: 'Abbandona la partita', change: 'Cambia avversario', invText: 'Sfidami al Bazar delle Creature' },
@@ -392,7 +392,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function stopOnline(bye) {
     if (!N) return;
     clearInterval(N.tick); clearTimeout(N.offer); clearTimeout(N.giveUp);
-    if (N.began) DK.close();
+    if (N.began || N.picking) DK.close();
     if (N.search) N.search.stop();
     if (N.room) N.room.leave(bye);
     N = null; forgetRoom();
@@ -415,7 +415,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var tiles = MODES.filter(function (k) { return !deck || k !== 'deck'; }).map(function (k) {
         return [pickTile(MODE_PIC[k], M(k), M(k + 'Sub')), function () { then(k); }];
       });
-      if (deck) tiles.push([DK.pic(52) + '<b>' + DK.label() + '</b><small>' + DK.sub() + '</small>', function () { overlay(null); if (PHONE) goFull(); DK.start(); }]);
+      if (deck) tiles.push([DK.pic(52) + '<b>' + DK.label() + '</b><small>' + DK.sub() + '</small>', function () { overlay(null); if (PHONE) goFull(); DK.pick(DK.start); }]);
       return { title: M('how'), cls: 'wide modes', tiles: tiles.length, buttons: tiles.concat([[O('cancel'), function () { overlay(null); }]]) };
     });
   }
@@ -446,8 +446,14 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       }, 8000);
     }, function () { if (N === me) netError('netFail'); });
   }
-  function findOpponent(mode) {
-    stopOnline(); N = { name: '', ranked: true, mode: mode };
+  function findOpponent(mode, deck) {
+    // nel Mazzo si sceglie il mazzo prima di cercare
+    if (mode === 'deck' && !deck) {
+      overlay(null); if (PHONE) goFull();
+      DK.pick(function (k) { findOpponent(mode, k); });
+      return;
+    }
+    stopOnline(); N = { name: '', ranked: true, mode: mode, deck: deck };
     searchScreen(false); arm(N); seekNow(N);
   }
   // qualcuno mi sfida: si chiede solo a chi non sta giocando
@@ -649,7 +655,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function keepFour(four) { try { localStorage.setItem(LAST_FOUR, four.slice().sort().join()); } catch (e) {} return four; }
   // contro la CPU: Classica o Destino, poi la scelta del personaggio
   function cpuGame(mode, then) {
-    if (mode === 'deck') { overlay(null); if (PHONE) goFull(); DK.start(); return; }
+    if (mode === 'deck') { overlay(null); if (PHONE) goFull(); DK.pick(DK.start); return; }
     var fam = mode === 'destiny' ? drawFam() : keepFour(fourOf(freshSeed()));
     var go = then || function () { G.phase = 'pick'; render(); };
     overlay(null); G.cpuFam = fam;
@@ -698,7 +704,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       full: function () { if (N === me) netError('noRoom'); },
       fail: function () { if (N === me) netError('netFail'); }
     });
-    var hi = { name: S.name(), lvl: S.level(), deck: DK.chosen() };
+    var hi = { name: S.name(), lvl: S.level() };
     if (isHost) {
       hi.seed = Math.floor(rng() * 4294967296);
       me.mode = me.mode || roomMode(code);
@@ -709,12 +715,35 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // ---------- Mazzo online ----------
   // chi ospita è il giocatore 0; i due telefoni fanno la stessa partita e si mandano solo le mosse
   function deckStart() {
-    var me = N, host = me.isHost, mine = me.room.mine.hi, th = me.room.theirs.hi;
-    var decks = host ? [mine.deck, th.deck] : [th.deck, mine.deck];
-    if (!decks.every(function (k) { return Object.prototype.hasOwnProperty.call(window.DeckEngine.DECKS, k); })) { netError('netFail'); return; }
-    me.began = true; me.sent = 0; me.got = 0; me.since = Date.now();
+    var me = N;
+    me.since = Date.now();
     me.tick = setInterval(onlineTick, 250);
     if (PHONE) goFull();
+    overlay(null);
+    toast(O('against', { name: me.name }) + (me.lvl > 0 ? ' · ' + S.text('level').replace('{n}', me.lvl) : ''), 2600);
+    // chi ha cercato un avversario ha già scelto; gli altri scelgono adesso
+    if (me.deck) deckSend(me.deck);
+    else {
+      me.picking = true;
+      DK.pick(function (k) { if (N === me) { me.picking = false; deckSend(k); } },
+        function () { if (N === me) { me.picking = false; stopOnline(true); newGame(); } }, DECK_PICK);
+    }
+  }
+  function deckSend(k) {
+    N.myDeck = k; N.since = Date.now();
+    N.room.put('deck', k);
+    overlay(function () { return { title: O('waitFor', { name: N.name }), buttons: [[O('leave'), function () { newGame(); }]] }; });
+    deckReady();
+  }
+  // si comincia quando ci sono tutti e due i mazzi
+  function deckReady() {
+    var me = N;
+    if (!me || me.began || !me.myDeck || me.room.theirs.deck === undefined) return;
+    var host = me.isHost, other = me.room.theirs.deck;
+    var decks = host ? [me.myDeck, other] : [other, me.myDeck];
+    if (!decks.every(function (k) { return Object.prototype.hasOwnProperty.call(window.DeckEngine.DECKS, k); })) { netError('netFail'); return; }
+    overlay(null);
+    me.began = true; me.sent = 0; me.got = 0; me.since = Date.now();
     render();
     var letter = host ? 'h' : 'g';
     DK.online({
@@ -736,7 +765,6 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       left: function () { if (N === me) endByLeave(true); },
       broken: function () { if (N === me) netError('netFail'); }
     });
-    toast(O('against', { name: me.name }) + (me.lvl > 0 ? ' · ' + S.text('level').replace('{n}', me.lvl) : ''), 2600);
     deckPump();
   }
   // consegna al gioco le mosse dell'altro, in ordine, e conferma di averle avute
@@ -774,6 +802,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       showDestiny(N.fam);
     }
     if (G.done) return;
+    if (N.mode === 'deck') { deckReady(); return; }
     if (N.waiting === 'pick' && th.pick) {
       if (CHARS.indexOf(th.pick.chr) < 0) return;
       N.waiting = null; overlay(null);
@@ -890,7 +919,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (N.began && DK.over()) return;
     G.done = true; dropAll(); clearTimeout(G.timer); clearLater(); setClock(0);
     var name = N.name, played = N.mode === 'deck' ? N.played : G.turn;
-    if (N.began) { N.began = false; DK.close(); }
+    if (N.began || N.picking) { N.began = N.picking = false; DK.close(); }
     if (won && N.ranked && played) S.recordWin();
     if (N.ranked && played) countResult('online', won);
     stopOnline(won === false); // chi resta lo deve sapere
@@ -908,6 +937,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // l'altro e' collegato ma fermo da troppo tempo
     var max = { pick: 60, ready: 100, go: 60, next: 180 }[N.waiting];
     if (max && now - N.since > max * 1000) { endByLeave(true); return; }
+    if (N.mode === 'deck' && !N.began && now - N.since > DECK_PICK * 2000) { endByLeave(true); return; }
     if (!N.deadline || left > 0) return;
     setClock(0);
     if (G.phase === 'pick') onlineChoose(CHARS[Math.floor(rng() * CHARS.length)]);

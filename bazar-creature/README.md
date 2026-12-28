@@ -53,7 +53,8 @@ the room picks the mode.
 
 A second way of playing: each player has a 60 card deck and pays for cards with mana. It is played against the CPU,
 against a random opponent (**Online**) or with a friend (**Invite a friend**). Pick it from **How do you want to play?**;
-the **Deck** tile in the main menu chooses the deck that is always used, online too. A deck builder is not there yet.
+Before every game each player chooses the deck; the
+**Deck** tile in the main menu sets the one that is preselected. A deck builder is not there yet.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
 is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Spells use a silver version of the card with their cost in **M** circles. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
@@ -72,7 +73,8 @@ The CPU plays one of the other three. Online, both players use their own deck, e
 
 ### Online
 
-Both devices play the same game from the host's seed and send each other only the moves (`deck.js`). Time limits: 30
+The deck is chosen before searching for an opponent; with a friend, or when accepting a challenge, once both are
+connected (30 seconds, then the preselected one is taken). Both devices play the same game from the host's seed and send each other only the moves (`deck.js`). Time limits: 30
 seconds for the first hand, 60 per turn, 20 to block, 15 to order the blows and 10 to use a spell; when time runs out
 the game moves on by itself. A player who stays disconnected for 30 seconds loses. Wins against random opponents count
 for level and badges, wins against friends do not.
@@ -110,7 +112,7 @@ the classic fights, plus a potion animation.
 
 - A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
 - A level 4 creature can be made gold for its cost + 2, with no copy needed.
-- Potion, blade and shield used on a creature last until the start of the caster's next turn (extra HP absorb damage first,
+- Potion, blade and shield used on a creature last until the end of the turn they are used in (extra HP absorb damage first,
   so nothing dies when they wear off). A potion used on a player heals for good. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
   Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6.
 

@@ -101,7 +101,7 @@
   function shieldMax(S, p, u) { return base(u)[2] + u.bs + (u.ts || 0) + (some(S.p[p], 'franco', true, u).length ? 1 : 0); }
   function shield(S, p, u) { return Math.max(0, shieldMax(S, p, u) - u.worn); }
 
-  // pozione, lama e scudo su una creatura valgono fino all'inizio del prossimo turno di chi li ha usati.
+  // pozione, lama e scudo su una creatura valgono fino alla fine del turno in cui si usano.
   // Gli HP in più assorbono per primi i danni presi nel frattempo, quindi alla scadenza non muore nessuno
   function expire(u) {
     if (u.th) u.dmg -= Math.min(u.th, Math.max(0, u.dmg - u.d0));
@@ -593,7 +593,6 @@
     me.used = {};
     me.put = false;
     me.attacked = false;
-    me.field.forEach(expire);
     me.field.forEach(function (u) {
       u.sick = false; u.done = false; u.again = false; u.didAgain = false;
       if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); }
@@ -620,6 +619,8 @@
       if (fam(u) === 'l') gain(S, p, 1);
       if (u.web) u.web--;
     });
+    // anche quelli usati da chi difendeva
+    S.p.forEach(function (side) { side.field.forEach(expire); });
     S.active = 1 - p;
     startTurn(S);
     return yes();
