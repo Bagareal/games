@@ -292,3 +292,9 @@ example on top of `BroadcastChannel`).
 - **Texts:** `script.js`, always in all three languages. Long ability texts shrink to fit the card, so check them on a small screen.
 - **After a rule change:** update the rules shown in the game ("Come si gioca" in the settings menu) and this file.
 - **Balance:** `engine.js` can be loaded with `require()` in Node to play many games without the interface.
+
+## Card sheet
+
+On a phone held sideways, an opened card takes the full height on the left, with name, ability text and stats in large
+type on the right (shop, hand, battlefield, card pages, gold collection and deck mode). Character selection uses the same
+layout. Larger screens keep the previous layout.

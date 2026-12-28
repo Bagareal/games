@@ -426,9 +426,11 @@
       h = '<div class="dk-shade" data-k="unzoom"><img class="dk-bigback" src="img/deck_back.webp" alt=""></div>';
     } else if (G.zoom) {
       var z = G.zoom, c = z.card;
-      h = '<div class="dk-shade" data-k="unzoom">' + (z.field ? fieldCard(c, z.p, 230, true) : cardFace(c, 230, true, c.t !== 'mana'));
-      if (z.field && z.p === 0 && c.lv === 4 && canAct()) h += '<button class="dk-gild" data-k="gild" data-uid="' + c.uid + '">' + t('gild', { n: E.gildCost(c) }) + '</button>';
-      h += '</div>';
+      // sul telefono: carta a tutta altezza a sinistra, scheda con il testo a destra
+      var sheet = U().sheetOn(), cw = sheet ? 252 : 230;
+      h = '<div class="dk-shade' + (sheet ? ' sheetview' : '') + '" data-k="unzoom">' + (z.field ? fieldCard(c, z.p, cw, true) : cardFace(c, cw, true, c.t !== 'mana'));
+      var gild = z.field && z.p === 0 && c.lv === 4 && canAct() ? '<button class="dk-gild" data-k="gild" data-uid="' + c.uid + '">' + t('gild', { n: E.gildCost(c) }) + '</button>' : '';
+      h += sheet ? '<div class="dk-side"><div class="dk-sheet"></div>' + gild + '</div></div>' : gild + '</div>';
     } else if (G.asking) {
       h = '<div class="dk-shade"><p>' + t('quitAsk') + '</p><div class="dk-row"><button data-k="stay">' + t('stay') + '</button><button data-k="leave">' + t('leave') + '</button></div></div>';
     } else if (!G.started) {
@@ -438,6 +440,8 @@
     }
     o.innerHTML = h;
     U().fitText();
+    var box_ = o.querySelector('.dk-sheet');
+    if (box_) { box_.innerHTML = U().sheetHTML(o.querySelector('.dk-shade > .card')); U().fitSheet(box_.parentNode); }
   }
 
   // ---------- animazioni ----------

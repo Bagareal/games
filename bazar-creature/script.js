@@ -1209,6 +1209,26 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     label = label.replace(/^(.*?)\s*\((\+?\d+)[^)]*\)$/, '<span>$1</span><i class="pvc">$2</i>');
     return '<button data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>';
   }
+  // ---------- scheda: sul telefono coricato, carta grande a sinistra e testo in grande a destra ----------
+  var SHEET_ST = { it: ['Attacco', 'Scudo', 'Vita'], en: ['Attack', 'Shield', 'Health'], fr: ['Attaque', 'Bouclier', 'Vie'] };
+  function sheetOn() { return innerWidth > innerHeight && innerHeight <= 520; }
+  function sheetCw() { return Math.floor(Math.min((innerHeight - 8) / 1.5, innerWidth * 0.42)); }
+  // i dati si leggono dalla carta gia' disegnata, cosi' vale anche per quelle del Mazzo
+  function sheetHTML(card) {
+    var q = function (s) { var e = card.querySelector(s); return e ? e.textContent : ''; };
+    var st = ['.st.a', '.st.r', '.st.h'].map(function (s, i) {
+      var e = card.querySelector(s);
+      return e ? '<span class="' + e.className.replace('st ', '') + '"><b>' + esc(e.textContent) + '</b><small>' + SHEET_ST[LANG][i] + '</small></span>' : '';
+    }).join('');
+    var mana = card.classList.contains('mana'), sub = card.classList.contains('mon') || mana ? q('.lv') : q('.foot') || q('.lv');
+    return '<h3>' + esc(q('.nm')) + '</h3><h4>' + esc(sub) + '</h4><p class="sx">' + esc(q('.ds')) + '</p>' + (st ? '<div class="sst">' + st + '</div>' : '');
+  }
+  // il testo dell'abilita' parte grande e si stringe solo se la colonna non ci sta
+  function fitSheet(column) {
+    var p = column && column.querySelector('.sx'); if (!p) return;
+    var fs = 21; p.style.fontSize = fs + 'px';
+    while (fs > 13 && column.scrollHeight > column.clientHeight) { fs -= 0.5; p.style.fontSize = fs + 'px'; }
+  }
   // giostra: carta scelta grande al centro, le vicine in ombra, frecce ai lati
   function carousel(i, n, card) {
     var side = function (d) { return '<div class="nb" data-side="' + d + '">' + card((i + d + n) % n, false) + '</div>'; };
@@ -1250,14 +1270,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (s.z === 'x' && s.shown && pv.classList.contains('show')) return;
     s.shown = true;
     // carta grande con i tasti sotto; solo sul telefono coricato i tasti vanno di fianco
-    var side = innerWidth > innerHeight && innerHeight <= 520;
-    var cw = Math.floor(side ? Math.min((innerHeight - 36) / 1.5, innerWidth * 0.5) : Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
+    var side = sheetOn();
+    var cw = side ? sheetCw() : Math.floor(Math.max(120, Math.min(innerWidth * 0.88, (innerHeight - 160) / 1.5, 560)));
+    pv.classList.toggle('sheetview', side);
     var browsing = s.z === 'col' || s.z === 'book';
     pv.classList.toggle('browse', browsing);
     $('pvhead').textContent = $('pvn').textContent = '';
     if (browsing) {
       var col = s.z === 'col', ids = col ? null : bookCards(G.book), n = col ? E.MONSTERS.length : ids.length;
-      cw = Math.floor(Math.max(110, Math.min((innerHeight - 56) / 1.5, innerWidth < 600 ? innerWidth - 150 : (innerWidth - 200) / 2.7, 440)));
+      if (!side) cw = Math.floor(Math.max(110, Math.min((innerHeight - 56) / 1.5, innerWidth < 600 ? innerWidth - 150 : (innerWidth - 200) / 2.7, 440)));
       pv.style.setProperty('--ccw', cw + 'px');
       $('pvcard').innerHTML = carousel(s.i, n, function (k) { var id = col ? goldId(k) : ids[k]; return cardHTML(fresh(id), { locked: col && COLL.indexOf(D[id].chr) < 0 }); });
       $('pvn').textContent = (s.i + 1) + ' / ' + n;
@@ -1293,6 +1314,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     $('pvbtns').innerHTML = b;
     pv.classList.add('show');
     fitNames(); fitDesc();
+    var sheet = $('pvsheet');
+    // si crea qui: cosi' vale anche per le pagine nelle altre lingue rimaste in memoria
+    if (!sheet) { sheet = document.createElement('div'); sheet.id = 'pvsheet'; $('pvside').insertBefore(sheet, $('pvside').firstChild); }
+    var shown = side && $('pvcard').querySelector(browsing ? '.main .card' : '.card');
+    sheet.innerHTML = !shown ? '' : sheetHTML(shown) + (browsing ? '<div class="snav"><button class="ico" data-side="-1" aria-label="\u25C0">\u25C0</button><span>' + $('pvn').textContent + '</span><button class="ico" data-side="1" aria-label="\u25B6">\u25B6</button></div>' : '');
+    fitSheet($('pvside'));
   }
   function startText() { return !N ? T(firstSide() === 0 ? 'youStart' : 'foeStart') : O(firstSide() === 0 ? 'youStart' : 'foeStart', { name: N.name }); }
   function detailHTML() {
@@ -1360,6 +1387,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     $('lvFoe').textContent = !duel ? '' : foeName() + (N ? '' : ' \u00b7 ' + LV[LANG][G.level]);
     $('gear').setAttribute('aria-label', MENU[LANG].title);
     document.body.classList.toggle('picking', G.phase === 'pick' || G.phase === 'mode');
+    document.body.classList.toggle('sheetpick', G.phase === 'pick' && sheetOn());
     if (m) {
       $('porMe').src = 'img/face_' + m.chr + '.webp'; $('porMe').alt = NM[LANG][m.chr];
       $('nmMe').textContent = NM[LANG][m.chr];
@@ -1380,11 +1408,18 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         tile('badges', '<img src="img/badge_online_3.webp" alt="">', T('badges')) +
         '</div></div><div class="acc"><span>' + S.account() + '</span><button data-mode="board">' + S.text('board') + '</button></div></div>';
     } else if (G.phase === 'pick') {
-      // contro la CPU la difficolta' sta in alto al posto del titolo
-      if (N) info(esc(O('against', { name: N.name })));
-      else info('<div id="toplv">' + E.LEVELS.map(function (l) { return '<button data-level="' + l + '"' + (l === LEVEL ? ' class="on"' : '') + '>' + LV[LANG][l] + '</button>'; }).join('') + '</div>');
-      h = '<div class="car" id="pickcar">' + carousel(G.pickI || 0, CHARS.length, function (k) { return cardHTML(fresh(CHARS[k])); }) + '</div>' +
-        btn('choose', T('choose'), 'go pri');
+      // contro la CPU la difficolta' sta in alto al posto del titolo; con la scheda va di fianco alla carta
+      var levels = '<div id="toplv">' + E.LEVELS.map(function (l) { return '<button data-level="' + l + '"' + (l === LEVEL ? ' class="on"' : '') + '>' + LV[LANG][l] + '</button>'; }).join('') + '</div>';
+      var car = '<div class="car" id="pickcar">' + carousel(G.pickI || 0, CHARS.length, function (k) { return cardHTML(fresh(CHARS[k])); }) + '</div>';
+      var head = N ? esc(O('against', { name: N.name })) : levels;
+      if (!sheetOn()) { info(head); h = car + btn('choose', T('choose'), 'go pri'); }
+      else {
+        // il titolo online (con il tempo) sta nella scheda: in alto restano solo i tasti
+        $('info').innerHTML = '';
+        h = car + '<div id="pickside">' + (N ? '<div class="vsline">' + head + (N.matched ? ' <span id="clock">' + (N.deadline ? clockText(Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000))) : '') + '</span>' : '') + '</div>' : '') +
+          '<div id="picksheet"></div>' + (N ? '' : levels) + '<div class="snav"><button class="ico" data-side="-1" aria-label="\u25C0">\u25C0</button>' + btn('choose', T('choose'), 'go pri') +
+          '<button class="ico" data-side="1" aria-label="\u25B6">\u25B6</button></div></div>';
+      }
     } else {
       $('hpMe').textContent = Math.max(m.hp, 0);
       $('hpFoe').textContent = Math.max(a.hp, 0);
@@ -1466,6 +1501,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var u = Math.max(1, Math.min(1.6, Math.min(innerWidth / 1000, innerHeight / 760)));
     root.setProperty('--u', u.toFixed(2));
     var sw = st.clientWidth - 12, best = null, opts = [], cw;
+    if (G.phase === 'pick' && sheetOn()) {
+      root.setProperty('--ccw', sheetCw() + 'px');
+      var ps = $('picksheet'), shown = st.querySelector('#pickcar .main .card');
+      if (ps && shown) { ps.innerHTML = sheetHTML(shown); fitSheet($('pickside')); }
+      setTimeout(function () { fitNames(); fitDesc(); }, 0); return;
+    }
     if (G.phase === 'pick') {
       var room = st.clientHeight - 96;
       cw = Math.floor(Math.max(110, Math.min(room / 1.5, innerWidth < 600 ? sw - 140 : (sw - 200) / 2.7, 360)));
@@ -1840,6 +1881,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     }
     if (G.phase === 'pick') {
       var sd = e.target.closest('[data-side]');
+      var lvb = e.target.closest('button[data-level]');
+      if (lvb) { setLevel(lvb.getAttribute('data-level')); [].forEach.call($('toplv').children, function (x) { x.classList.toggle('on', x === lvb); }); return; }
       if (sd) browse(+sd.getAttribute('data-side')); else if (e.target.closest('button[data-a="choose"]')) act('choose');
       return;
     }
@@ -1886,9 +1929,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   $('lvnote').addEventListener('click', function () { levelNote(); });
   // nella giostra si chiude toccando ovunque fuori dalle carte e dalle frecce
   $('pv').addEventListener('click', function (e) {
-    if (!browsing()) { if (!e.target.closest('.card, button')) closeCard(); return; }
+    if (!browsing()) { if (!e.target.closest('.card, button, #pvsheet')) closeCard(); return; }
     var sd = e.target.closest('[data-side]');
-    if (sd) browse(+sd.getAttribute('data-side')); else if (!e.target.closest('.card')) closeCard();
+    if (sd) browse(+sd.getAttribute('data-side')); else if (!e.target.closest('.card, #pvsheet')) closeCard();
   });
   // ---------- schermo intero ----------
   var PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600;
@@ -1982,7 +2025,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
       spell: function (key, node) { spellFx(key, 0, node); }
     },
-    cardHTML: cardHTML, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
+    cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },
     fitText: function () { fitNames(); fitDesc(); },
     character: function () { try { var c = localStorage.getItem(CHAR_KEY); if (CHARS.indexOf(c) >= 0) return c; } catch (e) {} return CHARS[0]; },
