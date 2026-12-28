@@ -200,19 +200,22 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     try { localStorage.setItem('bazar-creature-gold', JSON.stringify(COLL)); } catch (e) {}
   }
   function goldId(i) { return D[E.MONSTERS[i]].chr + '_' + E.GOLD_LEVEL; }
+  var colFam = 'fantasma'; // la categoria aperta nella collezione oro
   function renderCollection() {
     var box = $('col');
     box.classList.toggle('show', !!G.col);
     if (!G.col) { box.innerHTML = ''; return; }
-    var short = innerWidth > innerHeight && innerHeight <= 520, cols = short || innerWidth > innerHeight ? 5 : 3, rows = Math.ceil(E.MONSTERS.length / cols);
-    var cw = Math.floor(short ? Math.max(55, Math.min((innerWidth - 120) / 6.4, (innerHeight - 150) / (rows * 1.35), 150))
-      : Math.max(70, Math.min((Math.min(innerWidth, 900) - 70) / (cols + 0.2), (innerHeight - 190) / (rows * 1.45), 210)));
-    var cards = E.MONSTERS.map(function (m, i) {
-      var id = goldId(i), has = COLL.indexOf(D[id].chr) >= 0;
+    // tre carte grandi: quanto lo permettono l'altezza e la larghezza dello schermo
+    var cw = Math.floor(Math.max(70, Math.min((innerHeight - 170) / 1.12, (innerWidth - 90) / 3.3, 240)));
+    var tabs = CATS.filter(function (c) { return c[0] !== 'spell'; }).map(function (c) {
+      return '<button class="ctab" data-fam="' + c[0] + '" aria-pressed="' + (c[0] === colFam) + '" aria-label="' + T(c[1]) + '" style="--g:' + CAT_GLOW[c[0]] + '">' + catLogo(c[0]) + '</button>';
+    }).join('');
+    var cards = family(colFam).map(function (m) {
+      var i = E.MONSTERS.indexOf(m), id = goldId(i), has = COLL.indexOf(D[id].chr) >= 0;
       return '<figure>' + cardHTML(fresh(id), { small: true, z: 'col', i: i, cw: cw, locked: !has }) + '<figcaption>' + esc(D[id].name) + '</figcaption></figure>';
     }).join('');
-    box.innerHTML = lab(T('coll') + ' ' + COLL.length + '/' + E.MONSTERS.length) + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards +
-      '</div><p>' + T('collHelp') + '</p><button id="colClose">' + T('close') + '</button>';
+    box.innerHTML = '<div class="bhead"><button id="colBack">' + T('bookBack') + '</button><h2>' + T('coll') + '</h2><span>' + COLL.length + ' / ' + E.MONSTERS.length + '</span></div>' +
+      '<div class="ctabs">' + tabs + '</div><div class="trio">' + cards + '</div>';
   }
 
   // ---------- carte: una per categoria, poi tutte ----------
@@ -1775,7 +1778,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (c) { G.sel = { z: 'book', i: +c.getAttribute('data-i') }; render(); }
   });
   $('col').addEventListener('click', function (e) {
-    if (e.target.id === 'colClose' || e.target === $('col')) { G.col = false; render(); return; }
+    if (e.target.closest('#colBack')) { G.col = false; render(); return; }
+    var tab = e.target.closest('.ctab');
+    if (tab) { colFam = tab.getAttribute('data-fam'); render(); return; }
     var c = e.target.closest('.card[data-z="col"]');
     if (c) { G.sel = { z: 'col', i: +c.getAttribute('data-i') }; render(); }
   });

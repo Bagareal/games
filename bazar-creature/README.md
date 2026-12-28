@@ -6,7 +6,7 @@ It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Te
 
 There are seven creature families with three creatures each: Ghosts, Monsters, Insects, Night, Light, Beasts and Plants (see **Families** below).
 
-The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. The Gold collection shows one category at a time, three large cards, with the seven emblems above to switch and a **Back** button like the other pages. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
