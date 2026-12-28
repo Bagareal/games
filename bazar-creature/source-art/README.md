@@ -13,6 +13,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `night/` | Mauro, Palmiro and Daniele, levels 1-4 |
 | `light/` | Gennaro, Peppe and Adalberto, levels 1-4 |
 | `beasts/` | Nicoletta, Colore and Tunzio, levels 1-4 |
+| `plants/` | Aspasio, Mariute and Spinosa, levels 1-4 |
 | `logos/` | The category emblems: the full sheet and one transparent PNG each |
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
@@ -21,7 +22,8 @@ Original, full-quality images used to build the cards. The game does not load an
 | Template | Used for | Game files |
 |---|---|---|
 | `ghosts-blue.png` | Ghosts | `frame_g.webp`, `small_g.webp` |
-| `monsters-green.png` | Monsters | `frame_m.webp`, `small_m.webp` |
+| `monsters-turquoise.png` | Monsters (recoloured from the blue one) | `frame_m.webp`, `small_m.webp` |
+| `plants-green.png` | Plants | `frame_v.webp`, `small_v.webp` |
 | `insects-orange.png` | Insects | `frame_i.webp`, `small_i.webp` |
 | `spells-characters-white.png` | Spells and characters (the three icons are covered by a plate) | `frame_w.webp`, `small_w.webp` |
 | `night-purple.png` | Night creatures | `frame_n.webp`, `small_n.webp` |
@@ -29,7 +31,6 @@ Original, full-quality images used to build the cards. The game does not load an
 | `red.png` | Beasts (recoloured from the blue one) | `frame_r.webp`, `small_r.webp` |
 | `yellow.png` | Light creatures (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
 | `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
-| `turquoise.png` | Free, for a future category (recoloured from the blue one) | `frame_t.webp`, `small_t.webp` |
 
 ## Deck mode
 
@@ -74,4 +75,6 @@ Names, level, description and numbers are not part of the images: the game draws
 
 ## Category emblems
 
-`logos/category-emblems.png` is the sheet with the seven emblems on black. `logos/<category>.png` (ghosts, monsters, insects, night, light, beasts, spells) are the single emblems with a transparent background, and `img/cat_<category>.webp` are the same pictures for the game. The coloured glow is not in the files: the game adds it, on the Cards page with CSS and in the Destiny draw on the canvas.
+`logos/category-emblems.png` is the sheet with the first seven emblems on black (without Plants). `logos/<category>.png` (ghosts, monsters, insects, night, light, beasts, plants, spells) are the single emblems with a transparent background, and `img/cat_<category>.webp` are the same pictures for the game. The coloured glow is not in the files: the game adds it, on the Cards page with CSS and in the Destiny draw on the canvas.
+
+`logos/destiny.png` is the puppet hand of the Destiny mode tile; `img/destiny.webp` is the same on a transparent background.

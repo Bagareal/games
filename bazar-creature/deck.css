@@ -28,13 +28,14 @@
 .dk-num{position:absolute;right:-7px;bottom:-5px;min-width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:900 15px/1 Num,Cin,serif;box-shadow:0 1px 4px #000;z-index:3}
 .pile .card.sm .foot{letter-spacing:.08em}
 .card .cost.fantasma,.dk-g{background:#1668c4}
-.card .cost.mostro,.dk-m{background:#2f7d25}
+.card .cost.mostro,.dk-m{background:#0f7f78}
+.card .cost.pianta,.dk-v{background:#2f7d25}
 .card .cost.insetto,.dk-i{background:#8a5a14}
 .card .cost.notte,.dk-n{background:#4b2f86}
 .card .cost.luce,.dk-l{background:#a8860f}
 .card .cost.bestia,.dk-r{background:#a02a22}
 .card .cost.any{background:#3a3d45}
-.card .cost.fantasma,.card .cost.mostro,.card .cost.insetto,.card .cost.notte,.card .cost.luce,.card .cost.bestia,.card .cost.any{color:#fff;border:2px solid #fff}
+.card .cost.fantasma,.card .cost.mostro,.card .cost.insetto,.card .cost.notte,.card .cost.luce,.card .cost.bestia,.card .cost.pianta,.card .cost.any{color:#fff;border:2px solid #fff}
 .dk-back{position:absolute;width:52px;height:80px;border-radius:5px;background:#000 url(img/deck_back.webp) center/100% 100% no-repeat;z-index:2}
 .dk-back.stack{box-shadow:-2px 2px 0 #15161b,-3px 3px 0 #8a8d93,-5px 5px 0 #15161b,-6px 6px 0 #8a8d93,-8px 8px 8px #000b}
 .dk-bigback{width:233px;height:360px;border-radius:14px;box-shadow:0 0 24px #000}
@@ -93,7 +94,7 @@
 .card.mana .art img{padding:14%}
 .card.mana.sm .foot{left:8%;width:84%;top:81%;height:15%;background:#14161d;border:1px solid #9aa3b5;border-radius:4px}
 /* carte creatura del mazzo: template proprio, costo in mana nei cerchi */
-.card.tp.fantasma{--gl:#3a9be8}.card.tp.mostro{--gl:#86d63a}.card.tp.insetto{--gl:#e8832f}
+.card.tp.fantasma{--gl:#3a9be8}.card.tp.mostro{--gl:#2fd6c8}.card.tp.pianta{--gl:#86d63a}.card.tp.insetto{--gl:#e8832f}
 .card.tp.notte{--gl:#9a45e8}.card.tp.luce{--gl:#f0d63a}.card.tp.bestia{--gl:#e8393f}
 .card.tp .art{left:15.7%;top:11.2%;width:68.5%;height:44.9%}
 .card.tp .art img{object-fit:contain}

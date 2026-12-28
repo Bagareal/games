@@ -36,9 +36,9 @@ disconnected for more than 30 seconds loses the game. The home screen shows how 
 
 ## Classic and Destiny
 
-Against the CPU and online there are two modes: **Classic** (all creatures) and **Destiny** (one of the six creature
+Against the CPU and online there are two modes: **Classic** (all creatures) and **Destiny** (one of the seven creature
 categories is drawn for both players and the tavern only sells its creatures; spells are not affected). The draw is
-animated: the six emblems spiral in faster and faster, then the chosen one bursts out with its name (a tap after the
+animated: the seven emblems spiral in faster and faster, then the chosen one bursts out with its name (a tap after the
 burst skips the rest). A rematch or restart against the CPU keeps the mode and draws again. Against the CPU the same category never comes out twice in a row.
 
 Online, the player who searches picks the mode; whoever has the game open and is not playing is asked to accept
@@ -62,8 +62,9 @@ that builds these images are in `source-art/`.
 | Ghosts + Night | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 | Monsters + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 | Insects + Light | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
+| Plants + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 
-The CPU plays one of the other two.
+The CPU plays one of the other three.
 
 ### Turn
 
@@ -86,7 +87,9 @@ The CPU plays one of the other two.
   to the player only if they all die. All blockers hit back.
 - When the combat is over every surviving creature gets all its health and shield back.
 - Abilities: Peppe must block if he can; only the enemy with the least health can block Adalberto; while an enemy is
-  trapped, attacking Insects get +1 (+2 with gold Andreina).
+  trapped, attacking Insects get +1 (+2 with gold Andreina). Plants: with at least two on the field, a wounded
+  Plant that survives an exchange recovers 1; Aspasio alternates extra damage and healing you; Mariute lowers the
+  attack of whoever trades blows with it until the combat ends (never below 1); Spinosa shoots thorns when it dies.
 
 When there is nothing left to play or attack with, the turn ends by itself. The end of a game shows the same window as
 the other modes. Attacks and spells use the same effects as
@@ -179,11 +182,12 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Family | Creatures | Spell | Bonus |
 |---|---|---|---|
 | Ghosts (blue) | Ciro, Massimo, Ugo | Potion (heals you) | +2 with a Ghost on the battlefield |
-| Monsters (green) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
+| Monsters (turquoise) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
 | Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
 | Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the battlefield |
 | Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
 | Beasts (red) | Nicoletta, Colore, Tunzio | none | When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
+| Plants (green) | Aspasio, Mariute, Spinosa | none | With at least two Plants standing, each wounded Plant recovers 1 at the end of a round |
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
@@ -205,6 +209,14 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Nicoletta | The first time she dies in a fight she returns with 1, 2, 3 or 5 health | On rebirth, 2 damage to all enemies |
 | Colore | When he attacks, 1 to 4 damage also to the weakest enemy beside the target | Hits both enemies beside the target |
 | Tunzio | Whoever hits him takes 1, 1, 2 or 3 damage | The spikes ignore shield |
+
+### Plants
+
+| Creature | Ability (grows with level) | Gold card also |
+|---|---|---|
+| Aspasio | One attack deals +1 to +4 damage, the next heals the most wounded Plant by the same amount | Every attack does both |
+| Mariute | Whoever trades blows with it loses 1 or 2 attack for the fight (never below 1) | Also the two enemies beside |
+| Spinosa | When it falls it shoots 1 to 4 thorns of 1 damage at random enemies | Each thorn deals 2 |
 
 ### Characters
 

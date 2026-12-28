@@ -7,7 +7,8 @@
   // per categoria: le tre creature in ordine di costo
   var FAMS = {
     g: ['ugo', 'ciro', 'massimo'], m: ['tony', 'pierpaolo', 'franco'], i: ['andreina', 'maura', 'rina'],
-    n: ['mauro', 'palmiro', 'daniele'], l: ['gennaro', 'adalberto', 'peppe'], r: ['nicoletta', 'tunzio', 'colore']
+    n: ['mauro', 'palmiro', 'daniele'], l: ['gennaro', 'adalberto', 'peppe'], r: ['nicoletta', 'tunzio', 'colore'],
+    v: ['mariute', 'aspasio', 'spinosa']
   };
   // [attacco, HP, scudo] per i livelli 1-4 e oro
   var STATS = {
@@ -28,7 +29,10 @@
     peppe: [[3,6,1],[4,8,1],[5,10,2],[6,13,2],[7,15,3]],
     nicoletta: [[2,2,0],[3,2,0],[4,4,0],[5,5,1],[7,8,2]],
     tunzio: [[2,6,0],[3,7,0],[4,9,1],[5,12,1],[6,13,2]],
-    colore: [[5,6,0],[6,7,0],[7,9,0],[9,11,1],[10,13,2]]
+    colore: [[5,6,0],[6,7,0],[7,9,0],[9,11,1],[10,13,2]],
+    mariute: [[2,7,0],[3,8,0],[3,10,1],[4,12,1],[5,14,2]],
+    aspasio: [[3,6,0],[5,7,0],[6,8,1],[7,10,1],[9,12,2]],
+    spinosa: [[5,8,0],[6,10,0],[7,11,1],[9,13,1],[11,15,2]]
   };
   var CHR = {};
   Object.keys(FAMS).forEach(function (f) { FAMS[f].forEach(function (c, i) { CHR[c] = { fam: f, cost: COSTS[i] }; }); });
@@ -38,7 +42,8 @@
   var DECKS = {
     gn: { cats: ['g', 'n'], spells: SPELLS },
     mr: { cats: ['m', 'r'], spells: SPELLS },
-    il: { cats: ['i', 'l'], spells: SPELLS }
+    il: { cats: ['i', 'l'], spells: SPELLS },
+    vr: { cats: ['v', 'r'], spells: SPELLS }
   };
 
   function buildDeck(key) {
@@ -87,6 +92,8 @@
   function atk(S, p, u) {
     var n = base(u)[0] + u.ba + u.pack + (u.ta || 0);
     if (fam(u) === 'n') some(S.p[p], 'mauro').forEach(function (m) { n += step(m, 1, 2); });
+    // il fumo di Mariute toglie attacco fino a fine combattimento, mai sotto 1
+    if (u.smoke) n = Math.max(Math.min(n, 1), n - u.smoke);
     return Math.max(0, n);
   }
   function maxHp(u) { return base(u)[1] + u.bh + (u.th || 0); }
@@ -101,7 +108,7 @@
     u.ta = u.th = u.ts = 0;
   }
   function creature(uid, chr) {
-    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, d0: 0, pack: 0, worn: 0, sick: true, done: false, web: 0, webbed: 0, struck: false };
+    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, web: 0, webbed: 0, struck: false };
   }
 
   function log(S, e) { S.ev.push(e); }
@@ -185,6 +192,10 @@
     if (u.chr === 'peppe') {
       gain(S, p, Math.min(u.lv, 4));
       if (u.lv === GOLD) alive.forEach(function (x) { heal(S, x, x.dmg); });
+    }
+    if (u.chr === 'spinosa') for (var s = 0; s < Math.min(u.lv, 4); s++) {
+      var aim = S.p[1 - p].field.filter(function (x) { return hp(x) > 0; });
+      if (aim.length) hit(S, 1 - p, pick(aim, S.rng), u.lv === GOLD ? 2 : 1);
     }
     if (fam(u) === 'r') alive.forEach(function (x) { if (fam(x) === 'r' && x.pack < 2) { x.pack++; log(S, { t: 'buff', uid: x.uid }); } });
   }
@@ -455,7 +466,7 @@
     S.p.forEach(function (side, p) {
       side.field.forEach(function (u) {
         var h = u.dmg, sh = Math.min(u.worn, shieldMax(S, p, u));
-        u.dmg = 0; u.d0 = 0; u.worn = 0;
+        u.dmg = 0; u.d0 = 0; u.worn = 0; u.smoke = 0;
         if (h > 0 || sh > 0) out.push({ t: 'restore', uid: u.uid, hp: h, shield: sh });
       });
     });
@@ -470,6 +481,16 @@
   function drain(S, p, u) {
     if (u.chr === 'palmiro') heal(S, u, Math.min(u.lv, 4));
     else if (fam(u) === 'n' && some(S.p[p], 'palmiro').length) heal(S, u, 1);
+  }
+  // Mariute: chi scambia colpi con lei perde attacco; l'oro anche i due accanto
+  function smoke(from, to, beside) {
+    if (from.chr !== 'mariute') return;
+    (from.lv === GOLD ? [to].concat(beside) : [to]).forEach(function (u) { u.smoke += from.lv < 3 ? 1 : 2; });
+  }
+  // Radici: con almeno due Piante in campo, chi è stata ferita in questo scambio recupera 1
+  function roots(S, p, list) {
+    if (S.p[p].field.filter(function (u) { return fam(u) === 'v' && hp(u) > 0; }).length < 2) return;
+    list.forEach(function (u) { if (fam(u) === 'v') heal(S, u, 1); });
   }
   // il combattimento di un solo attaccante; blockers = le creature che lo parano, in ordine
   function strike(S, p, uid, blockers) {
@@ -487,10 +508,18 @@
     if (a.chr === 'adalberto') n += step(a, 1, 2);
     // le ragnatele di Andreina aiutano gli Insetti
     if (fam(a) === 'i') n += foe.field.reduce(function (m, x) { return x.web ? Math.max(m, x.webbed) : m; }, 0);
+    // Aspasio: un attacco fa più danni, il successivo ti cura; l'oro fa tutte e due
+    var care = 0;
+    if (a.chr === 'aspasio') {
+      a.petals++;
+      if (a.lv === GOLD || a.petals % 2 === 1) n += Math.min(a.lv, 4);
+      if (a.lv === GOLD || a.petals % 2 === 0) care = Math.min(a.lv, 4);
+    }
     a.struck = true;
     a.done = true;
     a.again = false;
     log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
+    if (care) gain(S, p, care);
     if (!blocked) { face(S, o, n); checkWin(S); return; }
     if (!ds.length) return;
     var piercA = fam(a) === 'n' && some(me, 'mauro', true).length > 0;
@@ -512,6 +541,10 @@
       // le spine di Tunzio
       if (d.chr === 'tunzio' && share > 0) hit(S, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, 0, d.lv === GOLD);
       if (a.chr === 'tunzio' && b.n > 0) hit(S, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, 0, a.lv === GOLD);
+      smoke(d, a, nearA);
+      smoke(a, d, back[k].near.filter(function (x) { return ds.indexOf(x) < 0; }));
+      if (got.dealt) roots(S, o, [d]);
+      if (ret.dealt) roots(S, p, [a]);
       if (got.dealt) dealt = true;
       if (ret.dealt) drain(S, o, d);
       over = hp(d) <= 0 ? got.excess : 0;

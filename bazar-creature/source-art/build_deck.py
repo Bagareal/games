@@ -1,4 +1,4 @@
-# Builds the deck mode images from the originals: card frames in six colours plus gold,
+# Builds the deck mode images from the originals: card frames in seven colours plus gold,
 # the mana circle and the card back. Needs opencv-python and numpy. Run: python3 build_deck.py
 import os
 from pathlib import Path
@@ -61,7 +61,7 @@ silver[y0:y1, x0:x1] = plate
 
 # file letter: (name of the full-size template, picture)
 cards = {
-    'g': ('ghosts', base), 'm': ('monsters', hue(56)), 'i': ('insects', hue(13)), 'n': ('night', hue(136)),
+    'g': ('ghosts', base), 'm': ('monsters', hue(87)), 'v': ('plants', hue(56)), 'i': ('insects', hue(13)), 'n': ('night', hue(136)),
     'w': ('spells', silver), 'l': ('light', hue(27)), 'r': ('beasts', hue(179)), 'y': ('gold', np.clip(gold, 0, 255).astype(np.uint8)),
 }
 for k, (name, im) in cards.items():

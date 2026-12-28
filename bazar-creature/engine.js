@@ -50,8 +50,13 @@
   hero('colore', 'Colore', 'bestia', [[2,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'zampata', eff: { t: 'swipe', n: n }, key: 'colore', n: n }; });
   hero('tunzio', 'Tunzio', 'bestia', [[1,0,4],[2,0,5],[3,1,7],[4,1,10]], function (n) { var v = n < 3 ? 1 : n - 1; return { when: 'spine', eff: { t: 'thorns', n: v }, key: 'tunzio', n: v }; });
 
+  // le piante: la margherita alterna i colpi, la foglia stordisce col fumo, il cactus cadendo spara spine
+  hero('aspasio', 'Aspasio', 'pianta', [[3,0,4],[4,0,5],[5,1,6],[7,1,7]], function (n) { return { when: 'petali', eff: { t: 'petals', n: n }, key: 'aspasio', n: n }; });
+  hero('mariute', 'Mariute', 'pianta', [[1,0,5],[2,0,7],[3,1,9],[4,2,11]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'fumo', eff: { t: 'smoke', n: v }, key: 'mariute', n: v }; });
+  hero('spinosa', 'Spinosa', 'pianta', [[3,0,3],[4,0,5],[5,1,6],[6,1,8]], function (n) { return { when: 'scoppio', eff: { t: 'burst', n: n }, key: 'spinosa', n: n }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
-  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11] };
+  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11], aspasio: [8,2,9], mariute: [5,3,13], spinosa: [8,2,10] };
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
     for (k in four) g[k] = four[k];
@@ -366,7 +371,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -433,6 +438,11 @@
             if (d.addio && S[si].hp > 0) {
               heal(S[si], d.addio.n);
               if (d.gold) b.forEach(function (x) { if (x.hp > 0) x.hp = Math.max(x.hp, x.max); });
+            }
+            // Spinosa: cadendo spara le spine su nemici a caso
+            if (d.scoppio) for (var s = 0; s < d.scoppio.n; s++) {
+              var aim = S[1 - si].board.filter(function (x) { return x.hp > 0; });
+              if (aim.length) damage(pick(aim, rng), d.gold ? 2 : 1);
             }
             if (d.ultimo) applyEffect(d.ultimo, { own: b, self: u, rng: rng });
             again = any = true; i--;
@@ -523,6 +533,20 @@
       var n = d.morso ? d.morso.n : pal ? 1 : 0;
       u.hp = Math.max(u.hp, Math.min(u.max, u.hp + n));
     }
+    // Mariute: chi scambia colpi con lei perde attacco (mai sotto 1); l'oro anche i due accanto
+    function smoke(from, to, beside) {
+      var f = DEFS[from.id].fumo;
+      if (!f) return;
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.atk > 1) u.atk = Math.max(1, u.atk - f.n); });
+    }
+    // Radici: con almeno due Piante in piedi, a fine giro ognuna ferita recupera 1 vita
+    function roots(si) {
+      var green = S[si].board.filter(function (u) { return famOf(u) === 'pianta' && u.hp > 0; });
+      if (green.length < 2) return;
+      var hurtOnes = green.filter(function (u) { return u.hp < u.max; });
+      hurtOnes.forEach(function (u) { u.hp++; });
+      if (hurtOnes.length) frame('inizio', { side: si, uid: hurtOnes[0].uid });
+    }
     function attack(si, uid) {
       var me = S[si], fi = 1 - si, foe = S[fi], ai = -1;
       me.board.forEach(function (u, i) { if (u.uid === uid) ai = i; });
@@ -549,7 +573,14 @@
       function sees(si, u) { return famOf(u) === 'notte' && S[si].board.some(function (x) { return x.id === 'mauro_' + GOLD_LEVEL; }); }
       // lo Sciame: con altri due Insetti il veleno è più forte
       a.swarm = kin(me.board, a).length >= 2; t.swarm = kin(foe.board, t).length >= 2;
-      var d1 = Math.max(0, a.atk + charge + web + (sight ? sight.n : 0)), d2 = t.web ? 0 : Math.max(0, t.atk);
+      // Aspasio: un attacco m'ama (cura una Pianta), uno non m'ama (danni in più); l'oro fa tutte e due
+      var petal = DEFS[a.id].petali, more = 0, care = 0;
+      if (petal) {
+        a.petals = (a.petals || 0) + 1;
+        if (DEFS[a.id].gold || a.petals % 2 === 1) more = petal.n;
+        if (DEFS[a.id].gold || a.petals % 2 === 0) care = petal.n;
+      }
+      var d1 = Math.max(0, a.atk + charge + web + more + (sight ? sight.n : 0)), d2 = t.web ? 0 : Math.max(0, t.atk);
       var before = t.hp, beforeA = a.hp, m = {};
       // chi sta accanto, da segnare prima che qualcuno muoia
       var nearT = near(foe.board, t), nearA = near(me.board, a);
@@ -575,6 +606,12 @@
       }
       if (d1 > 0) thorns(t, a);
       if (d2 > 0) thorns(a, t);
+      smoke(t, a, nearA);
+      if (!t.web) smoke(a, t, nearT);
+      if (care) {
+        var sick = me.board.filter(function (u) { return famOf(u) === 'pianta' && u.hp > 0 && u.hp < u.max; }).sort(function (x, y) { return (y.max - y.hp) - (x.max - x.hp); })[0];
+        if (sick) sick.hp = Math.min(sick.max, sick.hp + care);
+      }
       var killed = t.hp <= 0;
       // Furia e Morso scattano solo se si perde vita, non se il colpo si ferma sullo scudo
       if (t.hp < before) { rage(fi, t); drain(si, a); }
@@ -607,6 +644,7 @@
           if (u && u.id === 'tony_' + GOLD_LEVEL && !u.doubled && fighting()) { u.doubled = true; attack(o.si, uid); }
         });
       });
+      [first, 1 - first].forEach(function (si) { if (fighting()) roots(si); });
       // nessuno riesce più a fare danni: lo scontro finisce così
       if (!changed) break;
     }
@@ -641,7 +679,7 @@
 
   // ---------- computer ----------
   // quanto vale l'abilità speciale degli insetti, per le scelte del computer
-  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : 0; }
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : d.petali ? d.petali.n * 2 : d.fumo ? d.fumo.n * 3 : d.scoppio ? d.scoppio.n * 2 : 0; }
   // una carta vale di più se ha già compagni della sua famiglia
   function mates(side, d) { return Math.min(3, side.board.filter(function (u) { return famOf(u) === d.fam && DEFS[u.id].chr !== d.chr; }).length); }
   function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }
