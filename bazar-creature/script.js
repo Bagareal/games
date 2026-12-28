@@ -1786,7 +1786,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (a === 'start') { startBattle(); return; }
     if (!m) return;
     if (a === 'sell' && !s.ask) { s.ask = true; renderPreview(); return; }
-    if (a === 'keepit') { s.ask = false; renderPreview(); return; }
+    // se la domanda arriva da un trascinamento, annullando si torna al tavolo
+    if (a === 'keepit') { if (s.dropped) { G.sel = null; render(); } else { s.ask = false; renderPreview(); } return; }
     G.sel = null;
     if (a === 'cancel') G.aim = null;
     else if (a === 'buy') fail(E.buy(m, s.z === 'p' ? 's' : 'm', s.i));
@@ -1912,7 +1913,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       else if (tg.t === 'buyt') fail(E.buy(m, 'm', d.i, true, Math.min(tg.i, m.board.length), rng));
       else if (tg.t === 'place') fail(E.place(m, d.i, Math.min(tg.i, m.board.length), rng));
       else if (tg.t === 'move') E.moveTo(m, d.i, Math.min(tg.i, m.board.length - 1));
-      else if (tg.t === 'sell') E.sell(m, d.z, d.i);
+      // anche trascinando la vendita si conferma: si apre la carta con la domanda
+      else if (tg.t === 'sell') G.sel = { z: d.z, i: d.i, ask: true, dropped: true };
       else if (tg.t === 'cast') cast(d.i, tg.uid);
       else if (tg.t === 'buyuse') fail(fxLater(E.buyUse(m, d.i, tg.uid)));
     }

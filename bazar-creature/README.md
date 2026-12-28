@@ -189,7 +189,7 @@ Wins are reported by the player's browser, so they can be faked.
 Two identical cards of level 2 or of level 3 also make the next level, for 2 coins, instead of the two level 1 copies.
 Level 1 copies are used first when you have them.
 
-Selling from an open card asks for confirmation; dragging a card onto the tavern sells it at once. While the tavern is
+Selling asks for confirmation, both from the open card and when a card is dragged onto the tavern. While the tavern is
 open the table is a wooden board.
 
 Cards can come from the hand or the battlefield. Permanent bonuses are kept. A gold card has its normal ability plus an extra one, and stays in your collection (saved in the browser) after the match.
