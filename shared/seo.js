@@ -236,7 +236,7 @@
     },
     'bazar-creature': {
       en: {
-        title: 'Creature Bazaar — card battles against computer or friends | Free For Real',
+        title: 'Bazaar of Creatures — card battles against computer or friends | Free For Real',
         desc: 'A card game: pick a character, buy ghosts and monsters, evolve them into gold cards and win the battles. Against the computer or online. Free, no ads.',
       },
       fr: {

@@ -3,7 +3,7 @@ MIT License
 Copyright (c) 2026 Bagareal (github.com/Bagareal)
 
 Scope: this license covers everything in this repository EXCEPT Bazar delle
-Creature (Creature Bazaar, Bazar des Créatures), all rights reserved:
+Creature (Bazaar of Creatures, Bazar des Créatures), all rights reserved:
   - bazar-creature/, en/bazar-creature/, fr/bazar-creature/
   - icons/bazar-creature.png, icons/covers/bazar-creature.jpg, icons/og/bazar-creature.png
 Third-party libraries and fonts keep their own licenses (see README.md, Credits).
