@@ -114,7 +114,10 @@
 .card.tp .foot{top:87%;height:5.2%}
 .card.tp.sm .foot{top:82.3%;height:11%}
 /* attacco e parate */
-.dk-mark{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;border-radius:10px;padding:0 4px;background:#c8323a;border:2px solid #fff;font:900 11px/15px Cin,Georgia,serif;text-align:center;color:#fff;pointer-events:none;z-index:3}
-.dk-c[data-p="0"] .dk-mark{background:#1f6fc8}
+.dk-mark{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;border-radius:10px;padding:0 4px;background:#c8323a;border:2px solid #fff;font:900 11px/15px Cin,Georgia,serif;text-align:center;color:#14151a;pointer-events:none;z-index:3}
 #dkS button.dk-atk{background:#9c2630;border-color:#ff8a8a}
 .dk-menupic{display:block;height:auto;border-radius:6px;filter:drop-shadow(0 3px 5px #000a)}
+.dk-links{position:absolute;left:0;top:0;pointer-events:none;z-index:4}
+.dk-ord{position:absolute;width:18px;height:18px;margin:-11px 0 0 -11px;border-radius:50%;background:#14151a;border:2px solid #fff;font:900 11px/18px Cin,Georgia,serif;text-align:center;color:#fff;pointer-events:none;z-index:5}
+#dkS button.dk-atk:disabled{opacity:.4}
+#dkS button.dk-btn.dk-small{font-size:10.5px;letter-spacing:0}

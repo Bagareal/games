@@ -40,7 +40,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `templates/deck-<category>.png`, `deck-gold.png` | The same card without circles, one colour each (made by the script) | `deck_*.webp` (640x960), `deck_*_sm.webp` (416x493, without description and level plate) |
 | `ui/deck-back.png` | Card back | `deck_back.webp` (624x964) |
 
-`python3 build_deck.py` rebuilds all of them (needs `opencv-python` and `numpy`).
+`python3 build_deck.py` rebuilds all of them, plus `fx_potion.webp` (the potion of the effect, without background) (needs `opencv-python` and `numpy`).
 
 ## How the game files are built
 

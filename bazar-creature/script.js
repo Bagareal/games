@@ -995,7 +995,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       later(function () { impact(c, '#5ab8ff', w * 1.6); shake(el, 320, Math.max(4, w * 0.1)); }, 180 / sp);
     } else if (key === 'potion' && node) {
       // solo nella modalità Mazzo: la pozione si versa sul bersaglio
-      var pw = Math.max(w * 0.95, 54), pv = box('spx', c.x - pw / 2, c.y - pw * 0.65, pw, pw * 1.3, '<img src="img/potion.webp" alt="">');
+      var pw = Math.max(w * 0.95, 54), pv = box('spx', c.x - pw / 2, c.y - pw * 0.65, pw, pw * 1.3, '<img src="img/fx_potion.webp" alt="">');
       pv.animate([{ transform: 'translateY(-30px) scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.5 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.75 }, { transform: 'translateY(14px) scale(.7)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
       later(function () { impact(c, '#6dff6a', pw * 1.3); }, 320 / sp);
     } else if (key === 'stone' || key === 'blade') {
@@ -1941,6 +1941,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   CATS.forEach(function (c) { first.push(catSrc(c[0])); });
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp');
   ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
+  first.push('img/fx_potion.webp');
   ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();

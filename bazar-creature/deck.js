@@ -5,7 +5,7 @@
 
   var E = window.DeckEngine;
   var DECK_KEY = 'bazar-creature-deck';
-  var REACT_SECONDS = 10, BLOCK_SECONDS = 20, W = 800, H = 390;
+  var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, W = 800, H = 390;
   var KEYS = ['gn', 'mr', 'il'];
   var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts' };
   var SPELLS = ['potion', 'blade', 'stone', 'bolt'];
@@ -15,28 +15,28 @@
       you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 60 carte, con i mana', yours: 'Il tuo mazzo', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
       cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie' },
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
-      mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Puoi usare una magia, oppure passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
+      mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Puoi usare una magia, oppure passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
       why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante' },
-      help: ['Mazzo da 60 carte: 24 creature, 12 magie (3 per tipo) e 24 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca le creature che vuoi usare e premi Attacca: un solo attacco per turno. Una creatura appena scesa attacca dal turno dopo, ma può già parare', 'Chi difende sceglie chi para: una o più creature su ogni attaccante, ognuna su uno solo. L\u2019attaccante colpisce i difensori nell\u2019ordine scelto; il danno passa al giocatore solo se muoiono tutti. Chi non è parato colpisce il giocatore. Lo scudo si ricarica a ogni turno', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: pozione, lama e scudo su una creatura valgono fino al tuo prossimo turno. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Per scegliere chi para hai 20 secondi; poi ognuno può usare una magia (10 secondi). Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
+      help: ['Mazzo da 60 carte: 24 creature, 12 magie (3 per tipo) e 24 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca le creature che vuoi usare e premi Attacca: si scelgono tutte le creature pronte, togli quelle che non vuoi e premi di nuovo. Un solo attacco per turno. Una creatura appena scesa attacca dal turno dopo, ma può già parare', 'Chi difende sceglie chi para: una o più creature su ogni attaccante, ognuna su uno solo. L\u2019attaccante colpisce i difensori nell\u2019ordine che sceglie lui; il danno passa al giocatore solo se muoiono tutti. Chi non è parato colpisce il giocatore. Dopo il combattimento le creature rimaste tornano con tutta la vita e lo scudo', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: pozione, lama e scudo su una creatura valgono fino al tuo prossimo turno. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Per scegliere chi para hai 20 secondi; poi ognuno può usare una magia (10 secondi). Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
     },
     en: {
       you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', yours: 'Your deck', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
       cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts' },
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
-      mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use a spell, or pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
+      mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use a spell, or pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
       why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker' },
-      help: ['A 60 card deck: 24 creatures, 12 spells (3 of each) and 24 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap the creatures you want to use and press Attack: one attack per turn. A new creature attacks from the next turn, but can block right away', 'The defender chooses the blockers: one or more creatures on each attacker, each blocking only one. The attacker hits them in the order chosen; damage reaches the player only if they all die. Unblocked attackers hit the player. Shields recharge each turn', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: potion, blade and shield on a creature last until your next turn. Two equal spells in hand merge when you pay their cost (up to level 3).', 'You have 20 seconds to choose blockers; then each side may use one spell (10 seconds). With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
+      help: ['A 60 card deck: 24 creatures, 12 spells (3 of each) and 24 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap the creatures you want to use and press Attack: it picks every ready creature, tap the ones to leave out and press it again. One attack per turn. A new creature attacks from the next turn, but can block right away', 'The defender chooses the blockers: one or more creatures on each attacker, each blocking only one. The attacker chooses the order to hit them in; damage reaches the player only if they all die. Unblocked attackers hit the player. After the combat the creatures left get all their health and shield back', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: potion, blade and shield on a creature last until your next turn. Two equal spells in hand merge when you pay their cost (up to level 3).', 'You have 20 seconds to choose blockers; then each side may use one spell (10 seconds). With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
     },
     fr: {
       you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', yours: 'Ton deck', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
       cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes' },
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
-      mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance un sort, ou passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
+      mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance un sort, ou passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
       why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée', guard: 'Peppe doit bloquer', cantBlock: 'Elle ne peut pas bloquer cet attaquant' },
-      help: ['Deck de 60 cartes : 24 créatures, 12 sorts (3 de chaque) et 24 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Coût des créatures : 1 = un mana de sa couleur ; 3 = deux de la couleur et un au choix ; 5 = trois de la couleur et deux au choix. Les sorts utilisent n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche les créatures voulues puis Attaquer : une seule attaque par tour. Une nouvelle créature attaque au tour suivant, mais peut déjà bloquer', 'Le défenseur choisit les bloqueurs : une ou plusieurs créatures sur chaque attaquant, chacune sur un seul. L\u2019attaquant frappe dans l\u2019ordre choisi ; les dégâts passent au joueur seulement si tous meurent. Non bloqué, il frappe le joueur. Le bouclier se recharge à chaque tour', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : potion, lame et bouclier sur une créature durent jusqu\u2019à ton prochain tour. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Tu as 20 secondes pour choisir les bloqueurs ; ensuite chacun peut lancer un sort (10 secondes). Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
+      help: ['Deck de 60 cartes : 24 créatures, 12 sorts (3 de chaque) et 24 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Coût des créatures : 1 = un mana de sa couleur ; 3 = deux de la couleur et un au choix ; 5 = trois de la couleur et deux au choix. Les sorts utilisent n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche les créatures voulues puis Attaquer : il choisit toutes les créatures prêtes, retire celles que tu veux et touche-le encore. Une seule attaque par tour. Une nouvelle créature attaque au tour suivant, mais peut déjà bloquer', 'Le défenseur choisit les bloqueurs : une ou plusieurs créatures sur chaque attaquant, chacune sur un seul. L\u2019attaquant choisit l\u2019ordre de frappe ; les dégâts passent au joueur seulement si tous meurent. Non bloqué, il frappe le joueur. Après le combat, les créatures restantes retrouvent vie et bouclier', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : potion, lame et bouclier sur une créature durent jusqu\u2019à ton prochain tour. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Tu as 20 secondes pour choisir les bloqueurs ; ensuite chacun peut lancer un sort (10 secondes). Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
     }
   };
   // nome e micro-racconto delle carte mana
@@ -177,8 +177,8 @@
   function open(p) { mount(); U().fx.on(p === 'play'); page = p; box.className = 'on ' + p; fit(); }
   function close() {
     session++;
-    clearTimeout(reactTimer); clearTimeout(blockTimer); clearTimeout(press && press.timer);
-    G = null; page = null; press = null; drag = null; reactTimer = 0; blockTimer = 0; blockDone = null; reactDone = null;
+    clearTimeout(reactTimer); clearTimeout(blockTimer); clearTimeout(orderTimer); clearTimeout(press && press.timer);
+    G = null; page = null; press = null; drag = null; reactTimer = 0; blockTimer = 0; blockDone = null; reactDone = null; orderDone = null;
     if (U()) { U().evolveEnd(); U().fx.on(false); }
     if (box) { box.className = ''; S3.innerHTML = ''; }
     if (U()) U().rerender();
@@ -260,12 +260,51 @@
   function marks() {
     var q = G.S.pending, out = {};
     if (!q) return out;
-    var b = G.defend ? G.defend.blocks : q.blocks;
+    var b = blocksNow();
     q.list.forEach(function (a, i) {
-      out[a] = '' + (i + 1);
-      (b[a] || []).forEach(function (d, k) { out[d] = (i + 1) + (b[a].length > 1 ? 'abcde'[k] : ''); });
+      if (i < q.i) return;
+      out[a] = { n: i + 1, color: LINES[i % LINES.length] };
+      (b[a] || []).forEach(function (d) { out[d] = out[a]; });
     });
     return out;
+  }
+  var LINES = ['#ffd23c', '#4fd0ff', '#ff6ad5', '#8dff6a', '#ff8a3c'];
+  // le parate come si vedono ora: mentre le scelgo, o mentre scelgo l'ordine dei colpi
+  function blocksNow() {
+    var q = G.S.pending;
+    if (G.defend) return G.defend.blocks;
+    if (!G.ordering) return q.blocks;
+    var out = {};
+    Object.keys(q.blocks).forEach(function (a) { out[a] = orderOf(a); });
+    return out;
+  }
+  // i difensori di un attaccante: prima quelli già toccati, poi gli altri
+  function orderOf(a) {
+    var tapped_ = G.ordering.picked[a] || [];
+    return tapped_.concat(G.S.pending.blocks[a].filter(function (d) { return tapped_.indexOf(d) < 0; }));
+  }
+  // una linea colorata da ogni attaccante a chi lo para; con più difensori il numero è l'ordine dei colpi
+  function linesHTML() {
+    var S = G.S, q = S.pending;
+    if (!q) return '';
+    var b = blocksNow(), tag = marks(), svg = '', nums = '';
+    function spot(p, uid) {
+      var list = S.p[p].field, g = geo(list.length, p);
+      for (var j = 0; j < list.length; j++) if (list[j].uid === uid) return { x: g.x0 + j * (g.w + g.gap) + g.w / 2, y: p ? g.y + g.w * 1.11 + 1 : g.y - 2 };
+      return null;
+    }
+    q.list.forEach(function (a, i) {
+      if (i < q.i || !b[a]) return;
+      var from = spot(q.p, a); if (!from) return;
+      b[a].forEach(function (d, k) {
+        var to = spot(1 - q.p, d); if (!to) return;
+        var path = 'x1="' + from.x + '" y1="' + from.y + '" x2="' + to.x + '" y2="' + to.y + '"';
+        svg += '<line ' + path + ' stroke="#000b" stroke-width="7" stroke-linecap="round"/><line ' + path + ' stroke="' + tag[a].color + '" stroke-width="3.5" stroke-linecap="round"/>' +
+          '<circle cx="' + from.x + '" cy="' + from.y + '" r="4" fill="' + tag[a].color + '"/><circle cx="' + to.x + '" cy="' + to.y + '" r="4" fill="' + tag[a].color + '"/>';
+        if (b[a].length > 1) nums += '<b class="dk-ord" style="left:' + (from.x + (to.x - from.x) * 0.7) + 'px;top:' + (from.y + (to.y - from.y) * 0.7) + 'px;border-color:' + tag[a].color + '">' + (k + 1) + '</b>';
+      });
+    });
+    return '<svg class="dk-links" width="800" height="390" viewBox="0 0 800 390">' + svg + '</svg>' + nums;
   }
   function reacting() { return G && G.S.pending && G.S.pending.stage === 'react' && G.waitReact; }
   function render() {
@@ -284,9 +323,11 @@
         }
         if (q && q.p === p && q.list.indexOf(c.uid) >= q.i) cls.push('hitter');
         if (q && q.p !== p && tag[c.uid]) cls.push('prey');
-        h += at(g.x0 + j * (g.w + g.gap), g.y, fieldCard(c, p, g.w) + (tag[c.uid] ? '<b class="dk-mark">' + tag[c.uid] + '</b>' : ''), ' data-z="field" data-p="' + p + '" data-t="' + c.uid + '"', cls.join(' '));
+        if (G.ordering && p === 1 && tag[c.uid]) cls.push('ready');
+        h += at(g.x0 + j * (g.w + g.gap), g.y, fieldCard(c, p, g.w) + (tag[c.uid] ? '<b class="dk-mark" style="background:' + tag[c.uid].color + '">' + tag[c.uid].n + '</b>' : ''), ' data-z="field" data-p="' + p + '" data-t="' + c.uid + '"', cls.join(' '));
       });
     });
+    h += linesHTML();
     // i mana: i miei grandi col numero di quelli liberi, i suoi piccoli
     [1, 0].forEach(function (p) {
       var side = S.p[p];
@@ -307,14 +348,17 @@
     if (df) {
       var none = !Object.keys(df.blocks).length;
       h += '<button class="dk-btn go" data-k="block" style="top:150px">' + (none ? t('letPass') : t('block')) + '</button>' + timer(BLOCK_SECONDS, df.from);
+    } else if (G.ordering) {
+      h += '<button class="dk-btn go dk-small" data-k="order" style="top:150px">' + t('confirm') + '</button>' + timer(ORDER_SECONDS, G.ordering.from);
     } else if (reacting()) {
       h += '<button class="dk-btn go" data-k="pass" style="top:150px">' + t('pass') + '</button>' + timer(REACT_SECONDS, G.reactFrom);
     } else {
-      if (sel.length) h += '<button class="dk-btn dk-atk" data-k="attack" style="top:96px">' + t('attack') + ' (' + sel.length + ')</button>';
+      // il bottone c'è sempre nel mio turno: il primo tocco le sceglie tutte, il secondo attacca
+      if (G.started && S.winner === null && S.active === 0) h += '<button class="dk-btn dk-atk" data-k="attack" style="top:96px"' + (canAct() && E.attackers(S, 0).length ? '' : ' disabled') + '>' + t('attack') + (sel.length ? ' (' + sel.length + ')' : '') + '</button>';
       h += '<button class="dk-btn go" data-k="end" style="top:150px"' + (canAct() ? '' : ' disabled') + '>' + t('end') + '</button>';
     }
     h += '<button class="dk-btn" data-k="quit" style="top:206px">' + t('quit') + '</button>';
-    h += '<div id="dkmsg">' + (df ? df.warn || t('blockHint') : reacting() ? t('attacked') : G.note) + '</div>';
+    h += '<div id="dkmsg">' + (df ? df.warn || t('blockHint') : G.ordering ? t('orderHint') : reacting() ? t('attacked') : G.note) + '</div>';
     var hand = S.p[0].hand;
     if (G.started) hand.forEach(function (c, j) {
       var p = fanPos(j, hand.length);
@@ -347,10 +391,10 @@
   function say(text, keep) {
     if (!G) return;
     G.note = text;
-    var m = el('dkmsg'); if (m && !reacting() && !G.defend) m.textContent = text;
+    var m = el('dkmsg'); if (m && !reacting() && !G.defend && !G.ordering) m.textContent = text;
     clearTimeout(G.sayT);
     var mineG = G;
-    if (!keep) G.sayT = setTimeout(function () { if (G === mineG) { G.note = ''; var n = el('dkmsg'); if (n && !reacting() && !G.defend) n.textContent = ''; } }, 2200);
+    if (!keep) G.sayT = setTimeout(function () { if (G === mineG) { G.note = ''; var n = el('dkmsg'); if (n && !reacting() && !G.defend && !G.ordering) n.textContent = ''; } }, 2200);
   }
 
   // ---------- finestre ----------
@@ -519,6 +563,7 @@
         else if (e.t === 'die' && snaps[e.uid]) {
           var ghost = snaps[e.uid]; ghost.removeAttribute('data-t'); ghost.removeAttribute('data-z');
           ghost.classList.remove('ready', 'sel', 'hitter', 'prey');
+          var mk = ghost.querySelector('.dk-mark'); if (mk) mk.remove();
           top.appendChild(ghost); ghost.getAnimations().forEach(function (a) { a.cancel(); });
           ghosts.push({ uid: e.uid, node: ghost });
           snaps[e.uid] = ghost;
@@ -590,7 +635,7 @@
     var S = E.newGame({ decks: [mine, others[Math.floor(Math.random() * others.length)]] });
     E.handicap(S, 1, level);
     if (E.wantsMulligan(S, 1)) E.mulligan(S, 1);
-    G = { S: S, level: level, open: false, sel: [], defend: null, note: '', busy: false, started: false };
+    G = { S: S, level: level, open: false, sel: [], defend: null, ordering: null, note: '', busy: false, started: false };
     render();
   }
   function begin() {
@@ -631,6 +676,13 @@
         return wait(900);
       });
     } else step = wait(450);
+    step = step.then(function () {
+      if (!alive(n) || !S.pending || S.pending.stage !== 'order') return;
+      if (a === 0) return askOrder();
+      E.order(S, 1, E.chooseOrder(S, G.level));
+      render();
+      return wait(1100);
+    });
     // prima chi difende, poi chi attacca
     [d, a].forEach(function (p) {
       step = step.then(function () {
@@ -646,7 +698,26 @@
     var blow = function () {
       if (!alive(n) || !S.pending) return;
       var more = E.next(S);
-      return play(n).then(more ? blow : null);
+      return play(n).then(more ? blow : mend);
+    };
+    // prima si vedono i danni, poi vita e scudo tornano pieni
+    var mend = function () {
+      if (!alive(n) || S.winner !== null) return;
+      return wait(500).then(function () {
+        if (!alive(n)) return;
+        E.restore(S);
+        var back = S.ev.splice(0);
+        if (!back.length) return;
+        render();
+        back.forEach(function (e) {
+          var node = nodeOf(e.uid); if (!node) return;
+          node.firstChild.classList.add('buffed');
+          var c = fx().ctr(node.firstChild);
+          if (e.hp) fx().text({ x: c.x, y: c.y }, '+' + e.hp, '#8dff6a', Math.round(c.w * 0.4));
+          if (e.shield) fx().text({ x: c.x - c.w * 0.25, y: c.y - c.w * 0.35 }, '+' + e.shield, '#cfd6e4', Math.round(c.w * 0.32));
+        });
+        return wait(800);
+      });
     };
     return step.then(blow);
   }
@@ -720,6 +791,35 @@
       if (ok.length) df.blocks[c.uid] = (df.blocks[c.uid] || []).concat(ok);
       df.picked = [];
     }
+    render();
+  }
+  // il mio attaccante è parato da più creature: scelgo l'ordine dei colpi
+  var orderTimer = 0, orderDone = null;
+  function askOrder() {
+    var n = session, S = G.S;
+    return new Promise(function (done) {
+      G.ordering = { picked: {}, from: Date.now() };
+      orderDone = function () {
+        clearTimeout(orderTimer); orderDone = null;
+        if (!alive(n) || !G.ordering) return done();
+        var orders = {};
+        Object.keys(S.pending.blocks).forEach(function (a) { orders[a] = orderOf(a); });
+        G.ordering = null;
+        E.order(S, 0, orders);
+        render();
+        wait(350).then(done);
+      };
+      orderTimer = setTimeout(function () { if (orderDone) orderDone(); }, ORDER_SECONDS * 1000);
+      render();
+    });
+  }
+  function orderTap(p, c) {
+    var q = G.S.pending;
+    if (p === q.p) return;
+    var a = Object.keys(q.blocks).filter(function (k) { return q.blocks[k].indexOf(c.uid) >= 0; })[0];
+    if (!a || q.blocks[a].length < 2) return;
+    var list = G.ordering.picked[a] || (G.ordering.picked[a] = []), i = list.indexOf(c.uid);
+    if (i >= 0) list.splice(i, 1); else list.push(c.uid);
     render();
   }
   // posso usare una magia durante il combattimento: 10 secondi
@@ -837,9 +937,10 @@
   }
   function tapped(pr) {
     var z = pr.node && pr.node.getAttribute('data-z'), c = pr.info.card;
-    if (z === 'hand') { if (G.defend) return; G.open = !G.open; G.sel = []; render(); return; }
+    if (z === 'hand') { if (G.defend || G.ordering) return; G.open = !G.open; G.sel = []; render(); return; }
     if (z !== 'field') return;
     if (G.defend) { defendTap(pr.info.p, c); return; }
+    if (G.ordering) { orderTap(pr.info.p, c); return; }
     if (pr.info.p === 0 && canAct()) {
       var i = G.sel.indexOf(c.uid);
       if (i >= 0) G.sel.splice(i, 1);
@@ -863,7 +964,12 @@
     else if (k === 'end') act({ k: 'end' });
     else if (k === 'pass') { if (reactDone) reactDone(); }
     else if (k === 'block') { if (blockDone) blockDone(false); }
-    else if (k === 'attack') { var who = picked(); if (who.length) act({ k: 'attack', a: who }); }
+    else if (k === 'order') { if (orderDone) orderDone(); }
+    else if (k === 'attack') {
+      var who = picked();
+      if (who.length) act({ k: 'attack', a: who });
+      else if (canAct()) { G.sel = E.attackers(G.S, 0); G.open = false; render(); }
+    }
     else if (k === 'quit') { G.asking = true; overlayHTML(); }
     else if (k === 'stay') { G.asking = false; overlayHTML(); }
     else if (k === 'leave') close();

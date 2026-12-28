@@ -76,12 +76,15 @@ The CPU plays one of the other two.
 
 ### Combat
 
-- Tap the creatures you want to attack with, then **Attack**. One attack per turn.
+- Press **Attack** to pick every ready creature, tap the ones to leave out, then press it again. One attack per turn.
 - The defender has 20 seconds: tap one or more of their creatures, then the attacker they block, and press **Block**.
-  Each creature blocks one attacker; several can block the same one. Trapped creatures cannot attack or block.
-- After the blocks each side may use one spell (10 seconds), defender first. Then the attackers strike one at a time.
-- Unblocked attackers hit the player. A blocked attacker hits its blockers in the order they were chosen; damage goes on
-  to the player only if they all die. All blockers hit back. Shields recharge each turn.
+  Each creature blocks one attacker; several can block the same one. A colored line links each blocker to its
+  attacker. Trapped creatures cannot attack or block.
+- An attacker with several blockers chooses the order to hit them in (15 seconds).
+- After that each side may use one spell (10 seconds), defender first. Then the attackers strike one at a time.
+- Unblocked attackers hit the player. A blocked attacker hits its blockers in that order; damage goes on
+  to the player only if they all die. All blockers hit back.
+- When the combat is over every surviving creature gets all its health and shield back.
 - Abilities: Peppe must block if he can; only the enemy with the least health can block Adalberto; while an enemy is
   trapped, attacking Insects get +1 (+2 with gold Andreina).
 

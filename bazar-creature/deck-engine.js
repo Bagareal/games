@@ -11,7 +11,7 @@
   };
   // [attacco, HP, scudo] per i livelli 1-4 e oro
   var STATS = {
-    ugo: [[2,3,0],[3,3,0],[3,5,1],[4,11,1],[7,13,2]],
+    ugo: [[3,3,0],[4,3,0],[4,5,1],[5,11,1],[8,13,2]],
     ciro: [[3,4,0],[4,5,0],[5,7,0],[7,9,1],[8,11,2]],
     massimo: [[4,7,0],[5,9,1],[6,11,2],[7,14,3],[8,16,4]],
     tony: [[1,2,0],[2,3,0],[3,3,1],[5,5,1],[8,8,2]],
@@ -19,13 +19,13 @@
     franco: [[5,5,0],[6,7,1],[7,9,1],[9,11,2],[10,13,3]],
     andreina: [[1,2,0],[1,3,0],[2,3,0],[3,3,0],[3,5,0]],
     maura: [[2,4,0],[3,5,0],[5,6,0],[7,7,1],[8,9,2]],
-    rina: [[4,7,0],[6,8,0],[7,9,1],[9,12,1],[10,14,2]],
+    rina: [[4,6,0],[6,7,0],[7,8,1],[9,11,1],[10,13,2]],
     mauro: [[1,4,0],[2,5,0],[3,6,0],[5,7,1],[6,9,2]],
     palmiro: [[3,4,0],[4,5,0],[5,7,0],[6,10,0],[8,11,0]],
     daniele: [[4,7,0],[5,9,0],[6,10,1],[8,12,1],[9,14,2]],
     gennaro: [[2,3,0],[2,5,0],[3,6,1],[4,8,1],[6,10,2]],
     adalberto: [[4,3,0],[5,5,0],[6,6,0],[7,8,1],[9,10,2]],
-    peppe: [[3,8,1],[4,10,1],[5,12,2],[6,15,2],[7,17,3]],
+    peppe: [[3,6,1],[4,8,1],[5,10,2],[6,13,2],[7,15,3]],
     nicoletta: [[2,2,0],[3,2,0],[4,4,0],[5,5,1],[7,8,2]],
     tunzio: [[2,6,0],[3,7,0],[4,9,1],[5,12,1],[6,13,2]],
     colore: [[5,6,0],[6,7,0],[7,9,0],[9,11,1],[10,13,2]]
@@ -407,8 +407,59 @@
     var copy = {};
     Object.keys(blocks).forEach(function (a) { if (blocks[a].length) copy[a] = blocks[a].slice(); });
     q.blocks = copy;
+    // chi è parato da più creature sceglie in che ordine colpirle
+    q.stage = Object.keys(copy).some(function (a) { return copy[a].length > 1; }) ? 'order' : 'react';
+    return yes();
+  }
+  // orders = { uidAttaccante: [gli stessi difensori, nell'ordine dei colpi] }
+  function order(S, p, orders) {
+    var q = S.pending;
+    if (!q || q.stage !== 'order' || q.p !== p) return no('turn');
+    var same = function (a, b) { return a.slice().sort().join() === b.slice().sort().join(); };
+    if (!Object.keys(orders).every(function (a) { return q.blocks[a] && same(q.blocks[a], orders[a]); })) return no('target');
+    Object.keys(orders).forEach(function (a) { q.blocks[a] = orders[a].slice(); });
     q.stage = 'react';
     return yes();
+  }
+  function permutations(list) {
+    if (list.length < 2) return [list];
+    var out = [];
+    list.forEach(function (x, i) {
+      permutations(list.slice(0, i).concat(list.slice(i + 1))).forEach(function (rest) { out.push([x].concat(rest)); });
+    });
+    return out;
+  }
+  // l'ordine migliore per chi attacca, un attaccante alla volta
+  function chooseOrder(S, level) {
+    var sk = SKILL[level] || SKILL.medio, q = S.pending, p = q.p, out = {};
+    Object.keys(q.blocks).forEach(function (a) {
+      if (q.blocks[a].length < 2) return;
+      var best = q.blocks[a], bv = -Infinity;
+      permutations(q.blocks[a]).forEach(function (list) {
+        var c = clone(S);
+        c.pending.blocks = JSON.parse(JSON.stringify(c.pending.blocks));
+        Object.keys(out).forEach(function (k) { c.pending.blocks[k] = out[k]; });
+        c.pending.blocks[a] = list;
+        c.pending.stage = 'react';
+        resolve(c);
+        var v = score(c, p, sk.hold);
+        if (v > bv) { bv = v; best = list; }
+      });
+      out[a] = best;
+    });
+    return out;
+  }
+  // finito il combattimento le creature rimaste tornano piene, scudo compreso
+  function restore(S) {
+    var out = [];
+    S.p.forEach(function (side, p) {
+      side.field.forEach(function (u) {
+        var h = u.dmg, sh = Math.min(u.worn, shieldMax(S, p, u));
+        u.dmg = 0; u.d0 = 0; u.worn = 0;
+        if (h > 0 || sh > 0) out.push({ t: 'restore', uid: u.uid, hp: h, shield: sh });
+      });
+    });
+    out.forEach(function (e) { log(S, e); });
   }
   function beside(list, i) { return [list[i - 1], list[i + 1]].filter(function (x) { return x && hp(x) > 0; }); }
   function poisonOf(S, p, u) {
@@ -494,7 +545,11 @@
     if (q.i >= q.list.length || S.winner !== null) { S.pending = null; return false; }
     return true;
   }
-  function resolve(S) { while (next(S)); }
+  function resolve(S) {
+    if (!S.pending) return;
+    while (next(S));
+    restore(S);
+  }
 
   // ---------- turni ----------
   function startTurn(S) {
@@ -627,6 +682,11 @@
     function value(b) {
       var c = clone(S);
       c.pending.blocks = b;
+      var multi = Object.keys(b).some(function (a) { return b[a].length > 1; });
+      if (multi) {
+        c.pending.stage = 'order';
+        order(c, c.pending.p, chooseOrder(c, 'difficile'));
+      }
       c.pending.stage = 'react';
       resolve(c);
       return score(c, p, sk.hold);
@@ -675,6 +735,7 @@
     var c = clone(S);
     if (!attack(c, p, list).ok) return -Infinity;
     if (c.pending.stage === 'block') block(c, 1 - p, chooseBlocks(c, 1 - p, 'difficile'));
+    if (c.pending.stage === 'order') order(c, p, chooseOrder(c, 'difficile'));
     resolve(c);
     return score(c, p, sk.hold);
   }
@@ -752,7 +813,7 @@
     buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
     playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, merge: merge, canMerge: canMerge,
     cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, free: free, freeAll: freeAll,
-    canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks,
+    canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks, order: order, chooseOrder: chooseOrder, restore: restore,
     next: next, resolve: resolve, canReact: canReact,
     atk: atk, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,
     think: think, react: react, apply: apply, handicap: handicap

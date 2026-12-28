@@ -1,5 +1,6 @@
 # Builds the deck mode images from the originals: card frames in six colours plus gold,
 # the mana circle and the card back. Needs opencv-python and numpy. Run: python3 build_deck.py
+import os
 from pathlib import Path
 import cv2
 import numpy as np
@@ -73,3 +74,22 @@ for k, (name, im) in cards.items():
 
 back = cv2.imread(str(SRC / 'ui' / 'deck-back.png'))
 cv2.imwrite(str(IMG / 'deck_back.webp'), cv2.resize(back[18:1232, 23:809], (624, 964), interpolation=cv2.INTER_CUBIC), [WEBP, 86])
+
+# pozione dell'effetto: la carta ha il fondo nero, sopra il campo deve essere trasparente
+def potion_fx():
+    root = os.path.dirname(os.path.abspath(__file__))
+    im = cv2.imread(os.path.join(root, '..', 'img', 'potion.webp'), cv2.IMREAD_UNCHANGED)
+    bgr = im[..., :3].astype(np.float32)
+    a = np.clip((bgr.max(axis=2) - 40) / 120.0, 0, 1) * (im[..., 3] / 255.0)
+    # il vetro della bottiglia resta pieno anche dove è scuro: sagoma tracciata a mano (immagine 464x456)
+    shape = np.array([[263, 90], [303, 94], [300, 128], [290, 142], [291, 188], [305, 215], [322, 248], [324, 290], [313, 335],
+                      [302, 362], [312, 390], [282, 418], [235, 432], [185, 420], [155, 392], [160, 368], [147, 325], [148, 285],
+                      [172, 235], [220, 197], [244, 180], [250, 140], [243, 130], [248, 115], [264, 110]], np.int32)
+    solid = cv2.fillPoly(np.zeros(a.shape, np.float32), [shape], 1.0, cv2.LINE_AA)
+    solid = cv2.GaussianBlur(solid, (13, 13), 0)
+    alpha = np.maximum(a, solid)
+    rgb = np.where(solid[..., None] > 0.5, bgr, np.clip(bgr / np.maximum(a, 0.05)[..., None], 0, 255))
+    out = np.dstack([rgb, alpha * 255]).astype(np.uint8)
+    cv2.imwrite(os.path.join(root, '..', 'img', 'fx_potion.webp'), out, [cv2.IMWRITE_WEBP_QUALITY, 90])
+
+potion_fx()
