@@ -388,6 +388,10 @@
       E.DECKS[me_.key].cats.forEach(function (color, j) {
         if (!me_.mana[color]) return;
         var n = E.free(me_, color), w = far ? 44 : 84;
+        // la pila: sotto restano i mana già messi, sfalsati in alto a destra
+        var under = Math.min(me_.mana[color], 8) - 1;
+        var dx = Math.min(far ? 3 : 6, (far ? 6 : 22) / (under || 1)), dy = Math.min(far ? 2 : 4, (far ? 5 : 12) / (under || 1));
+        for (var k = under; k > 0; k--) h += at((far ? 8 + j * 52 : 10) + k * dx, (far ? 14 : 158 + j * 104) - k * dy, manaCard(color, w), '', 'pile under', 'filter:brightness(' + (1 - k * 0.06) + ')');
         h += at(far ? 8 + j * 52 : 10, far ? 14 : 158 + j * 104, manaCard(color, w) + '<b class="dk-num dk-' + color + '">' + n + '</b>', ' data-z="pile" data-p="' + p + '" data-k="' + color + '"', n ? 'pile' : 'pile empty');
       });
     });

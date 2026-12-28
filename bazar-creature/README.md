@@ -109,6 +109,8 @@ When there is nothing left to play or attack with, the turn ends by itself. The 
 the other modes. Attacks and spells use the same effects as
 the classic fights, plus a potion animation.
 
+Mana cards stay on the table as a visible pile per color; the badge shows how many are still unspent.
+
 In the hand, the number on top of each card is its mana cost: green when the card can be played right now, grey when
 it cannot.
 
