@@ -543,9 +543,28 @@
     var tmp = document.createElement('div'); tmp.innerHTML = fieldCard(u, p, 80);
     tmp.querySelectorAll('.st').forEach(function (s, i) { if (old[i]) { old[i].className = s.className; old[i].textContent = s.textContent; } });
   }
+  // chi nello stesso colpo è ferita e curata (Palmiro, le Piante): prima si vede il danno, poi la cura
+  var HEAL_AFTER = 850;
+  function healsAfter(ev) {
+    return ev.some(function (e) { return e.t === 'mend' && ev.some(function (h) { return h.t === 'hit' && h.uid === e.uid; }); });
+  }
+  function showHeal(card, uid, n, later) {
+    var f = fx(), num = card.querySelector('.st.h');
+    var say_ = function () { var c = f.ctr(card); f.text(later ? { x: c.x, y: c.y + c.w * 0.45 } : c, '+' + n, '#8dff6a', Math.round(c.w * 0.46)); };
+    showNums(card, uid);
+    var alive_ = E.find(G.S.p[0].field, uid) || E.find(G.S.p[1].field, uid);
+    if (!later || !num || !alive_) { say_(); return; }
+    var after = num.textContent, cls = num.className;
+    num.textContent = Math.max(0, after - n); num.className = 'st h hurt';
+    setTimeout(function () {
+      if (!card.isConnected) return;
+      num.textContent = after; num.className = cls;
+      card.classList.add('buffed'); say_();
+    }, HEAL_AFTER);
+  }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
   function impacts(ev, cardOf) {
-    var S = G.S, f = fx(), total = {};
+    var S = G.S, f = fx(), total = {}, mended = {};
     ev.forEach(function (e) {
       var card = e.uid !== undefined && cardOf(e.uid);
       if (e.t === 'face' || e.t === 'heal') {
@@ -560,7 +579,7 @@
       var at = f.ctr(card), cw = at.w;
       if (e.t === 'hit') total[e.uid] = (total[e.uid] || 0) + e.n;
       else if (e.t === 'soak') f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34));
-      else if (e.t === 'mend') f.text(at, '+' + e.n, '#8dff6a', Math.round(cw * 0.4));
+      else if (e.t === 'mend') { mended[e.uid] = (mended[e.uid] || 0) + e.n; return; }
       else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
       else return;
       showNums(card, e.uid);
@@ -571,6 +590,7 @@
       f.text(c, '-' + n, '#ff5a4a', Math.round(c.w * (n >= 6 ? 0.62 : 0.46)));
       if (n >= 6) f.screenShake(Math.min(10, 3 + n / 2), box);
     });
+    Object.keys(mended).forEach(function (uid) { showHeal(cardOf(+uid), +uid, mended[uid], total[uid] > 0); });
   }
   // l'affondo dello scontro: indietro, avanti sul bersaglio, ritorno
   function lunge(node, a, b) {
@@ -604,7 +624,7 @@
           fx().impact(c, big ? '#ff7a3a' : '#ffd25a', w * (big ? 1.7 : 1.3));
           impacts(ev, cardOf);
         });
-        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(250); });
+        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(healsAfter(ev) ? HEAL_AFTER + 450 : 250); });
       }
     } else if (spells.length) {
       spells.forEach(function (e) {
@@ -612,7 +632,7 @@
         if (target) fx().spell(e.s, target);
       });
       before = wait(spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
-        .then(function () { return wait(650); });
+        .then(function () { return wait(healsAfter(ev) ? HEAL_AFTER + 650 : 650); });
     }
     return before.then(function () {
       if (!alive(n)) return;
@@ -654,7 +674,7 @@
             anim(orb, [{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
             setTimeout(function () { orb.remove(); if (alive(n)) fx().impact(c2, '#ff9a3a', c1.w * 1.4); }, 330);
           });
-          after = wait(340).then(function () { if (alive(n)) impacts(ev, cardOf); }).then(function () { return wait(500); });
+          after = wait(340).then(function () { if (alive(n)) impacts(ev, cardOf); }).then(function () { return wait(healsAfter(ev) ? HEAL_AFTER + 500 : 500); });
         } else impacts(ev, cardOf);
       }
       after = after.then(function () {

@@ -111,6 +111,9 @@ the classic fights, plus a potion animation.
 
 Mana cards stay on the table as a visible pile per color; the badge shows how many are still unspent.
 
+When a creature is wounded and healed by the same blow (Palmiro, Plants), the damage shows first and then the health
+comes back.
+
 In the hand, the number on top of each card is its mana cost: green when the card can be played right now, grey when
 it cannot.
 
