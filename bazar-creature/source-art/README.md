@@ -19,7 +19,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 | `coin/` | The coin of the game: the picture as supplied, on white, and the cut out version |
 | `mockups/` | Layout and colour proposals shown before building them: Plants card colours, the two Gold collection layouts (B was chosen) |
-| `ui/` | Interface art: the VS emblem shown between the two players and the stone battlefield used as background |
+| `ui/` | Interface art: the VS emblem shown between the two players and the stone battlefield and the wooden tavern table used as backgrounds |
 
 | Template | Used for | Game files |
 |---|---|---|
@@ -59,7 +59,8 @@ Names, level, description and numbers are not part of the images: the game draws
 - `potion.webp`, `bolt.webp`, `blade.webp`, `stone.webp` (464x456): the spell pictures, cropped around the object with the edges faded. The black background is kept.
 
 - `vs.webp` (399x320): `ui/vs.jpg` with the black background made transparent and cropped to the letters.
-- `battlefield.webp` (1344x756): `ui/battlefield.jpg`, the background of every screen.
+- `battlefield.webp` (1344x756): `ui/battlefield.jpg`, the background of every screen except the open tavern.
+- `tavern.webp` (1344x756): `ui/tavern.png`, the wooden table shown in Classic and Destiny while the tavern is open.
 - `coin.webp` (192x192): `coin/coin.png`, used for the coins of the purse, the prices on the buttons and the spinning coin of a new badge.
 
 - Gold cards have no pictures of their own: the game draws the level 4 picture inside `frame_y.webp` / `small_y.webp`.
