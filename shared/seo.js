@@ -5,24 +5,22 @@
  * un solo indirizzo per gioco, e di quell'indirizzo può indicizzare una lingua
  * sola — l'italiano. Ricerche in inglese e in francese: niente.
  *
- * La soluzione, senza duplicare i file: la lingua può stare anche
- * nell'indirizzo, come "?lang=en" / "?lang=fr".
+ * La soluzione: ogni lingua ha il suo indirizzo.
  *
- *   freeforreal.app/boing/            → italiano   (e x-default)
- *   freeforreal.app/boing/?lang=en    → inglese
- *   freeforreal.app/boing/?lang=fr    → francese
+ *   freeforreal.app/boing/       → italiano   (e x-default)
+ *   freeforreal.app/en/boing/    → inglese
+ *   freeforreal.app/fr/boing/    → francese
  *
- * Sono tre indirizzi diversi per Google, che li lega fra loro con i tag
- * <link rel="alternate" hreflang="..."> scritti in ogni pagina. Il file HTML
- * però resta uno: titolo e descrizione li riscrive questo script, e Google il
- * JavaScript lo esegue.
+ * Le pagine di /en/ e /fr/ sono generate da tools/build-lang.mjs a partire da
+ * quelle italiane e dalla tabella TEXT qui sotto, con titolo, descrizione e
+ * canonical già scritti nell'HTML. Non si modificano a mano.
  *
- * Cosa fa, in ordine:
- *   1. se l'indirizzo ha ?lang=xx, quella diventa la lingua del sito (scritta
- *      in localStorage come una scelta qualsiasi, così vale anche per le altre
+ * Cosa fa questo script, in ordine:
+ *   1. i vecchi indirizzi "?lang=xx" vengono rimandati a quelli nuovi;
+ *   2. su /en/ e /fr/ quella diventa la lingua del sito (scritta in
+ *      localStorage come una scelta qualsiasi, così vale anche per le altre
  *      pagine e non fa comparire la domanda della prima visita);
- *   2. mette titolo, descrizione e dati strutturati nella lingua giusta;
- *   3. sistema canonical e og:url in base all'indirizzo davvero aperto.
+ *   3. quando si cambia lingua, titolo e descrizione seguono.
  *
  * Le stringhe italiane NON stanno qui: stanno scritte per esteso nell'HTML di
  * ogni pagina, che è quello che vede chi non esegue il JavaScript (i programmi
@@ -46,14 +44,15 @@
  *     di 150-160 caratteri. Copiare il blocco da una pagina che c'è già.
  *  2. Inglese e francese qui dentro, nella tabella TEXT, con la stessa chiave
  *     usata in data-page.
- *  3. Nella <head>: canonical, i quattro hreflang (it, en, fr, x-default),
+ *  3. Nella <head>: canonical, i quattro hreflang (it, en, fr, x-default,
+ *     con en e fr sotto /en/ e /fr/),
  *     Open Graph, Twitter Card, i dati strutturati (@type VideoGame) e
  *     <script src="../shared/seo.js" data-page="LACHIAVE"></script>.
  *  4. L'immagine di condivisione: 1200x630 in icons/og/LACHIAVE.png, con la
  *     tessera del gioco, la sua tinta e il suo carattere. Dentro non ci va
  *     testo tradotto, così la stessa immagine vale per tutte e tre le lingue.
- *  5. Tre righe nuove in sitemap.xml (la pagina, ?lang=en, ?lang=fr), ognuna
- *     con i suoi quattro <xhtml:link>.
+ *  5. Tre voci nuove in sitemap.xml (la pagina, /en/..., /fr/...), ognuna con
+ *     i suoi quattro <xhtml:link>. Poi: node tools/build-lang.mjs
  *  6. La tessera in home, con copertina e descrizione breve nelle tre lingue (HOME_STRINGS).
  *  7. Le parole: nessun gioco esistente nominato, mai. Si descrive il
  *     meccanismo, o si usano termini che non sono di nessuno. Se invece il
@@ -263,8 +262,21 @@
   const text = TEXT[page];
   if (!text) return;
 
-  // il percorso della pagina, senza query e senza index.html
-  const path = location.pathname.replace(/index\.html$/, '') || '/';
+  // la lingua dell'indirizzo (/en/..., /fr/...); senza prefisso è l'italiano
+  const prefix = location.pathname.match(/^\/(en|fr)(\/|$)/);
+  let urlLang = prefix ? prefix[1] : null;
+
+  // i vecchi link "?lang=xx" portano alla pagina nuova, tenendo il resto
+  const params = new URLSearchParams(location.search);
+  const old = params.get('lang');
+  if (LANGS.indexOf(old) !== -1) {
+    try { localStorage.setItem(KEY, old); } catch (e) { /* ignora */ }
+    params.delete('lang');
+    const rest = location.pathname.replace(/^\/(en|fr)(?=\/|$)/, '') || '/';
+    const query = params.toString();
+    location.replace((old === 'it' ? '' : '/' + old) + rest + (query ? '?' + query : '') + location.hash);
+    return;
+  }
 
   function meta(sel) { return document.head.querySelector(sel); }
   function setMeta(sel, value) {
@@ -272,10 +284,11 @@
     if (el) el.setAttribute('content', value);
   }
 
-  // com'era la pagina all'apertura: è la versione italiana, scritta nell'HTML
+  // la versione italiana: è quella scritta nell'HTML, oppure, nelle pagine
+  // generate, quella negli attributi del tag <script>
   const italian = {
-    title: document.title,
-    desc: (meta('meta[name="description"]') || {}).content || '',
+    title: self.dataset.itTitle || document.title,
+    desc: self.dataset.itDesc || (meta('meta[name="description"]') || {}).content || '',
   };
 
   function strings(lang) {
@@ -307,17 +320,6 @@
       } catch (e) { /* se non si legge, si lascia com'è */ }
     }
   }
-
-  // canonical e og:url devono dire l'indirizzo VERO che si sta guardando —
-  // quello con ?lang=xx se c'è — non la lingua che si vede a schermo, che
-  // dipende da localStorage e che un motore di ricerca non ha.
-  const params = new URLSearchParams(location.search);
-  let urlLang = params.get('lang');
-  if (LANGS.indexOf(urlLang) === -1) urlLang = null;
-  const canonical = SITE + path + (urlLang && urlLang !== 'it' ? '?lang=' + urlLang : '');
-  const canonicalEl = document.querySelector('link[rel="canonical"]');
-  if (canonicalEl) canonicalEl.setAttribute('href', canonical);
-  setMeta('meta[property="og:url"]', canonical);
 
   // la lingua da mostrare: comanda l'indirizzo, se lo dice; altrimenti la
   // scelta salvata; altrimenti l'italiano, che è la lingua di partenza.
