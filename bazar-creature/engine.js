@@ -103,9 +103,9 @@
     return { name: name, chr: chr || 'guardiano', hp: START_HP, tier: 1, gold: 0, maxGold: 0, hand: [], board: [],
       shop: { m: [], s: [] }, frozen: false, upgradeCost: UP_BASE[2], usedPower: false };
   }
-  // fam: nelle sfide Destino la locanda vende creature di una sola categoria
+  // fam: le categorie vendute dalla locanda (una nel Destino, un elenco in Classica)
   function offer(tavern, rng, fam) {
-    var pool = fam ? MONSTERS.filter(function (m) { return DEFS[m].fam === fam; }) : MONSTERS;
+    var pool = fam ? MONSTERS.filter(function (m) { return [].concat(fam).indexOf(DEFS[m].fam) >= 0; }) : MONSTERS;
     var id = pick(pool, rng), odds = TIER_ODDS[tavern], tier = 1;
     if (odds.length > 1) {
       var r = rng() * 100;
