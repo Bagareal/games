@@ -77,4 +77,6 @@ Names, level, description and numbers are not part of the images: the game draws
 
 `logos/category-emblems.png` is the sheet with the first seven emblems on black (without Plants). `logos/<category>.png` (ghosts, monsters, insects, night, light, beasts, plants, spells) are the single emblems with a transparent background, and `img/cat_<category>.webp` are the same pictures for the game. The coloured glow is not in the files: the game adds it, on the Cards page with CSS and in the Destiny draw on the canvas.
 
+`logos/plants-original.png` is the Plants emblem as supplied, on black.
+
 `logos/destiny.png` is the puppet hand of the Destiny mode tile; `img/destiny.webp` is the same on a transparent background.
