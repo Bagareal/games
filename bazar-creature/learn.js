@@ -211,13 +211,14 @@
     var sig = [lang(), run_.i, innerWidth, innerHeight, rects.join(';')].join('|');
     if (sig === run_.sig) return;
     run_.sig = sig;
-    draw(s, rects, idx, total);
+    draw(s, rects, rects.length - targets.length, idx, total);
   }
-  function draw(s, rects, idx, total) {
+  function draw(s, rects, look, idx, total) {
     var W = innerWidth, H = innerHeight, P = 5;
     var holes = rects.map(function (r) { return { x: r[0] - P, y: r[1] - P, w: r[2] + P * 2, h: Math.min(r[3], H - r[1] - 2) + P * 2 }; });
+    apart(holes);
     var cut = holes.map(function (r) { return '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="10" fill="black"/>'; }).join('');
-    var ring = holes.map(function (r) { return '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="10" fill="none" stroke="#f0c14b" stroke-width="3"/>'; }).join('');
+    var ring = holes.map(function (r, i) { return '<rect class="' + (i < look ? 'look' : 'tap') + '" x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="10" fill="none"/>'; }).join('');
     var box = $('tut');
     box.innerHTML = '<svg width="' + W + '" height="' + H + '"><mask id="tutm"><rect width="100%" height="100%" fill="white"/>' + cut + '</mask>' +
       '<rect width="100%" height="100%" fill="rgba(4,6,10,.68)" mask="url(#tutm)"/>' + ring + '</svg>' +
@@ -225,6 +226,17 @@
       '<div class="tu-foot"><span class="tu-dots">' + dots(idx, total) + '</span><button data-t="skip">' + t('skip') + '</button>' +
       (s.ok || s.last ? '<button data-t="ok" class="pri">' + t(s.last ? 'end' : 'ok') + '</button>' : '') + '</div></div>';
     place(box.querySelector('.tu-b'), holes, W, H);
+  }
+  // due contorni vicini si fermano a metà strada invece di accavallarsi
+  function apart(holes) {
+    for (var i = 0; i < holes.length; i++) for (var j = 0; j < holes.length; j++) {
+      var a = holes[i], b = holes[j];
+      if (a === b) continue;
+      var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y), d;
+      if (ox <= -4 || oy <= -4) continue;
+      if (a.y < b.y && oy < 20 && ox > oy) { d = Math.ceil(oy / 2) + 2; a.h -= d; b.y += d; b.h -= d; }
+      else if (a.x < b.x && ox < 20 && oy > ox) { d = Math.ceil(ox / 2) + 2; a.w -= d; b.x += d; b.w -= d; }
+    }
   }
   function dots(i, n) { var h = ''; for (var k = 1; k <= n; k++) h += '<i' + (k <= i ? ' class="on' + (k === i ? ' now' : '') + '"' : '') + '></i>'; return h; }
   // il fumetto va dove copre meno le cose da toccare
@@ -333,8 +345,10 @@
       fight(1, L('Premi <b>Combatti</b>. Lo scontro va da solo, e dopo la tua squadra torna intera.', 'Press <b>Fight</b>. The battle plays itself, then your team comes back whole.', 'Appuie sur <b>Au combat</b>. Le combat se joue seul, puis ton équipe revient au complet.')),
       next(1),
       buy(2, 'ciro', 2, L('Ogni turno hai più monete. Prendi un altro <b>Ciro</b>.', 'Every turn you get more coins. Take another <b>Ciro</b>.', 'Chaque tour tu as plus de pièces. Prends un autre <b>Ciro</b>.')),
-      { when: inTurn(2), done: function () { return rolled || G.turn > 2 || G.phase !== 'recruit'; }, targets: function () { return ['#btns button[data-a="roll"]']; }, light: function () { return ['#btns button[data-a="freeze"]']; }, hint: TAP,
-        text: L('Non ti piacciono le offerte? <b>Aggiorna</b> per 1 moneta. Con <b>Blocca</b> invece le tieni per il turno dopo.', 'Don’t like the offers? <b>Refresh</b> for 1 coin. <b>Freeze</b> keeps them for next turn instead.', 'Les offres ne te plaisent pas ? <b>Actualise</b> pour 1 pièce. <b>Bloquer</b> les garde pour le tour suivant.') },
+      { ok: true, when: inTurn(2), done: function () { return G.turn > 2 || G.phase !== 'recruit'; }, light: function () { return ['#btns button[data-a="freeze"]']; },
+        text: L('Con <b>Blocca</b> tieni le offerte della locanda anche per il turno dopo. Adesso però non serve.', '<b>Freeze</b> keeps the tavern offers for next turn too. You don’t need it now.', '<b>Bloquer</b> garde les offres de l’auberge pour le tour suivant. Pas besoin maintenant.') },
+      { when: inTurn(2), done: function () { return rolled || G.turn > 2 || G.phase !== 'recruit'; }, targets: function () { return ['#btns button[data-a="roll"]']; }, hint: TAP,
+        text: L('Non ti piacciono le offerte? Con <b>Aggiorna</b> ne peschi di nuove per 1 moneta. Premilo.', 'Don’t like the offers? <b>Refresh</b> brings new ones for 1 coin. Tap it.', 'Les offres ne te plaisent pas ? <b>Actualise</b> en amène d’autres pour 1 pièce. Appuie dessus.') },
       fight(2, L('Ora combatti.', 'Now fight.', 'Maintenant, lance le combat.')),
       next(2),
       { when: inTurn(3), done: function () { return G.turn > 3 || G.me.tier > 1; }, targets: function () { return ['#btns button[data-a="up"]']; }, hint: TAP,
@@ -364,7 +378,7 @@
         text: L('Il danno in più su una creatura abbattuta passa al <b>giocatore</b>, anche se lei rinasce.', 'Extra damage on a fallen creature goes to the <b>player</b>, even if it is reborn.', 'Les dégâts en trop sur une créature abattue vont au <b>joueur</b>, même si elle renaît.') },
       { last: true, text: L('Puoi <b>vendere</b> una carta per 1 moneta, e ogni personaggio ha un potere diverso. Ora tocca a te!', 'You can <b>sell</b> a card for 1 coin, and each character has its own power. Your turn now!', 'Tu peux <b>vendre</b> une carte pour 1 pièce, et chaque personnage a son pouvoir. À toi de jouer !') }
     ];
-    number(steps, [0, 1, 2, 2, 3, 4, 4, 4, 5, 5, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 10]);
+    number(steps, [0, 1, 2, 2, 3, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 10]);
     return { steps: steps, start: function () { GAME.tutorial(hooks); G = GAME.state(); } };
   }
   function number(steps, ids) { steps.forEach(function (s, i) { s.n = ids[i] + 1; }); }
