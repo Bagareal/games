@@ -633,8 +633,13 @@
     if (!node) return;
     var m = monParts(u, level.p, true), gold = u.lv === E.GOLD;
     var plain = function (lv) { return Object.assign({}, u, { lv: lv, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, worn: 0, smoke: 0, web: 0, sick: false, done: false }); };
-    var parts = [{ html: fieldCard(plain(u.lv - 1), level.p, 100), box: node.firstChild.getBoundingClientRect() }];
-    if (!gold) {
+    var parts = [{ html: fieldCard(plain(level.was), level.p, 100), box: node.firstChild.getBoundingClientRect() }];
+    if (level.from) {
+      // l'unione di due creature in campo: la seconda parte da dove l'hai lasciata
+      var other = snaps[level.from.uid];
+      parts.push({ html: fieldCard(plain(level.from.lv), level.p, 100), box: (level.p === ME && G.dropAt) || (other && other.getBoundingClientRect()) });
+      if (other) other.style.visibility = 'hidden';
+    } else if (!gold) {
       // la copia parte da dove l'hai lasciata, o dalla mano, o dal riquadro di chi gioca
       var used = Object.keys(snaps).filter(function (id) { return !E.find(S.p[0].hand, +id) && !E.find(S.p[0].field, +id) && !E.find(S.p[1].field, +id); })[0];
       var src = level.p === ME && used ? snaps[used] : boxOf(level.p);
@@ -1213,13 +1218,22 @@
     for (var j = 0; j <= n; j++) { var q = where(j), d = Math.abs(x - (q.x + q.w / 2)); if (d < bd) { bd = d; k = j; } }
     return k;
   }
+  // la gemella sotto il dito, con cui unire la creatura che stai trascinando: conta il suo posto
+  // di partenza, perché le altre carte si scostano mentre trascini. Ai bordi si riordina soltanto
+  function fuseAt(d, p) {
+    if (d.z !== 'field' || p.y > 300 || p.y < 120 || !canAct()) return null;
+    var field = G.S.p[ME].field, g = geo(field.length, 0);
+    return field.filter(function (u, j) {
+      return E.canFuse(d.info.card, u) && Math.abs(p.x - (g.x0 + j * (g.w + g.gap) + g.w / 2)) < g.w * 0.35;
+    })[0] || null;
+  }
   // dove andrebbe la carta se la lasciassi adesso (null: non si mette in fila)
   function place(d, x, y) {
     var p = pt(x, y), c = d.info.card, under = document.elementFromPoint(x, y);
     var aimed = under && under.closest('#dk [data-t]'), target = aimed ? aimed.getAttribute('data-t') : null;
     var field = G.S.p[ME].field, hand = G.S.p[ME].hand;
     if (d.z === 'field') {
-      if (p.y > 300 || p.y < 120 || !canAct()) return null;
+      if (p.y > 300 || p.y < 120 || !canAct() || fuseAt(d, p)) return null;
       var g = geo(field.length, 0);
       return { row: 'field', k: slotAt(field.length - 1, p.x, function (j) { return { x: g.x0 + j * (g.w + g.gap), w: g.w }; }) };
     }
@@ -1285,6 +1299,8 @@
   function dropped(d, x, y, ghostBox) {
     var slot = place(d, x, y), uid = d.info.card.uid;
     if (slot && slot.row === 'hand') { reorder(G.S.p[ME].hand, uid, slot.k, { box: ghostBox, uid: uid, hand: true }); return; }
+    var twin = fuseAt(d, pt(x, y));
+    if (twin) { G.dropAt = ghostBox; act({ k: 'fuse', a: uid, b: twin.uid }); return; }
     if (d.z === 'field') { if (slot) reorder(G.S.p[ME].field, uid, slot.k, { box: ghostBox, uid: uid }); else render(); return; }
     var under = document.elementFromPoint(x, y), p = pt(x, y), c = d.info.card;
     var aimed = under && under.closest('#dk [data-t]');

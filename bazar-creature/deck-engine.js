@@ -296,10 +296,11 @@
     enter(S, p, u);
     return yes();
   }
-  function levelUp(S, p, u) {
-    u.lv++;
+  function levelUp(S, p, u, from) {
+    var was = u.lv;
+    u.lv = Math.max(u.lv, from ? from.lv : 0) + 1;
     u.dmg = 0; u.worn = 0; u.struck = false;
-    log(S, { t: 'level', uid: u.uid, p: p });
+    log(S, { t: 'level', uid: u.uid, p: p, was: was, from: from ? { uid: from.uid, lv: from.lv } : undefined });
     enter(S, p, u);
   }
   function evolve(S, p, handUid, uid) {
@@ -311,6 +312,26 @@
     drop(me, c);
     payMon(me, f, cost);
     levelUp(S, p, u);
+    return yes();
+  }
+  // due uguali già in campo: gemelle (1+1, 2+2, 3+3), oppure una di livello 1 su una più alta
+  function canFuse(a, b) { return !!a && !!b && a !== b && a.chr === b.chr && a.lv < 4 && b.lv < 4 && (a.lv === b.lv || Math.min(a.lv, b.lv) === 1); }
+  function fuse(S, p, uid, onto) {
+    var me = S.p[p], a = find(me.field, uid), u = find(me.field, onto);
+    if (!mine(S, p) || !canFuse(a, u)) return no('turn');
+    var cost = CHR[u.chr].cost, f = fam(u);
+    if (!canPay(me, f, cost)) return no('mana');
+    payMon(me, f, cost);
+    me.field.splice(me.field.indexOf(a), 1);
+    // i potenziamenti di tutte e due restano
+    ['ba', 'bh', 'bs', 'ta', 'th', 'ts', 'ti'].forEach(function (k) { u[k] = (u[k] || 0) + (a[k] || 0); });
+    ['fr', 'web', 'webbed', 'petals'].forEach(function (k) { u[k] = Math.max(u[k] || 0, a[k] || 0); });
+    u.pack = Math.min(2, u.pack + a.pack);
+    // chi ha già agito o usato un'abilità non riparte da capo
+    ['done', 'tapped', 'out', 'again', 'didAgain', 'reborn', 'revived', 'saved'].forEach(function (k) { if (a[k]) u[k] = a[k]; });
+    u.sick = u.sick && a.sick;
+    u.d0 = 0;
+    levelUp(S, p, u, a);
     return yes();
   }
   function gildCost(u) { return CHR[u.chr].cost + GILD_EXTRA; }
@@ -723,13 +744,17 @@
         me.hand.forEach(function (o) { if (canMerge(c, o)) out.push({ k: 'merge', a: c.uid, b: o.uid }); });
       }
     });
-    me.field.forEach(function (u) { if (u.lv === 4) out.push({ k: 'gild', a: u.uid }); });
+    me.field.forEach(function (u) {
+      if (u.lv === 4) out.push({ k: 'gild', a: u.uid });
+      me.field.forEach(function (o) { if (canFuse(u, o)) out.push({ k: 'fuse', a: u.uid, b: o.uid }); });
+    });
     return out;
   }
   function apply(S, p, m) {
     if (m.k === 'mana') return playMana(S, p, m.a);
     if (m.k === 'play') return playCreature(S, p, m.a, m.at);
     if (m.k === 'evolve') return evolve(S, p, m.a, m.b);
+    if (m.k === 'fuse') return fuse(S, p, m.a, m.b);
     if (m.k === 'gild') return gild(S, p, m.a);
     if (m.k === 'merge') return merge(S, p, m.a, m.b);
     if (m.k === 'cast') return cast(S, p, m.a, m.b);
@@ -892,7 +917,7 @@
   var API = {
     LIFE: LIFE, MAX_HAND: MAX_HAND, MAX_FIELD: MAX_FIELD, GOLD: GOLD, FAMS: FAMS, CHR: CHR, STATS: STATS, SPELL: SPELL, DECKS: DECKS, SKILL: SKILL,
     buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
-    playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, merge: merge, canMerge: canMerge,
+    playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, fuse: fuse, canFuse: canFuse, merge: merge, canMerge: canMerge,
     cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, free: free, freeAll: freeAll,
     canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks, order: order, chooseOrder: chooseOrder, restore: restore,
     next: next, resolve: resolve, canReact: canReact,

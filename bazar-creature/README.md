@@ -161,6 +161,7 @@ it cannot.
 ### Levels and spells
 
 - A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
+- Two copies of a creature already on the battlefield merge when one is dragged onto the other on your turn, for the creature's mana cost: two of the same level (1+1, 2+2, 3+3) or a level 1 with a higher one (2+1, 3+1). The result is one level up, keeps the boosts of both, has full health and uses its arrival ability again.
 - A level 4 creature can be made gold for its cost + 2, with no copy needed.
 - Potion, blade and shield used on a creature last until the end of the turn they are used in (extra HP absorb damage first,
   so nothing dies when they wear off). A potion used on a player heals for good. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
