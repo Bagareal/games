@@ -117,10 +117,10 @@
     var a = S.p[0].life <= 0, b = S.p[1].life <= 0;
     if (a || b) S.winner = a && b ? S.active : a ? 1 : 0;
   }
-  function gain(S, p, n) {
+  function gain(S, p, n, from) {
     var me = S.p[p], got = Math.max(0, Math.min(me.top || LIFE, me.life + n) - me.life);
     me.life += got;
-    if (got) log(S, { t: 'heal', p: p, n: got });
+    if (got) log(S, { t: 'heal', p: p, n: got, from: from });
   }
   function face(S, p, n) { if (n > 0) { S.p[p].life -= n; log(S, { t: 'face', p: p, n: n }); } }
 
@@ -190,7 +190,7 @@
       }
     }
     if (u.chr === 'peppe') {
-      gain(S, p, Math.min(u.lv, 4));
+      gain(S, p, Math.min(u.lv, 4), u.uid);
       if (u.lv === GOLD) alive.forEach(function (x) { heal(S, x, x.dmg); });
     }
     if (u.chr === 'spinosa') for (var s = 0; s < Math.min(u.lv, 4); s++) {
@@ -521,7 +521,7 @@
     a.done = true;
     a.again = false;
     log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
-    if (care) gain(S, p, care);
+    if (care) gain(S, p, care, a.uid);
     if (!blocked) { face(S, o, n); checkWin(S); return; }
     if (!ds.length) return;
     var piercA = fam(a) === 'n' && some(me, 'mauro', true).length > 0;
@@ -616,8 +616,8 @@
         var mates = me.field.filter(function (x) { return x !== u && fam(x) === 'm'; }).length;
         give(S, u, step(u, 1, 2), mates >= 2 ? 1 : 0);
       }
-      if (u.chr === 'massimo' && u.lv === GOLD) gain(S, p, 1);
-      if (fam(u) === 'l') gain(S, p, 1);
+      if (u.chr === 'massimo' && u.lv === GOLD) gain(S, p, 1, u.uid);
+      if (fam(u) === 'l') gain(S, p, 1, u.uid);
       if (u.web) u.web--;
     });
     // anche quelli usati da chi difendeva

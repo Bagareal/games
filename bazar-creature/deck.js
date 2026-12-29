@@ -144,12 +144,14 @@
   }
   function choose_(k) { try { localStorage.setItem(DECK_KEY, k); } catch (e) {} }
   function deckName(k) { return E.DECKS[k].cats.map(function (c) { return t('cats')[c]; }).join(' + '); }
-  // tre cornicette a ventaglio con l'emblema: il disegno di un mazzo
+  // due cornicette a ventaglio, una per categoria, ognuna con il suo emblema: il disegno di un mazzo
   function fanPic(k, w) {
-    var c = E.DECKS[k].cats, frames = [[c[0], -13, -0.23], [c[1], 13, 0.23], [c[0], 0, 0]];
-    return '<span class="dk-fan" style="width:' + w * 1.6 + 'px;height:' + w * 1.3 + 'px">' + frames.map(function (f) {
-      return '<img src="img/small_' + f[0] + '.webp" alt="" style="width:' + w + 'px;margin-left:' + (-w / 2) + 'px;transform:translateX(' + f[2] * w + 'px) rotate(' + f[1] + 'deg)">';
-    }).join('') + '<img class="dk-em" src="img/cat_' + CAT[c[1]] + '.webp" alt="" style="width:' + w * 0.6 + 'px;margin-left:' + (-w * 0.3) + 'px;top:' + w * 0.32 + 'px"></span>';
+    var c = E.DECKS[k].cats, cw = w * 0.86;
+    return '<span class="dk-fan" style="width:' + w * 1.6 + 'px;height:' + w * 1.3 + 'px">' + c.map(function (cat, i) {
+      var side = i ? 1 : -1;
+      return '<span class="dk-half" style="width:' + cw + 'px;margin-left:' + (-cw / 2) + 'px;transform:translateX(' + side * w * 0.38 + 'px) rotate(' + side * 8 + 'deg)">' +
+        '<img src="img/small_' + cat + '.webp" alt=""><img class="dk-em" src="img/cat_' + CAT[cat] + '.webp" alt=""></span>';
+    }).join('') + '</span>';
   }
 
   // ---------- il palco ----------
@@ -564,6 +566,7 @@
     var S = G.S, f = fx(), total = {}, mended = {};
     ev.forEach(function (e) {
       var card = e.uid !== undefined && cardOf(e.uid);
+      if (e.t === 'heal' && e.from !== undefined && cardOf(e.from)) return;
       if (e.t === 'face' || e.t === 'heal') {
         var bx = boxOf(e.p); if (!bx) return;
         var c = f.ctr(bx), w = c.w;
@@ -588,6 +591,8 @@
       if (n >= 6) f.screenShake(Math.min(10, 3 + n / 2), box);
     });
     Object.keys(mended).forEach(function (uid) { showHeal(cardOf(+uid), +uid, mended[uid], total[uid] > 0); });
+    // chi ha appena attaccato prima torna al suo posto
+    flyLife(ev, cardOf, ev.some(function (e) { return e.t === 'attack'; }) ? 450 : 0);
   }
   // l'affondo dello scontro: indietro, avanti sul bersaglio, ritorno
   function lunge(node, a, b) {
@@ -601,6 +606,33 @@
     ], { duration: LUNGE, easing: 'ease-in-out' });
   }
   var LUNGE = 780;
+  // come in Classica: le carte di prima si fondono ed esce quella nuova
+  function showLevel(level, snaps, n) {
+    var S = G.S, u = E.find(S.p[level.p].field, level.uid), node = u && nodeOf(u.uid);
+    if (!node) return;
+    var m = monParts(u, level.p, true), gold = u.lv === E.GOLD;
+    var plain = function (lv) { return Object.assign({}, u, { lv: lv, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, worn: 0, smoke: 0, web: 0, sick: false, done: false }); };
+    var parts = [{ html: fieldCard(plain(u.lv - 1), level.p, 100), box: node.firstChild.getBoundingClientRect() }];
+    if (!gold) {
+      // la copia parte da dove l'hai lasciata, o dalla mano, o dal riquadro di chi gioca
+      var used = Object.keys(snaps).filter(function (id) { return !E.find(S.p[0].hand, +id) && !E.find(S.p[0].field, +id) && !E.find(S.p[1].field, +id); })[0];
+      var src = level.p === ME && used ? snaps[used] : boxOf(level.p);
+      parts.push({ html: fieldCard(plain(1), level.p, 100), box: (level.p === ME && G.dropAt) || (src && src.getBoundingClientRect()) });
+    }
+    G.dropAt = null;
+    U().evolveShow(parts, m.u, U().nameOf(monId(u)) + ' \u00b7 ' + (gold ? t('gold') : t('level') + ' ' + u.lv), m.o);
+    return evolution(n);
+  }
+  // punti vita che arrivano da una creatura: si vedono partire da lei
+  function gifts(ev) { return ev.filter(function (e) { return e.t === 'heal' && e.from !== undefined; }); }
+  function lifeMs(ev) { var g = gifts(ev).length; return g ? 1100 + 200 * (g - 1) : 0; }
+  function flyLife(ev, cardOf, wait_) {
+    [0, 1].forEach(function (p) {
+      var list = [], bx = boxOf(p);
+      gifts(ev).forEach(function (e) { var card = e.p === p && cardOf(e.from); if (card) list.push({ el: card, rect: card.getBoundingClientRect(), n: e.n }); });
+      if (bx && list.length) fx().life(list, bx.querySelector('b'), Math.max(0, G.S.p[p].life), wait_);
+    });
+  }
   // dopo ogni mossa: attacchi e magie sul campo com'era, poi il campo nuovo
   function play(n) {
     if (!alive(n)) return Promise.resolve();
@@ -621,7 +653,7 @@
           fx().impact(c, big ? '#ff7a3a' : '#ffd25a', w * (big ? 1.7 : 1.3));
           impacts(ev, cardOf);
         });
-        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(healsAfter(ev) ? HEAL_AFTER + 450 : 250); });
+        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 450 : 250, lifeMs(ev))); });
       }
     } else if (spells.length) {
       spells.forEach(function (e) {
@@ -629,11 +661,13 @@
         if (target) fx().spell(e.s, target);
       });
       before = wait(spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
-        .then(function () { return wait(healsAfter(ev) ? HEAL_AFTER + 650 : 650); });
+        .then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 650 : 650, lifeMs(ev))); });
     }
+    var level = ev.filter(function (e) { return e.t === 'level'; })[0];
+    // l'evoluzione si vede sul campo di prima: quello nuovo compare quando l'animazione è finita
+    if (level) before = before.then(function () { if (alive(n)) return showLevel(level, snaps, n); });
     return before.then(function () {
       if (!alive(n)) return;
-      var level = ev.filter(function (e) { return e.t === 'level'; })[0];
       if (level && level.p === ME) { var made = E.find(S.p[ME].field, level.uid); if (made && made.lv === E.GOLD) U().unlock(made.chr); }
       var draw = ev.filter(function (e) { return e.t === 'draw' || e.t === 'burn'; })[0];
       // la carta appena pescata compare in mano solo quando ci arriva
@@ -671,25 +705,15 @@
             anim(orb, [{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
             setTimeout(function () { orb.remove(); if (alive(n)) fx().impact(c2, '#ff9a3a', c1.w * 1.4); }, 330);
           });
-          after = wait(340).then(function () { if (alive(n)) impacts(ev, cardOf); }).then(function () { return wait(healsAfter(ev) ? HEAL_AFTER + 500 : 500); });
-        } else impacts(ev, cardOf);
+          after = wait(340).then(function () { if (alive(n)) impacts(ev, cardOf); }).then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 500 : 500, lifeMs(ev))); });
+        } else {
+          impacts(ev, cardOf);
+          if (lifeMs(ev)) after = after.then(function () { return wait(lifeMs(ev)); });
+        }
       }
       after = after.then(function () {
         ghosts.forEach(function (g) { g.node.firstChild.classList.add('dead'); setTimeout(function () { g.node.remove(); }, 950); });
       });
-      if (level) {
-        var u = E.find(S.p[level.p].field, level.uid), node2 = u && nodeOf(u.uid);
-        if (node2) {
-          var card = node2.firstChild, r = card.getBoundingClientRect(), m = monParts(u, level.p, true);
-          var parts = [{ html: fieldCard(u, level.p, 100), box: r }, { html: fieldCard(u, level.p, 100), box: G.dropAt || r }];
-          G.dropAt = null;
-          after = after.then(function () {
-            if (!alive(n)) return;
-            U().evolveShow(parts, m.u, U().nameOf(monId(u)) + ' \u00b7 ' + (u.lv === E.GOLD ? t('gold') : t('level') + ' ' + u.lv), m.o);
-            return evolution(n);
-          });
-        }
-      }
       return after.then(function () {
         if (!alive(n) || !draw || draw.t !== 'draw') return;
         var c = draw.p === ME && E.find(S.p[ME].hand, draw.uid);

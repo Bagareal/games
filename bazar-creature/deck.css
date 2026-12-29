@@ -89,6 +89,9 @@
 .dk-deck.on em{color:#8ee889}
 .dk-fan{display:block;position:relative;flex:none;margin:0 auto}
 .dk-fan img{position:absolute;left:50%;top:8%}
+.dk-fan .dk-half{position:absolute;left:50%;top:8%;display:block}
+.dk-fan .dk-half img,#ovbox .pick .dk-fan .dk-half img{position:static;display:block;width:100%}
+.dk-fan .dk-half .dk-em,#ovbox .pick .dk-fan .dk-half .dk-em{position:absolute;left:20%;top:23%;width:60%}
 .dk-soon{position:absolute;left:26px;right:26px;top:328px;border:2px dashed #6b6e76;border-radius:12px;padding:12px;text-align:center;font-size:14px;color:#8b8e96;background:#17181daa}
 /* menu principale: il disegno del mazzo scelto */
 .tile i .dk-fan{margin-top:8px}

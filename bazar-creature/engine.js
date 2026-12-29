@@ -398,8 +398,9 @@
     });
     var frames = [], over = false, changed = false, hits = [0, 0];
     function snap(b) { return b.map(copy); }
+    var gifts = [];   // punti vita ridati da una creatura, mostrati nel prossimo quadro
     function frame(note, atk, tgt, dmg, face) {
-      frames.push({ a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
+      frames.push({ gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
     function face(si, n) {
       var got = hurt(S[si], n);
@@ -450,7 +451,8 @@
             if (d.fam === 'bestia') kin(b, u).forEach(function (x) { if ((x.pack || 0) < 2) { x.pack = (x.pack || 0) + 1; give(x, 1, 0); } });
             // Peppe cadendo cura il giocatore; l'oro ridà tutta la vita agli alleati
             if (d.addio && S[si].hp > 0) {
-              heal(S[si], d.addio.n);
+              var got = heal(S[si], d.addio.n);
+              if (got) gifts.push({ side: si, uid: u.uid, n: got });
               if (d.gold) b.forEach(function (x) { if (x.hp > 0) x.hp = Math.max(x.hp, x.max); });
             }
             // Spinosa: cadendo spara le spine su nemici a caso
@@ -672,13 +674,17 @@
     // Massimo oro: se è vivo alla fine, recuperi 3
     [first, 1 - first].forEach(function (si) {
       S[si].board.forEach(function (u) {
-        if (u.id === 'massimo_' + GOLD_LEVEL && !over && heal(S[si], 3)) frame('inizio', { side: si, uid: u.uid });
+        var got = u.id === 'massimo_' + GOLD_LEVEL && !over ? heal(S[si], 3) : 0;
+        if (got) { gifts.push({ side: si, uid: u.uid, n: got }); frame('inizio', { side: si, uid: u.uid }); }
       });
     });
     // la Luce: 1 punto vita per ogni sua creatura rimasta in piedi
     [first, 1 - first].forEach(function (si) {
       var lit = S[si].board.filter(function (u) { return famOf(u) === 'luce'; });
-      if (lit.length && !over && heal(S[si], lit.length)) frame('inizio', { side: si, uid: lit[0].uid });
+      var got = lit.length && !over ? heal(S[si], lit.length) : 0;
+      if (!got) return;
+      lit.slice(0, got).forEach(function (u) { gifts.push({ side: si, uid: u.uid, n: 1 }); });
+      frame('inizio', { side: si, uid: lit[0].uid });
     });
     frame('fine');
 

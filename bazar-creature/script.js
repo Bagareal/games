@@ -1053,6 +1053,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     G.paused = false;
     var f = G.frames[G.fi];
     var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'ragnatela' ? 650 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
+    if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
     G.timer = setTimeout(tick, d / G.speed);
   }
   function tick() {
@@ -1101,6 +1102,32 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   function floatText(c, txt, color, fz) {
     var d = fxAdd('fxt', c, { '--c': color, '--fz': fz + 'px' }, 900); d.textContent = txt;
+  }
+  // punti vita che partono dalla creatura che li dà e arrivano al numero del giocatore
+  // list = [{ el | rect, n }]; final = il numero da mostrare quando sono arrivati tutti
+  function lifeFly(list, label, final, wait) {
+    var left = list.reduce(function (a, s) { return a + s.n; }, 0), sp = G.speed || 1;
+    label.textContent = Math.max(0, final - left);
+    list.forEach(function (s, i) {
+      setTimeout(function () {
+        var on = s.el && s.el.isConnected, r = on || !s.rect ? s.el.getBoundingClientRect() : s.rect;
+        var a = { x: r.left + r.width / 2, y: r.top + r.height / 2 }, b = ctr(label), d = fxAdd('fxl', a, {}, 900), done = false;
+        d.textContent = '+' + s.n;
+        if (on) { s.el.classList.remove('buffed'); void s.el.offsetWidth; s.el.classList.add('buffed'); }
+        function land() {
+          if (done) return; done = true; d.remove(); left -= s.n;
+          if (!label.isConnected) return;
+          label.textContent = Math.max(0, final - left);
+          if (label.animate) label.animate([{ transform: 'scale(1.8)', color: '#8dff6a' }, { transform: 'scale(1)' }], { duration: 350 });
+        }
+        if (!d.animate) { land(); return; }
+        d.animate([
+          { transform: 'translate(-50%,-50%) scale(.6)', offset: 0 },
+          { transform: 'translate(-50%,-50%) scale(1.35)', offset: 0.3 },
+          { transform: 'translate(calc(-50% + ' + (b.x - a.x) + 'px),calc(-50% + ' + (b.y - a.y) + 'px)) scale(.9)', offset: 1 }
+        ], { duration: 800 / sp, easing: 'ease-in', fill: 'forwards' }).onfinish = land;
+      }, ((wait || 0) + i * 200) / sp);
+    });
   }
   function shake(el, ms, px) {
     if (!el || !el.animate) return;
@@ -1543,6 +1570,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       h += lab(foeName() + ' \u00b7 ' + NM[LANG][a.chr]) + rowHTML(f.b) + lineHTML() + rowHTML(f.a) + lab(T('you') + ' \u00b7 ' + NM[LANG][m.chr]);
     }
     if (N && !G.done && (G.phase === 'wait' || (G.phase === 'result' && N.waiting === 'next'))) h += '<div id="waiting"><b><i></i>' + O('waitFor', { name: esc(N.name) }) + '</b></div>';
+    // dove stanno le creature che danno punti vita, anche quelle che stanno per sparire
+    var gift = f && G.phase === 'battle' && G.animate && f.gift && f.gift.length ? f.gift : null;
+    var giftAt = gift && gift.map(function (x) { var e = elOf(x.uid); return e && e.getBoundingClientRect(); });
     st.innerHTML = h;
     renderCollection();
     renderBook();
@@ -1556,6 +1586,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       later(function () { open.forEach(function (x) { spellFx(x[0], x[1]); }); }, 60);
     }
     if (f && G.phase === 'battle' && G.animate) animateFrame(f, G.fi > 0 ? G.frames[G.fi - 1] : null);
+    if (gift) [0, 1].forEach(function (side) {
+      var list = [];
+      gift.forEach(function (x, i) { var e = elOf(x.uid); if (x.side === side && (e || giftAt[i])) list.push({ el: e, rect: giftAt[i], n: x.n }); });
+      if (list.length) lifeFly(list, $(side === 0 ? 'hpMe' : 'hpFoe'), Math.max(0, side === 0 ? f.hpA : f.hpB));
+    });
   }
   function fitNames() {
     var els = document.querySelectorAll('.nm span');
@@ -1663,6 +1698,31 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // ---------- animazione dell'evoluzione ----------
   // le carte si staccano, diventano bianche, girano, si uniscono ed esce quella nuova
   var evo = null;
+  function preloadArt(box, html) {
+    var t = document.createElement('div');
+    t.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+    t.innerHTML = html; box.appendChild(t);
+    var urls = [];
+    [].forEach.call(t.querySelectorAll('*'), function (e) {
+      if (e.tagName === 'IMG') urls.push(e.src);
+      [null, '::before', '::after'].forEach(function (p) {
+        var cs = getComputedStyle(e, p);
+        (cs.backgroundImage + ' ' + cs.borderImageSource).replace(/url\("?([^")]+)"?\)/g, function (m, u) { urls.push(u); });
+      });
+    });
+    var all = Promise.all(urls.map(function (u) {
+      return new Promise(function (done) {
+        var im = new Image();
+        im.onload = function () { if (im.decode) im.decode().then(done, done); else done(); };
+        im.onerror = done; im.src = u;
+      });
+    }));
+    return Promise.race([all, new Promise(function (done) { setTimeout(done, 3000); })]);
+  }
+  function newCardHTML(card, opts) {
+    var cw = Math.floor(Math.min(innerWidth * 0.8, (innerHeight - 76) / 1.5, 360));
+    return cardHTML(card, Object.assign({}, opts, { cw: cw }));
+  }
   function evolveShow(from, card, text, opts) {
     evolveEnd();
     var box = $('evo'), W = innerWidth, H = innerHeight;
@@ -1678,7 +1738,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var b = f.box;
       return { el: el, x: b ? b.left + b.width / 2 : W / 2, y: b ? b.top + b.height / 2 : H, s: b ? b.width / cw : 1 };
     });
-    evo = { raf: 0, timer: 0, shown: false, card: card, text: text, opts: opts };
+    evo = { raf: 0, timer: 0, shown: false, card: card, text: text, opts: opts, ready: preloadArt(box, newCardHTML(card, opts)) };
     var me = evo, t0 = null, GATHER = 500, SPIN = 1400;
     function step(now) {
       if (evo !== me) return;
@@ -1701,11 +1761,14 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!evo || evo.shown) return;
     evo.shown = true;
     cancelAnimationFrame(evo.raf);
-    var box = $('evo'), cw = Math.floor(Math.min(innerWidth * 0.8, (innerHeight - 76) / 1.5, 360));
-    box.innerHTML = '<span class="flash"></span><div class="new">' + cardHTML(evo.card, Object.assign({}, evo.opts, { cw: cw })) + '<p>' + esc(evo.text) + '</p></div>';
-    fitNames(); fitDesc();
-    // si chiude da sola, o prima con un tocco
-    evo.timer = setTimeout(evolveEnd, 3500);
+    var me = evo;
+    me.ready.then(function () {
+      if (evo !== me) return;
+      $('evo').innerHTML = '<span class="flash"></span><div class="new">' + newCardHTML(me.card, me.opts) + '<p>' + esc(me.text) + '</p></div>';
+      fitNames(); fitDesc();
+      // si chiude da sola, o prima con un tocco
+      me.timer = setTimeout(evolveEnd, 3500);
+    });
   }
   function evolveEnd() {
     if (evo) { cancelAnimationFrame(evo.raf); clearTimeout(evo.timer); evo = null; }
@@ -2135,7 +2198,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
       on: function (yes) { G.speed = 1; document.documentElement.style.setProperty('--sp', 1); $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
-      spell: function (key, node) { spellFx(key, 0, node); }
+      spell: function (key, node) { spellFx(key, 0, node); }, life: lifeFly
     },
     cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },
