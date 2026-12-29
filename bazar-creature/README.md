@@ -106,7 +106,7 @@ for level and badges, wins against friends do not.
 - Unblocked attackers hit the player. A blocked attacker hits its blockers in that order; damage goes on
   to the player only if they all die. All blockers hit back.
 - When the combat is over every surviving creature gets all its health and shield back.
-- Abilities: Peppe must block if he can; only the enemy with the least health can block Adalberto; while an enemy is
+- Abilities: Peppe must block if he can; only the enemy with the least health among those able to block can block Adalberto; while an enemy is
   trapped, attacking Insects get +1 (+2 with gold Andreina). Plants: with at least two on the field, a wounded
   Plant that survives an exchange recovers 1; Aspasio alternates extra damage and healing you; Mariute lowers the
   attack of whoever trades blows with it until the combat ends (never below 1); Spinosa shoots thorns when it dies.
@@ -272,7 +272,8 @@ The exact values and ability of every card are in `engine.js`; the texts players
 | Hard | Plays a strategy: picks a family, tries fights against your last team, orders its own, aims its spells | 1 |
 | Legend | Same as Hard | 2 |
 
-The computer sees only what a player would see. The levels were tuned with simulated games, not with real players.
+The computer sees only what a player would see: it chooses its spells before the player's last ones land.
+Daniele's rage triggers every time it loses health, whatever the source. The levels were tuned with simulated games, not with real players.
 
 ## On screen
 

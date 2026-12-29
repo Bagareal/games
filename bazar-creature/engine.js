@@ -163,7 +163,7 @@
     }
   }
 
-  function heal(side, n) { var before = side.hp; side.hp = Math.min(START_HP, side.hp + n); return side.hp - before; }
+  function heal(side, n) { var before = side.hp; side.hp = Math.min(side.top || START_HP, side.hp + n); return side.hp - before; }
   // il Guardiano subisce 1 danno in meno ogni volta (minimo 1)
   function hurt(side, n) {
     if (n <= 0) return 0;
@@ -338,13 +338,14 @@
       var own = famOf(u) === f[0] ? f[1] : 0;
       if (d.chr === 'blade') u.bAtk += res.n = d.value + own;
       else if (d.chr === 'stone') u.bArm += res.n = d.value + own;
-      else res.lost = boltHit(u, res.n = d.value + team);   // il fulmine colpisce subito
+      else res.lost = boltHit(u, res.n = d.value + team, list);   // il fulmine colpisce subito
     }
     side.hand.splice(hi, 1);
+    if (side.casts) side.casts.push([card.uid, targetUid]);
     return res;
   }
   // il fulmine: salta lo scudo e toglie vita prima dello scontro. Ritorna la vita tolta
-  function boltHit(u, n) {
+  function boltHit(u, n, board) {
     if (n <= 0 || u.hp <= 0) return 0;
     if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; return 0; }
     if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }
@@ -354,6 +355,12 @@
     if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; }
     // Nicoletta rinasce anche se la abbatte un fulmine (senza la fiammata della carta oro)
     if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; }
+    var r = DEFS[u.id].furia;
+    if (r && u.hp > 0 && u.hp < before) {
+      u.bAtk = (u.bAtk || 0) + r.n;
+      u.bRage = (u.bRage || 0) + r.n; // non è una Lama: niente effetto grafico
+      kin(board || [], u).forEach(function (x) { x.bAtk = (x.bAtk || 0) + 1; x.bRage = (x.bRage || 0) + 1; });
+    }
     return before - Math.max(u.hp, 0);
   }
   // magia comprata dal mercante e usata subito, senza passare dalla mano (anche a mano piena)
@@ -377,7 +384,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -385,7 +392,7 @@
     if (B.board.length) A.seen = { chr: B.chr, board: B.board.map(whole) };
     if (A.board.length) B.seen = { chr: A.chr, board: A.board.map(whole) };
     var S = real.map(function (s) {
-      return { chr: s.chr, hp: s.hp, board: s.board.map(function (u) {
+      return { chr: s.chr, hp: s.hp, top: s.top, board: s.board.map(function (u) {
         var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.bAtk = 0; c.bArm = 0; return c;
       }) };
     });
@@ -418,6 +425,7 @@
       if (u.id === 'rina_' + GOLD_LEVEL) { n = Math.min(n, 4); got = Math.min(got, n); }
       u.hp -= n;
       changed = true;
+      rage(S[0].board.indexOf(u) >= 0 ? 0 : 1, u);
       return soak + got;
     }
     function deaths(firstSide) {
@@ -619,9 +627,9 @@
         if (sick) sick.hp = Math.min(sick.max, sick.hp + care);
       }
       var killed = t.hp <= 0;
-      // Furia e Morso scattano solo se si perde vita, non se il colpo si ferma sullo scudo
-      if (t.hp < before) { rage(fi, t); drain(si, a); }
-      if (a.hp < beforeA) { rage(si, a); drain(fi, t); }
+      // il Morso scatta solo se si toglie vita (la Furia sta in damage, vale per qualunque danno)
+      if (t.hp < before) drain(si, a);
+      if (a.hp < beforeA) drain(fi, t);
       // Palmiro oro: quando uccide recupera tutta la vita
       if (killed && a.id === 'palmiro_' + GOLD_LEVEL && a.hp > 0) a.hp = a.max;
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);
@@ -853,7 +861,7 @@
   // ---------- computer stratega (Leggenda) ----------
   // Sa solo quello che saprebbe un giocatore: la tua squadra dell'ultimo scontro.
   var PLAN = { fam: 4, sim: 8, thr: 8, rolls: 6, up: 6, cry: 1, spell: 1, tries: 6, passes: 2, copy: 1, seek: 0, sgain: 0.3, sfirst: 6 };
-  function cloneSide(x, board) { return { chr: x.chr, hp: 200, board: board.map(copy) }; }
+  function cloneSide(x, board) { return { chr: x.chr, hp: 200, top: 200, board: board.map(copy) }; }
   // quanto va bene una squadra contro un'altra: media di qualche scontro di prova
   function rate(chr, board, foe, turn) {
     if (!foe || !foe.board.length) return 0;
@@ -1058,6 +1066,20 @@
     }
   }
 
+  // le magie si scelgono su una copia delle due squadre, presa prima che il giocatore usi le sue
+  function planSpells(side, enemy) {
+    var mine = JSON.parse(JSON.stringify(side)), foe = JSON.parse(JSON.stringify(enemy));
+    mine.casts = [];
+    aiSpells(mine, foe);
+    return mine.casts;
+  }
+  // e si applicano dopo; se il bersaglio nel frattempo è caduto, la carta resta in mano
+  function applySpells(side, enemy, casts) {
+    casts.forEach(function (c) {
+      for (var i = 0; i < side.hand.length; i++) if (side.hand[i].uid === c[0]) { castSpell(side, i, enemy, c[1]); return; }
+    });
+  }
+
   // ---------- partita completa (usata nelle prove) ----------
   function simulateGame(rng, opts) {
     opts = opts || {};
@@ -1084,7 +1106,7 @@
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,
     toggleFreeze: toggleFreeze, boltHit: boltHit, mend: mend, endTurn: endTurn, spellTarget: spellTarget, castSpell: castSpell, combat: combat,
-    aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, EXTRA: EXTRA, aiSpells: aiSpells, simulateGame: simulateGame, makeCard: makeCard
+    aiTurn: aiTurn, aiPlay: aiPlay, LEVELS: LEVELS, EXTRA: EXTRA, aiSpells: aiSpells, planSpells: planSpells, applySpells: applySpells, simulateGame: simulateGame, makeCard: makeCard
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Engine = api;

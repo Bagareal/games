@@ -376,7 +376,8 @@
     var d = find(S.p[p].field, uid), a = find(S.p[1 - p].field, att);
     if (!d || !a || d.web || d.tapped) return false;
     if (a.chr !== 'adalberto') return true;
-    return hp(d) === Math.min.apply(null, S.p[p].field.map(hp));
+    // conta solo chi può parare: altrimenti Adalberto diventa imparabile
+    return hp(d) === Math.min.apply(null, S.p[p].field.filter(function (x) { return !x.web && !x.tapped; }).map(hp));
   }
   function canReact(S, p) {
     var me = S.p[p], mana = freeAll(me);
