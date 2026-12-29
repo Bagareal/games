@@ -8,7 +8,8 @@
   var FAMS = {
     g: ['ugo', 'ciro', 'massimo'], m: ['tony', 'pierpaolo', 'franco'], i: ['andreina', 'maura', 'rina'],
     n: ['mauro', 'palmiro', 'daniele'], l: ['gennaro', 'adalberto', 'peppe'], r: ['nicoletta', 'tunzio', 'colore'],
-    v: ['mariute', 'aspasio', 'spinosa']
+    v: ['mariute', 'aspasio', 'spinosa'],
+    b: ['burletta', 'zizabel', 'lahiri']
   };
   // [attacco, HP, scudo] per i livelli 1-4 e oro
   var STATS = {
@@ -32,7 +33,10 @@
     colore: [[5,6,0],[6,7,0],[7,9,0],[9,11,1],[10,13,2]],
     mariute: [[2,7,0],[3,8,0],[3,10,1],[4,12,1],[5,14,2]],
     aspasio: [[3,6,0],[5,7,0],[6,8,1],[7,10,1],[9,12,2]],
-    spinosa: [[5,8,0],[6,10,0],[7,11,1],[9,13,1],[11,15,2]]
+    spinosa: [[5,8,0],[6,10,0],[7,11,1],[9,13,1],[11,15,2]],
+    burletta: [[3,3,0],[4,3,0],[5,4,0],[6,5,1],[8,7,1]],
+    zizabel: [[4,5,0],[5,6,0],[6,7,1],[7,9,1],[9,10,2]],
+    lahiri: [[3,7,0],[4,8,0],[5,9,1],[6,11,1],[7,13,2]]
   };
   var CHR = {};
   Object.keys(FAMS).forEach(function (f) { FAMS[f].forEach(function (c, i) { CHR[c] = { fam: f, cost: COSTS[i] }; }); });
@@ -43,7 +47,8 @@
     gn: { cats: ['g', 'n'], spells: SPELLS },
     mr: { cats: ['m', 'r'], spells: SPELLS },
     il: { cats: ['i', 'l'], spells: SPELLS },
-    vr: { cats: ['v', 'r'], spells: SPELLS }
+    vr: { cats: ['v', 'r'], spells: SPELLS },
+    bm: { cats: ['b', 'm'], spells: SPELLS }
   };
 
   function buildDeck(key) {
@@ -98,7 +103,11 @@
   }
   function maxHp(u) { return base(u)[1] + u.bh + (u.th || 0); }
   function hp(u) { return maxHp(u) - u.dmg; }
-  function shieldMax(S, p, u) { return base(u)[2] + u.bs + (u.ts || 0) + (some(S.p[p], 'franco', true, u).length ? 1 : 0); }
+  function shieldMax(S, p, u) { return base(u)[2] + u.bs + (u.ts || 0) + (some(S.p[p], 'franco', true, u).length ? 1 : 0) + company(S.p[p], u); }
+  // la Compagnia: con almeno due Viandanti diversi in campo, ognuno ha +1 scudo
+  function company(side, u) { return fam(u) === 'b' && side.field.some(function (x) { return fam(x) === 'b' && x.chr !== u.chr; }) ? 1 : 0; }
+  // Burletta oro, Nell'ombra: non si può colpire finché non attacca o para
+  function hidden(u) { return u.chr === 'burletta' && u.lv === GOLD && !u.out; }
   function shield(S, p, u) { return Math.max(0, shieldMax(S, p, u) - u.worn); }
 
   // pozione, lama e scudo su una creatura valgono fino alla fine del turno in cui si usano.
@@ -108,7 +117,7 @@
     u.ta = u.th = u.ts = 0;
   }
   function creature(uid, chr) {
-    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, web: 0, webbed: 0, struck: false };
+    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, web: 0, webbed: 0, struck: false, out: false };
   }
 
   function log(S, e) { S.ev.push(e); }
@@ -128,7 +137,7 @@
   function hit(S, p, u, n, extra, pierce) {
     var out = { dealt: 0, excess: 0 };
     extra = extra || 0;
-    if (n + extra <= 0) return out;
+    if (n + extra <= 0 || hidden(u)) return out;
     if (u.chr === 'ciro' && u.lv === GOLD && !u.blocked) { u.blocked = true; log(S, { t: 'block', uid: u.uid }); return out; }
     if (!pierce) { var soak = Math.min(shield(S, p, u), n); u.worn += soak; n -= soak; if (soak) log(S, { t: 'soak', uid: u.uid, n: soak }); }
     n += extra;
@@ -326,12 +335,14 @@
     if (card.s === 'blade' && target && fam(target) === 'm') v += 2;
     if (card.s === 'stone' && target && fam(target) === 'i') v += 1;
     if (card.s === 'bolt' && f.some(function (x) { return fam(x) === 'n'; })) v += 2;
+    // Lahiri rinforza tutte le magie (due copie non si sommano)
+    v += f.reduce(function (m, x) { return x.chr === 'lahiri' && hp(x) > 0 ? Math.max(m, step(x, 1, 2)) : m; }, 0);
     return v;
   }
   // bersagli possibili di una magia: uid di creature, oppure 'me' per la pozione
   function spellTargets(S, p, card) {
     var ids = function (side) { return side.field.map(function (u) { return u.uid; }); };
-    if (card.s === 'bolt') return ids(S.p[1 - p]);
+    if (card.s === 'bolt') return ids(S.p[1 - p]).filter(function (id) { return !hidden(find(S.p[1 - p].field, id)); });
     if (card.s === 'potion') return ids(S.p[p]).concat(S.p[p].life < (S.p[p].top || LIFE) ? ['me'] : []);
     return ids(S.p[p]);
   }
@@ -358,6 +369,8 @@
       else t.ts = (t.ts || 0) + v;
       log(S, { t: 'buff', uid: t.uid });
     }
+    // Lahiri oro, Eco: la prima magia della partita usata con lei in campo torna in mano
+    if (!me.echoed && me.field.some(function (x) { return x.chr === 'lahiri' && x.lv === GOLD && hp(x) > 0; })) { me.echoed = true; me.hand.push(c); log(S, { t: 'echo', p: p, uid: c.uid }); }
     cleanup(S);
     return yes();
   }
@@ -392,7 +405,7 @@
     }
     S.p[p].attacked = true;
     // chi attacca si gira e non può parare fino al suo prossimo turno; Peppe no, resta di guardia
-    list.forEach(function (id) { var u = find(S.p[p].field, id); if (u.chr !== 'peppe') u.tapped = true; });
+    list.forEach(function (id) { var u = find(S.p[p].field, id); u.out = true; if (u.chr !== 'peppe') u.tapped = true; });
     S.pending = { p: p, list: list, i: 0, blocks: {}, stage: 'block' };
     var o = 1 - p;
     if (!S.p[o].field.some(function (d) { return list.some(function (a) { return canBlock(S, o, d.uid, a); }); })) S.pending.stage = 'react';
@@ -420,6 +433,7 @@
     var copy = {};
     Object.keys(blocks).forEach(function (a) { if (blocks[a].length) copy[a] = blocks[a].slice(); });
     q.blocks = copy;
+    Object.keys(copy).forEach(function (a) { copy[a].forEach(function (d) { find(S.p[p].field, d).out = true; }); });
     // chi è parato da più creature sceglie in che ordine colpirle
     q.stage = Object.keys(copy).some(function (a) { return copy[a].length > 1; }) ? 'order' : 'react';
     return yes();
@@ -517,7 +531,11 @@
       if (a.lv === GOLD || a.petals % 2 === 1) n += Math.min(a.lv, 4);
       if (a.lv === GOLD || a.petals % 2 === 0) care = Math.min(a.lv, 4);
     }
+    // Burletta: il primo attacco colpisce per primo, con danni in più
+    var ambush = a.chr === 'burletta' && !a.struck;
+    if (ambush) n += step(a, 1, 2);
     a.struck = true;
+    a.out = true;
     a.done = true;
     a.again = false;
     log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
@@ -535,11 +553,18 @@
     ds.forEach(function (d, k) {
       var share = left, got = { dealt: 0, excess: 0 };
       if (share > 0) {
+        // Zizabel: prima del colpo spacca lo scudo; l'oro se lo prende
+        if (a.chr === 'zizabel') {
+          var taken = Math.min(Math.min(a.lv, 4), shield(S, o, d));
+          if (taken) { d.worn += taken; if (a.lv === GOLD) a.worn -= taken; log(S, { t: 'soak', uid: d.uid, n: taken }); }
+        }
         got = hit(S, o, d, share, pa, piercA);
         if (pa && a.lv === GOLD) back[k].near.forEach(function (x) { if (ds.indexOf(x) < 0) hit(S, o, x, 0, pa); });
       }
-      var b = back[k], ret = hit(S, p, a, b.n, b.poison, b.pierce);
-      if (b.poison && d.lv === GOLD) nearA.forEach(function (x) { hit(S, p, x, 0, b.poison); });
+      // chi cade al primo colpo di Burletta non contrattacca
+      var quiet = ambush && share > 0 && hp(d) <= 0;
+      var b = back[k], ret = quiet ? { dealt: 0, excess: 0 } : hit(S, p, a, b.n, b.poison, b.pierce);
+      if (!quiet && b.poison && d.lv === GOLD) nearA.forEach(function (x) { hit(S, p, x, 0, b.poison); });
       // le spine di Tunzio
       if (d.chr === 'tunzio' && share > 0) hit(S, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, 0, d.lv === GOLD);
       if (a.chr === 'tunzio' && b.n > 0) hit(S, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, 0, a.lv === GOLD);

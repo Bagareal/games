@@ -14,6 +14,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `light/` | Gennaro, Peppe and Adalberto, levels 1-4 |
 | `beasts/` | Nicoletta, Colore and Tunzio, levels 1-4 |
 | `plants/` | Aspasio, Mariute and Spinosa, levels 1-4 |
+| `wanderers/` | Burletta, Zizabel and Lahiri, levels 1-4 |
 | `logos/` | The category emblems: the full sheet and one transparent PNG each |
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
@@ -32,6 +33,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `gold.png` | Gold cards of all creatures (level 4 picture) | `frame_y.webp`, `small_y.webp` |
 | `red.png` | Beasts (recoloured from the blue one) | `frame_r.webp`, `small_r.webp` |
 | `yellow.png` | Light creatures (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
+| `bordeaux.png` | Wanderers (recoloured from the blue one) | `frame_b.webp`, `small_b.webp` |
 | `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
 
 ## Deck mode
@@ -77,9 +79,13 @@ Names, level, description and numbers are not part of the images: the game draws
 2. Build `img/name_1.webp` to `img/name_4.webp` as described above.
 3. Add it with `hero(...)` in `engine.js` and its texts (it, en, fr) in `script.js`.
 
+The Wanderers pictures have a smoky dark background instead of plain black, so they were cut out with `rembg` (model `isnet-general-use`), keeping the bright magic, sparks and blades by brightness; each one is a square crop of the original resized to 464x456, with soft lower and side edges and a transparent background.
+
 ## Category emblems
 
 `logos/category-emblems.png` is the sheet with the first seven emblems on black (without Plants). `logos/<category>.png` (ghosts, monsters, insects, night, light, beasts, plants, spells) are the single emblems with a transparent background, and `img/cat_<category>.webp` are the same pictures for the game. The coloured glow is not in the files: the game adds it, on the Cards page with CSS and in the Destiny draw on the canvas.
+
+`logos/wanderers.png` is the Wanderers compass, drawn as a flat shape in the colour of the others.
 
 `logos/plants-original.png` is the Plants emblem as supplied, on black.
 

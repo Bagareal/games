@@ -8,14 +8,15 @@
   var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, TURN_SECONDS = 60, START_SECONDS = 30, IDLE_SECONDS = 120, BASE = 800, H = 390;
   // il palco è largo almeno 800 e si allarga quanto lo schermo; DX sposta al centro ciò che era pensato per 800
   var W = BASE, DX = 0;
-  var KEYS = ['gn', 'mr', 'il', 'vr'];
-  var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts', v: 'plants' };
+  var KEYS = ['gn', 'mr', 'il', 'vr', 'bm'];
+  var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts', v: 'plants', b: 'wanderers' };
   var SPELLS = ['potion', 'blade', 'stone', 'bolt'];
 
   var TXT = {
     it: {
       you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 60 carte, con i mana', quitOnline: 'Se esci vince il tuo avversario.', waitFoe: 'Aspetto {name}\u2026', yours: 'Il tuo mazzo', pickTitle: 'Scegli il mazzo', play: 'Gioca', playLast: '\u2713 Gioca', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
-      cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie', v: 'Piante' },
+      cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie', v: 'Piante', b: 'Viandanti' },
+      echo: 'Eco: la magia ti torna in mano',
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Usa le tue magie, poi passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
@@ -23,7 +24,8 @@
     },
     en: {
       you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', quitOnline: 'If you leave, your opponent wins.', waitFoe: 'Waiting for {name}\u2026', yours: 'Your deck', pickTitle: 'Choose your deck', play: 'Play', playLast: '\u2713 Play', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
-      cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts', v: 'Plants' },
+      cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts', v: 'Plants', b: 'Wanderers' },
+      echo: 'Echo: the spell returns to your hand',
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use your spells, then pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
@@ -31,7 +33,8 @@
     },
     fr: {
       you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', quitOnline: 'Si tu quittes, ton adversaire gagne.', waitFoe: 'En attente de {name}\u2026', yours: 'Ton deck', pickTitle: 'Choisis ton deck', play: 'Jouer', playLast: '\u2713 Jouer', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
-      cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes', v: 'Plantes' },
+      cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes', v: 'Plantes', b: 'Voyageurs' },
+      echo: 'Écho : le sort revient en main',
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance tes sorts, puis passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
@@ -40,15 +43,18 @@
   };
   // nome e micro-racconto delle carte mana
   var MANA = {
-    it: { v: ['Vaso dimenticato', 'Nessuno lo innaffiava. Ha imparato a fare da solo, e se l’è legata al dito.'], g: ['Lenzuolo smarrito', 'Uscì per spaventare qualcuno. Da allora cerca la strada di casa.'], m: ['Tana del ringhio', 'Sotto il letto qualcosa russa. Meglio non chiedergli di spostarsi.'], i: ['Il formicaio', 'Mille zampe, una sola briciola. Nessuna vuole lasciarla.'], n: ['Luna storta', 'Chi la guarda troppo a lungo dimentica che deve dormire.'], l: ['Ultima lanterna', 'Il buio bussò tre volte. Lei rimase accesa.'], r: ['Il richiamo', 'Un fischio nel bosco: risposero in tre, tutti affamati.'] },
-    en: { v: ['Forgotten Pot', 'No one watered it. It learned to manage alone, and it holds a grudge.'], g: ['Lost Sheet', 'It went out to scare someone. It is still looking for the way home.'], m: ['Growling Den', 'Something snores under the bed. Better not ask it to move.'], i: ['The Anthill', 'A thousand legs, one crumb. None of them will let go.'], n: ['Crooked Moon', 'Stare at it too long and you forget you have to sleep.'], l: ['Last Lantern', 'The dark knocked three times. She stayed lit.'], r: ['The Call', 'A whistle in the woods: three answered, all hungry.'] },
-    fr: { v: ['Le pot oublié', 'Personne ne l’arrosait. Il s’est débrouillé seul, et il n’a rien oublié.'], g: ['Drap égaré', 'Il est sorti faire peur à quelqu\u2019un. Depuis, il cherche sa maison.'], m: ['La tanière qui gronde', 'Sous le lit, quelque chose ronfle. Mieux vaut ne pas le déranger.'], i: ['La fourmilière', 'Mille pattes, une seule miette. Aucune ne veut la lâcher.'], n: ['Lune de travers', 'Qui la fixe trop longtemps oublie qu\u2019il doit dormir.'], l: ['La dernière lanterne', 'La nuit frappa trois fois. Elle resta allumée.'], r: ['L\u2019appel', 'Un sifflement dans les bois : trois répondirent, tous affamés.'] }
+    it: { v: ['Vaso dimenticato', 'Nessuno lo innaffiava. Ha imparato a fare da solo, e se l’è legata al dito.'], g: ['Lenzuolo smarrito', 'Uscì per spaventare qualcuno. Da allora cerca la strada di casa.'], m: ['Tana del ringhio', 'Sotto il letto qualcosa russa. Meglio non chiedergli di spostarsi.'], i: ['Il formicaio', 'Mille zampe, una sola briciola. Nessuna vuole lasciarla.'], n: ['Luna storta', 'Chi la guarda troppo a lungo dimentica che deve dormire.'], l: ['Ultima lanterna', 'Il buio bussò tre volte. Lei rimase accesa.'], b: ['Il bivio', 'Tre strade e una sola mappa. La tiene chi non sa leggerla.'], r: ['Il richiamo', 'Un fischio nel bosco: risposero in tre, tutti affamati.'] },
+    en: { v: ['Forgotten Pot', 'No one watered it. It learned to manage alone, and it holds a grudge.'], g: ['Lost Sheet', 'It went out to scare someone. It is still looking for the way home.'], m: ['Growling Den', 'Something snores under the bed. Better not ask it to move.'], i: ['The Anthill', 'A thousand legs, one crumb. None of them will let go.'], n: ['Crooked Moon', 'Stare at it too long and you forget you have to sleep.'], l: ['Last Lantern', 'The dark knocked three times. She stayed lit.'], b: ['The Crossroads', 'Three roads and one map. It is held by the one who cannot read it.'], r: ['The Call', 'A whistle in the woods: three answered, all hungry.'] },
+    fr: { v: ['Le pot oublié', 'Personne ne l’arrosait. Il s’est débrouillé seul, et il n’a rien oublié.'], g: ['Drap égaré', 'Il est sorti faire peur à quelqu\u2019un. Depuis, il cherche sa maison.'], m: ['La tanière qui gronde', 'Sous le lit, quelque chose ronfle. Mieux vaut ne pas le déranger.'], i: ['La fourmilière', 'Mille pattes, une seule miette. Aucune ne veut la lâcher.'], n: ['Lune de travers', 'Qui la fixe trop longtemps oublie qu\u2019il doit dormir.'], l: ['La dernière lanterne', 'La nuit frappa trois fois. Elle resta allumée.'], b: ['La croisée', 'Trois chemins, une seule carte. C’est celui qui ne sait pas la lire qui la garde.'], r: ['L\u2019appel', 'Un sifflement dans les bois : trois répondirent, tous affamés.'] }
   };
   function v12(lv) { return lv < 3 ? 1 : 2; }
   function upTo4(lv) { return Math.min(lv, 4); }
   // abilità: [testo secondo il livello, aggiunta della carta oro] per lingua
   var PW = {
     it: {
+      burletta: [function (l) { return 'Il primo attacco colpisce per primo, con +' + v12(l) + '. Chi cade così non contrattacca.'; }, 'Non si può colpire finché non attacca o para.'],
+      zizabel: [function (l) { return 'Quando attacca, prima toglie ' + upTo4(l) + ' scudo a chi colpisce.'; }, 'Lo scudo che toglie passa a lui.'],
+      lahiri: [function (l) { return 'Le tue magie valgono +' + v12(l) + '.'; }, 'La prima magia della partita usata con lei in campo ti torna in mano.'],
       aspasio: [function (l) { return 'Un attacco fa +' + upTo4(l) + ' danni, il successivo ti cura ' + upTo4(l) + ' HP.'; }, 'Ogni attacco fa tutte e due le cose.'],
       mariute: [function (l) { return 'Chi scambia colpi con lui perde ' + v12(l) + ' attacco fino a fine combattimento (mai sotto 1).'; }, 'Il fumo prende anche i due vicini.'],
       spinosa: [function (l) { return 'Quando muore: ' + upTo4(l) + (l === 1 ? ' spina' : ' spine') + ' da 1 danno su nemici a caso.'; }, 'Ogni spina fa 2 danni.'],
@@ -76,6 +82,9 @@
       bolt: function (v) { return v + ' danni a una creatura nemica. Con una creatura della Notte, 2 in più.'; }
     },
     en: {
+      burletta: [function (l) { return 'His first attack strikes first, with +' + v12(l) + '. A target he kills does not hit back.'; }, 'He cannot be hit until he attacks or blocks.'],
+      zizabel: [function (l) { return 'When he attacks, first removes ' + upTo4(l) + ' shield from whoever he hits.'; }, 'The shield he removes becomes his.'],
+      lahiri: [function (l) { return 'Your spells are worth +' + v12(l) + '.'; }, 'The first spell of the game used with her on the field returns to your hand.'],
       aspasio: [function (l) { return 'One attack deals +' + upTo4(l) + ' damage, the next heals you ' + upTo4(l) + ' HP.'; }, 'Every attack does both.'],
       mariute: [function (l) { return 'Whoever trades blows with him loses ' + v12(l) + ' attack until the combat ends (never below 1).'; }, 'The smoke also hits the two beside.'],
       spinosa: [function (l) { return 'When it dies: ' + upTo4(l) + (l === 1 ? ' thorn' : ' thorns') + ' of 1 damage at random enemies.'; }, 'Each thorn deals 2 damage.'],
@@ -103,6 +112,9 @@
       bolt: function (v) { return v + ' damage to an enemy creature. With a Night creature, 2 more.'; }
     },
     fr: {
+      burletta: [function (l) { return 'Sa première attaque frappe en premier, avec +' + v12(l) + '. Une cible abattue ne riposte pas.'; }, 'On ne peut pas le toucher avant qu’il attaque ou pare.'],
+      zizabel: [function (l) { return 'Quand il attaque, il retire d’abord ' + upTo4(l) + ' de bouclier à qui il frappe.'; }, 'Le bouclier qu’il retire devient le sien.'],
+      lahiri: [function (l) { return 'Tes sorts valent +' + v12(l) + '.'; }, 'Le premier sort de la partie joué avec elle en jeu revient en main.'],
       aspasio: [function (l) { return 'Une attaque fait +' + upTo4(l) + ' dégâts, la suivante te soigne de ' + upTo4(l) + ' PV.'; }, 'Chaque attaque fait les deux.'],
       mariute: [function (l) { return 'Qui échange des coups avec lui perd ' + v12(l) + ' en attaque jusqu’à la fin du combat (jamais sous 1).'; }, 'La fumée touche aussi les deux voisins.'],
       spinosa: [function (l) { return 'À sa mort : ' + upTo4(l) + (l === 1 ? ' épine' : ' épines') + ' de 1 dégât sur des ennemis au hasard.'; }, 'Chaque épine fait 2 dégâts.'],
@@ -686,6 +698,7 @@
           ghosts.push({ uid: e.uid, node: ghost });
           snaps[e.uid] = ghost;
         } else if (e.t === 'burn' && e.p === ME) say(t('burn'));
+        else if (e.t === 'echo' && e.p === ME) say(t('echo'));
         else if (e.t === 'deckOut') G.deckOut = true;
       });
       // abilità di chi scende in campo: parte un colpo verso i bersagli

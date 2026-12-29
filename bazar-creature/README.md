@@ -4,9 +4,9 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-There are seven creature families with three creatures each: Ghosts, Monsters, Insects, Night, Light, Beasts and Plants (see **Families** below).
+There are eight creature families with three creatures each: Ghosts, Monsters, Insects, Night, Light, Beasts, Plants and Wanderers (see **Families** below).
 
-The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. The Gold collection shows one category at a time, three large cards, with the seven emblems above to switch and a **Back** button like the other pages. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. The Gold collection shows one category at a time, three large cards, with the eight emblems above to switch and a **Back** button like the other pages. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
@@ -56,9 +56,9 @@ disconnected for more than 30 seconds loses the game. The home screen shows how 
 
 ## Classic and Destiny
 
-Against the CPU and online there are two modes: **Classic** (four of the seven creature categories are drawn for each
+Against the CPU and online there are two modes: **Classic** (four of the eight creature categories are drawn for each
 match) and **Destiny** (a single category is drawn). In both, the draw is the same for the two players and the tavern only
-sells creatures of the drawn categories; spells are not affected. The draw is animated: the seven emblems spiral in faster
+sells creatures of the drawn categories; spells are not affected. The draw is animated: the eight emblems spiral in faster
 and faster, then the drawn ones burst out with their names (a tap after the burst skips the rest). A rematch or restart
 against the CPU keeps the mode and draws again. The same category (Destiny) or the same group of four (Classic) does not
 come out twice in a row. Online the four come from the shared match seed.
@@ -75,7 +75,7 @@ Before every game each player chooses the deck; the
 **Deck** tile in the main menu sets the one that is preselected. A deck builder is not there yet.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
+is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Wanderers use a bordeaux frame. Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
 that builds these images are in `source-art/`.
 
 ### Ready decks
@@ -86,8 +86,9 @@ that builds these images are in `source-art/`.
 | Monsters + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 | Insects + Light | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 | Plants + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
+| Wanderers + Monsters | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
 
-The CPU plays one of the other three. Online, both players use their own deck, even if it is the same one.
+The CPU plays one of the other four. Online, both players use their own deck, even if it is the same one.
 
 ### Online
 
@@ -120,6 +121,10 @@ for level and badges, wins against friends do not.
 - Unblocked attackers hit the player. A blocked attacker hits its blockers in that order; damage goes on
   to the player only if they all die. All blockers hit back.
 - When the combat is over every surviving creature gets all its health and shield back.
+- Wanderers: with at least two different ones on the field, each has +1 shield. Burletta's first attack deals +1
+  (+2 from level 3) and a blocker it kills does not hit back; gold Burletta cannot be hit until it attacks or blocks.
+  Zizabel removes 1 to 4 shield from each creature it hits when attacking; gold keeps it. Lahiri makes your spells worth
+  +1 (+2 from level 3); with gold Lahiri on the field the first spell of the game returns to your hand.
 - Abilities: Peppe must block if he can; only the enemy with the least health among those able to block can block Adalberto; while an enemy is
   trapped, attacking Insects get +1 (+2 with gold Andreina). Plants: with at least two on the field, a wounded
   Plant that survives an exchange recovers 1; Aspasio alternates extra damage and healing you; Mariute lowers the
@@ -236,6 +241,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
 | Beasts (red) | Nicoletta, Colore, Tunzio | none | When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
 | Plants (green) | Aspasio, Mariute, Spinosa | none | With at least two Plants standing, each wounded Plant recovers 1 at the end of a round |
+| Wanderers (bordeaux) | Burletta, Zizabel, Lahiri | none | With at least two different Wanderers on the battlefield, each has +1 shield |
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
@@ -265,6 +271,14 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Aspasio | One attack deals +1 to +4 damage, the next heals the most wounded Plant by the same amount | Every attack does both |
 | Mariute | Whoever trades blows with it loses 1 or 2 attack for the fight (never below 1) | Also the two enemies beside |
 | Spinosa | When it falls it shoots 1 to 4 thorns of 1 damage at random enemies | Each thorn deals 2 |
+
+### Wanderers
+
+| Creature | Ability (grows with level) | Gold card also |
+|---|---|---|
+| Burletta | Its first attack in a fight strikes first with +1 damage (+2 at levels 3-4); a target it kills does not hit back | Cannot be hit until it attacks |
+| Zizabel | When it attacks, first removes 1 to 4 shield from the target | The removed shield becomes its own |
+| Lahiri | While on the battlefield your spells are worth +1 (+2 at levels 3-4); two copies do not add up | The first spell of the match used with it on the battlefield stays in your hand |
 
 ### Characters
 

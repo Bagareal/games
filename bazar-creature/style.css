@@ -426,7 +426,7 @@ body.side #band .por{width:52px;height:64px}
 #book h2,#col h2{margin:0;font:900 19px Cin,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
 #book .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:auto}
 /* otto categorie: in orizzontale stanno su una riga */
-@media (orientation:landscape){#book .cats{gap:8px}#book .cats .logo{width:min(96px,10.6vw)!important}}
+@media (orientation:landscape){#book .cats{gap:8px}#book .cats .logo{width:min(96px,9.4vw)!important}}
 #book figure{margin:0;text-align:center;cursor:pointer}
 #book .logo{display:block;box-sizing:border-box;padding:8px;aspect-ratio:1;object-fit:contain}
 .logo{filter:drop-shadow(0 0 3px var(--g)) drop-shadow(0 0 11px var(--g))}

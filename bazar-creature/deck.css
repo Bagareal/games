@@ -36,6 +36,7 @@
 .card .cost.notte,.dk-n{background:#4b2f86}
 .card .cost.luce,.dk-l{background:#a8860f}
 .card .cost.bestia,.dk-r{background:#a02a22}
+.card .cost.viandante,.dk-b{background:#86163a}
 .card .cost.any{background:#3a3d45}
 .card .cost.fantasma,.card .cost.mostro,.card .cost.insetto,.card .cost.notte,.card .cost.luce,.card .cost.bestia,.card .cost.pianta,.card .cost.any{color:#fff;border:2px solid #fff}
 .dk-back{position:absolute;width:52px;height:80px;border-radius:5px;background:#000 url(img/deck_back.webp) center/100% 100% no-repeat;z-index:2}
@@ -103,7 +104,7 @@
 .card.mana.sm .foot{left:8%;width:84%;top:81%;height:15%;background:#14161d;border:1px solid #9aa3b5;border-radius:4px}
 /* carte creatura del mazzo: template proprio, costo in mana nei cerchi */
 .card.tp.fantasma{--gl:#3a9be8}.card.tp.mostro{--gl:#2fd6c8}.card.tp.pianta{--gl:#86d63a}.card.tp.insetto{--gl:#e8832f}
-.card.tp.notte{--gl:#9a45e8}.card.tp.luce{--gl:#f0d63a}.card.tp.bestia{--gl:#e8393f}
+.card.tp.notte{--gl:#9a45e8}.card.tp.luce{--gl:#f0d63a}.card.tp.bestia{--gl:#e8393f}.card.tp.viandante{--gl:#86163a}
 .card.tp .art{left:15.7%;top:11.2%;width:68.5%;height:44.9%}
 .card.tp .art img{object-fit:contain}
 .card.tp .nm{left:14.4%;top:3%;width:71.2%;height:6.1%;font-size:calc(var(--cw)*.062)}

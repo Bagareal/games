@@ -44,7 +44,7 @@
   function list(items) { return '<ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
   function note(x) { return '<div class="lr-note">' + x + '</div>'; }
   var CIRO = '<div class="lr-cards">' + [1, 2, 3, 4].map(function (n) { return '<img src="img/ciro_' + n + '.webp" alt="">'; }).join('') + '</div>';
-  var CATS = ['ghosts', 'monsters', 'insects', 'night', 'light', 'beasts', 'plants'];
+  var CATS = ['ghosts', 'monsters', 'insects', 'night', 'light', 'beasts', 'plants', 'wanderers'];
   function cats(texts) { return texts.map(function (x, i) { return row('cat_' + CATS[i], x); }).join(''); }
   function special(texts) { return texts.map(function (x, i) { return row('cat_' + CATS[i + 4], x); }).join(''); }
   var CHARS = ['guardiano', 'guaritrice', 'condottiero', 'addestratore'];
@@ -54,7 +54,7 @@
   var RULES = {
     it: {
       classic: [
-        ['In breve', 'Compri creature nella locanda e le schieri. Gli scontri vanno da soli. Parti con <b>30 PV</b>: vince chi porta l’altro a zero.' + note('Contro la CPU e online scegli Classica o Destino. In Classica escono 4 categorie su 7, uguali per tutti e due; nel Destino una sola.')],
+        ['In breve', 'Compri creature nella locanda e le schieri. Gli scontri vanno da soli. Parti con <b>30 PV</b>: vince chi porta l’altro a zero.' + note('Contro la CPU e online scegli Classica o Destino. In Classica escono 4 categorie su 8, uguali per tutti e due; nel Destino una sola.')],
         ['Il turno', list(['Il primo turno hai 3 ' + C + ', poi una in più a turno, fino a 10.', '<b>Aggiorna</b> (1 ' + C + '): nuove offerte.', '<b>Blocca</b>: tieni le offerte per il turno dopo.', '<b>Vendi</b>: ricevi 1 ' + C + '.', 'Campo e mano: 5 carte ciascuno.'])],
         ['La locanda', 'Offre 4 creature e 2 magie. Migliorandola trovi ogni tanto creature già cresciute: più sono forti, più sono rare.' + table(['Livello creatura', '1', '2', '3', '4'], [['Prezzo ' + C, '3', '7', '9', '10']]) + note('Migliorare la locanda costa 4, 6 e 8 ' + C + ', con 1 in meno per ogni turno che passa.')],
         ['Far crescere le creature', CIRO + table(['Per arrivare a', 'Servono', 'Monete'], [['Livello 2', '3 copie di livello 1', '2'], ['Livello 3 e 4', 'la carta + 2 copie di livello 1', '2'], ['Oro', 'livello 4 + 1 copia', '4']]) + note('Due carte uguali di livello 2 o 3 si fondono anche tra loro. Se hai una creatura di livello 2 o più, la locanda ne offre sempre una copia.')],
@@ -71,13 +71,13 @@
         ['Attaccare', list(['Tocca le creature e premi <b>Attacca</b>. Premendolo senza scelta si selezionano tutte.', 'Una creatura appena scesa attacca dal turno dopo, ma può già parare.', 'Chi attacca si gira: non para fino al tuo prossimo turno (Peppe sì).'])],
         ['Parare', list(['Il difensore sceglie chi para: una o più creature per attaccante.', 'L’attaccante sceglie in che ordine colpirle.', 'Il danno passa al giocatore solo se muoiono tutte.', 'Dopo il combattimento le superstiti tornano intere.'])],
         ['Livelli e magie', list(['Trascina una copia sulla creatura e paga il suo costo: sale di livello, fino al 4.', 'Carta oro: a livello 4, tienila premuta e paga costo + 2.', 'Le magie su una creatura durano fino a fine turno.', 'Due magie uguali in mano si uniscono pagando il costo, fino al livello 3.'])],
-        ['Le categorie speciali', special(['<b>Luce</b>: a fine del tuo turno ognuna ti ridà 1 PV.', '<b>Bestie</b>: quando una muore, le altre +1 attacco (massimo 2).', '<b>Piante</b>: con almeno due, chi sopravvive a uno scambio recupera 1 PV.'])],
+        ['Le categorie speciali', special(['<b>Luce</b>: a fine del tuo turno ognuna ti ridà 1 PV.', '<b>Bestie</b>: quando una muore, le altre +1 attacco (massimo 2).', '<b>Piante</b>: con almeno due, chi sopravvive a uno scambio recupera 1 PV.', '<b>Viandanti</b>: con almeno due diversi in campo, ognuno ha +1 scudo.'])],
         ['Fine e tempi', 'Perdi a 0 PV o se devi pescare senza carte.' + note('I poteri dei personaggi qui non valgono. Hai 20 secondi per parare e 10 per ogni magia.')]
       ]
     },
     en: {
       classic: [
-        ['In short', 'You buy creatures at the tavern and field them. Fights play out on their own. You start with <b>30 health</b>: whoever brings the other to zero wins.' + note('Against the CPU and online you choose Classic or Destiny. Classic draws 4 categories out of 7, the same for both; Destiny draws a single one.')],
+        ['In short', 'You buy creatures at the tavern and field them. Fights play out on their own. You start with <b>30 health</b>: whoever brings the other to zero wins.' + note('Against the CPU and online you choose Classic or Destiny. Classic draws 4 categories out of 8, the same for both; Destiny draws a single one.')],
         ['Your turn', list(['You have 3 ' + C + ' on the first turn, then one more each turn, up to 10.', '<b>Refresh</b> (1 ' + C + '): new offers.', '<b>Freeze</b>: keep the offers for next turn.', '<b>Sell</b>: you get 1 ' + C + '.', 'Battlefield and hand: 5 cards each.'])],
         ['The tavern', 'It offers 4 creatures and 2 spells. Upgrade it and you sometimes find creatures already grown: the stronger, the rarer.' + table(['Creature level', '1', '2', '3', '4'], [['Price ' + C, '3', '7', '9', '10']]) + note('Upgrading the tavern costs 4, 6 and 8 ' + C + ', 1 less for every turn that passes.')],
         ['Growing creatures', CIRO + table(['To reach', 'You need', 'Coins'], [['Level 2', '3 level 1 copies', '2'], ['Levels 3 and 4', 'the card + 2 level 1 copies', '2'], ['Gold', 'level 4 + 1 copy', '4']]) + note('Two identical level 2 or 3 cards also merge. If you have a creature at level 2 or higher, the tavern always offers a copy of it.')],
@@ -94,13 +94,13 @@
         ['Attacking', list(['Tap your creatures and press <b>Attack</b>. Pressing it with none chosen selects them all.', 'A new creature attacks from the next turn, but can already block.', 'Attackers turn sideways: they cannot block until your next turn (Peppe can).'])],
         ['Blocking', list(['The defender picks the blockers: one or more creatures per attacker.', 'The attacker picks the order to hit them.', 'Damage reaches the player only if all of them die.', 'After combat the survivors come back whole.'])],
         ['Levels and spells', list(['Drag a copy onto the creature and pay its cost: it levels up, up to 4.', 'Gold card: at level 4, hold it down and pay cost + 2.', 'Spells on a creature last until the end of the turn.', 'Two identical spells in hand merge when you pay the cost, up to level 3.'])],
-        ['Special categories', special(['<b>Light</b>: at the end of your turn each one gives you back 1 health.', '<b>Beasts</b>: when one dies, the others get +1 attack (up to 2).', '<b>Plants</b>: with at least two, one that survives an exchange recovers 1 health.'])],
+        ['Special categories', special(['<b>Light</b>: at the end of your turn each one gives you back 1 health.', '<b>Beasts</b>: when one dies, the others get +1 attack (up to 2).', '<b>Plants</b>: with at least two, one that survives an exchange recovers 1 health.', '<b>Wanderers</b>: with at least two different ones, each has +1 shield.'])],
         ['End and time', 'You lose at 0 health or if you must draw with no cards left.' + note('Character powers do not apply here. You have 20 seconds to block and 10 for each spell.')]
       ]
     },
     fr: {
       classic: [
-        ['En bref', 'Tu achètes des créatures à l’auberge et tu les alignes. Les combats se jouent tout seuls. Tu commences avec <b>30 PV</b> : qui met l’autre à zéro gagne.' + note('Contre la CPU et en ligne, choisis Classique ou Destin. Classique tire 4 catégories sur 7, les mêmes pour les deux ; Destin une seule.')],
+        ['En bref', 'Tu achètes des créatures à l’auberge et tu les alignes. Les combats se jouent tout seuls. Tu commences avec <b>30 PV</b> : qui met l’autre à zéro gagne.' + note('Contre la CPU et en ligne, choisis Classique ou Destin. Classique tire 4 catégories sur 8, les mêmes pour les deux ; Destin une seule.')],
         ['Le tour', list(['Au premier tour tu as 3 ' + C + ', puis une de plus par tour, jusqu’à 10.', '<b>Actualiser</b> (1 ' + C + ') : nouvelles offres.', '<b>Bloquer</b> : garde les offres pour le tour suivant.', '<b>Vendre</b> : tu reçois 1 ' + C + '.', 'Champ et main : 5 cartes chacun.'])],
         ['L’auberge', 'Elle propose 4 créatures et 2 sorts. Améliorée, elle offre parfois des créatures déjà grandies : plus elles sont fortes, plus elles sont rares.' + table(['Niveau', '1', '2', '3', '4'], [['Prix ' + C, '3', '7', '9', '10']]) + note('Améliorer l’auberge coûte 4, 6 et 8 ' + C + ', 1 de moins à chaque tour qui passe.')],
         ['Faire grandir', CIRO + table(['Pour atteindre', 'Il faut', 'Pièces'], [['Niveau 2', '3 copies de niveau 1', '2'], ['Niveaux 3 et 4', 'la carte + 2 copies de niveau 1', '2'], ['Or', 'niveau 4 + 1 copie', '4']]) + note('Deux cartes identiques de niveau 2 ou 3 fusionnent aussi. Si tu as une créature de niveau 2 ou plus, l’auberge en propose toujours une copie.')],
@@ -117,7 +117,7 @@
         ['Attaquer', list(['Touche tes créatures puis <b>Attaquer</b>. Sans choix, le bouton les sélectionne toutes.', 'Une créature qui arrive attaque au tour suivant, mais peut déjà bloquer.', 'Celui qui attaque pivote : il ne bloque pas jusqu’à ton prochain tour (Peppe, si).'])],
         ['Bloquer', list(['Le défenseur choisit les bloqueurs : une ou plusieurs créatures par attaquant.', 'L’attaquant choisit l’ordre des coups.', 'Les dégâts n’atteignent le joueur que si elles meurent toutes.', 'Après le combat les survivantes reviennent au complet.'])],
         ['Niveaux et sorts', list(['Glisse une copie sur la créature et paie son coût : elle monte de niveau, jusqu’à 4.', 'Carte or : au niveau 4, maintiens-la appuyée et paie coût + 2.', 'Les sorts sur une créature durent jusqu’à la fin du tour.', 'Deux sorts identiques en main fusionnent en payant le coût, jusqu’au niveau 3.'])],
-        ['Catégories spéciales', special(['<b>Lumière</b> : à la fin de ton tour chacune te rend 1 PV.', '<b>Bêtes</b> : quand une meurt, les autres gagnent +1 en attaque (2 au plus).', '<b>Plantes</b> : avec au moins deux, celle qui survit à un échange récupère 1 PV.'])],
+        ['Catégories spéciales', special(['<b>Lumière</b> : à la fin de ton tour chacune te rend 1 PV.', '<b>Bêtes</b> : quand une meurt, les autres gagnent +1 en attaque (2 au plus).', '<b>Plantes</b> : avec au moins deux, celle qui survit à un échange récupère 1 PV.', '<b>Voyageurs</b> : avec au moins deux différents, chacun a +1 de bouclier.'])],
         ['Fin et temps', 'Tu perds à 0 PV ou si tu dois piocher sans cartes.' + note('Les pouvoirs des personnages ne comptent pas ici. Tu as 20 secondes pour bloquer et 10 par sort.')]
       ]
     }

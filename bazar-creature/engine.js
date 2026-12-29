@@ -55,8 +55,13 @@
   hero('mariute', 'Mariute', 'pianta', [[1,0,5],[2,0,7],[3,1,9],[4,2,11]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'fumo', eff: { t: 'smoke', n: v }, key: 'mariute', n: v }; });
   hero('spinosa', 'Spinosa', 'pianta', [[3,0,3],[4,0,5],[5,1,6],[6,1,8]], function (n) { return { when: 'scoppio', eff: { t: 'burst', n: n }, key: 'spinosa', n: n }; });
 
+  // i viandanti: il ladro colpisce per primo, il guerriero spacca gli scudi, la maga rinforza le magie
+  hero('burletta', 'Burletta', 'viandante', [[3,0,3],[4,0,3],[5,0,4],[6,1,5]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'agguato', eff: { t: 'backstab', n: v }, key: 'burletta', n: v }; });
+  hero('zizabel', 'Zizabel', 'viandante', [[3,1,4],[4,1,5],[5,1,7],[6,2,9]], function (n) { return { when: 'spacca', eff: { t: 'sunder', n: n }, key: 'zizabel', n: n }; });
+  hero('lahiri', 'Lahiri', 'viandante', [[2,0,5],[3,0,6],[3,1,8],[4,1,10]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'arcano', eff: { t: 'arcane', n: v }, key: 'lahiri', n: v }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
-  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11], aspasio: [8,2,9], mariute: [5,3,13], spinosa: [8,2,10] };
+  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11], aspasio: [8,2,9], mariute: [5,3,13], spinosa: [8,2,10], burletta: [8,1,8], zizabel: [9,3,11], lahiri: [6,2,12] };
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
     for (k in four) g[k] = four[k];
@@ -325,28 +330,32 @@
     var d = DEFS[card.id], res = { ok: true, key: d.chr, n: d.value }, f = SPELL_FAM[d.chr];
     // Pozione e Fulmine: basta avere sul tavolo la famiglia giusta
     var team = has(side.board, f[0]) ? f[1] : 0;
+    // Lahiri rinforza tutte le magie (due copie non si sommano)
+    var arc = side.board.reduce(function (m, x) { var a = DEFS[x.id].arcano; return a && x.hp > 0 ? Math.max(m, a.n) : m; }, 0);
     if (d.chr === 'potion') {
       if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
-      res.n = heal(side, d.value + team);
+      res.n = heal(side, d.value + team + arc);
     } else {
       var list = d.chr === 'bolt' ? (enemy ? enemy.board : []) : side.board;
       // una creatura gia' abbattuta non si puo' colpire: la magia resta in mano
-      var u = list.filter(function (x) { return x.uid === targetUid && x.hp > 0; })[0];
+      var u = list.filter(function (x) { return x.uid === targetUid && x.hp > 0 && !(d.chr === 'bolt' && x.id === 'burletta_' + GOLD_LEVEL); })[0];
       if (!u) return { ok: false, why: 'target' };
       res.uid = u.uid;
       // Lama e Scudo: conta la famiglia del mostro che li riceve
       var own = famOf(u) === f[0] ? f[1] : 0;
-      if (d.chr === 'blade') u.bAtk += res.n = d.value + own;
-      else if (d.chr === 'stone') u.bArm += res.n = d.value + own;
-      else res.lost = boltHit(u, res.n = d.value + team, list);   // il fulmine colpisce subito
+      if (d.chr === 'blade') u.bAtk += res.n = d.value + own + arc;
+      else if (d.chr === 'stone') u.bArm += res.n = d.value + own + arc;
+      else res.lost = boltHit(u, res.n = d.value + team + arc, list);   // il fulmine colpisce subito
     }
-    side.hand.splice(hi, 1);
+    // Lahiri oro, Eco: la prima magia della partita usata con lei in campo resta in mano
+    if (!side.echoed && side.hand.length <= MAX_HAND && side.board.some(function (x) { return x.id === 'lahiri_' + GOLD_LEVEL && x.hp > 0; })) { side.echoed = true; res.echo = true; }
+    else side.hand.splice(hi, 1);
     if (side.casts) side.casts.push([card.uid, targetUid]);
     return res;
   }
   // il fulmine: salta lo scudo e toglie vita prima dello scontro. Ritorna la vita tolta
   function boltHit(u, n, board) {
-    if (n <= 0 || u.hp <= 0) return 0;
+    if (n <= 0 || u.hp <= 0 || u.id === 'burletta_' + GOLD_LEVEL) return 0;
     if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; return 0; }
     if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }
     if (u.id === 'rina_' + GOLD_LEVEL) n = Math.min(n, 4);
@@ -378,7 +387,13 @@
   }
   // scudo dato dai Franco oro agli altri alleati
   function aura(board, u) {
-    return board.filter(function (x) { return x !== u && x.id === 'franco_' + GOLD_LEVEL; }).length;
+    var n = board.filter(function (x) { return x !== u && x.id === 'franco_' + GOLD_LEVEL; }).length;
+    return n + company(board, u);
+  }
+  // la Compagnia: con almeno due Viandanti diversi in campo, ognuno ha +1 scudo
+  function company(board, u) {
+    if (famOf(u) !== 'viandante') return 0;
+    return board.some(function (x) { return famOf(x) === 'viandante' && DEFS[x.id].chr !== DEFS[u.id].chr; }) ? 1 : 0;
   }
 
   // ---------- combattimento ----------
@@ -402,6 +417,8 @@
     function frame(note, atk, tgt, dmg, face) {
       frames.push({ gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
+    // Burletta oro, Nell'ombra: non si può colpire finché non attacca
+    function hidden(u) { return u.id === 'burletta_' + GOLD_LEVEL && !u.charged; }
     function face(si, n) {
       var got = hurt(S[si], n);
       hits[si] += got;
@@ -413,7 +430,7 @@
     // toglie prima lo scudo, che si consuma, poi gli HP; pierce (fulmine, veleno, Mauro oro) lo salta.
     // Ciro oro ignora il primo colpo di ogni scontro. Ritorna il danno totale subito.
     function damage(u, n, pierce) {
-      if (n <= 0) return 0;
+      if (n <= 0 || hidden(u)) return 0;
       if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; changed = true; return 0; }
       var soak = pierce ? 0 : Math.min(n, Math.max(0, u.armor));
       u.armor -= soak; n -= soak;
@@ -575,13 +592,19 @@
       var pos = ai - (me.board.length - 1) / 2, t = null, best = 1e9;
       // Peppe va colpito per primo; altrimenti Adalberto cerca chi ha meno vita
       var guards = foe.board.filter(function (u) { return DEFS[u.id].addio; }), sight = DEFS[a.id].sguardo;
+      // chi è nell'ombra si cerca solo se non c'è nessun altro
+      var seen = foe.board.filter(function (u) { return !hidden(u); });
       foe.board.forEach(function (u, i) {
         if (guards.length && guards.indexOf(u) < 0) return;
+        if (seen.length && seen.indexOf(u) < 0) return;
         var dist = Math.abs(i - (foe.board.length - 1) / 2 - pos) + (sight && !guards.length ? u.hp * 100 : 0);
         if (dist < best) { best = dist; t = u; }
       });
       if (!t) return false;
       var charge = a.charged ? 0 : a.rush;
+      // Burletta: il primo attacco colpisce per primo, con danni in più
+      var ambush = !a.charged && DEFS[a.id].agguato;
+      if (hidden(a)) changed = true;
       a.charged = true;
       // gli Insetti fanno più male a chi è nella ragnatela (e ha appena perso il turno)
       var web = famOf(a) === 'insetto' && t.webbed ? t.webbed : 0;
@@ -596,19 +619,31 @@
         if (DEFS[a.id].gold || a.petals % 2 === 1) more = petal.n;
         if (DEFS[a.id].gold || a.petals % 2 === 0) care = petal.n;
       }
-      var d1 = Math.max(0, a.atk + charge + web + more + (sight ? sight.n : 0)), d2 = t.web ? 0 : Math.max(0, t.atk);
+      var d1 = Math.max(0, a.atk + charge + web + more + (sight ? sight.n : 0) + (ambush ? ambush.n : 0)), d2 = t.web ? 0 : Math.max(0, t.atk);
       var before = t.hp, beforeA = a.hp, m = {};
       // chi sta accanto, da segnare prima che qualcuno muoia
       var nearT = near(foe.board, t), nearA = near(me.board, a);
       var dodT = t.dodged, dodA = a.dodged;
-      m[t.uid] = damage(t, d1, sees(si, a)); m[a.uid] = damage(a, d2, sees(fi, t));
+      // Zizabel: prima del colpo spacca lo scudo del bersaglio; l'oro se lo prende
+      var cut = DEFS[a.id].spacca;
+      if (cut && !hidden(t)) {
+        var taken = Math.min(cut.n, Math.max(0, t.armor));
+        t.armor -= taken;
+        if (DEFS[a.id].gold) a.armor += taken;
+        if (taken) changed = true;
+      }
+      m[t.uid] = damage(t, d1, sees(si, a));
+      // chi cade al primo colpo di Burletta non contrattacca
+      var quiet = ambush && t.hp <= 0;
+      if (quiet) d2 = 0;
+      m[a.uid] = damage(a, d2, sees(fi, t));
       // al giocatore passa solo quello che avanza dopo scudo e vita
       var extra = Math.max(0, -t.hp);
       // Adalberto oro: il danno avanzato passa doppio
       if (a.id === 'adalberto_' + GOLD_LEVEL && extra > 0) extra *= 2;
       // il veleno non passa al giocatore; se il colpo è stato schivato non entra
       if (dodT || !t.dodged) poison(a, t, nearT, m);
-      if (!t.web && (dodA || !a.dodged)) poison(t, a, nearA, m);
+      if (!t.web && !quiet && (dodA || !a.dodged)) poison(t, a, nearA, m);
       // Colore: la zampata raggiunge anche chi sta accanto (il più debole; l'oro tutti e due)
       var paw = DEFS[a.id].zampata;
       if (paw && d1 > 0 && nearT.length) {
@@ -699,7 +734,7 @@
 
   // ---------- computer ----------
   // quanto vale l'abilità speciale degli insetti, per le scelte del computer
-  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : d.petali ? d.petali.n * 2 : d.fumo ? d.fumo.n * 3 : d.scoppio ? d.scoppio.n * 2 : 0; }
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : d.petali ? d.petali.n * 2 : d.fumo ? d.fumo.n * 3 : d.agguato ? d.agguato.n * 2 : d.spacca ? d.spacca.n * 2 : d.arcano ? d.arcano.n * 3 : d.scoppio ? d.scoppio.n * 2 : 0; }
   // una carta vale di più se ha già compagni della sua famiglia
   function mates(side, d) { return Math.min(3, side.board.filter(function (u) { return famOf(u) === d.fam && DEFS[u.id].chr !== d.chr; }).length); }
   function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }
@@ -1067,7 +1102,7 @@
         continue;
       }
       var fam = SPELL_FAM[DEFS[c.id].chr][0], mine = side.board.filter(function (u) { return famOf(u) === fam; });
-      t = strongest(k === 'enemy' ? enemy.board.filter(function (u) { return u.hp > 0; }) : mine.length ? mine : side.board);
+      t = strongest(k === 'enemy' ? enemy.board.filter(function (u) { return u.hp > 0 && u.id !== 'burletta_' + GOLD_LEVEL; }) : mine.length ? mine : side.board);
       if (t) castSpell(side, i, enemy, t.uid);
     }
   }
