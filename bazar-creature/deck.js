@@ -679,13 +679,15 @@
     } else if (spells.length) {
       spells.forEach(function (e) {
         // la meteora cade su tutte le creature che ha colpito
-        var all = e.s === 'meteor' ? ev.filter(function (h) { return h.t === 'hit' || h.t === 'soak'; }).map(function (h) { return h.uid; }) : [e.uid];
-        all.forEach(function (uid) {
+        var all = e.s === 'meteor' ? ev.filter(function (h) { return h.t === 'hit' || h.t === 'block'; }).map(function (h) { return h.uid; }) : [e.uid];
+        all.forEach(function (uid, i) {
           var target = uid === 'me' ? boxOf(e.p) : cardOf(uid);
-          if (target) fx().spell(e.s, target);
+          if (target) fx().spell(e.s, target, i * 130);
         });
       });
-      before = wait(spells[0].s === 'bolt' || spells[0].s === 'meteor' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
+      // la meteora: i danni compaiono quando è arrivata anche l'ultima
+      var rocks = ev.filter(function (h) { return h.t === 'hit' || h.t === 'block'; }).length;
+      before = wait(spells[0].s === 'meteor' ? 430 + 130 * Math.max(0, rocks - 1) : spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
         .then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 650 : 650, lifeMs(ev))); });
     }
     var level = ev.filter(function (e) { return e.t === 'level'; })[0];

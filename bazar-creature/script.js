@@ -904,7 +904,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if (b.ice) { E.frostHit(u, num(b.ice)); return; }
         var before = u.hp;
         E.boltHit(u, num(b.dmg), G.me.board);
-        hits.push({ u: u, before: before });
+        hits.push({ u: u, before: before, key: b.k === 'meteor' ? 'meteor' : 'bolt' });
       });
     });
     var room = N;
@@ -1043,9 +1043,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var had = G.me.board.map(function (u) { return u.hp; });
     E.applySpells(G.ai, G.me, G.cpuSpells || E.planSpells(G.ai, G.me)); // il ripiego serve alle partite salvate
     G.cpuSpells = null;
-    var hits = [];
-    G.me.board.forEach(function (u, i) { if (u.hp < had[i]) hits.push({ u: u, before: had[i] }); });
     var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
+    var key = used.some(function (u) { return D[u.id].chr === 'meteor'; }) ? 'meteor' : 'bolt';
+    var hits = [];
+    G.me.board.forEach(function (u, i) { if (u.hp < had[i]) hits.push({ u: u, before: had[i], key: key }); });
     incoming(hits, function () { cpuFight(used); });
   }
   function cpuFight(used) {
@@ -1166,18 +1167,37 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     st.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + -px / 2 + 'px)' }, { transform: 'translate(' + -px + 'px,' + px / 2 + 'px)' }, { transform: 'translate(0,0)' }], { duration: 260 / G.speed });
   }
   // effetto sulla carta che riceve una magia: saetta, scudo o spada
-  function spellFx(key, uid, node) {
+  var FALL = 430, NEXT = 130;   // meteora: durata della caduta e distanza tra una e l'altra
+  // wait: ritardo di questa meteora rispetto alla prima
+  function spellFx(key, uid, node, wait) {
     var el = node || elOf(uid); if (!el || !el.animate) return;
     var c = ctr(el), sp = G.speed, w = c.w, h = c.h;
     function box(cls, x, y, bw, bh, html) {
       var d = document.createElement('div');
       d.className = cls; d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + bw + 'px;height:' + bh + 'px';
       d.innerHTML = html; $('fx').appendChild(d);
-      setTimeout(function () { d.remove(); }, 1100 / sp);
+      setTimeout(function () { d.remove(); }, (1100 + (wait || 0)) / sp);
       return d;
     }
     function pic(name, x, y, bw, bh) { return box('spx', x, y, bw, bh, '<img src="img/fx_' + name + '.webp" alt="">'); }
-    if (key === 'bolt' || key === 'meteor') {
+    if (key === 'meteor') {
+      // cade dritta dall'alto e scoppia sulla carta
+      var t0 = (wait || 0) / sp, hit = t0 + FALL / sp, cy = c.y + h * 0.05, mw = w * 0.95, mh = mw * 2.054;
+      var mt = pic(key, c.x - mw / 2, cy - mh, mw, mh);
+      mt.animate([{ transform: 'translateY(' + -cy + 'px)' }, { transform: 'translateY(0)' }], { delay: t0, duration: FALL / sp, easing: 'cubic-bezier(.45,0,.9,.55)', fill: 'both' });
+      mt.animate([{ opacity: 0 }, { opacity: 0, offset: t0 / (hit + 110 / sp) }, { opacity: 1, offset: t0 / (hit + 110 / sp) }, { opacity: 1, offset: hit / (hit + 110 / sp) }, { opacity: 0 }], { duration: hit + 110 / sp, fill: 'both' });
+      var gs = w * 1.9, glow = box('spx', c.x - gs / 2, cy - gs / 2, gs, gs, '');
+      glow.style.cssText += ';border-radius:50%;opacity:0;background:radial-gradient(circle,#fff7c2 0,#ffb020 22%,#ff4a10 45%,transparent 70%)';
+      glow.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1)', opacity: .9, offset: 0.35 }, { transform: 'scale(1.35)', opacity: 0 }], { delay: hit, duration: 480 / sp });
+      for (var k = 0; k < 14; k++) {
+        var an = Math.PI * (1.05 + 0.9 * ((k * 7) % 14) / 13), far = w * (0.6 + ((k * 5) % 9) / 12), z = 4 + (k % 3) * 2;
+        var bit = box('spx', c.x, cy, z, z, '');
+        bit.style.cssText += ';opacity:0;border-radius:2px;box-shadow:0 0 6px #ff6a1a;background:' + (k % 2 ? '#ffd24a' : '#ff6a1a');
+        bit.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + Math.cos(an) * far * 0.7 + 'px,' + Math.sin(an) * far * 0.8 + 'px)', opacity: 1, offset: 0.45 },
+          { transform: 'translate(' + Math.cos(an) * far + 'px,' + (Math.sin(an) * far * 0.4 + h * 0.4) + 'px)', opacity: 0 }], { delay: hit, duration: 620 / sp, easing: 'ease-out' });
+      }
+      later(function () { impact(c, '#ff7a1a', w * 1.6); shake(el, 360, Math.max(4, w * 0.1)); }, hit);
+    } else if (key === 'bolt') {
       // la saetta scende dall'alto e finisce con la punta sulla carta
       // tutta intera tra il bordo in alto e la carta, anche per le carte in cima allo schermo
       var hb = c.y + h * 0.3, wb = Math.max(hb * 0.424, w * 1.1);
@@ -1198,26 +1218,27 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     }
   }
   // fulmine su una carta gia' ridisegnata: si parte dalla vita di prima e cala quando arriva
-  function strike(u, before, key) {
+  function strike(u, before, key, wait) {
+    var at = key === 'meteor' ? FALL + (wait || 0) : 190;
     var el = elOf(u.uid); if (!el) return;
     var num = el.querySelector('.st.h'), cls = num.className;
     el.classList.remove('dead');
     num.textContent = before; num.className = 'st h';
-    spellFx(key || 'bolt', u.uid);
+    spellFx(key || 'bolt', u.uid, null, wait);
     later(function () {
       num.textContent = Math.max(u.hp, 0); num.className = cls;
       var lost = before - Math.max(u.hp, 0);
       if (lost) floatText(ctr(el), '-' + lost, '#ff5a4a', Math.round(cwNow * 0.5));
       if (u.hp <= 0) el.classList.add('dead');
-    }, 190 / G.speed);
-    if (u.hp <= 0) later(function () { u.gone = true; var now = elOf(u.uid); if (now) { now.classList.remove('dead'); now.classList.add('gone'); } }, 1300);
+    }, at / G.speed);
+    if (u.hp <= 0) later(function () { u.gone = true; var now = elOf(u.uid); if (now) { now.classList.remove('dead'); now.classList.add('gone'); } }, 1300 + (wait || 0));
   }
   // i fulmini dell'avversario prima dello scontro: intanto non si tocca niente
   function incoming(hits, then) {
     if (!hits.length) { then(); return; }
     G.phase = 'prep'; G.sel = null; G.aim = null; G.incoming = true;
     render();
-    later(function () { hits.forEach(function (h) { strike(h.u, h.before); }); }, 80);
+    later(function () { hits.forEach(function (h, i) { strike(h.u, h.before, h.key, h.key === 'meteor' ? i * NEXT : 0); }); }, 80);
     function go() {
       if (menuOpen) { later(go, 300); return; }
       G.incoming = false; then();
@@ -1812,9 +1833,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       later(function () { strike(t, before); }, 30);
     }
     if (r.ok && r.key === 'meteor') {
-      r.hits.forEach(function (h) {
-        if (N) N.bolts.push({ uid: h.uid, dmg: r.n });
-        later(function () { strike(h.u, h.before, 'meteor'); }, 30);
+      r.hits.forEach(function (h, i) {
+        if (N) N.bolts.push({ uid: h.uid, dmg: r.n, k: 'meteor' });
+        later(function () { strike(h.u, h.before, 'meteor', i * NEXT); }, 30);
       });
     }
     if (r.ok && r.key === 'frost' && N) N.bolts.push({ uid: uid, ice: r.n });
@@ -2229,7 +2250,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
       on: function (yes) { G.speed = 1; document.documentElement.style.setProperty('--sp', 1); $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
-      spell: function (key, node) { spellFx(key, 0, node); }, life: lifeFly
+      spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, life: lifeFly
     },
     cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },

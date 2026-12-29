@@ -71,7 +71,7 @@ Names, level, description and numbers are not part of the images: the game draws
 
 ## Spell effects
 
-`img/fx_stone.webp` and `img/fx_blade.webp` are `spells/stone-shield.jpg` and `spells/sharp-blade.jpg` with the background removed. `img/fx_meteor.webp`, `img/fx_frost.webp` and `img/fx_feather.webp` are `spells/meteor.jpg`, `spells/frost.jpg` and `spells/phoenix-feather.jpg`, with the black background turned transparent by brightness. `img/fx_bolt.webp` is `spells/bolt-strike.png` (already transparent), cropped. The game animates them on the card that receives the spell.
+`img/fx_stone.webp` and `img/fx_blade.webp` are `spells/stone-shield.jpg` and `spells/sharp-blade.jpg` with the background removed. `img/fx_meteor.webp`, `img/fx_frost.webp` and `img/fx_feather.webp` are `spells/meteor.jpg`, `spells/frost.jpg` and `spells/phoenix-feather.jpg`, with the black background turned transparent by brightness; the meteor is also turned 35 degrees so that it falls straight down. `img/fx_bolt.webp` is `spells/bolt-strike.png` (already transparent), cropped. The game animates them on the card that receives the spell.
 
 ## Adding a creature
 
