@@ -40,15 +40,18 @@
   };
   var CHR = {};
   Object.keys(FAMS).forEach(function (f) { FAMS[f].forEach(function (c, i) { CHR[c] = { fam: f, cost: COSTS[i] }; }); });
-  var SPELL = { potion: { cost: 2, v: [2,4,6] }, blade: { cost: 2, v: [2,3,5] }, stone: { cost: 2, v: [1,2,3] }, bolt: { cost: 3, v: [2,4,6] } };
+  var SPELL = { potion: { cost: 2, v: [2,4,6] }, blade: { cost: 2, v: [2,3,5] }, stone: { cost: 2, v: [1,2,3] }, bolt: { cost: 3, v: [2,4,6] },
+    meteor: { cost: 3, v: [1,2,3] }, frost: { cost: 2, v: [2,3,5] }, feather: { cost: 2, v: [1,3,5] } };
+  // le magie che si tirano sull'avversario
+  var FOE_SPELL = { bolt: true, meteor: true, frost: true };
   // ogni mazzo ha le stesse magie: 3 per tipo
-  var SPELLS = { potion: 3, blade: 3, stone: 3, bolt: 3 };
+  // ogni mazzo ha 4 delle 7 magie, scelte per le sue categorie
   var DECKS = {
-    gn: { cats: ['g', 'n'], spells: SPELLS },
-    mr: { cats: ['m', 'r'], spells: SPELLS },
-    il: { cats: ['i', 'l'], spells: SPELLS },
-    vr: { cats: ['v', 'r'], spells: SPELLS },
-    bm: { cats: ['b', 'm'], spells: SPELLS }
+    gn: { cats: ['g', 'n'], spells: { potion: 3, blade: 3, stone: 3, bolt: 3 } },
+    mr: { cats: ['m', 'r'], spells: { potion: 3, blade: 3, bolt: 3, feather: 3 } },
+    il: { cats: ['i', 'l'], spells: { potion: 3, stone: 3, bolt: 3, meteor: 3 } },
+    vr: { cats: ['v', 'r'], spells: { blade: 3, stone: 3, frost: 3, feather: 3 } },
+    bm: { cats: ['b', 'm'], spells: { potion: 3, blade: 3, frost: 3, meteor: 3 } }
   };
 
   function buildDeck(key) {
@@ -99,7 +102,7 @@
     if (fam(u) === 'n') some(S.p[p], 'mauro').forEach(function (m) { n += step(m, 1, 2); });
     // il fumo di Mariute toglie attacco fino a fine combattimento, mai sotto 1
     if (u.smoke) n = Math.max(Math.min(n, 1), n - u.smoke);
-    return Math.max(0, n);
+    return Math.max(0, n - (u.ti || 0));
   }
   function maxHp(u) { return base(u)[1] + u.bh + (u.th || 0); }
   function hp(u) { return maxHp(u) - u.dmg; }
@@ -114,10 +117,10 @@
   // Gli HP in più assorbono per primi i danni presi nel frattempo, quindi alla scadenza non muore nessuno
   function expire(u) {
     if (u.th) u.dmg -= Math.min(u.th, Math.max(0, u.dmg - u.d0));
-    u.ta = u.th = u.ts = 0;
+    u.ta = u.th = u.ts = u.ti = u.fr = 0;
   }
   function creature(uid, chr) {
-    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, web: 0, webbed: 0, struck: false, out: false };
+    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, ti: 0, fr: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, web: 0, webbed: 0, struck: false, out: false };
   }
 
   function log(S, e) { S.ev.push(e); }
@@ -177,6 +180,8 @@
             if (u.lv === GOLD) S.p[1 - p].field.forEach(function (x) { hit(S, 1 - p, x, 2, 0, true); });
             continue;
           }
+          // Piuma di fenice: finché dura, la creatura torna una volta
+          if (u.fr) { u.dmg = Math.max(0, maxHp(u) - u.fr); u.fr = 0; log(S, { t: 'reborn', uid: u.uid }); continue; }
           if (u.chr === 'ugo' && u.lv === GOLD && !u.revived) { u.revived = true; u.dmg = maxHp(u) - 1; log(S, { t: 'reborn', uid: u.uid }); continue; }
           me.field.splice(i--, 1);
           log(S, { t: 'die', uid: u.uid, p: p });
@@ -335,6 +340,9 @@
     if (card.s === 'blade' && target && fam(target) === 'm') v += 2;
     if (card.s === 'stone' && target && fam(target) === 'i') v += 1;
     if (card.s === 'bolt' && f.some(function (x) { return fam(x) === 'n'; })) v += 2;
+    if (card.s === 'meteor' && f.some(function (x) { return fam(x) === 'l'; })) v += 1;
+    if (card.s === 'frost' && f.some(function (x) { return fam(x) === 'v'; })) v += 2;
+    if (card.s === 'feather' && target && fam(target) === 'r') v += 2;
     // Lahiri rinforza tutte le magie (due copie non si sommano)
     v += f.reduce(function (m, x) { return x.chr === 'lahiri' && hp(x) > 0 ? Math.max(m, step(x, 1, 2)) : m; }, 0);
     return v;
@@ -342,7 +350,7 @@
   // bersagli possibili di una magia: uid di creature, oppure 'me' per la pozione
   function spellTargets(S, p, card) {
     var ids = function (side) { return side.field.map(function (u) { return u.uid; }); };
-    if (card.s === 'bolt') return ids(S.p[1 - p]).filter(function (id) { return !hidden(find(S.p[1 - p].field, id)); });
+    if (FOE_SPELL[card.s]) return ids(S.p[1 - p]).filter(function (id) { return !hidden(find(S.p[1 - p].field, id)); });
     if (card.s === 'potion') return ids(S.p[p]).concat(S.p[p].life < (S.p[p].top || LIFE) ? ['me'] : []);
     return ids(S.p[p]);
   }
@@ -362,10 +370,13 @@
     var v = spellValue(S, p, c, t);
     log(S, { t: 'spell', s: c.s, p: p, uid: target });
     if (c.s === 'bolt') hit(S, 1 - p, t, v, 0, true);
+    else if (c.s === 'meteor') S.p[1 - p].field.slice().forEach(function (x) { hit(S, 1 - p, x, v, 0, true); });
+    else if (c.s === 'frost') { t.ti = (t.ti || 0) + v; log(S, { t: 'buff', uid: t.uid }); }
     else if (!t) gain(S, p, v);
     else {
       if (c.s === 'potion') { if (!t.th) t.d0 = t.dmg; t.th = (t.th || 0) + v; }
       else if (c.s === 'blade') t.ta = (t.ta || 0) + v;
+      else if (c.s === 'feather') t.fr = Math.max(t.fr || 0, v);
       else t.ts = (t.ts || 0) + v;
       log(S, { t: 'buff', uid: t.uid });
     }
@@ -673,7 +684,7 @@
     for (var i = 0; i < (sk.cards || 0); i++) me.hand.push(me.deck.shift());
   }
   function worth(S, p, u) {
-    if (u.ta || u.th || u.ts) { u = JSON.parse(JSON.stringify(u)); expire(u); }
+    if (u.ta || u.th || u.ts || u.ti || u.fr) { u = JSON.parse(JSON.stringify(u)); expire(u); }
     var a = atk(S, p, u);
     return 2.5 + a * (u.web ? 0.6 : 1.2) + Math.max(0, hp(u)) * 0.8 + shieldMax(S, p, u) * 1.2 + u.lv * 0.8;
   }
@@ -841,7 +852,7 @@
     }
     // prima il potenziamento e poi l'attacco, se insieme rendono di più
     me.hand.forEach(function (card) {
-      if (card.t !== 'spell' || card.s === 'bolt') return;
+      if (card.t !== 'spell' || FOE_SPELL[card.s]) return;
       can.forEach(function (uid) {
         var boosted = clone(S);
         if (!cast(boosted, p, card.uid, uid).ok) return;

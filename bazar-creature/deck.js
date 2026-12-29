@@ -10,7 +10,7 @@
   var W = BASE, DX = 0;
   var KEYS = ['gn', 'mr', 'il', 'vr', 'bm'];
   var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts', v: 'plants', b: 'wanderers' };
-  var SPELLS = ['potion', 'blade', 'stone', 'bolt'];
+  var SPELLS = ['potion', 'blade', 'stone', 'bolt', 'meteor', 'frost', 'feather'];
 
   var TXT = {
     it: {
@@ -79,7 +79,10 @@
       potion: function (v) { return '+' + v + ' HP a una tua creatura fino alla fine di questo turno, oppure cura te (massimo 30). Con un Fantasma in campo, 2 in più.'; },
       blade: function (v) { return '+' + v + ' attacco a una tua creatura fino alla fine di questo turno. Su un Mostro, 2 in più.'; },
       stone: function (v) { return '+' + v + ' scudo a una tua creatura fino alla fine di questo turno. Su un Insetto, 1 in più.'; },
-      bolt: function (v) { return v + ' danni a una creatura nemica. Con una creatura della Notte, 2 in più.'; }
+      bolt: function (v) { return v + ' danni a una creatura nemica. Con una creatura della Notte, 2 in più.'; },
+      meteor: function (v) { return v + ' danni a tutte le creature nemiche. Con una creatura della Luce, 1 in più.'; },
+      frost: function (v) { return '−' + v + ' attacco a una creatura nemica fino alla fine di questo turno. Con una Pianta in campo, 2 in più.'; },
+      feather: function (v) { return 'Fino alla fine di questo turno, se la tua creatura cade torna con ' + v + ' HP. Su una Bestia, 2 in più.'; }
     },
     en: {
       burletta: [function (l) { return 'His first attack strikes first, with +' + v12(l) + '. A target he kills does not hit back.'; }, 'He cannot be hit until he attacks or blocks.'],
@@ -109,7 +112,10 @@
       potion: function (v) { return '+' + v + ' HP to your creature until the end of this turn, or heals you (up to 30). With a Ghost on the field, 2 more.'; },
       blade: function (v) { return '+' + v + ' attack to your creature until the end of this turn. On a Monster, 2 more.'; },
       stone: function (v) { return '+' + v + ' shield to your creature until the end of this turn. On an Insect, 1 more.'; },
-      bolt: function (v) { return v + ' damage to an enemy creature. With a Night creature, 2 more.'; }
+      bolt: function (v) { return v + ' damage to an enemy creature. With a Night creature, 2 more.'; },
+      meteor: function (v) { return v + ' damage to every enemy creature. With a Light creature, 1 more.'; },
+      frost: function (v) { return '−' + v + ' attack to an enemy creature until the end of this turn. With a Plant on the field, 2 more.'; },
+      feather: function (v) { return 'Until the end of this turn, if your creature falls it returns with ' + v + ' HP. On a Beast, 2 more.'; }
     },
     fr: {
       burletta: [function (l) { return 'Sa première attaque frappe en premier, avec +' + v12(l) + '. Une cible abattue ne riposte pas.'; }, 'On ne peut pas le toucher avant qu’il attaque ou pare.'],
@@ -139,7 +145,10 @@
       potion: function (v) { return '+' + v + ' PV à ta créature jusqu\u2019à la fin de ce tour, ou te soigne (30 maximum). Avec un Fantôme, 2 de plus.'; },
       blade: function (v) { return '+' + v + ' attaque à ta créature jusqu\u2019à la fin de ce tour. Sur un Monstre, 2 de plus.'; },
       stone: function (v) { return '+' + v + ' bouclier à ta créature jusqu\u2019à la fin de ce tour. Sur un Insecte, 1 de plus.'; },
-      bolt: function (v) { return v + ' dégâts à une créature adverse. Avec une créature de la Nuit, 2 de plus.'; }
+      bolt: function (v) { return v + ' dégâts à une créature adverse. Avec une créature de la Nuit, 2 de plus.'; },
+      meteor: function (v) { return v + ' dégâts à toutes les créatures adverses. Avec une créature de la Lumière, 1 de plus.'; },
+      frost: function (v) { return '−' + v + ' attaque à une créature adverse jusqu\u2019à la fin de ce tour. Avec une Plante, 2 de plus.'; },
+      feather: function (v) { return 'Jusqu\u2019à la fin de ce tour, si ta créature tombe elle revient avec ' + v + ' PV. Sur une Bête, 2 de plus.'; }
     }
   };
 
@@ -270,7 +279,7 @@
     var cost = E.CHR[c.chr].cost;
     return { u: u, o: { ref: { atk: s[0], hp: s[1], armor: s[2] }, desc: desc(c.chr, c.lv || 1), pips: cost, need: E.colorNeed(cost) } };
   }
-  function spellText(c) { var v = E.SPELL[c.s].v[c.lv - 1]; return { potion: '+' + v + ' HP', blade: '+' + v + ' ATK', stone: '+' + v + ' DEF', bolt: '\u2212' + v + ' HP' }[c.s]; }
+  function spellText(c) { var v = E.SPELL[c.s].v[c.lv - 1]; return { potion: '+' + v + ' HP', blade: '+' + v + ' ATK', stone: '+' + v + ' DEF', bolt: '\u2212' + v + ' HP', meteor: '\u2212' + v + ' HP', frost: '\u2212' + v + ' ATK', feather: v + ' HP' }[c.s]; }
   function merged(a, b) { for (var k in b) a[k] = b[k]; return a; }
   function manaCard(color, w, big) {
     var m = MANA[lang()][color];
@@ -669,10 +678,14 @@
       }
     } else if (spells.length) {
       spells.forEach(function (e) {
-        var target = e.uid === 'me' ? boxOf(e.p) : cardOf(e.uid);
-        if (target) fx().spell(e.s, target);
+        // la meteora cade su tutte le creature che ha colpito
+        var all = e.s === 'meteor' ? ev.filter(function (h) { return h.t === 'hit' || h.t === 'soak'; }).map(function (h) { return h.uid; }) : [e.uid];
+        all.forEach(function (uid) {
+          var target = uid === 'me' ? boxOf(e.p) : cardOf(uid);
+          if (target) fx().spell(e.s, target);
+        });
       });
-      before = wait(spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
+      before = wait(spells[0].s === 'bolt' || spells[0].s === 'meteor' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
         .then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 650 : 650, lifeMs(ev))); });
     }
     var level = ev.filter(function (e) { return e.t === 'level'; })[0];

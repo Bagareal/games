@@ -80,13 +80,15 @@ that builds these images are in `source-art/`.
 
 ### Ready decks
 
-| Deck | Creatures (4 copies each) | Potion / Blade / Shield / Bolt | Mana |
+Each ready deck holds 4 of the 7 spells, 3 copies each.
+
+| Deck | Creatures (4 copies each) | Spells (3 each) | Mana |
 | --- | --- | --- | --- |
-| Ghosts + Night | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
-| Monsters + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
-| Insects + Light | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
-| Plants + Beasts | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
-| Wanderers + Monsters | 6 creatures, 24 cards | 3 / 3 / 3 / 3 | 12 + 12 |
+| Ghosts + Night | 6 creatures, 24 cards | Potion, Blade, Shield, Bolt | 12 + 12 |
+| Monsters + Beasts | 6 creatures, 24 cards | Potion, Blade, Bolt, Feather | 12 + 12 |
+| Insects + Light | 6 creatures, 24 cards | Potion, Shield, Bolt, Meteor | 12 + 12 |
+| Plants + Beasts | 6 creatures, 24 cards | Blade, Shield, Frost, Feather | 12 + 12 |
+| Wanderers + Monsters | 6 creatures, 24 cards | Potion, Blade, Frost, Meteor | 12 + 12 |
 
 The CPU plays one of the other four. Online, both players use their own deck, even if it is the same one.
 
@@ -108,6 +110,20 @@ for level and badges, wins against friends do not.
 - A creature that attacks turns sideways and darkens: it cannot block until its owner's next turn. Peppe is the
   exception: he stays upright and can always block.
 - You lose at 0 health, or if you must draw from an empty deck.
+
+#### Spells
+
+| Spell | Effect at levels 1 / 2 / 3 / 4 | Coins | Stronger with |
+|---|---|---|---|
+| Potion | Recover 3 / 5 / 7 / 9 health | 1 / 2 / 3 / 4 | Ghosts |
+| Lightning | 2 / 3 / 5 / 7 damage to an enemy creature | 1 / 2 / 3 / 4 | Night |
+| Sharp blade | +1 / 2 / 3 / 4 attack for one fight | 1 / 1 / 2 / 3 | Monsters |
+| Stone shield | +2 / 3 / 5 / 7 shield for one fight | 1 / 1 / 2 / 3 | Insects |
+| Meteor | 1 / 2 / 3 / 4 damage to every enemy creature, straight to health | 2 / 3 / 4 / 5 | Light (+1) |
+| Frost | An enemy creature has -2 / 3 / 5 / 7 attack for one fight | 1 / 1 / 2 / 3 | Plants (+2) |
+| Phoenix Feather | If your creature falls in the next fight, it returns once with 1 / 3 / 5 / 7 health | 1 / 2 / 3 / 4 | Beasts (+2) |
+
+Lightning, Meteor and Frost are used right before the fight, when both teams are on the table.
 
 ### Combat
 
@@ -148,7 +164,10 @@ it cannot.
 - A level 4 creature can be made gold for its cost + 2, with no copy needed.
 - Potion, blade and shield used on a creature last until the end of the turn they are used in (extra HP absorb damage first,
   so nothing dies when they wear off). A potion used on a player heals for good. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
-  Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6.
+  Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6, Meteor 1/2/3, Frost 2/3/5, Feather 1/3/5.
+- Meteor (cost 3) hits every enemy creature, +1 with a Light creature on the field. Frost (cost 2) takes attack from an
+  enemy creature until the end of the turn, +2 with a Plant. Phoenix Feather (cost 2) makes your creature return once if
+  it falls before the end of the turn, +2 health on a Beast.
 
 Deck mode has its own creature stats and abilities (`deck-engine.js`, texts in `deck.js`). Character powers are not used:
 characters are only portraits. Wins against the CPU do not count for badges, and a game cannot be saved.
@@ -199,7 +218,7 @@ Wins are reported by the player's browser, so they can be faked.
 | 2 | 90% | 10% | - | - |
 | 3 | 78% | 17% | 5% | - |
 | 4 | 68% | 21% | 8% | 3% |
-- Hand and battlefield hold 5 cards each. A creature can be bought into the hand or straight onto the battlefield. A spell can be used straight from the tavern (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt always goes to the hand.
+- Hand and battlefield hold 5 cards each. A creature can be bought into the hand or straight onto the battlefield. A spell can be used straight from the tavern (tap it, or drag it onto a creature or onto yourself) or kept in hand; the Bolt, Meteor and Frost always go to the hand.
 - Upgrading the tavern unlocks stronger spells and higher level creatures. The base price is 4, 6 and 8 coins, and it drops by 1 each turn.
 
 ### Levelling up
@@ -238,9 +257,9 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Monsters (turquoise) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
 | Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
 | Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the battlefield |
-| Light (yellow) | Gennaro, Peppe, Adalberto | none | At the end of a fight you recover 1 health for every Light creature still alive |
-| Beasts (red) | Nicoletta, Colore, Tunzio | none | When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
-| Plants (green) | Aspasio, Mariute, Spinosa | none | With at least two Plants standing, each wounded Plant recovers 1 at the end of a round |
+| Light (yellow) | Gennaro, Peppe, Adalberto | Meteor | +1 with a Light creature. At the end of a fight you recover 1 health for every Light creature still alive |
+| Beasts (red) | Nicoletta, Colore, Tunzio | Phoenix Feather | +2 health on a Beast. When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
+| Plants (green) | Aspasio, Mariute, Spinosa | Frost | +2 with a Plant on the battlefield. With at least two Plants standing, each wounded Plant recovers 1 at the end of a round |
 | Wanderers (bordeaux) | Burletta, Zizabel, Lahiri | none | With at least two different Wanderers on the battlefield, each has +1 shield |
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.

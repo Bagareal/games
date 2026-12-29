@@ -16,7 +16,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `plants/` | Aspasio, Mariute and Spinosa, levels 1-4 |
 | `wanderers/` | Burletta, Zizabel and Lahiri, levels 1-4 |
 | `logos/` | The category emblems: the full sheet and one transparent PNG each |
-| `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
+| `spells/` | Potion, lightning, sharp blade, stone shield, meteor, frost and phoenix feather, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 | `coin/` | The coin of the game: the picture as supplied, on white, and the cut out version |
 | `mockups/` | Layout and colour proposals shown before building them: Plants card colours, the two Gold collection layouts (B was chosen), the three steps of the mana dots of the deck mode (the last one, `deck-mana-dots-final.png`, was chosen) |
@@ -58,7 +58,7 @@ Names, level, description and numbers are not part of the images: the game draws
 
 - `guardiano.webp`, `guaritrice.webp`, `condottiero.webp`, `addestratore.webp`, `mercante.webp` (464x456): the character portraits, cropped to the art window with the edges faded. The black background is kept.
 
-- `potion.webp`, `bolt.webp`, `blade.webp`, `stone.webp` (464x456): the spell pictures, cropped around the object with the edges faded. The black background is kept.
+- `potion.webp`, `bolt.webp`, `blade.webp`, `stone.webp`, `meteor.webp`, `frost.webp`, `feather.webp` (464x456): the spell pictures, cropped around the object with the edges faded. The black background is kept.
 
 - `vs.webp` (399x320): `ui/vs.jpg` with the black background made transparent and cropped to the letters.
 - `battlefield.webp` (1344x756): `ui/battlefield.jpg`, the background of every screen except the open tavern.
@@ -71,7 +71,7 @@ Names, level, description and numbers are not part of the images: the game draws
 
 ## Spell effects
 
-`img/fx_stone.webp` and `img/fx_blade.webp` are `spells/stone-shield.jpg` and `spells/sharp-blade.jpg` with the background removed. `img/fx_bolt.webp` is `spells/bolt-strike.png` (already transparent), cropped. The game animates them on the card that receives the spell.
+`img/fx_stone.webp` and `img/fx_blade.webp` are `spells/stone-shield.jpg` and `spells/sharp-blade.jpg` with the background removed. `img/fx_meteor.webp`, `img/fx_frost.webp` and `img/fx_feather.webp` are `spells/meteor.jpg`, `spells/frost.jpg` and `spells/phoenix-feather.jpg`, with the black background turned transparent by brightness. `img/fx_bolt.webp` is `spells/bolt-strike.png` (already transparent), cropped. The game animates them on the card that receives the spell.
 
 ## Adding a creature
 

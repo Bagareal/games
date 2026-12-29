@@ -80,6 +80,9 @@
   spell('bolt', [2, 3, 5, 7], [1, 2, 3, 4]);
   spell('blade', [1, 2, 3, 4], [1, 1, 2, 3]);
   spell('stone', [2, 3, 5, 7], [1, 1, 2, 3]);
+  spell('meteor', [1, 2, 3, 4], [2, 3, 4, 5]);
+  spell('frost', [2, 3, 5, 7], [1, 1, 2, 3]);
+  spell('feather', [1, 3, 5, 7], [1, 2, 3, 4]);
 
   // personaggi
   var CHARS = {
@@ -320,9 +323,11 @@
 
   // ---------- magie ----------
   // la famiglia che ogni magia aiuta di più, e di quanto
-  var SPELL_FAM = { potion: ['fantasma', 2], blade: ['mostro', 2], stone: ['insetto', 1], bolt: ['notte', 2] };
+  var SPELL_FAM = { potion: ['fantasma', 2], blade: ['mostro', 2], stone: ['insetto', 1], bolt: ['notte', 2], meteor: ['luce', 1], frost: ['pianta', 2], feather: ['bestia', 2] };
+  // le magie che si tirano sull'avversario, solo prima dello scontro
+  var FOE_SPELL = { bolt: true, meteor: true, frost: true };
   // pozione: solo su di te; lama e scudo: su un tuo mostro; fulmine: su un mostro avversario
-  function spellTarget(id) { var k = DEFS[id].chr; return k === 'potion' ? 'heal' : k === 'bolt' ? 'enemy' : 'own'; }
+  function spellTarget(id) { var k = DEFS[id].chr; return k === 'potion' ? 'heal' : FOE_SPELL[k] ? 'enemy' : 'own'; }
   // targetUid null con la pozione = cura il giocatore
   function castSpell(side, hi, enemy, targetUid) {
     var card = side.hand[hi];
@@ -336,16 +341,22 @@
       if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
       res.n = heal(side, d.value + team + arc);
     } else {
-      var list = d.chr === 'bolt' ? (enemy ? enemy.board : []) : side.board;
+      var list = FOE_SPELL[d.chr] ? (enemy ? enemy.board : []) : side.board;
       // una creatura gia' abbattuta non si puo' colpire: la magia resta in mano
-      var u = list.filter(function (x) { return x.uid === targetUid && x.hp > 0 && !(d.chr === 'bolt' && x.id === 'burletta_' + GOLD_LEVEL); })[0];
+      var u = list.filter(function (x) { return x.uid === targetUid && x.hp > 0 && !(FOE_SPELL[d.chr] && x.id === 'burletta_' + GOLD_LEVEL); })[0];
       if (!u) return { ok: false, why: 'target' };
       res.uid = u.uid;
       // Lama e Scudo: conta la famiglia del mostro che li riceve
       var own = famOf(u) === f[0] ? f[1] : 0;
       if (d.chr === 'blade') u.bAtk += res.n = d.value + own + arc;
       else if (d.chr === 'stone') u.bArm += res.n = d.value + own + arc;
-      else res.lost = boltHit(u, res.n = d.value + team + arc, list);   // il fulmine colpisce subito
+      else if (d.chr === 'feather') u.bRise = Math.max(u.bRise || 0, res.n = d.value + own + arc);
+      else if (d.chr === 'frost') frostHit(u, res.n = d.value + team + arc);
+      else if (d.chr === 'meteor') {
+        res.n = d.value + team + arc;
+        res.hits = list.filter(function (x) { return x.hp > 0 && x.id !== 'burletta_' + GOLD_LEVEL; }).map(function (x) { return { u: x, uid: x.uid, before: x.hp }; });
+        res.hits.forEach(function (h) { boltHit(h.u, res.n, list); });
+      } else res.lost = boltHit(u, res.n = d.value + team + arc, list);   // il fulmine colpisce subito
     }
     // Lahiri oro, Eco: la prima magia della partita usata con lei in campo resta in mano
     if (!side.echoed && side.hand.length <= MAX_HAND && side.board.some(function (x) { return x.id === 'lahiri_' + GOLD_LEVEL && x.hp > 0; })) { side.echoed = true; res.echo = true; }
@@ -353,6 +364,8 @@
     if (side.casts) side.casts.push([card.uid, targetUid]);
     return res;
   }
+  // il gelo toglie attacco per il prossimo scontro
+  function frostHit(u, n) { u.bIce = (u.bIce || 0) + n; }
   // il fulmine: salta lo scudo e toglie vita prima dello scontro. Ritorna la vita tolta
   function boltHit(u, n, board) {
     if (n <= 0 || u.hp <= 0 || u.id === 'burletta_' + GOLD_LEVEL) return 0;
@@ -364,6 +377,8 @@
     if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; }
     // Nicoletta rinasce anche se la abbatte un fulmine (senza la fiammata della carta oro)
     if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; }
+    // Piuma di fenice: torna anche se la abbatte una magia
+    if (u.hp <= 0 && u.bRise && !u.rose) { u.rose = true; u.hp = u.bRise; }
     var r = DEFS[u.id].furia;
     if (r && u.hp > 0 && u.hp < before) {
       u.bAtk = (u.bAtk || 0) + r.n;
@@ -376,7 +391,7 @@
   function buyUse(side, i, targetUid) {
     var id = side.shop.s[i];
     if (!id) return { ok: false, why: 'none' };
-    if (DEFS[id].chr === 'bolt') return { ok: false, why: 'target' };
+    if (FOE_SPELL[DEFS[id].chr]) return { ok: false, why: 'target' };
     if (side.gold < costOf(id)) return { ok: false, why: 'gold' };
     side.hand.push(makeCard(id));
     var res = castSpell(side, side.hand.length - 1, null, targetUid);
@@ -399,7 +414,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -408,7 +423,7 @@
     if (A.board.length) B.seen = { chr: A.chr, board: A.board.map(whole) };
     var S = real.map(function (s) {
       return { chr: s.chr, hp: s.hp, top: s.top, board: s.board.map(function (u) {
-        var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.bAtk = 0; c.bArm = 0; return c;
+        var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.atk = Math.max(0, c.atk - (u.bIce || 0)); c.bIce = 0; c.bAtk = 0; c.bArm = 0; return c;
       }) };
     });
     var frames = [], over = false, changed = false, hits = [0, 0];
@@ -463,6 +478,8 @@
               if (DEFS[b[i].id].gold) S[1 - si].board.forEach(function (x) { damage(x, 2); });
               again = any = true; continue;
             }
+            // Piuma di fenice: la prima volta torna in piedi
+            if (b[i].bRise && !b[i].rose) { b[i].rose = true; b[i].hp = b[i].bRise; again = any = true; continue; }
             var u = b.splice(i, 1)[0], d = DEFS[u.id];
             // il Branco: quando una Bestia cade, le altre prendono 1 attacco (al massimo 2 a scontro)
             if (d.fam === 'bestia') kin(b, u).forEach(function (x) { if ((x.pack || 0) < 2) { x.pack = (x.pack || 0) + 1; give(x, 1, 0); } });
@@ -725,7 +742,7 @@
 
     // sul tavolo vero non si perde niente: la squadra torna intera, con tutta la vita
     real.forEach(function (s) {
-      s.board.forEach(function (u) { mend(u); u.bAtk = 0; u.bArm = 0; });
+      s.board.forEach(function (u) { mend(u); u.bAtk = 0; u.bArm = 0; u.bIce = 0; u.bRise = 0; });
     });
     var res = { frames: frames, dealt: [A.hp - S[0].hp, B.hp - S[1].hp], hits: hits };
     A.hp = S[0].hp; B.hp = S[1].hp;
@@ -973,7 +990,7 @@
       var miss = Math.min(d.value + (has(side.board, 'fantasma') ? 2 : 0), START_HP - side.hp);
       return { gain: miss * (side.hp <= START_HP / 2 ? 1.5 : 0.7), uid: null };
     }
-    var list = d.chr === 'bolt' ? enemy.board : side.board;
+    var list = FOE_SPELL[d.chr] ? enemy.board : side.board;
     list.forEach(function (u) {
       var mine = side.board.map(copy), foe = { chr: enemy.chr, board: enemy.board.map(copy) };
       var trial = { chr: side.chr, hp: side.hp, board: mine, hand: [makeCard(id)] };
@@ -1142,7 +1159,7 @@
   }
 
   var api = {
-    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM,
+    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit,
     reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,

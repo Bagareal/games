@@ -58,9 +58,9 @@
       goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', lights: 'Lumière', beasts: 'Bêtes', plants: 'Plantes', wanderers: 'Voyageurs', echo: 'Écho : le sort reste en main.', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', badges: 'Badges', earned: '{n} sur {m} gagnés', newBadge: 'Nouveau badge !', bCpu: 'Contre la CPU', bOnline: 'En ligne', bStreak: 'Série en ligne', bWins: 'Victoires : {n}', bBest: 'Record : {n}', win1: '1 victoire', winN: '{n} victoires', inRow: '{n} d’affilée', useNow: 'Utiliser ({n})', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
-    it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra' },
-    en: { mercante: 'Merchant', guardiano: 'The Guardian', guaritrice: 'The Healer', condottiero: 'The Warlord', addestratore: 'The Trainer', potion: 'Potion', bolt: 'Lightning', blade: 'Sharp Blade', stone: 'Stone Shield' },
-    fr: { mercante: 'Marchand', guardiano: 'Le Gardien', guaritrice: 'La Guérisseuse', condottiero: 'Le Chef de guerre', addestratore: 'Le Dresseur', potion: 'Potion', bolt: 'Foudre', blade: 'Lame affûtée', stone: 'Bouclier de pierre' }
+    it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra', meteor: 'Meteora', frost: 'Gelo', feather: 'Piuma di fenice' },
+    en: { mercante: 'Merchant', guardiano: 'The Guardian', guaritrice: 'The Healer', condottiero: 'The Warlord', addestratore: 'The Trainer', potion: 'Potion', bolt: 'Lightning', blade: 'Sharp Blade', stone: 'Stone Shield', meteor: 'Meteor', frost: 'Frost', feather: 'Phoenix Feather' },
+    fr: { mercante: 'Marchand', guardiano: 'Le Gardien', guaritrice: 'La Guérisseuse', condottiero: 'Le Chef de guerre', addestratore: 'Le Dresseur', potion: 'Potion', bolt: 'Foudre', blade: 'Lame affûtée', stone: 'Bouclier de pierre', meteor: 'Météore', frost: 'Gel', feather: 'Plume de phénix' }
   };
   var PW = {
     it: { ciro: function (n) { return 'Quando inizia lo scontro, fa ' + n + (n === 1 ? ' danno' : ' danni') + ' a un nemico a caso. Se hai un altro Fantasma, 1 danno in più.'; },
@@ -96,7 +96,10 @@
       potion: 'Recuperi {n} punti vita. Se hai un Fantasma in campo, ne recuperi 2 in più.',
       bolt: 'Fa {n} danni a una creatura avversaria. Se hai una creatura della Notte, 2 danni in più.',
       blade: 'Una tua creatura ha +{n} attacco per questo scontro. Se è della categoria Mostri, +2 in più.',
-      stone: 'Una tua creatura ha +{n} scudo per questo scontro. Se è un Insetto, +1 in più.' },
+      stone: 'Una tua creatura ha +{n} scudo per questo scontro. Se è un Insetto, +1 in più.',
+      meteor: 'Fa {n} danni a tutte le creature avversarie. Se hai una creatura della Luce, 1 danno in più.',
+      frost: 'Una creatura avversaria ha −{n} attacco per questo scontro. Se hai una Pianta, 2 in meno ancora.',
+      feather: 'Se la tua creatura cade in questo scontro, torna con {n} punti vita. Se è una Bestia, 2 in più.' },
     en: { ciro: function (n) { return 'Start of combat: ' + n + ' damage to a random enemy. With another Ghost: 1 more.'; }, massimo: 'Start of combat: +{n} health to one ally, the leftmost.', ugo: 'When it dies: +{n} attack and +{n} health to a Ghost (1 more) or an ally.', ugo4: 'When it dies: +3 attack and +3 health to allies, 4 to Ghosts.', franco: function (n) { return 'When played or leveled up: other allies get +' + n + ' health.' + (n >= 3 ? ' Monsters 1 more.' : '') + ' Once per turn.'; }, pierpaolo: 'When played or leveled up: +{n} attack to a Monster (and 1 health) or an ally. Once per turn.', tony: 'End of turn: +{n} attack for good. With 2 other Monsters also +1 health.', maura: 'Poison: {n} extra damage per hit, ignores shield. With 2 other Insects: 1 more.', andreina: function (n) { return 'Traps the strongest enemy (' + (n === 1 ? '1 attack lost' : n + ' attacks lost') + '). Insects deal it +1.'; }, rina: 'Charge: first attack +{n} damage. Other Insects: +1.', mauro: 'Start of combat: it and all Night creatures get +{n} attack.', palmiro: 'Bite: recovers {n} health when it wounds. Other Night creatures 1.', daniele: 'Rage: when wounded, gets +{n} attack and other Night creatures +1.',
 gennaro: 'Dawn: every round of the fight it gets +{n} attack.', peppe: 'Protector: enemies must hit it first. When it dies you recover {n} health.', adalberto: 'Gaze: hits the enemy with the least health, with +{n} damage.',
       nicoletta: 'Rebirth: the first time it dies in a fight, it returns with {n} health.', colore: 'Swipe: when it attacks, {n} damage also to an enemy beside the target.', tunzio: 'Spikes: whoever hits it takes {n} damage.',
@@ -107,7 +110,10 @@ gennaro: 'Dawn: every round of the fight it gets +{n} attack.', peppe: 'Protecto
       zizabel: 'Shield breaker: when it attacks, first removes {n} shield from the target.',
       lahiri: 'Arcanist: while on the battlefield, your spells are worth +{n}.',
       mercante: 'Sells you creatures and spells.', guardiano: 'You take 1 less damage every time damage gets through (minimum 1).', guaritrice: 'Once per turn, pay 1 coin to recover 6 health.', condottiero: 'From turn 7, once per turn, pay 4 coins: a creature gets +1 attack and +1 health for good.', addestratore: 'Evolving a creature costs 1 coin instead of 2.',
-      potion: 'Recover {n} health. With a Ghost on the battlefield: 2 more.', bolt: '{n} damage to an enemy creature. With a Night creature: 2 more.', blade: '+{n} attack for one fight. On a Monster: 2 more.', stone: '+{n} shield for one fight. On an Insect: 1 more.' },
+      potion: 'Recover {n} health. With a Ghost on the battlefield: 2 more.', bolt: '{n} damage to an enemy creature. With a Night creature: 2 more.', blade: '+{n} attack for one fight. On a Monster: 2 more.', stone: '+{n} shield for one fight. On an Insect: 1 more.',
+      meteor: '{n} damage to every enemy creature. With a Light creature: 1 more.',
+      frost: 'An enemy creature gets −{n} attack for one fight. With a Plant: 2 more.',
+      feather: 'If your creature falls in this fight, it returns with {n} health. On a Beast: 2 more.' },
     fr: { ciro: function (n) { return 'Début du combat : ' + n + (n === 1 ? ' dégât' : ' dégâts') + ' à un ennemi au hasard. Avec un autre Fantôme : 1 de plus.'; }, massimo: 'Début du combat : +{n} PV à un allié, le plus à gauche.', ugo: 'À sa mort : +{n} attaque et +{n} PV à un Fantôme (1 de plus) ou à un allié.', ugo4: 'À sa mort : +3 attaque et +3 PV aux alliés, 4 aux Fantômes.', franco: function (n) { return 'Posé ou en montant : +' + n + ' PV aux autres alliés.' + (n >= 3 ? ' 1 de plus aux Monstres.' : '') + ' Une fois par tour.'; }, pierpaolo: 'Posé ou en montant : +{n} attaque à un Monstre (et 1 PV) ou à un allié. Une fois par tour.', tony: 'Fin du tour : +{n} attaque pour toujours. Avec 2 autres Monstres, +1 PV.', maura: 'Poison : {n} dégâts de plus par coup, ignore le bouclier. Avec 2 autres Insectes : 1 de plus.', andreina: function (n) { return 'Piège l\'ennemi le plus fort (' + (n === 1 ? '1 attaque perdue' : n + ' attaques perdues') + '). Les Insectes lui font +1.'; }, rina: 'Charge : première attaque +{n} dégâts. Autres Insectes : +1.', mauro: 'Début du combat : lui et les créatures de la Nuit gagnent +{n} attaque.', palmiro: 'Morsure : récupère {n} PV quand il blesse. Les autres créatures de la Nuit 1.', daniele: 'Rage : blessé, gagne +{n} attaque et les autres créatures de la Nuit +1.',
 gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : les ennemis doivent d’abord le frapper. À sa mort, tu récupères {n} PV.', adalberto: 'Regard : frappe l’ennemi qui a le moins de PV, avec +{n} dégâts.',
       nicoletta: 'Renaissance : la première fois qu’elle tombe dans un combat, elle revient avec {n} PV.', colore: 'Coup de patte : quand il attaque, {n} dégâts aussi à un ennemi à côté de la cible.', tunzio: function (n) { return 'Épines : qui le frappe subit ' + n + (n === 1 ? ' dégât.' : ' dégâts.'); },
@@ -118,7 +124,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       zizabel: 'Brise-bouclier : quand il attaque, il retire d’abord {n} de bouclier à la cible.',
       lahiri: 'Arcaniste : tant qu’elle est en jeu, tes sorts valent +{n}.',
       mercante: 'Il te vend des créatures et des sorts.', guardiano: 'Tu subis 1 dégât de moins chaque fois que des dégâts passent (minimum 1).', guaritrice: 'Une fois par tour, paie 1 pièce et récupère 6 PV.', condottiero: 'Dès le tour 7, une fois par tour, paie 4 pièces : une créature gagne +1 en attaque et +1 PV pour toujours.', addestratore: 'Faire évoluer une créature coûte 1 pièce au lieu de 2.',
-      potion: 'Récupère {n} PV. Avec un Fantôme sur le champ de bataille : 2 de plus.', bolt: '{n} dégâts à une créature adverse. Avec une créature de la Nuit : 2 de plus.', blade: '+{n} attaque pour un combat. Sur un Monstre : 2 de plus.', stone: '+{n} bouclier pour un combat. Sur un Insecte : 1 de plus.' }
+      potion: 'Récupère {n} PV. Avec un Fantôme sur le champ de bataille : 2 de plus.', bolt: '{n} dégâts à une créature adverse. Avec une créature de la Nuit : 2 de plus.', blade: '+{n} attaque pour un combat. Sur un Monstre : 2 de plus.', stone: '+{n} bouclier pour un combat. Sur un Insecte : 1 de plus.',
+      meteor: '{n} dégâts à toutes les créatures adverses. Avec une créature de la Lumière : 1 de plus.',
+      frost: 'Une créature adverse a −{n} attaque pour un combat. Avec une Plante : 2 de plus.',
+      feather: 'Si ta créature tombe pendant ce combat, elle revient avec {n} PV. Sur une Bête : 2 de plus.' }
   };
   var GP = {
     it: { burletta: 'In più, non si può colpire finché non attacca.', zizabel: 'In più, lo scudo che toglie passa a lui.', lahiri: 'In più, la prima magia della partita usata con lei in campo resta in mano.', nicoletta: 'In più, quando rinasce fa 2 danni a tutti i nemici.', colore: 'In più, colpisce entrambi i nemici accanto.', tunzio: 'In più, le sue spine ignorano lo scudo.', gennaro: 'In più, quando inizia lo scontro fa 2 danni a tutti i nemici.', peppe: 'In più, quando muore le altre tue creature recuperano tutta la vita.', adalberto: 'In più, il danno avanzato passa doppio al giocatore.', mauro: 'In più, le tue creature della Notte colpiscono senza contare lo scudo nemico.', palmiro: 'In più, quando uccide un nemico recupera tutta la vita.', daniele: 'In più, il primo colpo che lo ucciderebbe lo lascia con 1 vita.', andreina: 'In più, i tuoi Insetti fanno al nemico bloccato 2 danni in più invece di 1.', rina: 'In più, un singolo colpo non può toglierle più di 4 vita.', maura: 'In più, il veleno colpisce anche i due nemici vicini.', ciro: 'In più, il primo colpo che riceve in ogni scontro non gli fa niente.', massimo: 'In più, se è ancora vivo a fine scontro recuperi 3 punti vita.', ugo: 'In più, la prima volta che muore in uno scontro torna con 1 vita.', franco: 'In più, a ogni scontro le altre tue creature hanno +1 scudo.', pierpaolo: 'In più, quando inizia lo scontro il nemico più forte perde 3 attacco.', tony: 'In più, quando uccide un nemico attacca subito di nuovo (una volta per scontro).', aspasio: 'In più, ogni attacco fa sia danni in più sia cura.', mariute: 'In più, il fumo prende anche i due nemici vicini.', spinosa: 'In più, ogni spina fa 2 danni.' },
@@ -166,12 +175,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (o.cw) attrs += ' style="--cw:' + o.cw + 'px"';
     var foot = '', ref = o.ref || d;
     if (d.kind === 'mon') {
-      var atk = u.atk + (u.bAtk || 0), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
-      foot = '<span class="st a' + (atk > ref.atk ? ' buf' : '') + '">' + atk + '</span>' +
+      var atk = Math.max(0, u.atk + (u.bAtk || 0) - (u.bIce || 0)), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
+      foot = '<span class="st a' + (atk > ref.atk ? ' buf' : u.bIce ? ' hurt' : '') + '">' + atk + '</span>' +
         '<span class="st r' + (arm > ref.armor ? ' buf' : arm < ref.armor ? ' hurt' : '') + '">' + arm + '</span>' +
         '<span class="st h' + (u.hp < u.max ? ' hurt' : u.hp > ref.hp ? ' buf' : '') + '">' + Math.max(u.hp, 0) + '</span>';
     } else if (d.kind === 'spell') {
-      var big = { potion: '+' + d.value + ' HP', bolt: '\u2212' + d.value + ' HP', blade: '+' + d.value + ' ATK', stone: '+' + d.value + ' DEF' }[d.chr];
+      var big = { potion: '+' + d.value + ' HP', bolt: '\u2212' + d.value + ' HP', blade: '+' + d.value + ' ATK', stone: '+' + d.value + ' DEF', meteor: '\u2212' + d.value + ' HP', frost: '\u2212' + d.value + ' ATK', feather: d.value + ' HP' }[d.chr];
       foot = '<span class="foot">' + (o.foot || (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost))) + '</span>';
     } else {
       var ch = E.CHARS[d.chr], c = ch && ch.cost;
@@ -229,7 +238,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
 
   // ---------- carte: una per categoria, poi tutte ----------
   var CATS = [['fantasma', 'ghosts'], ['mostro', 'monsters'], ['insetto', 'insects'], ['notte', 'nights'], ['luce', 'lights'], ['bestia', 'beasts'], ['pianta', 'plants'], ['viandante', 'wanderers'], ['spell', 'spells']];
-  function family(f) { return f === 'spell' ? ['potion_1', 'bolt_1', 'blade_1', 'stone_1'] : E.MONSTERS.filter(function (m) { return D[m].fam === f; }); }
+  function family(f) { return f === 'spell' ? ['potion_1', 'bolt_1', 'blade_1', 'stone_1', 'meteor_1', 'frost_1', 'feather_1'] : E.MONSTERS.filter(function (m) { return D[m].fam === f; }); }
   // tutte le carte di una categoria: una riga per creatura, dal livello 1 in su
   function bookCards(f) {
     var out = [];
@@ -244,9 +253,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (f === 'badges') { box.innerHTML = badgesHTML(); box.setAttribute('data-page', f); box.scrollTop = top; return; }
     if (f === 'home') {
       var cw = Math.floor(Math.max(70, Math.min((innerWidth - 100) / 8.4, (innerHeight - 150) / 1.5, 230)));
-      body = '<div class="cats">' + CATS.map(function (c) {
+      // due righe: cinque categorie sopra, le altre sotto
+      body = '<div class="cats">' + CATS.map(function (c, i) {
         var list = family(c[0]);
-        return '<figure data-cat="' + c[0] + '">' + catLogo(c[0], cw) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>';
+        return '<figure data-cat="' + c[0] + '">' + catLogo(c[0], cw) + '<figcaption>' + T(c[1]) + '<small>' + T(c[0] === 'spell' ? 'nSpells' : 'nCreatures', { n: list.length }) + '</small></figcaption></figure>' + (i === 4 ? '<i class="brk"></i>' : '');
       }).join('') + '</div>';
     } else {
       name = CATS.filter(function (c) { return c[0] === f; })[0][1];
@@ -835,11 +845,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function cleanBoard(list) {
     return (Array.isArray(list) ? list : []).slice(0, E.MAX_BOARD).filter(function (u) { return u && Object.prototype.hasOwnProperty.call(D, u.id) && D[u.id].kind === 'mon'; }).map(function (u) {
       var o = { id: u.id };
-      ['uid', 'atk', 'hp', 'max', 'armor', 'bAtk', 'bArm'].forEach(function (f) { o[f] = num(u[f]); });
+      ['uid', 'atk', 'hp', 'max', 'armor', 'bAtk', 'bArm', 'bIce', 'bRise'].forEach(function (f) { o[f] = num(u[f]); });
       return o;
     });
   }
-  function snapshot(board) { return board.map(function (u) { return { id: u.id, uid: u.uid, atk: u.atk, hp: u.hp, max: u.max, armor: u.armor, bAtk: u.bAtk || 0, bArm: u.bArm || 0 }; }); }
+  function snapshot(board) { return board.map(function (u) { return { id: u.id, uid: u.uid, atk: u.atk, hp: u.hp, max: u.max, armor: u.armor, bAtk: u.bAtk || 0, bArm: u.bArm || 0, bIce: u.bIce || 0, bRise: u.bRise || 0 }; }); }
   // chiude quello che e' aperto quando il tempo decide al posto del giocatore
   function dropAll() {
     drag = null; if (ghost) { ghost.remove(); ghost = null; }
@@ -872,6 +882,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  var FOE_HITS = 40;
   function onlineBattle() {
     var key = 'go' + G.turn, mine = N.room.mine[key], th = N.room.theirs[key], FAR = 1000000;
     var seed = (N.seed + Math.imul(G.turn, 2654435761)) | 0;
@@ -882,14 +893,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       return { chr: chr[si], hp: num(d.hp), board: board };
     });
     data.forEach(function (d, si) {
-      (Array.isArray(d.bolts) ? d.bolts : []).slice(0, E.MAX_HAND).forEach(function (b) {
-        sides[1 - si].board.forEach(function (u) { if (u.uid === num(b.uid) + (si ? 0 : FAR)) E.boltHit(u, num(b.dmg), sides[1 - si].board); });
+      (Array.isArray(d.bolts) ? d.bolts : []).slice(0, FOE_HITS).forEach(function (b) {
+        sides[1 - si].board.forEach(function (u) { if (u.uid !== num(b.uid) + (si ? 0 : FAR)) return; if (b.ice) E.frostHit(u, num(b.ice)); else E.boltHit(u, num(b.dmg), sides[1 - si].board); });
       });
     });
-    var theirBolts = (Array.isArray(th.bolts) ? th.bolts : []).slice(0, E.MAX_HAND), hits = [];
+    var theirBolts = (Array.isArray(th.bolts) ? th.bolts : []).slice(0, FOE_HITS), hits = [];
     theirBolts.forEach(function (b) {
       G.me.board.forEach(function (u) {
         if (u.uid !== num(b.uid) || u.hp <= 0) return;
+        if (b.ice) { E.frostHit(u, num(b.ice)); return; }
         var before = u.hp;
         E.boltHit(u, num(b.dmg), G.me.board);
         hits.push({ u: u, before: before });
@@ -902,7 +914,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     });
   }
   function onlineFight(sides, th, seed) {
-    G.openFx = foeFx(sides[N.isHost ? 1 : 0].board);
+    G.openFx = foeFx(sides[N.isHost ? 1 : 0].board, sides[N.isHost ? 0 : 1].board);
     var res = E.combat(sides[0], sides[1], seeded(seed), (G.turn + 1) % 2);
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
@@ -911,7 +923,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       res.dealt.reverse(); res.hits.reverse();
     }
     G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
-    G.me.board.forEach(function (u) { E.mend(u); u.bAtk = 0; u.bArm = 0; });
+    G.me.board.forEach(function (u) { E.mend(u); u.bAtk = 0; u.bArm = 0; u.bIce = 0; u.bRise = 0; });
     var used = (Array.isArray(th.used) ? th.used : []).filter(function (id) { return Object.prototype.hasOwnProperty.call(D, id) && D[id].kind === 'spell'; });
     G.res = res; G.frames = res.frames; G.fi = 0; G.phase = 'battle'; G.sel = null; G.aim = null; G.animate = true; setClock(0);
     render(); schedule();
@@ -1017,9 +1029,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (G.me.hand.some(function (u) { return D[u.id].kind === 'spell'; })) { G.phase = 'prep'; render(); }
     else startBattle();
   }
-  function foeFx(board) {
+  // mine: la squadra su cui l'avversario ha tirato il Gelo
+  function foeFx(board, mine) {
     var out = [];
-    board.forEach(function (u) { if (u.bArm) out.push(['stone', u.uid]); if (u.bAtk - (u.bRage || 0) > 0) out.push(['blade', u.uid]); });
+    (mine || []).forEach(function (u) { if (u.bIce) out.push(['frost', u.uid]); });
+    board.forEach(function (u) { if (u.bArm) out.push(['stone', u.uid]); if (u.bRise) out.push(['feather', u.uid]); if (u.bAtk - (u.bRage || 0) > 0) out.push(['blade', u.uid]); });
     return out;
   }
   function firstSide() { var f = (G.turn + 1) % 2; return N && !N.isHost ? 1 - f : f; }
@@ -1035,7 +1049,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     incoming(hits, function () { cpuFight(used); });
   }
   function cpuFight(used) {
-    G.openFx = foeFx(G.ai.board);
+    G.openFx = foeFx(G.ai.board, G.me.board);
     G.res = E.combat(G.me, G.ai, rng, firstSide());
     G.frames = G.res.frames; G.fi = 0; G.phase = 'battle'; G.sel = null; G.aim = null; G.animate = true;
     render(); schedule();
@@ -1163,11 +1177,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       return d;
     }
     function pic(name, x, y, bw, bh) { return box('spx', x, y, bw, bh, '<img src="img/fx_' + name + '.webp" alt="">'); }
-    if (key === 'bolt') {
+    if (key === 'bolt' || key === 'meteor') {
       // la saetta scende dall'alto e finisce con la punta sulla carta
       // tutta intera tra il bordo in alto e la carta, anche per le carte in cima allo schermo
       var hb = c.y + h * 0.3, wb = Math.max(hb * 0.424, w * 1.1);
-      var z = pic('bolt', c.x - wb / 2, 0, wb, hb);
+      var z = pic(key, c.x - wb / 2, 0, wb, hb);
       z.firstChild.style.objectFit = 'fill';
       z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 750 / sp, fill: 'forwards' });
       later(function () { impact(c, '#5ab8ff', w * 1.6); shake(el, 320, Math.max(4, w * 0.1)); }, 180 / sp);
@@ -1176,7 +1190,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var pw = Math.max(w * 0.95, 54), pv = box('spx', c.x - pw / 2, c.y - pw * 0.65, pw, pw * 1.3, '<img src="img/fx_potion.webp" alt="">');
       pv.animate([{ transform: 'translateY(-30px) scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.5 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.75 }, { transform: 'translateY(14px) scale(.7)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
       later(function () { impact(c, '#6dff6a', pw * 1.3); }, 320 / sp);
-    } else if (key === 'stone' || key === 'blade') {
+    } else if (key === 'stone' || key === 'blade' || key === 'frost' || key === 'feather') {
       // scudo e spada compaiono un momento sulla carta
       var sw = w * (key === 'stone' ? 0.95 : 1.05), sh = sw * (key === 'stone' ? 1.45 : 1.42);
       var sv = pic(key, c.x - sw / 2, c.y - sh / 2, sw, sh);
@@ -1184,12 +1198,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     }
   }
   // fulmine su una carta gia' ridisegnata: si parte dalla vita di prima e cala quando arriva
-  function strike(u, before) {
+  function strike(u, before, key) {
     var el = elOf(u.uid); if (!el) return;
     var num = el.querySelector('.st.h'), cls = num.className;
     el.classList.remove('dead');
     num.textContent = before; num.className = 'st h';
-    spellFx('bolt', u.uid);
+    spellFx(key || 'bolt', u.uid);
     later(function () {
       num.textContent = Math.max(u.hp, 0); num.className = cls;
       var lost = before - Math.max(u.hp, 0);
@@ -1211,7 +1225,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     later(go, 1700);
   }
   // dopo che la carta è stata ridisegnata
-  function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt') later(function () { spellFx(r.key, r.uid); }, 30); return r; }
+  function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt' && r.key !== 'meteor') later(function () { spellFx(r.key, r.uid); }, 30); return r; }
   function hitEffects(f, prevMap) {
     var cw = cwNow;
     var dmg = f.dmg || {};
@@ -1414,7 +1428,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       b += btn('buy', T('buyHand') + price, 'pri', poor || m.hand.length >= E.MAX_HAND) + btn('buyt', T('buyTable') + price, 'pri', poor || m.board.length >= E.MAX_BOARD);
     } else if (s.z === 'p') {
       var cost = E.costOf(u.id), full = m.hand.length >= E.MAX_HAND, short = m.gold < cost;
-      if (d.chr === 'bolt') { b += btn('buy', T('buy', { n: coins(cost) }), 'pri', short || full); info.push(T('boltLater')); }
+      if (E.spellTarget(u.id) === 'enemy') { b += btn('buy', T('buy', { n: coins(cost) }), 'pri', short || full); info.push(T('boltLater')); }
       else b += btn('usenow', T('useNow', { n: coins(cost) }), 'pri', short || (d.chr === 'potion' ? m.hp >= E.START_HP : !m.board.length)) + btn('buy', T('buyHand') + ' (' + cost + ')', '', short || full);
     }
     else if (s.z === 'h' || s.z === 'b') {
@@ -1427,7 +1441,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
             b += btn('boost', T(soon ? 'boostSoon' : m.usedPower ? 'used' : 'boost'), 'act', soon || m.usedPower || m.gold < E.CHARS[m.chr].cost);
           }
         }
-      } else if (d.chr === 'bolt' && G.phase === 'recruit') info.push(T('boltLater'));
+      } else if (E.spellTarget(u.id) === 'enemy' && G.phase === 'recruit') info.push(T('boltLater'));
       else b += btn('use', T('use'), 'pri');
       if (G.phase === 'recruit') b += btn('sell', T('sell'), 'sell');
       // la vendita si conferma: al posto dei tasti restano solo sì e annulla
@@ -1797,6 +1811,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // subito dopo il ridisegno
       later(function () { strike(t, before); }, 30);
     }
+    if (r.ok && r.key === 'meteor') {
+      r.hits.forEach(function (h) {
+        if (N) N.bolts.push({ uid: h.uid, dmg: r.n });
+        later(function () { strike(h.u, h.before, 'meteor'); }, 30);
+      });
+    }
+    if (r.ok && r.key === 'frost' && N) N.bolts.push({ uid: uid, ice: r.n });
     if (r.echo) toast(T('echo'));
     fail(fxLater(r));
   }
@@ -2291,9 +2312,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   CHARS.forEach(function (c) { first.push('img/' + c + '.webp'); });
   CATS.forEach(function (c) { first.push(catSrc(c[0])); });
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
-  ['potion', 'bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/' + c + '.webp'); });
+  ['potion', 'bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
-  ['bolt', 'blade', 'stone'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
+  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);
