@@ -16,6 +16,8 @@
 .dk-c.gone{visibility:hidden}
 .dk-c.ready .card{filter:drop-shadow(0 0 4px #7dff6a) drop-shadow(0 2px 3px #000a)}
 .dk-c.rest .card{filter:brightness(.72)}
+/* ha attaccato: girata e scura, non può parare */
+.dk-c.tapped .card{transform:rotate(24deg);filter:brightness(.55) saturate(.6)}
 .dk-c.sel{transform:translateY(-6px)}
 .dk-c.sel .card{filter:drop-shadow(0 0 4px #ffd65c) drop-shadow(0 0 9px #ffd65c)}
 .dk-c.aim .card{outline:3px dashed #ff8a5c;outline-offset:2px;border-radius:10px}

@@ -90,6 +90,8 @@ for level and badges, wins against friends do not.
   (Bolt 3) of any color and are paid automatically. Unused mana can be spent during the opponent's turn.
 - Up to 5 creatures on the field and 8 cards in hand; with a full hand the drawn card is discarded.
 - A new creature attacks from the next turn, but can block right away.
+- A creature that attacks turns sideways and darkens: it cannot block until its owner's next turn. Peppe is the
+  exception: he stays upright and can always block.
 - You lose at 0 health, or if you must draw from an empty deck.
 
 ### Combat

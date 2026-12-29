@@ -374,7 +374,7 @@
   // chi può parare quell'attaccante: non chi è intrappolato; Adalberto lo para solo la creatura con meno HP
   function canBlock(S, p, uid, att) {
     var d = find(S.p[p].field, uid), a = find(S.p[1 - p].field, att);
-    if (!d || !a || d.web) return false;
+    if (!d || !a || d.web || d.tapped) return false;
     if (a.chr !== 'adalberto') return true;
     return hp(d) === Math.min.apply(null, S.p[p].field.map(hp));
   }
@@ -390,6 +390,8 @@
       if (!canAttack(S, p, list[i]) || list.indexOf(list[i]) !== i) { var u = find(S.p[p].field, list[i]); return no(u && u.sick ? 'sick' : 'target'); }
     }
     S.p[p].attacked = true;
+    // chi attacca si gira e non può parare fino al suo prossimo turno; Peppe no, resta di guardia
+    list.forEach(function (id) { var u = find(S.p[p].field, id); if (u.chr !== 'peppe') u.tapped = true; });
     S.pending = { p: p, list: list, i: 0, blocks: {}, stage: 'block' };
     var o = 1 - p;
     if (!S.p[o].field.some(function (d) { return list.some(function (a) { return canBlock(S, o, d.uid, a); }); })) S.pending.stage = 'react';
@@ -592,7 +594,7 @@
     me.put = false;
     me.attacked = false;
     me.field.forEach(function (u) {
-      u.sick = false; u.done = false; u.again = false; u.didAgain = false;
+      u.sick = false; u.done = false; u.again = false; u.didAgain = false; u.tapped = false;
       if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); }
     });
     // chi comincia non pesca al primo turno
@@ -763,6 +765,15 @@
     }
     return blocks;
   }
+  // quanto ci si scopre: il danno che passerebbe se al prossimo turno l'avversario attaccasse con tutte,
+  // parando le più forti con le creature non girate
+  function exposed(S, p) {
+    if (S.winner !== null) return 0;
+    var guards = S.p[p].field.filter(function (u) { return !u.tapped && !u.web; }).length;
+    var hits = S.p[1 - p].field.map(function (u) { return atk(S, 1 - p, u); }).sort(function (a, b) { return b - a; });
+    var leak = hits.slice(guards).reduce(function (m, n) { return m + n; }, 0);
+    return leak * 0.5 + (leak >= S.p[p].life ? 500 : 0);
+  }
   // quanto vale attaccare con quel gruppo, contro la difesa migliore
   function attackValue(S, p, list, sk) {
     var c = clone(S);
@@ -770,7 +781,7 @@
     if (c.pending.stage === 'block') block(c, 1 - p, chooseBlocks(c, 1 - p, 'difficile'));
     if (c.pending.stage === 'order') order(c, p, chooseOrder(c, 'difficile'));
     resolve(c);
-    return score(c, p, sk.hold);
+    return score(c, p, sk.hold) - exposed(c, p);
   }
   // la prossima mossa del computer: non la esegue, la restituisce
   function think(S, p, level) {
@@ -794,7 +805,7 @@
     if (best) return best;
     var can = attackers(S, p), group = null;
     if (!can.length) return null;
-    now = score(S, p, sk.hold);
+    now = score(S, p, sk.hold) - exposed(S, p);
     gainBest = -0.6;
     for (var mask = 1; mask < (1 << can.length); mask++) {
       var list = can.filter(function (x, i) { return mask & (1 << i); });
