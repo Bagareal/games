@@ -258,7 +258,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 |---|---|
 | Guardian | Takes 1 less damage each time (minimum 1) |
 | Healer | Once per turn, pay 1 coin to recover 6 health |
-| Warlord | From turn 4, once per turn, pay 4 coins to give a creature +1 attack and +1 health for good |
+| Warlord | From turn 7, once per turn, pay 4 coins to give a creature +1 attack and +1 health for good |
 | Trainer | Levelling up costs 1 coin instead of 2 (gold still costs 4) |
 
 The exact values and ability of every card are in `engine.js`; the texts players read are in `script.js`.

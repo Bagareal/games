@@ -80,7 +80,7 @@
   var CHARS = {
     guardiano: {},
     guaritrice: { cost: 1, heal: 6 },
-    condottiero: { cost: 4, from: 4 },
+    condottiero: { cost: 4, from: 7 },
     addestratore: { evolve: 1 }
   };
   Object.keys(CHARS).forEach(function (k) { DEFS[k] = { kind: 'char', chr: k, fam: 'personaggio', art: k }; });
