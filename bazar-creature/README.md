@@ -75,7 +75,7 @@ Before every game each player chooses the deck; the
 **Deck** tile in the main menu sets the one that is preselected. A deck builder is not there yet.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art: the category logo for mana of that color, **M** for mana of any color. Spells use a silver version of the card with their cost in **M** circles. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
+is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
 that builds these images are in `source-art/`.
 
 ### Ready decks

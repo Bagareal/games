@@ -18,7 +18,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `spells/` | Potion, lightning, sharp blade and stone shield, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
 | `coin/` | The coin of the game: the picture as supplied, on white, and the cut out version |
-| `mockups/` | Layout and colour proposals shown before building them: Plants card colours, the two Gold collection layouts (B was chosen) |
+| `mockups/` | Layout and colour proposals shown before building them: Plants card colours, the two Gold collection layouts (B was chosen), the three steps of the mana dots of the deck mode (the last one, `deck-mana-dots-final.png`, was chosen) |
 | `ui/` | Interface art: the VS emblem shown between the two players and the stone battlefield and the wooden tavern table used as backgrounds |
 
 | Template | Used for | Game files |

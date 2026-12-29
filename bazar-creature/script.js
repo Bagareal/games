@@ -176,7 +176,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (o.pips) {
       cls.push('tp');
       frame = 'deck_' + (d.gold ? 'y' : k) + (o.small ? '_sm' : '');
-      for (var i = 0; i < o.pips; i++) pips += '<i>' + (i < o.need ? '<img src="' + catSrc(d.fam) + '" alt="" draggable="false">' : '<b>M</b>') + '</i>';
+      for (var i = 0; i < o.pips; i++) pips += '<i><b' + (i < o.need ? '' : ' class="any"') + '>M</b></i>';
       pips = '<div class="pips">' + pips + '</div>';
     }
     var plate = d.kind === 'char' ? '' : '<div class="plv">' + (d.gold ? '\u2605' : d.tier) + '</div>';

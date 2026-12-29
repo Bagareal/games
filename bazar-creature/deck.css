@@ -113,8 +113,9 @@
 .card.tp .st.a{left:25.6%}.card.tp .st.r{left:53.2%}.card.tp .st.h{left:82.1%}
 .pips{position:absolute;left:0;right:0;top:57.1%;display:flex;justify-content:center;gap:.5%;pointer-events:none;z-index:2}
 .pips i{flex:none;position:relative;width:calc(var(--cw)*.096);height:calc(var(--cw)*.096);display:flex;align-items:center;justify-content:center;font-style:normal;background:url(img/deck_pip.webp) center/100% 100% no-repeat}
-#dkS .pips img,.pips img{width:55%;height:55%;object-fit:contain;filter:drop-shadow(0 0 1px var(--gl))}
-.pips b{font:900 calc(var(--cw)*.038)/1 Cin,Georgia,serif;color:#fff;text-shadow:0 0 2px var(--gl)}
+.pips b{--pc:var(--gl);--shade:30%;width:68%;height:68%;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 calc(var(--cw)*.038)/1 Cin,Georgia,serif;color:#fff;text-shadow:0 0 2px #0008;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--pc),#fff 45%),var(--pc) 45%,color-mix(in srgb,var(--pc),#000 var(--shade)))}
+.pips b.any{--pc:#eceae4;--shade:22%}
+.pips b.any,.card.tp.luce .pips b{color:#000b;text-shadow:none}
 .card.tp.sm{height:calc(var(--cw)*1.184)}
 .card.tp.sm .art{left:11%;top:11%;width:78%;height:60%}
 .card.tp.sm .pips{top:67.5%;gap:0}
