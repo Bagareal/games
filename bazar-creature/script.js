@@ -33,7 +33,7 @@
       report: 'Hai fatto {d} danni e ne hai subiti {r}', teamBack: 'La tua squadra torna intera.', none0: 'nessuno', won: 'Hai vinto!', defeat: 'Hai perso', wonT: 'Hai battuto il computer al turno {n}.', lostT: 'Il computer ti ha battuto al turno {n}.', again: 'Rigioca',
       evolved: '{name} sale al livello {n}!', evolvedHand: '{name} livello {n}: è in mano.', freezeOn: 'Locanda bloccata per il prossimo turno.', freezeOff: 'Locanda sbloccata.', tavernUp: 'Locanda al livello {n}.', foeUses: 'Il computer usa: {l}',
       none: 'Non c\'è niente.', gold: 'Monete insufficienti.', full: 'Il campo è pieno (5).', handFull: 'La mano è piena (5).', max: 'Livello massimo.', copies: 'Ti servono altre copie di questa creatura.', target: 'Bersaglio non valido.', fullHp: 'Hai già tutta la vita.', fullMon: 'Quella creatura ha già tutta la vita.', buyHand: 'Compra in mano', buyTable: 'Compra e schiera', aimHeal: 'Tocca una tua creatura ferita, o te stesso.', self: 'Su di me', hpNow: 'Vita {a}/{b}.',
-      goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', lights: 'Luce', beasts: 'Bestie', plants: 'Piante', wanderers: 'Viandanti', echo: 'Eco: la magia resta in mano.', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', badges: 'Badge', earned: '{n} di {m} vinti', newBadge: 'Nuovo badge!', bCpu: 'Contro la CPU', bOnline: 'Online', bStreak: 'Di fila online', bWins: 'Vittorie: {n}', bBest: 'Record: {n}', win1: '1 vittoria', winN: '{n} vittorie', inRow: '{n} di fila', useNow: 'Usa subito ({n})', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
+      rise: 'Rinasce!', phoenix: 'Fenice!', goldBtn: 'Carta oro ({n})', goldCard: 'Carta oro', goldMade: 'Hai creato la carta oro di {name}!', coll: 'Collezione oro', title: 'Bazar delle Creature', cards: 'Carte', allCards: 'Tutte le creature', unlocked: '{n} di {m} sbloccate', lights: 'Luce', beasts: 'Bestie', plants: 'Piante', wanderers: 'Viandanti', echo: 'Eco: la magia resta in mano.', ghosts: 'Fantasmi', monsters: 'Mostri', insects: 'Insetti', nights: 'Notte', spells: 'Magie', nCreatures: '{n} creature', nSpells: '{n} magie', bookBack: 'Indietro', badges: 'Badge', earned: '{n} di {m} vinti', newBadge: 'Nuovo badge!', bCpu: 'Contro la CPU', bOnline: 'Online', bStreak: 'Di fila online', bWins: 'Vittorie: {n}', bBest: 'Record: {n}', win1: '1 vittoria', winN: '{n} vittorie', inRow: '{n} di fila', useNow: 'Usa subito ({n})', mainMenu: 'Menu principale', leaveCpu: 'La partita è in corso.', leaveOnline: 'Se abbandoni vince il tuo avversario.', saveExit: 'Salva ed esci', drop: 'Abbandona', saveFail: 'Non riesco a salvare su questo dispositivo.', savedTitle: 'Partita salvata', savedText: 'Sei al turno {n}.', resume: 'Riprendi', newOne: 'Nuova partita', collHelp: 'Le carte oro che crei restano qui per sempre.', back: 'Tornano: {l}', yourChar: 'Il tuo personaggio' },
     en: { level: 'Level', you: 'You', foe: 'Computer', turn: 'Turn', coins: 'Coins', shop: 'Tavern', frozen: ' (frozen)', table: 'Battlefield', hand: 'Hand', vs: 'vs', tavern: 'Tavern',
       pick: 'Choose your character', choose: 'Choose', character: 'Character', perTurn: '{n} per turn', always: 'Always on', coin1: '1 coin', coinN: '{n} coins', magic: 'Spell', ghost: 'Ghost', monster: 'Monster', insect: 'Insect', night: 'Night',
       help: 'Drag creatures from the tavern to the battlefield or to your hand.', prepTitle: 'Before the fight', prepHelp: 'Use any spells you like, then start.', aimEnemy: 'Tap an enemy creature.', aimOwn: 'Tap one of your creatures.',
@@ -44,7 +44,7 @@
       report: 'Damage dealt: {d} · taken: {r}', teamBack: 'Your team comes back whole.', none0: 'none', won: 'You win!', defeat: 'You lose', wonT: 'The computer was defeated on turn {n}.', lostT: 'The computer beat you on turn {n}.', again: 'Play again',
       evolved: '{name} reaches level {n}!', evolvedHand: '{name} level {n}: it is in your hand.', freezeOn: 'Tavern frozen for the next turn.', freezeOff: 'Tavern unfrozen.', tavernUp: 'Tavern is now level {n}.', foeUses: 'The computer uses: {l}',
       none: 'Nothing there.', gold: 'Not enough coins.', full: 'The battlefield is full (5).', handFull: 'Your hand is full (5).', max: 'Maximum level.', copies: 'You need more copies of this creature.', target: 'Invalid target.', fullHp: 'Your health is already full.', fullMon: 'That creature already has full health.', buyHand: 'Buy to hand', buyTable: 'Buy and deploy', aimHeal: 'Tap one of your wounded creatures, or yourself.', self: 'On me', hpNow: 'Health {a}/{b}.',
-      goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Bazaar of Creatures', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', lights: 'Light', beasts: 'Beasts', plants: 'Plants', wanderers: 'Wanderers', echo: 'Echo: the spell stays in your hand.', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', badges: 'Badges', earned: '{n} of {m} earned', newBadge: 'New badge!', bCpu: 'Against the CPU', bOnline: 'Online', bStreak: 'Online streak', bWins: 'Wins: {n}', bBest: 'Best: {n}', win1: '1 win', winN: '{n} wins', inRow: '{n} in a row', useNow: 'Use now ({n})', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
+      rise: 'Reborn!', phoenix: 'Phoenix!', goldBtn: 'Gold card ({n})', goldCard: 'Gold card', goldMade: 'You created the gold card of {name}!', coll: 'Gold collection', title: 'Bazaar of Creatures', cards: 'Cards', allCards: 'All creatures', unlocked: '{n} of {m} unlocked', lights: 'Light', beasts: 'Beasts', plants: 'Plants', wanderers: 'Wanderers', echo: 'Echo: the spell stays in your hand.', ghosts: 'Ghosts', monsters: 'Monsters', insects: 'Insects', nights: 'Night', spells: 'Spells', nCreatures: '{n} creatures', nSpells: '{n} spells', bookBack: 'Back', badges: 'Badges', earned: '{n} of {m} earned', newBadge: 'New badge!', bCpu: 'Against the CPU', bOnline: 'Online', bStreak: 'Online streak', bWins: 'Wins: {n}', bBest: 'Best: {n}', win1: '1 win', winN: '{n} wins', inRow: '{n} in a row', useNow: 'Use now ({n})', mainMenu: 'Main menu', leaveCpu: 'A game is in progress.', leaveOnline: 'If you leave, your opponent wins.', saveExit: 'Save and exit', drop: 'Give up', saveFail: 'This device cannot save the game.', savedTitle: 'Saved game', savedText: 'You are on turn {n}.', resume: 'Resume', newOne: 'New game', collHelp: 'The gold cards you create stay here for good.', back: 'Coming back: {l}', yourChar: 'Your character' },
     fr: { level: 'Niveau', you: 'Toi', foe: 'Ordi', turn: 'Tour', coins: 'Pièces', shop: 'Auberge', frozen: ' (bloquée)', table: 'Champ de bataille', hand: 'Main', vs: 'contre', tavern: 'Auberge',
       pick: 'Choisis ton personnage', choose: 'Choisir', character: 'Personnage', perTurn: '{n} par tour', always: 'Toujours actif', coin1: '1 pièce', coinN: '{n} pièces', magic: 'Sort', ghost: 'Fantôme', monster: 'Monstre', insect: 'Insecte', night: 'Nuit',
       help: 'Fais glisser les créatures de l\'auberge sur le champ de bataille ou dans ta main.', prepTitle: 'Avant le combat', prepHelp: 'Utilise tes sorts, puis lance le combat.', aimEnemy: 'Touche une créature adverse.', aimOwn: 'Touche une de tes créatures.',
@@ -55,7 +55,7 @@
       report: 'Dégâts infligés : {d} · subis : {r}', teamBack: 'Ton équipe revient au complet.', none0: 'aucun', won: 'Victoire !', defeat: 'Défaite', wonT: 'L\'ordi est vaincu au tour {n}.', lostT: 'L\'ordi t\'a battu au tour {n}.', again: 'Rejouer',
       evolved: '{name} passe au niveau {n} !', evolvedHand: '{name} niveau {n} : la carte est en main.', freezeOn: 'Auberge bloquée pour le prochain tour.', freezeOff: 'Auberge débloquée.', tavernUp: 'Auberge au niveau {n}.', foeUses: 'L\'ordi utilise : {l}',
       none: 'Il n\'y a rien.', gold: 'Pas assez de pièces.', full: 'Le champ de bataille est plein (5).', handFull: 'Ta main est pleine (5).', max: 'Niveau maximum.', copies: 'Il faut d\'autres copies de cette créature.', target: 'Cible non valide.', fullHp: 'Tu as déjà toute ta vie.', fullMon: 'Cette créature a déjà toute sa vie.', buyHand: 'Acheter en main', buyTable: 'Acheter et poser', aimHeal: 'Touche une de tes créatures blessées, ou toi.', self: 'Sur moi', hpNow: 'PV {a}/{b}.',
-      goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', lights: 'Lumière', beasts: 'Bêtes', plants: 'Plantes', wanderers: 'Voyageurs', echo: 'Écho : le sort reste en main.', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', badges: 'Badges', earned: '{n} sur {m} gagnés', newBadge: 'Nouveau badge !', bCpu: 'Contre la CPU', bOnline: 'En ligne', bStreak: 'Série en ligne', bWins: 'Victoires : {n}', bBest: 'Record : {n}', win1: '1 victoire', winN: '{n} victoires', inRow: '{n} d’affilée', useNow: 'Utiliser ({n})', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
+      rise: 'Renaît !', phoenix: 'Phénix !', goldBtn: 'Carte or ({n})', goldCard: 'Carte or', goldMade: 'Tu as créé la carte or de {name} !', coll: 'Collection or', title: 'Bazar des Créatures', cards: 'Cartes', allCards: 'Toutes les créatures', unlocked: '{n} sur {m} débloquées', lights: 'Lumière', beasts: 'Bêtes', plants: 'Plantes', wanderers: 'Voyageurs', echo: 'Écho : le sort reste en main.', ghosts: 'Fantômes', monsters: 'Monstres', insects: 'Insectes', nights: 'Nuit', spells: 'Sorts', nCreatures: '{n} créatures', nSpells: '{n} sorts', bookBack: 'Retour', badges: 'Badges', earned: '{n} sur {m} gagnés', newBadge: 'Nouveau badge !', bCpu: 'Contre la CPU', bOnline: 'En ligne', bStreak: 'Série en ligne', bWins: 'Victoires : {n}', bBest: 'Record : {n}', win1: '1 victoire', winN: '{n} victoires', inRow: '{n} d’affilée', useNow: 'Utiliser ({n})', mainMenu: 'Menu principal', leaveCpu: 'Une partie est en cours.', leaveOnline: 'Si tu abandonnes, ton adversaire gagne.', saveExit: 'Sauvegarder et quitter', drop: 'Abandonner', saveFail: 'Impossible de sauvegarder sur cet appareil.', savedTitle: 'Partie sauvegardée', savedText: 'Tu es au tour {n}.', resume: 'Reprendre', newOne: 'Nouvelle partie', collHelp: 'Les cartes or que tu crées restent ici pour toujours.', back: 'Reviennent : {l}', yourChar: 'Ton personnage' }
   };
   var NM = {
     it: { mercante: 'Mercante', guardiano: 'Il Guardiano', guaritrice: 'La Guaritrice', condottiero: 'Il Condottiero', addestratore: 'L\'Addestratore', potion: 'Pozione', bolt: 'Fulmine', blade: 'Lama affilata', stone: 'Scudo di pietra', meteor: 'Meteora', frost: 'Gelo', feather: 'Piuma di fenice' },
@@ -919,7 +919,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
       var flip = function (x) { if (!x) return x; var o = {}, k; for (k in x) o[k] = x[k]; o.side = 1 - o.side; return o; };
-      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face) }; });
+      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face), rise: f.rise }; });
       res.dealt.reverse(); res.hits.reverse();
     }
     G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
@@ -1046,7 +1046,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
     var key = used.some(function (u) { return D[u.id].chr === 'meteor'; }) ? 'meteor' : 'bolt';
     var hits = [];
-    G.me.board.forEach(function (u, i) { if (u.hp < had[i]) hits.push({ u: u, before: had[i], key: key }); });
+    G.me.board.forEach(function (u, i) { if (u.hp < had[i] || u.risen) hits.push({ u: u, before: had[i], key: key }); });
     incoming(hits, function () { cpuFight(used); });
   }
   function cpuFight(used) {
@@ -1078,6 +1078,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var f = G.frames[G.fi];
     var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'ragnatela' ? 650 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
     if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
+    if (f.rise && f.rise.length) d += RISE - 450;
     G.timer = setTimeout(tick, d / G.speed);
   }
   function tick() {
@@ -1217,6 +1218,43 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       sv.animate([{ transform: 'scale(1.9)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.22 }, { transform: 'scale(1)', opacity: 1, offset: 0.34 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
     }
   }
+  // una creatura che rinasce: si spegne, si apre un cerchio di fuoco e torna dal basso.
+  // gone: era già bruciata, quindi si parte dalla carta sparita
+  var RISE = 2200;
+  function riseFx(el, why, gone) {
+    if (!el || !el.animate) return;
+    var c = ctr(el), sp = G.speed, w = c.w, h = c.h, top = c.y - h / 2, bottom = c.y + h / 2, feather = why === 'feather';
+    var lead = gone ? 450 : 0;
+    function at(ms) { return Math.max(0, ms - lead) / sp; }
+    function box(css, html, keys, delay, ms, easing) {
+      var d = document.createElement('div');
+      d.className = 'spx'; d.style.cssText = 'position:absolute;opacity:0;' + css; if (html) d.innerHTML = html;
+      $('fx').appendChild(d);
+      d.animate(keys, { delay: at(delay), duration: ms / sp, easing: easing || 'linear' });
+      setTimeout(function () { d.remove(); }, at(delay) + ms / sp + 50);
+    }
+    el.classList.remove('dead', 'now', 'gone');
+    var back = at(1150);
+    if (gone) el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: back });
+    else el.animate([{ filter: 'none', transform: 'none', opacity: 1 }, { filter: 'grayscale(1) brightness(.5)', transform: 'translateY(6px) scale(.95)', opacity: 1, offset: 0.5 }, { filter: 'grayscale(1) brightness(.2)', transform: 'translateY(14px) scale(.85)', opacity: 0 }], { duration: 650 / sp, fill: 'forwards' });
+    later(function () {
+      el.getAnimations().forEach(function (a) { if (!a.animationName) a.cancel(); });
+      el.animate([{ clipPath: 'inset(100% 0 0 0)', filter: 'brightness(3) sepia(1) saturate(4)', transform: 'none' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(2) sepia(.6) saturate(2.5)', transform: 'scale(1.12)', offset: 0.6 }, { clipPath: 'inset(0 0 0 0)', filter: 'none', transform: 'none' }], { duration: 850 / sp });
+    }, back);
+    box('left:' + (c.x - w * 0.85) + 'px;top:' + (bottom - w * 0.3) + 'px;width:' + w * 1.7 + 'px;height:' + w * 0.5 + 'px;box-sizing:border-box;border-radius:50%;border:3px solid #ffd24a;box-shadow:0 0 18px 6px #ff7a1a,inset 0 0 18px 4px #ffb020', '',
+      [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.3)', opacity: 0 }], 450, 1600);
+    box('left:' + (c.x - w * 0.6) + 'px;top:' + (top - h * 0.25) + 'px;width:' + w * 1.2 + 'px;height:' + h * 1.3 + 'px;transform-origin:50% 100%;border-radius:45% 45% 20% 20%;filter:blur(5px);mix-blend-mode:screen;background:linear-gradient(to top,#fff3b0,#ffb020 25%,#ff5a10 60%,transparent)', '',
+      [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1.05)', opacity: 0.95, offset: 0.4 }, { transform: 'scaleY(.9) scaleX(.8)', opacity: 0.8, offset: 0.65 }, { transform: 'scaleY(1.2) scaleX(.3)', opacity: 0 }], 600, 1100);
+    for (var k = 0; k < 22; k++) {
+      var z = 3 + (k % 3) * 2;
+      box('left:' + (c.x + ((k * 37) % 22 - 11) / 22 * w * 1.1) + 'px;top:' + (bottom - 8) + 'px;width:' + z + 'px;height:' + z + 'px;border-radius:50%;box-shadow:0 0 6px #ff6a1a;background:' + (k % 2 ? '#ffe27a' : '#ff7a1a'), '',
+        [{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'translate(' + ((k * 13) % 9 - 4) * 5 + 'px,' + (-h * (0.6 + ((k * 7) % 10) / 12)) + 'px)', opacity: 0 }], 450 + k * 48, 800, 'ease-out');
+    }
+    if (feather) box('left:' + (c.x - w * 0.45) + 'px;top:' + (c.y - h * 0.55) + 'px;width:' + w * 0.9 + 'px;height:' + h * 1.1 + 'px', '<img src="img/fx_feather.webp" alt="">',
+      [{ transform: 'translateY(-50px) rotate(-30deg) scale(1.4)', opacity: 0 }, { transform: 'translateY(0) rotate(8deg) scale(1.15)', opacity: 1, offset: 0.3 }, { transform: 'translateY(6px) rotate(-6deg) scale(1.05)', opacity: 1, offset: 0.6 }, { transform: 'translateY(-14px) rotate(0) scale(.5)', opacity: 0 }], 250, 1150);
+    box('left:' + (c.x - 90) + 'px;top:' + (top + h * 0.3) + 'px;width:180px;text-align:center;font:900 ' + Math.round(w * 0.2) + 'px Cin,Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#ffe27a;text-shadow:0 0 8px #ff5a10,0 2px 4px #000,0 0 3px #000', T(feather ? 'phoenix' : 'rise'),
+      [{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.15 }, { transform: 'translateY(-6px)', opacity: 1, offset: 0.8 }, { transform: 'translateY(-18px)', opacity: 0 }], 1400, 1400);
+  }
   // fulmine su una carta gia' ridisegnata: si parte dalla vita di prima e cala quando arriva
   function strike(u, before, key, wait) {
     var at = key === 'meteor' ? FALL + (wait || 0) : 190;
@@ -1225,8 +1263,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     el.classList.remove('dead');
     num.textContent = before; num.className = 'st h';
     spellFx(key || 'bolt', u.uid, null, wait);
+    var why = u.risen; delete u.risen;
     later(function () {
       num.textContent = Math.max(u.hp, 0); num.className = cls;
+      if (why) { floatText(ctr(el), '-' + before, '#ff5a4a', Math.round(cwNow * 0.5)); riseFx(el, why); return; }
       var lost = before - Math.max(u.hp, 0);
       if (lost) floatText(ctr(el), '-' + lost, '#ff5a4a', Math.round(cwNow * 0.5));
       if (u.hp <= 0) el.classList.add('dead');
@@ -1239,11 +1279,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     G.phase = 'prep'; G.sel = null; G.aim = null; G.incoming = true;
     render();
     later(function () { hits.forEach(function (h, i) { strike(h.u, h.before, h.key, h.key === 'meteor' ? i * NEXT : 0); }); }, 80);
+    var extra = hits.some(function (h) { return h.u.risen; }) ? RISE : 0;
     function go() {
       if (menuOpen) { later(go, 300); return; }
       G.incoming = false; then();
     }
-    later(go, 1700);
+    later(go, 1700 + extra);
   }
   // dopo che la carta è stata ridisegnata
   function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt' && r.key !== 'meteor') later(function () { spellFx(r.key, r.uid); }, 30); return r; }
@@ -1287,6 +1328,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       });
     }
     if (!late) changes();
+    (f.rise || []).forEach(function (r) {
+      var was = prevMap[r.uid];
+      riseFx(elOf(r.uid), r.why, !!was && was.hp <= 0);
+    });
     var sp = G.speed, cw = cwNow;
     function hitFace(face) {
       if (!face) return;
@@ -2250,7 +2295,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
       on: function (yes) { G.speed = 1; document.documentElement.style.setProperty('--sp', 1); $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
-      spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, life: lifeFly
+      spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, rise: riseFx, life: lifeFly
     },
     cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },

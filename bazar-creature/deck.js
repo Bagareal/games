@@ -704,7 +704,8 @@
       ev.forEach(function (e) {
         var node = e.uid !== undefined && e.uid !== 'me' && nodeOf(e.uid);
         if (e.t === 'spawn' && node) node.firstChild.classList.add('spawn');
-        else if ((e.t === 'buff' || e.t === 'reborn') && node) node.firstChild.classList.add('buffed');
+        else if (e.t === 'reborn' && node) fx().rise(node.firstChild, e.why);
+        else if (e.t === 'buff' && node) node.firstChild.classList.add('buffed');
         else if (e.t === 'die' && snaps[e.uid]) {
           var ghost = snaps[e.uid]; ghost.removeAttribute('data-t'); ghost.removeAttribute('data-z');
           ghost.classList.remove('ready', 'sel', 'hitter', 'prey');
@@ -717,7 +718,8 @@
         else if (e.t === 'deckOut') G.deckOut = true;
       });
       // abilità di chi scende in campo: parte un colpo verso i bersagli
-      var after = settle().then(function () { return wait(ev.length ? 250 : 60); });
+      var reborn = ev.some(function (e) { return e.t === 'reborn'; });
+      var after = settle().then(function () { return wait(reborn ? 2200 : ev.length ? 250 : 60); });
       if (!hit && !spells.length) {
         var src = ev.filter(function (e) { return e.t === 'spawn' || e.t === 'level'; })[0];
         var aims = ev.filter(function (e) { return e.t === 'hit' || e.t === 'soak' || e.t === 'web' || e.t === 'block'; });

@@ -176,13 +176,13 @@
             u.reborn = true;
             u.dmg = maxHp(u) - [1, 2, 3, 5, 5][u.lv - 1];
             u.dmg = Math.max(0, u.dmg);
-            log(S, { t: 'reborn', uid: u.uid });
+            log(S, { t: 'reborn', uid: u.uid, why: 'ability' });
             if (u.lv === GOLD) S.p[1 - p].field.forEach(function (x) { hit(S, 1 - p, x, 2, 0, true); });
             continue;
           }
           // Piuma di fenice: finché dura, la creatura torna una volta
-          if (u.fr) { u.dmg = Math.max(0, maxHp(u) - u.fr); u.fr = 0; log(S, { t: 'reborn', uid: u.uid }); continue; }
-          if (u.chr === 'ugo' && u.lv === GOLD && !u.revived) { u.revived = true; u.dmg = maxHp(u) - 1; log(S, { t: 'reborn', uid: u.uid }); continue; }
+          if (u.fr) { u.dmg = Math.max(0, maxHp(u) - u.fr); u.fr = 0; log(S, { t: 'reborn', uid: u.uid, why: 'feather' }); continue; }
+          if (u.chr === 'ugo' && u.lv === GOLD && !u.revived) { u.revived = true; u.dmg = maxHp(u) - 1; log(S, { t: 'reborn', uid: u.uid, why: 'ability' }); continue; }
           me.field.splice(i--, 1);
           log(S, { t: 'die', uid: u.uid, p: p });
           die(S, p, u);

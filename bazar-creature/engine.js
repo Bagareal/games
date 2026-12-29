@@ -374,11 +374,11 @@
     if (u.id === 'rina_' + GOLD_LEVEL) n = Math.min(n, 4);
     var before = u.hp;
     u.hp -= n;
-    if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; }
+    if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; u.risen = 'ability'; }
     // Nicoletta rinasce anche se la abbatte un fulmine (senza la fiammata della carta oro)
-    if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; }
+    if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; u.risen = 'ability'; }
     // Piuma di fenice: torna anche se la abbatte una magia
-    if (u.hp <= 0 && u.bRise && !u.rose) { u.rose = true; u.hp = u.bRise; }
+    if (u.hp <= 0 && u.bRise && !u.rose) { u.rose = true; u.hp = u.bRise; u.risen = 'feather'; }
     var r = DEFS[u.id].furia;
     if (r && u.hp > 0 && u.hp < before) {
       u.bAtk = (u.bAtk || 0) + r.n;
@@ -414,7 +414,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -429,8 +429,9 @@
     var frames = [], over = false, changed = false, hits = [0, 0];
     function snap(b) { return b.map(copy); }
     var gifts = [];   // punti vita ridati da una creatura, mostrati nel prossimo quadro
+    var rises = [];   // creature rinate, con il motivo, per l'animazione
     function frame(note, atk, tgt, dmg, face) {
-      frames.push({ gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
+      frames.push({ rise: rises.splice(0), gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
     // Burletta oro, Nell'ombra: non si può colpire finché non attacca
     function hidden(u) { return u.id === 'burletta_' + GOLD_LEVEL && !u.charged; }
@@ -470,16 +471,16 @@
           for (var i = 0; i < b.length; i++) {
             if (b[i].hp > 0) continue;
             // Ugo oro: la prima volta torna con 1 HP
-            if (b[i].id === 'ugo_' + GOLD_LEVEL && !b[i].revived) { b[i].revived = true; b[i].hp = 1; any = true; continue; }
+            if (b[i].id === 'ugo_' + GOLD_LEVEL && !b[i].revived) { b[i].revived = true; b[i].hp = 1; rises.push({ uid: b[i].uid, why: 'ability' }); any = true; continue; }
             // Nicoletta: la prima volta rinasce; l'oro brucia tutti i nemici
             var born = DEFS[b[i].id].rinasce;
             if (born && !b[i].reborn) {
-              b[i].reborn = true; b[i].hp = born.n;
+              b[i].reborn = true; b[i].hp = born.n; rises.push({ uid: b[i].uid, why: 'ability' });
               if (DEFS[b[i].id].gold) S[1 - si].board.forEach(function (x) { damage(x, 2); });
               again = any = true; continue;
             }
             // Piuma di fenice: la prima volta torna in piedi
-            if (b[i].bRise && !b[i].rose) { b[i].rose = true; b[i].hp = b[i].bRise; again = any = true; continue; }
+            if (b[i].bRise && !b[i].rose) { b[i].rose = true; b[i].hp = b[i].bRise; rises.push({ uid: b[i].uid, why: 'feather' }); again = any = true; continue; }
             var u = b.splice(i, 1)[0], d = DEFS[u.id];
             // il Branco: quando una Bestia cade, le altre prendono 1 attacco (al massimo 2 a scontro)
             if (d.fam === 'bestia') kin(b, u).forEach(function (x) { if ((x.pack || 0) < 2) { x.pack = (x.pack || 0) + 1; give(x, 1, 0); } });
