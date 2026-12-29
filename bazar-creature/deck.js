@@ -19,8 +19,7 @@
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Usa le tue magie, poi passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
-      why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante', tapped: 'È girata: ha appena attaccato e non può parare' },
-      help: ['Luce: alla fine del tuo turno ogni tua creatura della Luce in campo ti ridà 1 HP. Bestie: quando una Bestia muore, le altre tue Bestie guadagnano 1 attacco (al massimo 2 ciascuna).', 'Piante: con almeno due in campo, una Pianta ferita che sopravvive a uno scambio recupera 1 HP.', 'Mazzo da 60 carte: 24 creature, 12 magie (3 per tipo) e 24 mana. Si parte con 30 HP e 7 carte, con un solo rimescolo.', 'A ogni turno peschi una carta e puoi mettere un solo mana. Chi comincia al primo turno non pesca.', 'Costo delle creature: 1 = un mana del suo colore; 3 = due del colore e uno qualsiasi; 5 = tre del colore e due qualsiasi. Le magie usano qualsiasi colore. I mana non usati restano per il turno avversario.', 'Trascina la carta in campo. Per attaccare tocca le creature che vuoi usare e premi Attacca: si scelgono tutte le creature pronte, togli quelle che non vuoi e premi di nuovo. Un solo attacco per turno. Una creatura appena scesa attacca dal turno dopo, ma può già parare. Chi attacca si gira e non può parare fino al suo prossimo turno (Peppe no)', 'Chi difende sceglie chi para: una o più creature su ogni attaccante, ognuna su uno solo. L\u2019attaccante colpisce i difensori nell\u2019ordine che sceglie lui; il danno passa al giocatore solo se muoiono tutti. Chi non è parato colpisce il giocatore. Dopo il combattimento le creature rimaste tornano con tutta la vita e lo scudo', 'Evoluzione: trascina una copia sulla creatura e paga il suo costo (fino al livello 4). Al livello 4 diventa oro pagando costo + 2, tenendola premuta.', 'Magie: pozione, lama e scudo su una creatura valgono fino alla fine di questo turno. Due uguali in mano si uniscono pagando il costo (fino al livello 3).', 'Per scegliere chi para hai 20 secondi; poi ognuno gioca le magie che i mana permettono (10 secondi per ognuna). Con la mano piena (8) la carta pescata si scarta. Perdi a 0 HP o se devi pescare senza carte.']
+      why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante', tapped: 'È girata: ha appena attaccato e non può parare' }
     },
     en: {
       you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', quitOnline: 'If you leave, your opponent wins.', waitFoe: 'Waiting for {name}\u2026', yours: 'Your deck', pickTitle: 'Choose your deck', play: 'Play', playLast: '\u2713 Play', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
@@ -28,8 +27,7 @@
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use your spells, then pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
-      why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker', tapped: 'It is turned: it just attacked and cannot block' },
-      help: ['Light: at the end of your turn each of your Light creatures on the field gives you back 1 HP. Beasts: when a Beast dies, your other Beasts get +1 attack (at most 2 each).', 'Plants: with at least two on the field, a wounded Plant that survives an exchange recovers 1 HP.', 'A 60 card deck: 24 creatures, 12 spells (3 of each) and 24 mana. You start with 30 HP and 7 cards, with one redraw.', 'Each turn you draw a card and may play one mana. Whoever goes first does not draw on turn 1.', 'Creature costs: 1 = one mana of its color; 3 = two of the color and one of any; 5 = three of the color and two of any. Spells use any color. Unused mana stays for your opponent\u2019s turn.', 'Drag a card onto the field. To attack, tap the creatures you want to use and press Attack: it picks every ready creature, tap the ones to leave out and press it again. One attack per turn. A new creature attacks from the next turn, but can block right away. A creature that attacks turns sideways and cannot block until its next turn (Peppe can)', 'The defender chooses the blockers: one or more creatures on each attacker, each blocking only one. The attacker chooses the order to hit them in; damage reaches the player only if they all die. Unblocked attackers hit the player. After the combat the creatures left get all their health and shield back', 'Evolving: drag a copy onto the creature and pay its cost (up to level 4). At level 4 press and hold it to make it gold for cost + 2.', 'Spells: potion, blade and shield on a creature last until the end of this turn. Two equal spells in hand merge when you pay their cost (up to level 3).', 'You have 20 seconds to choose blockers; then each side casts as many spells as its mana allows (10 seconds for each). With a full hand (8) the drawn card is discarded. You lose at 0 HP or if you must draw with no cards.']
+      why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker', tapped: 'It is turned: it just attacked and cannot block' }
     },
     fr: {
       you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', quitOnline: 'Si tu quittes, ton adversaire gagne.', waitFoe: 'En attente de {name}\u2026', yours: 'Ton deck', pickTitle: 'Choisis ton deck', play: 'Jouer', playLast: '\u2713 Jouer', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
@@ -38,7 +36,6 @@
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance tes sorts, puis passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
       why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée', guard: 'Peppe doit bloquer', cantBlock: 'Elle ne peut pas bloquer cet attaquant', tapped: 'Elle est tournée : elle vient d\u2019attaquer et ne peut pas bloquer' },
-      help: ['Lumière : à la fin de ton tour, chacune de tes créatures de Lumière en jeu te rend 1 PV. Bêtes : quand une Bête meurt, tes autres Bêtes gagnent 1 attaque (au plus 2 chacune).', 'Plantes : avec au moins deux en jeu, une Plante blessée qui survit à un échange récupère 1 PV.', 'Deck de 60 cartes : 24 créatures, 12 sorts (3 de chaque) et 24 manas. Tu commences avec 30 PV et 7 cartes, avec une seule repioche.', 'À chaque tour tu pioches une carte et tu peux poser un seul mana. Qui commence ne pioche pas au premier tour.', 'Coût des créatures : 1 = un mana de sa couleur ; 3 = deux de la couleur et un au choix ; 5 = trois de la couleur et deux au choix. Les sorts utilisent n\u2019importe quelle couleur. Le mana non utilisé reste pour le tour adverse.', 'Fais glisser la carte sur le terrain. Pour attaquer, touche les créatures voulues puis Attaquer : il choisit toutes les créatures prêtes, retire celles que tu veux et touche-le encore. Une seule attaque par tour. Une nouvelle créature attaque au tour suivant, mais peut déjà bloquer. Une créature qui attaque se tourne et ne peut pas bloquer jusqu\u2019à son prochain tour (Peppe si)', 'Le défenseur choisit les bloqueurs : une ou plusieurs créatures sur chaque attaquant, chacune sur un seul. L\u2019attaquant choisit l\u2019ordre de frappe ; les dégâts passent au joueur seulement si tous meurent. Non bloqué, il frappe le joueur. Après le combat, les créatures restantes retrouvent vie et bouclier', 'Évolution : glisse une copie sur la créature et paie son coût (jusqu\u2019au niveau 4). Au niveau 4, maintiens-la pour la passer en or (coût + 2).', 'Sorts : potion, lame et bouclier sur une créature durent jusqu\u2019à la fin de ce tour. Deux sorts identiques en main fusionnent en payant leur coût (jusqu\u2019au niveau 3).', 'Tu as 20 secondes pour choisir les bloqueurs ; ensuite chacun lance autant de sorts que son mana le permet (10 secondes chacun). Main pleine (8) : la carte piochée est défaussée. Tu perds à 0 PV ou si tu dois piocher sans cartes.']
     }
   };
   // nome e micro-racconto delle carte mana
@@ -194,7 +191,7 @@
     S3.style.top = (h - H * scale / 2) + 'px';
     S3.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
     if (W === old || !S3.firstChild) return;
-    if (page === 'choose') renderChoose(S3.getAttribute('data-help') === '1');
+    if (page === 'choose') renderChoose();
     else if (G && !G.busy) render();
   }
   // coordinate sul palco
@@ -213,7 +210,7 @@
   }
 
   // ---------- scelta del mazzo ----------
-  function renderChoose(help) {
+  function renderChoose() {
     var mine = chosen();
     var cards = KEYS.map(function (k) {
       var d = E.DECKS[k], on = k === mine;
@@ -222,8 +219,7 @@
         '<em>' + (picking ? (on ? t('playLast') : t('play')) : on ? t('inUse') : t('use')) + '</em></button>';
     }).join('');
     S3.innerHTML = '<div class="dk-head"><button data-k="back">' + t('back') + '</button><h2>' + (picking ? t('pickTitle') + (picking.until ? ' <span id="dkleft">' + pickLeft() + '</span>' : '') : t('yours')) + '</h2><button data-k="help">' + t('rules') + '</button></div>' +
-      (help ? '<ul class="dk-help">' + t('help').map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' : '<div class="dk-decks">' + cards + '</div><div class="dk-soon">' + t('soon') + '</div>');
-    S3.setAttribute('data-help', help ? '1' : '');
+      '<div class="dk-decks">' + cards + '</div><div class="dk-soon">' + t('soon') + '</div>';
   }
 
   // prima di una partita: toccando un mazzo si comincia; online c'è anche un tempo
@@ -238,7 +234,7 @@
       if (n) n.textContent = left;
       if (!left) picked_(chosen());
     }, 250);
-    renderChoose(false);
+    renderChoose();
   }
   function picked_(k) {
     var then = picking.then;
@@ -403,7 +399,7 @@
     var turn = G.started && S.winner === null ? S.active : -1;
     h += '<div class="dk-box foe' + (turn === FOE ? ' turn' : '') + '" data-t="face"><span' + (G.net ? ' class="nm"' : '') + '>' + (G.net ? U().esc(G.net.name) : 'CPU') + '</span><b>' + Math.max(0, S.p[FOE].life) + '</b><small>' + t('hand', { n: S.p[FOE].hand.length }) + '</small></div>';
     h += '<div class="dk-box me' + (turn === ME ? ' turn' : '') + '" data-t="me"><span>' + t('you') + '</span><b>' + Math.max(0, S.p[ME].life) + '</b></div>';
-    function timer(secs, from) { return '<div class="dk-time" style="top:200px"><i style="animation-duration:' + secs + 's;animation-delay:-' + ((Date.now() - from) / 1000).toFixed(2) + 's"></i></div>'; }
+    function timer(secs, from) { return G.tut ? '' : '<div class="dk-time" style="top:200px"><i style="animation-duration:' + secs + 's;animation-delay:-' + ((Date.now() - from) / 1000).toFixed(2) + 's"></i></div>'; }
     if (df) {
       var none = !Object.keys(df.blocks).length;
       h += '<button class="dk-btn go" data-k="block" style="top:150px">' + (none ? t('letPass') : t('block')) + '</button>' + timer(BLOCK_SECONDS, df.from);
@@ -746,7 +742,7 @@
 
   // finite le azioni il turno passa da solo
   function autoEnd() {
-    if (!G || !canAct() || E.hasMove(G.S, ME)) return;
+    if (!G || G.tut || !canAct() || E.hasMove(G.S, ME)) return;
     var n = session;
     say(t('auto'), true);
     clearTimeout(G.endT);
@@ -836,6 +832,16 @@
       if (move.k === 'end') foeTurn(); else autoEnd();
     });
   }
+  // partita del tutorial: mani, pescate e mosse dell'avversario sono quelle del copione, senza tempi
+  function tutorial(hooks) {
+    open('play');
+    session++;
+    seat(0);
+    var S = E.newGame({ decks: ['gn', 'mr'], first: 0, rng: seeded(7) });
+    hooks.deal(S);
+    G = { S: S, tut: hooks, level: 'facile', open: false, sel: [], defend: null, ordering: null, note: '', busy: false, started: false };
+    begin();
+  }
   // ---------- messaggi dell'avversario ----------
   // arrivano in ordine; chi li aspetta dice che tipo si aspetta
   function recv(type) {
@@ -857,6 +863,7 @@
   function must(r) { if (!r || !r.ok) { G.net.broken(); return false; } return true; }
   // una mossa dell'avversario: dal computer o dall'altro telefono
   function foeMove() {
+    if (G.tut) return Promise.resolve(G.tut.move());
     if (!G.net) return Promise.resolve(E.think(G.S, FOE, G.level) || { k: 'end' });
     return recv('move').then(function (m) { return m.v; });
   }
@@ -879,7 +886,7 @@
       });
       else step = wait(450).then(function () {
         if (!alive(n)) return;
-        E.block(S, FOE, E.chooseBlocks(S, FOE, G.level));
+        E.block(S, FOE, G.tut ? {} : E.chooseBlocks(S, FOE, G.level));
         render();
         return wait(900);
       });
@@ -899,7 +906,7 @@
     var spells = function (p) {
       if (!alive(n) || !S.pending || !E.canReact(S, p)) return;
       if (p === ME) return askReact().then(function (cast) { if (cast) return spells(p); });
-      var got = G.net ? recv('react').then(function (m) { return m.v; }) : Promise.resolve(E.react(S, FOE, G.level));
+      var got = G.net ? recv('react').then(function (m) { return m.v; }) : Promise.resolve(G.tut ? null : E.react(S, FOE, G.level));
       return got.then(function (m) {
         if (!alive(n) || !m) return;
         var x = foeCast(m);
@@ -1012,7 +1019,7 @@
         render();
         wait(350).then(done);
       };
-      blockTimer = setTimeout(function () { if (blockDone) blockDone(true); }, BLOCK_SECONDS * 1000);
+      if (!G.tut) blockTimer = setTimeout(function () { if (blockDone) blockDone(true); }, BLOCK_SECONDS * 1000);
       render();
     });
   }
@@ -1085,7 +1092,7 @@
         render();
         done(cast);
       };
-      reactTimer = setTimeout(function () { if (reactDone) reactDone(); }, REACT_SECONDS * 1000);
+      if (!G.tut) reactTimer = setTimeout(function () { if (reactDone) reactDone(); }, REACT_SECONDS * 1000);
       render();
     });
   }
@@ -1270,12 +1277,9 @@
     if (page === 'choose') {
       var deck = b && b.getAttribute('data-deck');
       if (deck && picking) { picked_(deck); return; }
-      if (deck) { choose_(deck); renderChoose(false); return; }
-      if (k === 'help') renderChoose(!S3.getAttribute('data-help'));
-      else if (k === 'back') {
-        if (S3.getAttribute('data-help')) renderChoose(false);
-        else { var back = picking && picking.back; close(); if (back) back(); }
-      }
+      if (deck) { choose_(deck); renderChoose(); return; }
+      if (k === 'help') window.BazarLearn.rules('deck');
+      else if (k === 'back') { var back = picking && picking.back; close(); if (back) back(); }
       return;
     }
     if (!G) return;
@@ -1311,8 +1315,9 @@
     label: function () { return t('deck'); },
     sub: function () { return t('deckSub'); },
     pic: function (w) { return '<img class="dk-menupic" src="img/deck_back.webp" alt="" style="width:' + Math.round(w * 0.85) + 'px">'; },
-    choose: function () { open('choose'); renderChoose(false); },
+    choose: function () { open('choose'); renderChoose(); },
     start: start,
+    tutorial: tutorial,
     pick: pick,
     online: startOnline,
     receive: receive,

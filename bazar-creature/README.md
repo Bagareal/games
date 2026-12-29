@@ -26,6 +26,20 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/bazar-creature/`. A push to `main` goes live through GitHub Pages after a few minutes.
 
+## Learn to play
+
+The **Learn to play** button, top left of the main menu, has two guided tutorials and the written rules. On the first visit
+the game offers it once; it can be skipped and replayed at any time.
+
+- **Classic tutorial:** 5 turns in the tavern with the Guardian: buying, fighting, refreshing, upgrading the tavern,
+  levelling a creature up and using the Bolt.
+- **Deck tutorial:** 4 turns with mana, attacking, blocking, levelling up and a spell cast while defending.
+- **Rules:** one page with two tabs, Classic and Deck. It also opens from the settings menu and from the deck choice.
+
+The tutorials run on the real game with fixed cards, draws and opponent moves (`learn.js`). Only the highlighted cards and
+buttons respond, there are no timers, and nothing counts for badges or saved games. After a change to rules, costs or
+screens, play both tutorials to the end.
+
 ## Opponents
 
 - **CPU:** against the computer, with four difficulty levels, in Classic, Destiny or Deck mode.
@@ -298,6 +312,7 @@ Daniele's rage triggers every time it loses health, whatever the source. The lev
 | `deck-engine.js` | Deck mode rules and computer player. No DOM: it also runs in Node |
 | `burn.js` | The death animation, the same in every mode: the card burns from the inside and embers fly away |
 | `deck.js`, `deck.css` | Deck mode: deck choice, playing field, texts in three languages |
+| `learn.js`, `learn.css` | Learn to play: the written rules and the two tutorials, in three languages |
 | `manifest.webmanifest` | Full screen landscape when added to the home screen |
 | `img/` | Images the game loads |
 | `source-art/` | Original pictures and how the game images are built: see [`source-art/README.md`](source-art/README.md) |
@@ -323,7 +338,7 @@ example on top of `BroadcastChannel`).
 - **Numbers:** the constants at the top of `engine.js` (health, coins, shop size, level up costs).
 - **A new creature:** follow "Adding a creature" in [`source-art/README.md`](source-art/README.md). If you add a family, also add its frame, colour, spell bonus and texts.
 - **Texts:** `script.js`, always in all three languages. Long ability texts shrink to fit the card, so check them on a small screen.
-- **After a rule change:** update the rules shown in the game ("Come si gioca" in the settings menu) and this file.
+- **After a rule change:** update the rules shown in the game (`learn.js`), check both tutorials, and update this file.
 - **Balance:** `engine.js` can be loaded with `require()` in Node to play many games without the interface.
 
 ## Card sheet

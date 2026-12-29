@@ -90,7 +90,6 @@
 .dk-fan{display:block;position:relative;flex:none;margin:0 auto}
 .dk-fan img{position:absolute;left:50%;top:8%}
 .dk-soon{position:absolute;left:26px;right:26px;top:328px;border:2px dashed #6b6e76;border-radius:12px;padding:12px;text-align:center;font-size:14px;color:#8b8e96;background:#17181daa}
-.dk-help{position:absolute;left:26px;right:26px;top:60px;bottom:10px;overflow:auto;touch-action:pan-y;margin:0;padding:12px 16px 12px 32px;background:#0d0f16f0;border:2px solid #6b6a72;border-radius:12px;font:700 13px/1.45 Ale,sans-serif}
 /* menu principale: il disegno del mazzo scelto */
 .tile i .dk-fan{margin-top:8px}
 .tile .dk-name{display:block;font:700 10px/1.2 Ale,sans-serif;letter-spacing:0;text-transform:none;opacity:.75}

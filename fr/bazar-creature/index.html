@@ -39,11 +39,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="learn.css">
 </head>
 <body>
 <div id="loading"><b>Bazar delle Creature</b><div class="track"><i id="loadbar"></i></div></div>
 <div id="app">
   <div id="top">
+    <button id="learnbtn"><img src="img/face_mercante.webp" alt=""><span>Impara a giocare</span></button>
     <div id="info"><span>Turno 1</span></div>
     <div id="tools">
       <a id="home" href="/fr/" aria-label="Home"><span class="ffr-ico" data-ico="back"></span></a>
@@ -73,6 +75,8 @@
 <div id="medal"></div>
 <div id="toast"></div>
 <div id="ov"><div id="ovbox"></div></div>
+<div id="learn"></div>
+<div id="tut"></div>
 <script src="../shared/icons.js"></script>
 <script>window.FFR_AUTH_HEADLESS = true;</script>
 <script src="../shared/auth.js"></script>
@@ -83,5 +87,6 @@
 <script src="burn.js"></script>
 <script src="deck.js"></script>
 <script src="script.js"></script>
+<script src="learn.js"></script>
 </body>
 </html>
