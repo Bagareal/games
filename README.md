@@ -36,7 +36,7 @@ A brick-breaker: bounce the ball off your paddle to clear every brick. 3 lives, 
 
 ### [Bazar delle Creature](bazar-creature/)
 
-A card game: pick a character, buy creatures between fights, combine copies to evolve them up to the gold card and watch them battle. The creatures belong to seven families (Ghosts, Monsters, Insects, Night, Light, Beasts and Plants), each with its own way of helping its kind. Against the computer, against a random player online or against a friend, plus a second mode with a 60 card deck and mana against the computer. Guided tutorials and written rules teach both modes. In Italian, English and French.
+A card game: pick a character, buy creatures between fights, combine copies to evolve them up to the gold card and watch them battle. The creatures belong to nine families (Ghosts, Monsters, Insects, Night, Light, Beasts, Plants, Wanderers and Robots), each with its own way of helping its kind. Against the computer, against a random player online or against a friend, plus a second mode with a 60 card deck and mana against the computer. Guided tutorials and written rules teach both modes. In Italian, English and French.
 
 **[freeforreal.app/bazar-creature](https://freeforreal.app/bazar-creature/)**
 
