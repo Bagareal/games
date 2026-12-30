@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  var LIFE = 30, HAND0 = 7, MAX_HAND = 8, MAX_FIELD = 5, MANA = 24, MAX_SPELL = 3, GOLD = 5, GILD_EXTRA = 2;
+  var LIFE = 30, HAND0 = 7, MAX_HAND = 8, END_HAND = 7, MAX_FIELD = 5, MANA = 24, MAX_SPELL = 3, GOLD = 5, GILD_EXTRA = 2;
   var COSTS = [1, 3, 5];
   // per categoria: le tre creature in ordine di costo
   var FAMS = {
@@ -697,9 +697,17 @@
     }
   }
   function begin(S) { if (S.turn === 0) startTurn(S); }
-  function endTurn(S, p) {
+  // non si finisce il turno con più di 7 carte: drop è quella scartata per passare
+  function mustDiscard(S, p) { return S.p[p].hand.length > END_HAND; }
+  function endTurn(S, p, drop) {
     if (!mine(S, p)) return no('turn');
     var me = S.p[p];
+    if (mustDiscard(S, p)) {
+      var out = find(me.hand, drop);
+      if (!out) return no('discard');
+      me.hand.splice(me.hand.indexOf(out), 1);
+      log(S, { t: 'discard', p: p, uid: out.uid });
+    }
     me.field.forEach(function (u) {
       if (u.chr === 'tony') {
         var mates = me.field.filter(function (x) { return x !== u && fam(x) === 'm'; }).length;
@@ -764,6 +772,18 @@
     });
     return best;
   }
+  // la carta che serve meno: per il computer, e per chi lascia scadere il tempo
+  function discardChoice(S, p) {
+    var me = S.p[p], seen = {}, worst = null, low = 1e9;
+    me.hand.forEach(function (c) {
+      var v;
+      if (c.t === 'mana') { seen[c.c] = (seen[c.c] || 0) + 1; v = 6 - (me.mana[c.c] || 0) - seen[c.c]; }
+      else if (c.t === 'spell') v = 2 + c.lv;
+      else v = 5 - Math.max(0, CHR[c.chr].cost - (me.mana[CHR[c.chr].fam] || 0)) + (twin(me, c.uid) ? 2 : 0);
+      if (v < low) { low = v; worst = c; }
+    });
+    return worst && worst.uid;
+  }
   // tutte le giocate dalla mano (esclusi mana e attacchi)
   function plays(S, p) {
     var me = S.p[p], out = [];
@@ -791,7 +811,7 @@
     if (m.k === 'merge') return merge(S, p, m.a, m.b);
     if (m.k === 'cast') return cast(S, p, m.a, m.b);
     if (m.k === 'attack') return attack(S, p, m.a);
-    return endTurn(S, p);
+    return endTurn(S, p, m.a);
   }
   function twin(side, uid) {
     var c = find(side.hand, uid);
@@ -879,6 +899,12 @@
   }
   // la prossima mossa del computer: non la esegue, la restituisce
   function think(S, p, level) {
+    var m = bestMove(S, p, level);
+    // per passare con una carta di troppo bisogna dire quale si scarta
+    if (!m && mine(S, p) && mustDiscard(S, p)) return { k: 'end', a: discardChoice(S, p) };
+    return m;
+  }
+  function bestMove(S, p, level) {
     var sk = SKILL[level] || SKILL.medio, me = S.p[p];
     if (!mine(S, p)) return null;
     if (!me.put) { var mana = manaChoice(S, p); if (mana) return { k: 'mana', a: mana.uid }; }
@@ -950,7 +976,7 @@
     LIFE: LIFE, MAX_HAND: MAX_HAND, MAX_FIELD: MAX_FIELD, GOLD: GOLD, FAMS: FAMS, CHR: CHR, STATS: STATS, SPELL: SPELL, DECKS: DECKS, SKILL: SKILL,
     buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
     playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, fuse: fuse, canFuse: canFuse, merge: merge, canMerge: canMerge,
-    cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, free: free, freeAll: freeAll,
+    cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, mustDiscard: mustDiscard, discardChoice: discardChoice, free: free, freeAll: freeAll,
     canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks, order: order, chooseOrder: chooseOrder, restore: restore,
     next: next, resolve: resolve, canReact: canReact,
     atk: atk, marked: marked, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,

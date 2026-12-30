@@ -66,7 +66,7 @@
       ],
       deck: [
         ['In breve', 'Giochi con un mazzo da 60 carte (24 creature, 12 magie, 24 mana) e scegli tu quando attaccare e parare. Parti con <b>30 PV</b> e 7 carte: puoi rimescolare una volta.'],
-        ['Il turno', list(['Peschi una carta. Chi comincia non pesca al primo turno.', 'Puoi mettere <b>un solo mana</b>.', 'Giochi creature e magie finché hai mana, trascinandole sul campo.', 'Puoi fare un solo attacco.', 'Massimo 8 carte in mano e 5 creature in campo. A mano piena la carta pescata si scarta.'])],
+        ['Il turno', list(['Peschi una carta. Chi comincia non pesca al primo turno.', 'Puoi mettere <b>un solo mana</b>.', 'Giochi creature e magie finché hai mana, trascinandole sul campo.', 'Puoi fare un solo attacco.', 'Massimo 5 creature in campo. Non puoi finire il turno con 8 carte in mano: ne scarti una a scelta.'])],
         ['Quanto costa', table(['Carta', 'Mana richiesto'], [['Creatura da 1', '1 del suo colore'], ['Creatura da 3', '2 del colore + 1 qualsiasi'], ['Creatura da 5', '3 del colore + 2 qualsiasi'], ['Pozione, Lama, Scudo', '2 qualsiasi'], ['Fulmine', '3 qualsiasi']]) + note('I mana non usati restano per il turno avversario.')],
         ['Attaccare', list(['Tocca le creature e premi <b>Attacca</b>. Premendolo senza scelta si selezionano tutte.', 'Una creatura appena scesa attacca dal turno dopo, ma può già parare.', 'Chi attacca si gira: non para fino al tuo prossimo turno (Peppe sì).'])],
         ['Parare', list(['Il difensore sceglie chi para: una o più creature per attaccante.', 'L’attaccante sceglie in che ordine colpirle.', 'Il danno passa al giocatore solo se muoiono tutte.', 'Dopo il combattimento le superstiti tornano intere.'])],
@@ -89,7 +89,7 @@
       ],
       deck: [
         ['In short', 'You play a 60 card deck (24 creatures, 12 spells, 24 mana) and you decide when to attack and block. You start with <b>30 health</b> and 7 cards: you can redraw once.'],
-        ['Your turn', list(['Draw a card. Whoever starts draws nothing on the first turn.', 'You can place <b>only one mana</b>.', 'Play creatures and spells while you have mana, dragging them onto the field.', 'You can attack once.', 'At most 8 cards in hand and 5 creatures on the field. With a full hand the drawn card is discarded.'])],
+        ['Your turn', list(['Draw a card. Whoever starts draws nothing on the first turn.', 'You can place <b>only one mana</b>.', 'Play creatures and spells while you have mana, dragging them onto the field.', 'You can attack once.', 'At most 5 creatures on the field. You cannot end your turn with 8 cards in hand: discard one of your choice.'])],
         ['Costs', table(['Card', 'Mana needed'], [['1-cost creature', '1 of its colour'], ['3-cost creature', '2 of its colour + 1 any'], ['5-cost creature', '3 of its colour + 2 any'], ['Potion, Blade, Shield', '2 any'], ['Bolt', '3 any']]) + note('Unused mana stays for the opponent’s turn.')],
         ['Attacking', list(['Tap your creatures and press <b>Attack</b>. Pressing it with none chosen selects them all.', 'A new creature attacks from the next turn, but can already block.', 'Attackers turn sideways: they cannot block until your next turn (Peppe can).'])],
         ['Blocking', list(['The defender picks the blockers: one or more creatures per attacker.', 'The attacker picks the order to hit them.', 'Damage reaches the player only if all of them die.', 'After combat the survivors come back whole.'])],
@@ -112,7 +112,7 @@
       ],
       deck: [
         ['En bref', 'Tu joues avec un deck de 60 cartes (24 créatures, 12 sorts, 24 mana) et tu choisis quand attaquer et bloquer. Tu commences avec <b>30 PV</b> et 7 cartes : tu peux repiocher une fois.'],
-        ['Le tour', list(['Tu pioches une carte. Celui qui commence ne pioche pas au premier tour.', 'Tu peux poser <b>un seul mana</b>.', 'Joue créatures et sorts tant que tu as du mana, en les glissant sur le terrain.', 'Tu peux attaquer une fois.', '8 cartes en main et 5 créatures en jeu au plus. Main pleine, la carte piochée est défaussée.'])],
+        ['Le tour', list(['Tu pioches une carte. Celui qui commence ne pioche pas au premier tour.', 'Tu peux poser <b>un seul mana</b>.', 'Joue créatures et sorts tant que tu as du mana, en les glissant sur le terrain.', 'Tu peux attaquer une fois.', '5 créatures en jeu au plus. Tu ne peux pas finir ton tour avec 8 cartes en main : défausse-en une au choix.'])],
         ['Les coûts', table(['Carte', 'Mana requis'], [['Créature à 1', '1 de sa couleur'], ['Créature à 3', '2 de sa couleur + 1 au choix'], ['Créature à 5', '3 de sa couleur + 2 au choix'], ['Potion, Lame, Bouclier', '2 au choix'], ['Foudre', '3 au choix']]) + note('Le mana non utilisé reste pour le tour adverse.')],
         ['Attaquer', list(['Touche tes créatures puis <b>Attaquer</b>. Sans choix, le bouton les sélectionne toutes.', 'Une créature qui arrive attaque au tour suivant, mais peut déjà bloquer.', 'Celui qui attaque pivote : il ne bloque pas jusqu’à ton prochain tour (Peppe, si).'])],
         ['Bloquer', list(['Le défenseur choisit les bloqueurs : une ou plusieurs créatures par attaquant.', 'L’attaquant choisit l’ordre des coups.', 'Les dégâts n’atteignent le joueur que si elles meurent toutes.', 'Après le combat les survivantes reviennent au complet.'])],

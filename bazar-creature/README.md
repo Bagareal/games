@@ -106,7 +106,7 @@ for level and badges, wins against friends do not.
 - Start: 30 health and 7 cards, with one redraw. Whoever goes first does not draw on turn 1.
 - Each turn you draw a card and may put down one mana. Creatures cost 1, 3 or 5 mana: 1 of their category; 2 of it plus 1 of any; 3 of it plus 2 of any. Spells cost 2
   (Bolt 3) of any color and are paid automatically. Unused mana can be spent during the opponent's turn.
-- Up to 5 creatures on the field and 8 cards in hand; with a full hand the drawn card is discarded.
+- Up to 5 creatures on the field. A turn cannot end with more than 7 cards in hand: with 8 the player picks one to discard (when the turn timer runs out it is picked automatically).
 - A new creature attacks from the next turn, but can block right away.
 - A creature that attacks turns sideways and darkens: it cannot block until its owner's next turn. Peppe is the
   exception: he stays upright and can always block.

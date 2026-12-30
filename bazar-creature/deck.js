@@ -18,7 +18,7 @@
       cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie', v: 'Piante', b: 'Viandanti', p: 'Robot' },
       echo: 'Eco: la magia ti torna in mano',
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
-      mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Usa le tue magie, poi passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
+      mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Usa le tue magie, poi passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite', discard: 'Troppe carte: tocca quella da scartare', cancel: 'Annulla',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
       why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante', tapped: 'È girata: ha appena attaccato e non può parare' }
     },
@@ -27,7 +27,7 @@
       cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts', v: 'Plants', b: 'Wanderers', p: 'Robots' },
       echo: 'Echo: the spell returns to your hand',
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
-      mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use your spells, then pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
+      mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use your spells, then pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left', discard: 'Too many cards: tap the one to discard', cancel: 'Cancel',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
       why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker', tapped: 'It is turned: it just attacked and cannot block' }
     },
@@ -36,7 +36,7 @@
       cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes', v: 'Plantes', b: 'Voyageurs', p: 'Robots' },
       echo: 'Écho : le sort revient en main',
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
-      mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance tes sorts, puis passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
+      mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance tes sorts, puis passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes', discard: 'Trop de cartes : touche celle à défausser', cancel: 'Annuler',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
       why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée', guard: 'Peppe doit bloquer', cantBlock: 'Elle ne peut pas bloquer cet attaquant', tapped: 'Elle est tournée : elle vient d\u2019attaquer et ne peut pas bloquer' },
     }
@@ -442,15 +442,16 @@
     } else {
       // il bottone c'è sempre nel mio turno: il primo tocco le sceglie tutte, il secondo attacca
       if (G.started && S.winner === null && S.active === ME) h += '<button class="dk-btn dk-atk" data-k="attack" style="top:96px"' + (canAct() && E.attackers(S, ME).length ? '' : ' disabled') + '>' + t('attack') + (sel.length ? ' (' + sel.length + ')' : '') + '</button>';
-      h += '<button class="dk-btn go" data-k="end" style="top:150px"' + (canAct() ? '' : ' disabled') + '>' + t('end') + '</button>';
+      h += G.discard ? '<button class="dk-btn" data-k="nodiscard" style="top:150px">' + t('cancel') + '</button>'
+        : '<button class="dk-btn go" data-k="end" style="top:150px"' + (canAct() ? '' : ' disabled') + '>' + t('end') + '</button>';
     }
     h += '<button class="dk-btn" data-k="quit" style="top:206px">' + t('quit') + '</button>';
-    h += '<div id="dkmsg">' + (df ? df.warn || t('blockHint') : G.ordering ? t('orderHint') : reacting() ? t('attacked') : G.note) + '</div>';
+    h += '<div id="dkmsg">' + (df ? df.warn || t('blockHint') : G.ordering ? t('orderHint') : reacting() ? t('attacked') : G.discard ? t('discard') : G.note) + '</div>';
     if (G.net) h += '<div id="dkclock">' + clockText() + '</div>';
     var hand = S.p[ME].hand;
     if (G.started) hand.forEach(function (c, j) {
       var p = fanPos(j, hand.length);
-      h += at(p.x, p.y, handFace(c, p.w), ' data-z="hand" data-uid="' + c.uid + '"', 'hc' + (G.open && !playable(c) ? ' no' : '') + (G.hide === c.uid ? ' gone' : ''), 'transform:rotate(' + p.r + 'deg);z-index:' + (10 + j));
+      h += at(p.x, p.y, handFace(c, p.w), ' data-z="hand" data-uid="' + c.uid + '"', 'hc' + (G.open && !G.discard && !playable(c) ? ' no' : '') + (G.hide === c.uid ? ' gone' : ''), 'transform:rotate(' + p.r + 'deg);z-index:' + (10 + j));
     });
     h += '<div id="dktop"></div><div id="dkov"></div>';
     S3.innerHTML = h;
@@ -818,7 +819,7 @@
     G.endT = setTimeout(function () {
       if (!alive(n)) return;
       if (G.zoom || G.asking) autoEnd();
-      else if (canAct() && !E.hasMove(G.S, ME)) act({ k: 'end' });
+      else if (canAct() && !E.hasMove(G.S, ME)) endMine();
     }, 1300);
   }
 
@@ -883,6 +884,13 @@
     if (G.S.active === FOE) foeTurn(); else myTurn();
   }
   function myTurn() { G.left = TURN_SECONDS * 1000; say(t('mine')); autoEnd(); }
+  // il tasto Fine turno: con una carta di troppo prima si sceglie quale scartare
+  function endMine() {
+    if (!canAct()) return;
+    if (!E.mustDiscard(G.S, ME)) { act({ k: 'end' }); return; }
+    clearTimeout(G.endT);
+    G.discard = true; G.open = true; G.sel = []; render();
+  }
   // una mossa mia
   function act(move) {
     if (!canAct()) return;
@@ -890,7 +898,7 @@
     var r = E.apply(S, ME, move);
     if (!r.ok) { G.dropAt = G.land = null; say(t('why')[r.why] || ''); render(); return; }
     if (G.net) G.net.send({ t: 'move', v: move });
-    G.busy = true; G.sel = [];
+    G.busy = true; G.sel = []; G.discard = false;
     clearTimeout(G.endT); G.note = '';
     if (move.k !== 'attack') G.open = false;
     (S.pending ? fight() : play(n)).then(function () {
@@ -1025,7 +1033,7 @@
       foeMove().then(function (m) {
         if (!alive(n)) return;
         var x = foeCast(m);
-        if (!x.r.ok) { if (G.net) { G.net.broken(); return; } E.endTurn(S, FOE); }
+        if (!x.r.ok) { if (G.net) { G.net.broken(); return; } E.endTurn(S, FOE, E.discardChoice(S, FOE)); }
         var step = x.card ? show(x.card) : Promise.resolve();
         step.then(function () {
           if (!alive(n)) return;
@@ -1063,7 +1071,7 @@
     if (drag) { drag.ghost.remove(); drag = null; }
     if (press) { clearTimeout(press.timer); press = null; }
     G.zoom = null; G.asking = false;
-    act({ k: 'end' });
+    act({ k: 'end', a: E.mustDiscard(G.S, ME) ? E.discardChoice(G.S, ME) : undefined });
   }
   // vengo attaccato: scelgo chi para, 20 secondi
   var blockTimer = 0, blockDone = null;
@@ -1340,7 +1348,11 @@
   }
   function tapped(pr) {
     var z = pr.node && pr.node.getAttribute('data-z'), c = pr.info.card;
-    if (z === 'hand') { if (G.defend || G.ordering) return; G.open = !G.open; G.sel = []; render(); return; }
+    if (z === 'hand') {
+      if (G.defend || G.ordering) return;
+      if (G.discard) { act({ k: 'end', a: c.uid }); return; }
+      G.open = !G.open; G.sel = []; render(); return;
+    }
     if (z !== 'field') return;
     if (G.defend) { defendTap(pr.info.p, c); return; }
     if (G.ordering) { orderTap(pr.info.p, c); return; }
@@ -1365,7 +1377,8 @@
     if (!G) return;
     if (k === 'keep') keepHand();
     else if (k === 'redraw') { if (!G.kept) { mull(ME); render(); } }
-    else if (k === 'end') act({ k: 'end' });
+    else if (k === 'end') endMine();
+    else if (k === 'nodiscard') { G.discard = false; G.open = false; render(); }
     else if (k === 'pass') { if (reactDone) reactDone(); }
     else if (k === 'block') { if (blockDone) blockDone(false); }
     else if (k === 'order') { if (orderDone) orderDone(); }
@@ -1385,7 +1398,7 @@
       if (e.target.closest('[data-z]')) return;
       // toccando un mazzo si vede il dorso intero
       if (e.target.closest('.dk-back')) { G.zoom = { back: true }; overlayHTML(); return; }
-      if (G.open || G.sel.length) { if (!reacting()) G.open = false; G.sel = []; render(); }
+      if (G.open || G.sel.length) { if (!reacting()) G.open = false; G.sel = []; G.discard = false; render(); }
     }
   }
 
