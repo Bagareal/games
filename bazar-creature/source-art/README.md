@@ -73,6 +73,21 @@ Names, level, description and numbers are not part of the images: the game draws
 
 `img/fx_stone.webp` and `img/fx_blade.webp` are `spells/stone-shield.jpg` and `spells/sharp-blade.jpg` with the background removed. `img/fx_meteor.webp`, `img/fx_frost.webp` and `img/fx_feather.webp` are `spells/meteor.jpg`, `spells/frost.jpg` and `spells/phoenix-feather.jpg`, with the black background turned transparent by brightness; the meteor is also turned 35 degrees so that it falls straight down. `img/fx_bolt.webp` is `spells/bolt-strike.png` (already transparent), cropped. The game animates them on the card that receives the spell.
 
+## Ability effects
+
+`effects/` holds the originals of the artwork used to animate creature abilities, painted on a flat green background that is removed to make the files in `../img/`.
+
+| Original in `effects/` | Game file in `img/` | Used by |
+|---|---|---|
+| `paw-closed.jpg`, `paw-open.jpg` | `fx_paw_closed.webp`, `fx_paw_open.webp` | Colore, paw swipe |
+| `bite-upper.jpg`, `bite-lower.jpg` | `fx_bite_up.webp`, `fx_bite_low.webp` | Palmiro, bite |
+| `soul.jpg` | `fx_soul.webp` | Ugo, soul |
+| `web.jpg` | `fx_web.webp` (thrown), `fx_web_card.webp` (stuck on the card) | Andreina, web |
+| `spine.jpg` | `fx_spine.webp` | Spinosa, thorns |
+| `venom-drop.jpg` | `fx_venom.webp` | Maura, poison; reuse it for new poison creatures |
+
+Category abilities have no artwork of their own: they use the category emblem (`img/cat_<category>.webp`).
+
 ## Adding a creature
 
 1. Put the four originals in the folder of its category, as `name-level-1.jpg` to `name-level-4.jpg`.

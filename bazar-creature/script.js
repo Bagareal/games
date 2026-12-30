@@ -1091,6 +1091,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
     if (f.rise && f.rise.length) d += RISE - 450;
     if (f.pow && f.pow.length && f.note !== 'morti') d += f.note === 'attacco' ? 1000 : 600;
+    // la goccia di veleno deve finire di colare prima che le carte si muovano
+    if (f.note === 'attacco' && f.pow && f.pow.some(function (w) { return w.k === 'maura'; })) d += 450;
     G.timer = setTimeout(tick, d / G.speed);
   }
   function tick() {
@@ -2562,7 +2564,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
-  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul', 'web', 'web_card', 'spine'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
+  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul', 'web', 'web_card', 'spine', 'venom'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

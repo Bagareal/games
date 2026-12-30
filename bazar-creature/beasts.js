@@ -4,10 +4,12 @@
    L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
    La ragnatela (fx_web) parte da Andreina, si apre in volo e si appiccica sul nemico (resta con fx_web_card, vedi style.css).
    Le spine (fx_spine) escono da Spinosa, volano dritte e si piantano nelle carte colpite.
-   Il Branco è un'abilità di categoria: il logo delle Bestie (cat_beasts), rosso, sale dalla Bestia caduta e si timbra sulle altre. */
+   Il Branco è un'abilità di categoria: il logo delle Bestie (cat_beasts), rosso, sale dalla Bestia caduta e si timbra sulle altre.
+   La goccia di veleno (fx_venom, per Maura e per le prossime creature velenose) cade sulla carta colpita, schizza e cola. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image();
+  DROP.src = 'img/fx_venom.webp';
   BEAST.src = 'img/cat_beasts.webp';
   WEB.src = 'img/fx_web.webp'; STUCK.src = 'img/fx_web_card.webp'; SPINE.src = 'img/fx_spine.webp';
   SOUL.src = 'img/fx_soul.webp';
@@ -138,6 +140,52 @@ function pack(g,a,b,t){const RISE=.45,FLY=.4,w=a.w;if(t<0)return;
   logo(g,b.x,b.y-b.w*.08,s,al,14+10*Math.sin(v*14));
   if(al>0){g.save();g.globalAlpha=al;g.strokeStyle='#ff3a20';g.lineWidth=3;g.shadowColor='#ff3a20';g.shadowBlur=22;g.beginPath();g.roundRect(b.x-b.w/2-1,b.y-b.h/2-1,b.w+2,b.h+2,8);g.stroke();g.restore();}}
 
+function splash(g,x,y,v,n,w,seed){let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){const a=-Math.PI*(.08+.84*r()),sp=w*(1.2+1.8*r()),life=.35+.3*r(),sz=w*(.025+.045*r());if(v<0||v>life)continue;
+    const px=x+Math.cos(a)*sp*v,py=y+Math.sin(a)*sp*v+w*5.5*v*v,an=Math.atan2(Math.sin(a)*sp+w*11*v,Math.cos(a)*sp);
+    g.save();g.globalAlpha=1-clamp((v-life*.6)/(life*.4));g.translate(px,py);g.rotate(an);g.fillStyle='#8f22d6';g.strokeStyle='#3d0a66';g.lineWidth=1;g.beginPath();g.ellipse(0,0,sz*1.7,sz,0,0,7);g.fill();g.stroke();
+    g.fillStyle='rgba(235,200,255,.9)';g.beginPath();g.arc(sz*.5,-sz*.25,sz*.3,0,7);g.fill();g.restore();}}
+/* la goccia di veleno di Maura: si gonfia sopra la carta, cade, si spiaccica e cola */
+function venom(g,b,t){
+  const SW=.3,FALL=.34,HIT=SW+FALL,w=b.w,dw=w*.56,dh=dw*DROP.height/DROP.width;
+  if(t<0)return;
+  const top=Math.max(dh*.5+2,b.y-b.h*.95), land=b.y-b.h*.02;
+  const put=(x,y,sx,sy,al)=>{g.save();g.globalAlpha=al;g.translate(x,y);g.scale(sx,sy);g.shadowColor='#b040ff';g.shadowBlur=18;g.drawImage(DROP,-dw/2,-dh/2,dw,dh);g.restore();};
+  if(t<SW){const k=clamp(t/SW),s=.2+.8*back(k),j=Math.sin(t*40)*.03*k;put(b.x,top,s*(1+j),s*(1-j),clamp(t/.08));return;}
+  if(t<HIT){const u=(t-SW)/FALL,e=u*u,y=top+(land-top)*e,st=.28*u;
+    g.save();const gr=g.createLinearGradient(0,y-dh*(1+st),0,y-dh*.3);gr.addColorStop(0,'rgba(170,70,255,0)');gr.addColorStop(1,'rgba(170,70,255,.6)');g.fillStyle=gr;g.beginPath();g.moveTo(b.x-dw*.16,y-dh*.3);g.lineTo(b.x,y-dh*(.8+u));g.lineTo(b.x+dw*.16,y-dh*.3);g.fill();g.restore();
+    put(b.x,y,1-st*.55,1+st,1);return;}
+  const v=t-HIT, fade=1-clamp((v-.75)/.3);
+  if(fade<=0)return;
+  // schiacciamento della goccia
+  if(v<.12){const k=v/.12;put(b.x,land+dh*.5*k,1+1.1*eo(k),1-.8*eo(k),1-k*k);}
+  // la macchia e le colate, ritagliate sulla carta
+  g.save();g.globalAlpha=fade;g.beginPath();g.roundRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,8);g.clip();
+  g.fillStyle='rgba(120,20,190,'+(.28*clamp(v/.1))+')';g.beginPath();g.roundRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,8);g.fill();
+  const k=eo(clamp(v/.22)), cy=land-w*.02;
+  // schizzo irregolare, lucido: un corpo centrale, lingue corte e gocce staccate
+  const gr=g.createRadialGradient(b.x-w*.08,cy-w*.1,w*.02,b.x,cy,w*.52);gr.addColorStop(0,'#c56bff');gr.addColorStop(.45,'#8a1fd0');gr.addColorStop(1,'#4b0b7d');
+  g.fillStyle=gr;g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=6;g.shadowOffsetY=2;
+  const R=[.34,.27,.45,.26,.3,.41,.25,.33,.28,.47,.27,.31,.38,.24];
+  const P=R.map((r,i)=>{const a=i/R.length*Math.PI*2;return [b.x+Math.cos(a)*r*w*k,cy+Math.sin(a)*r*w*k*.82];});
+  g.beginPath();for(let i=0;i<=P.length;i++){const p=P[i%P.length],q=P[(i+1)%P.length],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];i?g.quadraticCurveTo(p[0],p[1],m[0],m[1]):g.moveTo(m[0],m[1]);}g.fill();
+  [[-.4,-.3,.045],[.43,-.22,.035],[-.45,.16,.028],[.36,.34,.05],[.1,-.45,.025]].forEach(([dx,dy,r])=>{g.beginPath();g.arc(b.x+dx*w*k,cy+dy*w*k,r*w*k,0,7);g.fill();});
+  // colate lente, di lunghezze diverse, che si assottigliano
+  [[-.19,.62,.052,.08],[.02,.95,.062,.02],[.2,.36,.04,.22]].forEach(([dx,len,wd,d])=>{const u=clamp((v-.1-d)/1.0),x=b.x+dx*w,y0=cy+w*.16,y1=y0+len*w*eo(u),r=wd*w;if(u<=0)return;
+    g.beginPath();g.moveTo(x-r*1.9,y0);g.bezierCurveTo(x-r*.2,y0+r,x-r*.45,(y0+y1)/2,x-r,y1);g.arc(x,y1,r,Math.PI,0,true);g.bezierCurveTo(x+r*.45,(y0+y1)/2,x+r*.2,y0+r,x+r*1.9,y0);g.closePath();g.fill();
+    g.save();g.shadowColor='transparent';g.fillStyle='rgba(240,215,255,.8)';g.beginPath();g.ellipse(x-r*.35,y1-r*.2,r*.22,r*.36,.3,0,7);g.fill();g.restore();});
+  g.shadowColor='transparent';g.strokeStyle='rgba(240,210,255,.7)';g.lineCap='round';g.lineWidth=w*.028;g.beginPath();g.ellipse(b.x,cy,w*.23*k,w*.19*k,0,Math.PI*1.05,Math.PI*1.45);g.stroke();
+  g.fillStyle='rgba(240,215,255,.7)';g.beginPath();g.arc(b.x+w*.14*k,cy+w*.1*k,w*.025*k,0,7);g.fill();
+  // il teschio resta un attimo nella macchia e svanisce
+  g.restore();
+  const sk=clamp(v/.12),sa=sk*(1-clamp((v-.4)/.4));
+  if(sa>0){const s=w*(.62+.25*clamp(v/.9));g.save();g.globalAlpha=sa*.95;g.translate(b.x,cy-w*.1-w*.3*eo(clamp(v/.9)));g.shadowColor='#b040ff';g.shadowBlur=16;
+    // solo il teschio, ritagliato dalla goccia
+    const sx=DROP.width*.17,sy=DROP.height*.34,sw=DROP.width*.66,sh=DROP.height*.56;g.beginPath();g.ellipse(0,0,s*.4,s*.44,0,0,7);g.clip();g.drawImage(DROP,sx,sy,sw,sh,-s*.42,-s*.42*sh/sw,s*.84,s*.84*sh/sw);g.restore();}
+  splash(g,b.x,land+w*.06,v,18,w,7);
+  if(v<.25){g.save();g.globalAlpha=1-v/.25;g.strokeStyle='#d79bff';g.lineWidth=3;g.shadowColor='#b040ff';g.shadowBlur=18;g.beginPath();g.ellipse(b.x,cy,w*(.25+v*2.6),w*(.16+v*1.7),0,0,7);g.stroke();g.restore();}
+}
+
   var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
@@ -146,6 +194,7 @@ function pack(g,a,b,t){const RISE=.45,FLY=.4,w=a.w;if(t<0)return;
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
     pack: { draw: function (g, c, t) { pack(g, c.from, c, t); }, at: PACK_AT, end: 2.05 },
+    venom: { draw: venom, at: 0.64, end: 1.72 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
