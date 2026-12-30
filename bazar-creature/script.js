@@ -2564,7 +2564,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
-  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul', 'web', 'web_card', 'spine', 'venom'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
+  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul', 'web', 'web_card', 'spine', 'venom', 'ghost_fire'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

@@ -18,7 +18,7 @@
     spinosa: { c: '#8fe04a', draw: 'spines' },
     tunzio: { c: '#ff6a5a', draw: 'claw' },
     maura: { c: '#b040ff', draw: 'venom' },
-    ciro: { c: '#5ab8ff', emb: 'ghosts', w: 0.34, h: 0.46, n: 1, arc: 0.3, trail: true, html: svg('0 0 30 42', path('M15 1C17 10 28 15 28 27C28 35 22 41 15 41C8 41 2 35 2 27C2 20 7 18 8 12C11 16 13 17 13 21C16 16 17 9 15 1Z', '#6ec8ff') + path('M15 19C18 24 22 26 22 32A7 7 0 0 1 8 32C8 27 13 25 15 19Z', '#e8f8ff')) },
+    ciro: { c: '#5ab8ff', draw: 'fire' },
     franco: { c: '#2fd6c8', emb: 'monsters', w: 0.34, h: 0.34, n: 3, arc: 0.45, html: svg('0 0 40 40', path(HEART, '#2fd6c8', '#eafffc', 2)) },
     massimo: { c: '#3a9be8', emb: 'ghosts', w: 0.6, h: 0.6, n: 1, arc: 0.35, grow: true, html: svg('0 0 40 40', dot(20, 20, 18, 'rgba(110,200,255,.28)', ' stroke="#bfe8ff" stroke-width="1.6"') + path(HEART.replace('M20 35', 'M20 35'), 'rgba(232,248,255,.9)') + dot(12, 11, 3.4, '#fff')) },
     ugo: { c: '#9fd8ff', draw: 'soul' },
@@ -177,11 +177,11 @@
       if (fx.draw === 'soul') { souls(layer, e, sp); return; }
       if (fx.draw === 'pack') { packs(layer, e, sp); return; }
       // ragnatela: parte da Andreina; spine: ognuna col suo numero, partono in fila
-      if (fx.draw === 'web' || fx.draw === 'spines') {
+      if (fx.draw === 'web' || fx.draw === 'spines' || fx.draw === 'fire') {
         e.to.forEach(function (t) {
           var c = { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from };
           if (fx.draw === 'spines') { c.i = thorns.filter(function (f) { return f === e.from; }).length; thorns.push(e.from); }
-          BazarBeasts.play(layer, fx.draw === 'web' ? 'web' : 'spine', c, HIT, sp);
+          BazarBeasts.play(layer, fx.draw === 'spines' ? 'spine' : fx.draw, c, HIT, sp);
         });
         return;
       }

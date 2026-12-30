@@ -1,14 +1,16 @@
-/* Graffio di Tunzio, zampata di Colore, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
+/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
    La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
    Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
    L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
    La ragnatela (fx_web) parte da Andreina, si apre in volo e si appiccica sul nemico (resta con fx_web_card, vedi style.css).
    Le spine (fx_spine) escono da Spinosa, volano dritte e si piantano nelle carte colpite.
    Il Branco è un'abilità di categoria: il logo delle Bestie (cat_beasts), rosso, sale dalla Bestia caduta e si timbra sulle altre.
+   Il fuoco fatuo (fx_ghost_fire) parte da Ciro, va dritto e accende la carta colpita.
    La goccia di veleno (fx_venom, per Maura e per le prossime creature velenose) cade sulla carta colpita, schizza e cola. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image();
+  FIRE.src = 'img/fx_ghost_fire.webp';
   DROP.src = 'img/fx_venom.webp';
   BEAST.src = 'img/cat_beasts.webp';
   WEB.src = 'img/fx_web.webp'; STUCK.src = 'img/fx_web_card.webp'; SPINE.src = 'img/fx_spine.webp';
@@ -186,6 +188,35 @@ function venom(g,b,t){
   if(v<.25){g.save();g.globalAlpha=1-v/.25;g.strokeStyle='#d79bff';g.lineWidth=3;g.shadowColor='#b040ff';g.shadowBlur=18;g.beginPath();g.ellipse(b.x,cy,w*(.25+v*2.6),w*(.16+v*1.7),0,0,7);g.stroke();g.restore();}
 }
 
+// il fuoco fatuo di Ciro: si accende sopra di lui, va dritto e scoppia sul nemico, che resta acceso un momento
+var FIRE_OFF;
+function flame(t){ // le fiamme della coda ondeggiano
+  const W=FIRE.width,H=FIRE.height,P=30;FIRE_OFF=FIRE_OFF||document.createElement('canvas');FIRE_OFF.width=W;FIRE_OFF.height=H+P*2;const q=FIRE_OFF.getContext('2d');
+  for(let x=0;x<W;x+=2){const k=clamp((W*.72-x)/(W*.6)),dy=Math.sin(x*.028+t*24)*22*k*k+Math.sin(x*.071+t*37)*8*k;q.drawImage(FIRE,x,0,2,H,x,P+dy,2.6,H);}return FIRE_OFF;}
+function fire(g,a,b,t){
+  const BORN=.32,FLY=.36,HIT=BORN+FLY,w=b.w,len=w*1.55;
+  if(t<0)return;
+  const x0=a.x,y0=a.y-a.w*.18;
+  const path=e=>[x0+(b.x-x0)*e,y0+(b.y-y0)*e];  // dritto
+  const put=(x,y,an,s,al,stretch)=>{const im=flame(t),k=len*s/FIRE.width;g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(an);if(Math.cos(an)<0)g.scale(1,-1);
+    g.shadowColor='#3fb6ff';g.shadowBlur=26;g.drawImage(im,-FIRE.width*.82*k*stretch,-(30+FIRE.height*.56)*k,FIRE.width*k*stretch,im.height*k);g.restore();};  // x,y = cuore del fuoco
+  const dirAt=()=>Math.atan2(b.y-y0,b.x-x0);
+  if(t<BORN){const k=clamp(t/BORN),s=.06+.24*back(k);flash(g,x0,y0,a.w*.35*k,.8*k,'rgba(60,170,255,A)');put(x0,y0,dirAt(0),s,clamp(t/.08),.45+.2*k);return;}
+  if(t<HIT){const u=(t-BORN)/FLY,e=u*u*.45+u*.55,p=path(e),an=dirAt(e);
+    for(let i=1;i<=14;i++){const e2=e-i*.035;if(e2<0)break;const q=path(e2),r=w*.09*(1-i/15)*(.35+.65*e);g.globalAlpha=.55*(1-i/15);g.fillStyle='#8fdcff';g.shadowColor='#3fb6ff';g.shadowBlur=12;g.beginPath();g.arc(q[0]+Math.sin(i*2.1+t*30)*w*.04,q[1]+Math.cos(i*1.7+t*25)*w*.04,r,0,7);g.fill();}g.globalAlpha=1;g.shadowBlur=0;
+    put(p[0],p[1],an,.3+.7*e,1,.65+.35*Math.min(1,u*2));return;}
+  const v=t-HIT;
+  // lo scoppio: fiammate tutto attorno e la carta che resta accesa un momento
+  flash(g,b.x,b.y,w*(.9+v*1.6),.95*(1-clamp(v/.3)),'rgba(60,170,255,A)');
+  if(v<.14){const k=v/.14;put(b.x,b.y,dirAt(1),1+.3*k,1-k,1-.6*k);}
+  if(v<.4){g.save();g.globalAlpha=1-v/.4;g.strokeStyle='#bfeaff';g.lineWidth=3;g.shadowColor='#3fb6ff';g.shadowBlur=20;g.beginPath();g.arc(b.x,b.y,w*(.2+v*2),0,7);g.stroke();g.restore();}
+  // la carta brucia: fiamme vere (la stessa immagine, col cuore in basso e le lingue verso l'alto)
+  if(v<.8){const p=Math.sin(Math.PI*clamp((v+.08)/.88)),im=flame(t);g.save();g.beginPath();g.roundRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,8);g.clip();g.globalCompositeOperation='lighter';
+    [[-.3,.62,0],[.05,.95,.11],[.32,.7,.23],[-.08,.55,.31]].forEach(([dx,sz,ph],i)=>{const hh=b.h*sz*p*(.9+.1*Math.sin(t*23+i*3)),k=hh/(FIRE.width*.82);if(hh<2)return;
+      g.save();g.globalAlpha=.8*p;g.translate(b.x+dx*b.w,b.y+b.h*.4);g.rotate(Math.PI/2+Math.sin(t*9+i*2)*.08);if(i%2)g.scale(1,-1);g.drawImage(im,-FIRE.width*.82*k,-(30+FIRE.height*.56)*k,FIRE.width*k,im.height*k);g.restore();});g.restore();}
+  sparks(g,b.x,b.y,v,28,23,['#fff','#bfeaff','#3fb6ff'],w*1.05,3.2);
+}
+
   var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
@@ -195,6 +226,7 @@ function venom(g,b,t){
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
     pack: { draw: function (g, c, t) { pack(g, c.from, c, t); }, at: PACK_AT, end: 2.05 },
     venom: { draw: venom, at: 0.64, end: 1.72 },
+    fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo

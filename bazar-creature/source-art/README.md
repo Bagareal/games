@@ -84,6 +84,7 @@ Names, level, description and numbers are not part of the images: the game draws
 | `soul.jpg` | `fx_soul.webp` | Ugo, soul |
 | `web.jpg` | `fx_web.webp` (thrown), `fx_web_card.webp` (stuck on the card) | Andreina, web |
 | `spine.jpg` | `fx_spine.webp` | Spinosa, thorns |
+| `ghost-fire.jpg` | `fx_ghost_fire.webp` | Ciro, ghost fire |
 | `venom-drop.jpg` | `fx_venom.webp` | Maura, poison; reuse it for new poison creatures |
 
 Category abilities have no artwork of their own: they use the category emblem (`img/cat_<category>.webp`).
