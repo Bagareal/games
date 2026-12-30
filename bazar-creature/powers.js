@@ -1,0 +1,158 @@
+/* Effetti delle abilità: fanno vedere quale creatura sta agendo e su chi.
+   Ogni creatura ha il suo, legato a quello che fa. Usati da Classica (script.js) e Mazzo (deck.js). */
+(function () {
+  'use strict';
+
+  var HIT = 620;   // dopo quanti millisecondi (a velocità 1) l'effetto arriva sul bersaglio
+
+  function svg(box, body) { return '<svg viewBox="' + box + '" width="100%" height="100%" style="display:block;overflow:visible">' + body + '</svg>'; }
+  function path(d, fill, stroke, sw) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round"' : '') + '/>'; }
+  function dot(x, y, r, fill, extra) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+
+  var HEART = 'M20 35C6 25 2 18 4 11C7 3 17 3 20 11C23 3 33 3 36 11C38 18 34 25 20 35Z';
+  var PAW = dot(20, 27, 9, '#C') + dot(7, 17, 4.6, '#C') + dot(15, 8, 4.6, '#C') + dot(26, 8, 4.6, '#C') + dot(34, 17, 4.6, '#C');
+  function paw(c) { return svg('0 0 40 40', PAW.replace(/#C/g, c)); }
+
+  // forma, misura (in larghezze di carta), traiettoria (arc), quante, giro su se stessa (spin) o punta in avanti (aim)
+  var SHOTS = {
+    spinosa: { c: '#8fe04a', emb: 'plants', w: 0.46, h: 0.15, n: 3, arc: 0.4, aim: true, html: svg('0 0 46 14', path('M0 3L46 7L0 11L8 7Z', '#b9f26a', '#2c5a12', 1.4)) },
+    tunzio: { c: '#ff6a5a', emb: 'beasts', w: 0.5, h: 0.5, n: 1, arc: 0.15, html: svg('0 0 40 40', path('M4 6Q20 14 30 36M13 3Q29 12 37 30M2 17Q13 24 19 38', null, '#fff', 4) + path('M4 6Q20 14 30 36M13 3Q29 12 37 30M2 17Q13 24 19 38', null, '#ff5a4a', 1.6)) },
+    maura: { c: '#7dff5a', emb: 'insects', w: 0.24, h: 0.34, n: 1, arc: 0.45, aim: false, drip: true, html: svg('0 0 24 34', path('M12 1C18 13 23 18 23 23A11 11 0 0 1 1 23C1 18 6 13 12 1Z', '#6fe83a', '#1f5a10', 1.5) + dot(8, 22, 3, '#d8ffb0')) },
+    ciro: { c: '#5ab8ff', emb: 'ghosts', w: 0.34, h: 0.46, n: 1, arc: 0.3, trail: true, html: svg('0 0 30 42', path('M15 1C17 10 28 15 28 27C28 35 22 41 15 41C8 41 2 35 2 27C2 20 7 18 8 12C11 16 13 17 13 21C16 16 17 9 15 1Z', '#6ec8ff') + path('M15 19C18 24 22 26 22 32A7 7 0 0 1 8 32C8 27 13 25 15 19Z', '#e8f8ff')) },
+    franco: { c: '#2fd6c8', emb: 'monsters', w: 0.34, h: 0.34, n: 3, arc: 0.45, html: svg('0 0 40 40', path(HEART, '#2fd6c8', '#eafffc', 2)) },
+    massimo: { c: '#3a9be8', emb: 'ghosts', w: 0.6, h: 0.6, n: 1, arc: 0.35, grow: true, html: svg('0 0 40 40', dot(20, 20, 18, 'rgba(110,200,255,.28)', ' stroke="#bfe8ff" stroke-width="1.6"') + path(HEART.replace('M20 35', 'M20 35'), 'rgba(232,248,255,.9)') + dot(12, 11, 3.4, '#fff')) },
+    ugo: { c: '#9fd8ff', emb: 'ghosts', w: 0.44, h: 0.52, n: 1, arc: -0.5, trail: true, html: svg('0 0 34 40', path('M17 2C27 2 31 10 31 19V38L26 33L21 38L17 33L13 38L8 33L3 38V19C3 10 7 2 17 2Z', 'rgba(214,240,255,.9)', '#5ab8ff', 1.5) + dot(12, 17, 3, '#1c4a78') + dot(22, 17, 3, '#1c4a78')) },
+    nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
+    colore: { c: '#ff8a5a', emb: 'beasts', w: 0.55, h: 0.55, n: 1, arc: 0.12, spin: 40, html: paw('#ffd0a8') },
+    pierpaolo: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
+    mariute: { c: '#b7c9a0', emb: 'plants', w: 0.55, h: 0.45, n: 4, arc: 0.2, grow: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#e8f0dccc,#8a9a78aa 45%,transparent 72%);filter:blur(2px)"></div>' },
+    aspasio: { c: '#ffe27a', emb: 'plants', w: 0.3, h: 0.18, n: 6, arc: 0.45, spin: 540, html: svg('0 0 30 18', path('M1 9C8 -1 22 -1 29 9C22 19 8 19 1 9Z', '#fffdf2', '#e8c84a', 1.2) + dot(5, 9, 2.6, '#ffc92e')) },
+    palmiro: { c: '#ff4a6a', emb: 'night', w: 0.46, h: 0.26, n: 3, arc: 0.55, flap: true, html: svg('0 0 46 24', path('M23 7C25 3 27 4 27 8C32 2 40 1 45 5C40 6 39 10 40 14C36 11 33 12 32 17C29 13 26 14 23 20C20 14 17 13 14 17C13 12 10 11 6 14C7 10 6 6 1 5C6 1 14 2 19 8C19 4 21 3 23 7Z', '#ff4a6a', '#4a0716', 1.2)) },
+    peppe: { c: '#ffd65c', emb: 'light', w: 0.3, h: 0.3, n: 5, arc: -0.35, trail: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff,#ffd65c 45%,transparent 72%)"></div>' },
+    pack: { c: '#ff5a5a', emb: 'beasts', w: 0.5, h: 0.5, n: 1, arc: 0.35, grow: true, html: paw('#ff5a5a') },
+    // questi non lanciano un oggetto: tracciano una linea
+    emiliano: { c: '#8fd8ff', emb: 'robots', line: 'bolt' },
+    gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
+    andreina: { c: '#e8ecf2', emb: 'insects', line: 'web' },
+    sandra: { c: '#ff4fd8', emb: 'robots', line: 'aim' },
+    mauro: { c: '#b98bff', emb: 'night', line: 'moon' }
+  };
+
+  function add(layer, css, html) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:absolute;pointer-events:none;opacity:0;' + css;
+    if (html) d.innerHTML = html;
+    layer.appendChild(d);
+    return d;
+  }
+  function run(node, keys, delay, ms, sp, easing) {
+    node.animate(keys, { delay: delay / sp, duration: ms / sp, easing: easing || 'linear', fill: 'both' });
+    setTimeout(function () { node.remove(); }, (delay + ms) / sp + 60);
+  }
+  function at(x, y, w, h) { return 'left:' + (x - w / 2) + 'px;top:' + (y - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;'; }
+
+  // chi agisce: la sua carta si illumina (se è già caduta, per un momento ricompare)
+  function source(layer, s, c, sp) {
+    if (s.html) {
+      var g = add(layer, at(s.x, s.y, s.w, s.h) + '--cw:' + s.w + 'px', s.html);
+      run(g, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 0, 1100, sp);
+    }
+    var ring = add(layer, at(s.x, s.y, s.w, s.h) + 'border-radius:10px;box-shadow:0 0 0 3px ' + c + ',0 0 22px 8px ' + c + ',inset 0 0 18px ' + c);
+    run(ring, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1.14)', offset: 0.3 }, { opacity: .8, transform: 'scale(1.06)', offset: 0.6 }, { opacity: 0, transform: 'scale(1)' }], 0, 900, sp);
+  }
+  // all'arrivo: lampo del colore della categoria e il suo simbolo
+  function arrive(layer, t, fx, sp) {
+    var r = t.w * 1.1;
+    var flash = add(layer, at(t.x, t.y, r, r) + 'border-radius:50%;background:radial-gradient(circle,#fff,' + fx.c + ' 35%,transparent 70%)');
+    run(flash, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: .9, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.3)' }], HIT, 420, sp);
+    var z = Math.max(18, t.w * 0.36);
+    var emb = add(layer, at(t.x - t.w * 0.34, t.y - t.h * 0.2, z, z), '<img src="img/cat_' + fx.emb + '.webp" alt="" style="width:100%;height:100%;filter:drop-shadow(0 0 4px ' + fx.c + ') drop-shadow(0 0 2px #000)">');
+    run(emb, [{ opacity: 0, transform: 'scale(1.8)' }, { opacity: 1, transform: 'scale(1)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-6px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-16px)' }], HIT, 1000, sp);
+  }
+  function shot(layer, s, t, fx, sp) {
+    var w = s.w * fx.w, h = s.w * fx.h, dx = t.x - s.x, dy = t.y - s.y, lift = Math.max(60, Math.sqrt(dx * dx + dy * dy) * 0.6) * fx.arc;
+    // se chi agisce è anche il bersaglio, l'effetto sale dall'alto
+    var self = Math.abs(dx) < 4 && Math.abs(dy) < 4;
+    for (var i = 0; i < fx.n; i++) {
+      var side = fx.n > 1 ? (i - (fx.n - 1) / 2) : 0, keys = [];
+      for (var k = 0; k <= 12; k++) {
+        var u = k / 12, bow = Math.sin(Math.PI * u);
+        var x = dx * u + side * s.w * 0.22 * bow, y = dy * u - (self ? s.h * 0.8 : lift) * bow + (self ? side * 6 * bow : 0);
+        var vx = dx + side * s.w * 0.22 * Math.PI * Math.cos(Math.PI * u), vy = dy - lift * Math.PI * Math.cos(Math.PI * u);
+        var rot = fx.aim ? Math.atan2(vy, vx) * 180 / Math.PI : (fx.spin || 0) * u + side * 20;
+        var size = fx.grow ? 0.45 + 0.75 * u : 1;
+        var flap = fx.flap ? ' scaleY(' + (k % 2 ? 0.55 : 1) + ')' : '';
+        keys.push({ transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + size + ')' + flap, opacity: u === 0 || u === 1 ? 0 : 1 });
+      }
+      var delay = 140 + i * (fx.n > 3 ? 45 : 70);
+      var p = add(layer, at(s.x, s.y, w, h) + 'filter:drop-shadow(0 0 6px ' + fx.c + ')', fx.html);
+      run(p, keys, delay, HIT - delay + 40, sp, 'cubic-bezier(.4,.1,.6,1)');
+      if (fx.trail || fx.drip) for (var m = 1; m <= 5; m++) {
+        var tu = m / 6, tb = Math.sin(Math.PI * tu), z = s.w * 0.1 * (1 - tu * 0.3);
+        var bit = add(layer, at(s.x + dx * tu + side * s.w * 0.22 * tb, s.y + dy * tu - lift * tb, z, z) + 'border-radius:50%;background:' + fx.c + ';box-shadow:0 0 8px ' + fx.c);
+        run(bit, [{ opacity: .9, transform: 'translateY(0) scale(1)' }, { opacity: 0, transform: 'translateY(' + (fx.drip ? 18 : -8) + 'px) scale(.3)' }], delay + (HIT - delay) * tu, 340, sp);
+      }
+    }
+  }
+  function line(layer, s, t, fx, sp) {
+    var W = window.innerWidth, H = window.innerHeight, dx = t.x - s.x, dy = t.y - s.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    function draw(body, keys, delay, ms) { run(add(layer, 'left:0;top:0;width:' + W + 'px;height:' + H + 'px;filter:drop-shadow(0 0 7px ' + fx.c + ')', svg('0 0 ' + W + ' ' + H, body)), keys, delay, ms, sp); }
+    function grow(d, width, color, dash, delay, ms) {
+      var holder = add(layer, 'left:0;top:0;width:' + W + 'px;height:' + H + 'px;opacity:1;filter:drop-shadow(0 0 7px ' + fx.c + ')',
+        svg('0 0 ' + W + ' ' + H, '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="' + (dash || '100 100') + '" style="opacity:0"/>'));
+      holder.querySelector('path').animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.5 }, { strokeDashoffset: 0, opacity: 1, offset: 0.8 }, { strokeDashoffset: 0, opacity: 0 }], { delay: delay / sp, duration: ms / sp, fill: 'both' });
+      setTimeout(function () { holder.remove(); }, (delay + ms) / sp + 60);
+    }
+    var straight = 'M' + s.x + ' ' + s.y + 'L' + t.x + ' ' + t.y;
+    if (fx.line === 'bolt') {
+      var d = 'M' + s.x + ' ' + s.y;
+      for (var i = 1; i < 9; i++) { var off = (i % 2 ? 1 : -1) * (8 + (i * 7) % 11); d += 'L' + (s.x + dx * i / 9 + nx * off) + ' ' + (s.y + dy * i / 9 + ny * off); }
+      d += 'L' + t.x + ' ' + t.y;
+      var flick = [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: .2, offset: 0.3 }, { opacity: 1, offset: 0.45 }, { opacity: .3, offset: 0.65 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
+      draw(path(d, null, '#3aa8ff', 7) + path(d, null, '#fff', 2.5), flick, 300, 500);
+    } else if (fx.line === 'beam') {
+      var half = t.w * 0.3;
+      var d2 = 'M' + (s.x + nx * 4) + ' ' + (s.y + ny * 4) + 'L' + (t.x + nx * half) + ' ' + (t.y + ny * half) + 'L' + (t.x - nx * half) + ' ' + (t.y - ny * half) + 'L' + (s.x - nx * 4) + ' ' + (s.y - ny * 4) + 'Z';
+      draw(path(d2, 'rgba(255,214,92,.55)') + path(straight, null, '#fff6c8', 5), [{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], 80, 900);
+    } else if (fx.line === 'web') {
+      grow(straight, 2.4, '#fff', null, 100, 1100);
+      var r = t.w * 0.55, web = '';
+      for (var a = 0; a < 8; a++) web += 'M' + t.x + ' ' + t.y + 'L' + (t.x + Math.cos(a * Math.PI / 4) * r) + ' ' + (t.y + Math.sin(a * Math.PI / 4) * r);
+      [0.45, 0.8].forEach(function (q) {
+        for (var b = 0; b <= 8; b++) web += (b ? 'L' : 'M') + (t.x + Math.cos(b * Math.PI / 4) * r * q) + ' ' + (t.y + Math.sin(b * Math.PI / 4) * r * q);
+      });
+      draw(path(web, null, '#fff', 1.8), [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], HIT - 80, 800);
+    } else if (fx.line === 'aim') {
+      grow(straight, 2.5, fx.c, '3 3', 60, 1100);
+      var z = t.w * 0.9;
+      var mark = add(layer, at(t.x, t.y, z, z) + 'filter:drop-shadow(0 0 6px ' + fx.c + ')', svg('0 0 40 40', dot(20, 20, 13, 'none', ' stroke="#ff4fd8" stroke-width="2.4"') + dot(20, 20, 2.6, '#ff4fd8') + path('M20 1V12M20 28V39M1 20H12M28 20H39', null, '#ff4fd8', 2.4)));
+      run(mark, [{ opacity: 0, transform: 'scale(2.6) rotate(-180deg)' }, { opacity: 1, transform: 'scale(1) rotate(0)', offset: 0.55 }, { opacity: 1, transform: 'scale(1.1) rotate(0)', offset: 0.75 }, { opacity: 0, transform: 'scale(1) rotate(0)' }], 200, 1000, sp);
+    } else {
+      // la luna di Mauro si alza sopra di lui e la sua luce tocca le creature della Notte
+      var m = s.w * 0.6, my = Math.max(m / 2 + 2, s.y - s.h * 0.75);
+      var moon = add(layer, at(s.x, my, m, m) + 'filter:drop-shadow(0 0 10px ' + fx.c + ')', svg('0 0 40 40', path('M27 3A18 18 0 1 0 37 30A15 15 0 0 1 27 3Z', '#e6d6ff')));
+      run(moon, [{ opacity: 0, transform: 'translateY(20px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.25 }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.75 }, { opacity: 0 }], 0, 1100, sp);
+      grow('M' + s.x + ' ' + my + 'L' + t.x + ' ' + t.y, 5, 'rgba(200,170,255,.85)', null, 260, 900);
+    }
+  }
+
+  // list: [{ k, from: {x,y,w,h,html?}, to: [{x,y,w,h}] }]
+  function play(layer, list, speed) {
+    var sp = speed || 1;
+    if (!layer || !layer.animate) return;
+    var lit = [];
+    list.forEach(function (e) {
+      var fx = SHOTS[e.k];
+      if (!fx || !e.from || !e.to.length) return;
+      // una sola luce per creatura, anche se agisce più volte
+      if (lit.indexOf(e.from) < 0) { lit.push(e.from); source(layer, e.from, fx.c, sp); }
+      e.to.forEach(function (t) {
+        (fx.line ? line : shot)(layer, e.from, t, fx, sp);
+        arrive(layer, t, fx, sp);
+      });
+    });
+  }
+
+  window.BazarPowers = { HIT: HIT, play: play };
+})();

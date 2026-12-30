@@ -363,6 +363,7 @@ Daniele's rage triggers every time it loses health, whatever the source. The lev
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `deck-engine.js` | Deck mode rules and computer player. No DOM: it also runs in Node |
+| `powers.js` | Ability effects: the creature that acts lights up and its own effect reaches the targets (thorns, poison, claws, web, moon...). The engines only record who did what (`pow` in the Classic frames, `pow` events in Deck mode), without changing the rules |
 | `burn.js` | The death animation, the same in every mode: the card burns from the inside and embers fly away |
 | `deck.js`, `deck.css` | Deck mode: deck choice, playing field, texts in three languages |
 | `learn.js`, `learn.css` | Learn to play: the written rules and the two tutorials, in three languages |
@@ -390,6 +391,7 @@ example on top of `BroadcastChannel`).
 
 - **Numbers:** the constants at the top of `engine.js` (health, coins, shop size, level up costs).
 - **A new creature:** follow "Adding a creature" in [`source-art/README.md`](source-art/README.md). If you add a family, also add its frame, colour, spell bonus and texts.
+- **Abilities that reach other cards:** record them in `engine.js` and `deck-engine.js` with `pow(...)`, and give the creature its effect in `powers.js`, so players can see where damage and bonuses come from.
 - **Texts:** `script.js`, always in all three languages. Long ability texts shrink to fit the card, so check them on a small screen.
 - **After a rule change:** update the rules shown in the game (`learn.js`), check both tutorials, and update this file.
 - **Balance:** `engine.js` can be loaded with `require()` in Node to play many games without the interface.

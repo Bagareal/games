@@ -930,7 +930,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
       var flip = function (x) { if (!x) return x; var o = {}, k; for (k in x) o[k] = x[k]; o.side = 1 - o.side; return o; };
-      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face), rise: f.rise }; });
+      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }) }; }) }; });
       res.dealt.reverse(); res.hits.reverse();
     }
     G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
@@ -1090,10 +1090,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'ragnatela' ? 650 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
     if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
     if (f.rise && f.rise.length) d += RISE - 450;
+    if (f.pow && f.pow.length && f.note !== 'morti') d += f.note === 'attacco' ? 1000 : 600;
     G.timer = setTimeout(tick, d / G.speed);
   }
   function tick() {
-    if (G.fi < G.frames.length - 1) { G.fi++; render(); schedule(); } else finishBattle();
+    var next = G.frames[G.fi + 1];
+    var go = function () { G.fi++; render(); schedule(); };
+    if (!next) finishBattle();
+    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); G.timer = setTimeout(go, (BazarPowers.HIT + 750) / G.speed); }
+    else go();
   }
   function finishBattle() {
     clearTimeout(G.timer); clearLater();
@@ -1299,17 +1304,91 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   // dopo che la carta è stata ridisegnata
   function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt' && r.key !== 'meteor') later(function () { spellFx(r.key, r.uid); }, 30); return r; }
-  function hitEffects(f, prevMap) {
+  // powWait: dopo quanto arriva l'effetto di un'abilità, il suo danno compare allora
+  function hitEffects(f, prevMap, powWait) {
     var cw = cwNow;
-    var dmg = f.dmg || {};
+    var dmg = f.dmg || {}, byPow = {};
+    // il danno di un'abilità compare a parte, quando arriva il suo effetto
+    if (powWait) (f.pow || []).forEach(function (w) { w.to.forEach(function (x) { if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n; }); });
+    Object.keys(byPow).forEach(function (uid) {
+      later(function () {
+        var el = elOf(uid); if (!el) return;
+        shake(el, 320, Math.max(4, cw * 0.1));
+        floatText(ctr(el), '-' + byPow[uid], '#ff5a4a', Math.round(cw * 0.46));
+      }, powWait);
+    });
     Object.keys(dmg).forEach(function (uid) {
-      var n = dmg[uid]; if (n <= 0) return;
+      var n = dmg[uid] - (byPow[uid] || 0); if (n <= 0) return;
       var el = elOf(uid); if (!el) return;
       var c = ctr(el);
       shake(el, 320, Math.max(4, cw * 0.1));
       floatText(c, '-' + n, '#ff5a4a', Math.round(cw * (n >= 6 ? 0.62 : 0.46)));
       if (n >= 6) screenShake(Math.min(10, 3 + n / 2));
     });
+  }
+  // ---------- abilità: l'effetto parte dalla carta che agisce ----------
+  // dove sta una creatura adesso, con la sua faccia per ridisegnarla se nel frattempo è caduta
+  function cardSpot(uid) {
+    var el = elOf(uid); if (!el) return null;
+    var spot = ctr(el), copy = el.cloneNode(true);
+    spot.w = el.offsetWidth || spot.w; spot.h = el.offsetHeight || spot.h;
+    copy.removeAttribute('data-uid'); copy.removeAttribute('data-z'); copy.removeAttribute('data-i');
+    copy.classList.remove('dead', 'now', 'spawn', 'cast', 'buffed', 'sel');
+    spot.look = copy.outerHTML;
+    return spot;
+  }
+  function powSpots(list) {
+    var at = {};
+    (list || []).forEach(function (w) {
+      [w.from].concat(w.to).forEach(function (x) { if (x.uid !== undefined && !at[x.uid]) at[x.uid] = cardSpot(x.uid); });
+    });
+    return at;
+  }
+  // at = posti presi prima di ridisegnare; faces = true per le cure che vanno al giocatore
+  function playPowers(list, at, faces) {
+    var shots = [], srcs = {};
+    (list || []).forEach(function (w) {
+      var uid = w.from.uid, from = srcs[uid];
+      if (!from) {
+        var now = elOf(uid), spot = now ? cardSpot(uid) || at && at[uid] : at && at[uid];
+        if (!spot) return;
+        from = srcs[uid] = { x: spot.x, y: spot.y, w: spot.w, h: spot.h, html: now ? '' : spot.look };
+      }
+      var to = [];
+      w.to.forEach(function (x) {
+        if ((x.face !== undefined) !== faces) return;
+        if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
+        var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
+        if (s) to.push(s);
+      });
+      if (to.length) shots.push({ k: w.k, from: from, to: to });
+    });
+    BazarPowers.play($('fx'), shots, G.speed);
+  }
+  // una creatura caduta colpisce o aiuta: lo si vede prima di toglierla dal tavolo
+  function hasDeathPow(f) { return !!f && f.note === 'morti' && (f.pow || []).some(function (w) { return w.to.some(function (x) { return x.face === undefined; }); }); }
+  function playDeathPow(f) {
+    var at = powSpots(f.pow), units = byUid(f);
+    // chi agisce si riaccende, anche se è appena caduto
+    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el) el.classList.remove('dead', 'now'); });
+    playPowers(f.pow, at, false);
+    later(function () {
+      var sum = {};
+      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0); }); });
+      Object.keys(sum).forEach(function (uid) {
+        var el = elOf(uid); if (!el) return;
+        if (units[uid]) showStats(units[uid]);
+        if (!sum[uid]) { el.classList.add('buffed'); return; }
+        shake(el, 320, Math.max(4, cwNow * 0.1));
+        floatText(ctr(el), '-' + sum[uid], '#ff5a4a', Math.round(cwNow * 0.46));
+      });
+    }, BazarPowers.HIT / G.speed);
+  }
+  // fase di acquisto: chi entra in campo aiuta i compagni
+  function flushPow() {
+    var w = G.me && G.me.pow; if (!w) return;
+    delete G.me.pow;
+    later(function () { playPowers([{ k: w.k, from: { uid: w.from }, to: w.to.map(function (uid) { return { uid: uid }; }) }], null, false); }, 120);
   }
   // frame con un colpo in volo: la carta tiene i numeri di prima finché il colpo non arriva
   function hasImpact(f) { return f.note === 'attacco' || f.note === 'fulmine' || (f.note === 'inizio' && !!f.tgt); }
@@ -1328,7 +1407,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     el.classList.toggle('marked', now.classList.contains('marked'));
     if (now.classList.contains('dead')) el.classList.add('dead', 'now');
   }
-  function animateFrame(f, prev) {
+  function animateFrame(f, prev, spots) {
     document.documentElement.style.setProperty('--sp', G.speed);
     var prevMap = byUid(prev), late = !!prev && hasImpact(f);
     function changes() {
@@ -1372,8 +1451,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       later(function () {
         var big = (f.dmg && f.dmg[f.tgt.uid] >= 6);
         impact(ct, big ? '#ff7a3a' : '#ffd25a', cw * (big ? 1.7 : 1.3));
-        changes(); hitEffects(f, prevMap); hitFace(f.face);
+        changes(); hitEffects(f, prevMap, dur * 0.54 + BazarPowers.HIT / sp); hitFace(f.face);
       }, dur * 0.46);
+      // prima il colpo; quando la carta è tornata al suo posto parte l'abilità
+      later(function () { playPowers(f.pow, null, false); }, dur);
     } else if (f.note === 'faccia' && f.atk) {
       var at = elOf(f.atk.uid); if (!at) return;
       var pill = ctr($(f.atk.side === 0 ? 'hpFoe' : 'hpMe').parentNode);
@@ -1386,13 +1467,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     } else if (f.note === 'inizio' && f.atk) {
       var cs = elOf(f.atk.uid);
       if (cs) cs.classList.add('cast');
-      var tt = f.tgt && elOf(f.tgt.uid);
-      if (cs && tt) {
-        var c1 = ctr(cs), c2 = ctr(tt);
-        var orb = fxAdd('fxo', c1, { '--c': '#ffb13c', '--s': cw * 0.8 + 'px' }, 1000);
-        orb.style.animation = 'none';
-        if (orb.animate) orb.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320 / sp, easing: 'ease-in', fill: 'forwards' });
-        later(function () { orb.remove(); impact(c2, '#ff9a3a', cw * 1.4); changes(); hitEffects(f, prevMap); }, 330 / sp);
+      if (f.pow && f.pow.length) {
+        playPowers(f.pow, spots, false);
+        later(function () { changes(); hitEffects(f, prevMap); }, BazarPowers.HIT / sp);
       } else if (late) changes();
     }
   }
@@ -1744,6 +1821,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // dove stanno le creature che danno punti vita, anche quelle che stanno per sparire
     var gift = f && G.phase === 'battle' && G.animate && f.gift && f.gift.length ? f.gift : null;
     var giftAt = gift && gift.map(function (x) { var e = elOf(x.uid); return e && e.getBoundingClientRect(); });
+    // chi agisce può sparire con il nuovo disegno: si segna dov'era
+    var spots = f && G.phase === 'battle' && G.animate ? powSpots(f.pow) : null;
     st.innerHTML = h;
     renderCollection();
     renderBook();
@@ -1756,7 +1835,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var open = G.openFx; G.openFx = null;
       later(function () { open.forEach(function (x) { spellFx(x[0], x[1]); }); }, 60);
     }
-    if (f && G.phase === 'battle' && G.animate) animateFrame(f, G.fi > 0 ? G.frames[G.fi - 1] : null);
+    if (f && G.phase === 'battle' && G.animate) animateFrame(f, G.fi > 0 ? G.frames[G.fi - 1] : null, spots);
+    // le cure al giocatore volano insieme ai punti vita
+    if (spots && f.pow) playPowers(f.pow, spots, true);
+    if (G.phase === 'recruit' || G.phase === 'prep') flushPow();
     if (gift) [0, 1].forEach(function (side) {
       var list = [];
       gift.forEach(function (x, i) { var e = elOf(x.uid); if (x.side === side && (e || giftAt[i])) list.push({ el: e, rect: giftAt[i], n: x.n }); });
@@ -2377,7 +2459,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
       on: function (yes) { G.speed = 1; document.documentElement.style.setProperty('--sp', 1); $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
-      spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, rise: riseFx, life: lifeFly
+      spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, rise: riseFx, life: lifeFly,
+      powers: function (list) { BazarPowers.play($('fx'), list, 1); }
     },
     cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, famHTML: famHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },

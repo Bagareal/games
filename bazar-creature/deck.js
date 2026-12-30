@@ -596,8 +596,29 @@
     }, HEAL_AFTER);
   }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
-  function impacts(ev, cardOf) {
-    var S = G.S, f = fx(), total = {}, mended = {};
+  // le abilità scattate: l'effetto parte dalla carta che agisce
+  function powMs(ev) { return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + 700 : 0; }
+  function powers(ev, cardOf) {
+    var f = fx(), srcs = {}, shots = [];
+    function spot(card) { var c = f.ctr(card); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
+    ev.forEach(function (e) {
+      var card = e.t === 'pow' && cardOf(e.from);
+      if (!card) return;
+      var to = [];
+      e.to.forEach(function (x) {
+        var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
+        if (t_) to.push(spot(t_));
+      });
+      shots.push({ k: e.k, from: srcs[e.from] || (srcs[e.from] = spot(card)), to: to });
+    });
+    f.powers(shots);
+  }
+  // wait_: quanto aspettare prima delle abilità (durante un affondo la carta deve prima tornare)
+  function impacts(ev, cardOf, wait_) {
+    var S = G.S, f = fx(), total = {}, mended = {}, byPow = {};
+    ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n; }); });
+    var now = session, fire = function () { if (alive(now)) powers(ev, cardOf); };
+    if (wait_) setTimeout(fire, wait_); else fire();
     ev.forEach(function (e) {
       var card = e.uid !== undefined && cardOf(e.uid);
       if (e.t === 'heal' && e.from !== undefined && cardOf(e.from)) return;
@@ -619,8 +640,19 @@
       else return;
       showNums(card, e.uid);
     });
+    // il danno di un'abilità compare a parte, quando arriva il suo effetto
+    Object.keys(byPow).forEach(function (uid) {
+      if (!total[uid]) return;
+      setTimeout(function () {
+        var card = alive(now) && cardOf(+uid); if (!card) return;
+        var c = f.ctr(card);
+        f.shake(card, 320, Math.max(4, c.w * 0.1));
+        f.text(c, '-' + Math.min(byPow[uid], total[uid]), '#ff5a4a', Math.round(c.w * 0.46));
+      }, (wait_ || 0) + BazarPowers.HIT);
+    });
     Object.keys(total).forEach(function (uid) {
-      var card = cardOf(+uid), n = total[uid], c = f.ctr(card);
+      var card = cardOf(+uid), n = total[uid] - (byPow[uid] || 0), c = card && f.ctr(card);
+      if (!card || n <= 0) return;
       f.shake(card, 320, Math.max(4, c.w * 0.1));
       f.text(c, '-' + n, '#ff5a4a', Math.round(c.w * (n >= 6 ? 0.62 : 0.46)));
       if (n >= 6) f.screenShake(Math.min(10, 3 + n / 2), box);
@@ -691,9 +723,9 @@
           var c = fx().ctr(to), w = fx().ctr(from.firstChild).w;
           var big = ev.some(function (e) { return (e.t === 'hit' && e.uid === hit.target && e.n >= 6) || (e.t === 'face' && e.n >= 6); });
           fx().impact(c, big ? '#ff7a3a' : '#ffd25a', w * (big ? 1.7 : 1.3));
-          impacts(ev, cardOf);
+          impacts(ev, cardOf, LUNGE * 0.54);
         });
-        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 450 : 250, lifeMs(ev))); });
+        before = Promise.all([lunge(from, center(from), center(to)), bump]).then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 450 : 250, lifeMs(ev), powMs(ev))); });
       }
     } else if (spells.length) {
       spells.forEach(function (e) {
@@ -707,7 +739,7 @@
       // la meteora: i danni compaiono quando è arrivata anche l'ultima
       var rocks = ev.filter(function (h) { return h.t === 'hit' || h.t === 'block'; }).length;
       before = wait(spells[0].s === 'meteor' ? 430 + 130 * Math.max(0, rocks - 1) : spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
-        .then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 650 : 650, lifeMs(ev))); });
+        .then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 650 : 650, lifeMs(ev), powMs(ev))); });
     }
     var level = ev.filter(function (e) { return e.t === 'level'; })[0];
     // l'evoluzione si vede sul campo di prima: quello nuovo compare quando l'animazione è finita
@@ -740,25 +772,16 @@
       var reborn = ev.some(function (e) { return e.t === 'reborn'; });
       var after = settle().then(function () { return wait(reborn ? 2200 : ev.length ? 250 : 60); });
       if (!hit && !spells.length) {
+        // abilità di chi scende in campo: l'effetto parte da lei verso i bersagli
         var src = ev.filter(function (e) { return e.t === 'spawn' || e.t === 'level'; })[0];
-        var aims = ev.filter(function (e) { return e.t === 'hit' || e.t === 'soak' || e.t === 'web' || e.t === 'mark' || e.t === 'block'; });
         var origin = src && nodeOf(src.uid);
-        if (origin && aims.length) {
-          origin.firstChild.classList.add('cast');
-          var c1 = fx().ctr(origin.firstChild), seen = {};
-          aims.forEach(function (e) {
-            var card = cardOf(e.uid); if (!card || seen[e.uid]) return;
-            seen[e.uid] = 1;
-            var c2 = fx().ctr(card), orb = fx().add('fxo', c1, { '--c': '#ffb13c', '--s': c1.w * 0.8 + 'px' }, 1000);
-            orb.style.animation = 'none';
-            anim(orb, [{ transform: 'translate(0,0) scale(.6)' }, { transform: 'translate(' + (c2.x - c1.x) + 'px,' + (c2.y - c1.y) + 'px) scale(1.2)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
-            setTimeout(function () { orb.remove(); if (alive(n)) fx().impact(c2, '#ff9a3a', c1.w * 1.4); }, 330);
-          });
-          after = wait(340).then(function () { if (alive(n)) impacts(ev, cardOf); }).then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 500 : 500, lifeMs(ev))); });
-        } else {
+        if (origin && powMs(ev)) origin.firstChild.classList.add('cast');
+        // prima la carta si posa, poi agisce
+        after = after.then(function () {
+          if (!alive(n)) return;
           impacts(ev, cardOf);
-          if (lifeMs(ev)) after = after.then(function () { return wait(lifeMs(ev)); });
-        }
+          return wait(Math.max(powMs(ev), lifeMs(ev), healsAfter(ev) ? HEAL_AFTER + 500 : 0));
+        });
       }
       after = after.then(function () {
         ghosts.forEach(function (g) { g.node.firstChild.classList.add('dead'); setTimeout(function () { g.node.remove(); }, 950); });
