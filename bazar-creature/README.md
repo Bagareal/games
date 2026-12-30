@@ -141,7 +141,7 @@ Lightning, Meteor and Frost are used right before the fight, when both teams are
 - Wanderers: with at least two different ones on the field, each has +1 shield. Burletta's first attack deals +1
   (+2 from level 3) and a blocker it kills does not hit back; gold Burletta cannot be hit until it attacks or blocks.
   Zizabel removes 1 to 4 shield from each creature it hits when attacking; gold keeps it. Lahiri makes your spells worth
-  +1 (+2 from level 3); with gold Lahiri on the field the first spell of the game returns to your hand.
+  +1 (+2 from level 3); with gold Lahiri on the field the first spell of the game returns to your hand. While Lahiri is on the field your spells turn purple, with runes around the target.
 - Robots: with at least two different ones on the field, each has +1 attack. 3miliano fires a bolt of 1 (2 from level 3)
   that ignores shield every second time it attacks or blocks (gold: two targets). 5antino reduces the first damage each
   of your creatures takes in a turn by 1, 1, 2 or 3 (gold cancels it). Sandr4 marks the enemy with the most health when

@@ -339,6 +339,8 @@
   var FOE_SPELL = { bolt: true, meteor: true, frost: true };
   // pozione: solo su di te; lama e scudo: su un tuo mostro; fulmine: su un mostro avversario
   function spellTarget(id) { var k = DEFS[id].chr; return k === 'potion' ? 'heal' : FOE_SPELL[k] ? 'enemy' : 'own'; }
+  // quanto Lahiri rinforza le magie di chi la schiera (due copie non si sommano)
+  function arcOf(board) { return board.reduce(function (m, x) { var a = DEFS[x.id].arcano; return a && x.hp > 0 ? Math.max(m, a.n) : m; }, 0); }
   // targetUid null con la pozione = cura il giocatore
   function castSpell(side, hi, enemy, targetUid) {
     var card = side.hand[hi];
@@ -346,8 +348,9 @@
     var d = DEFS[card.id], res = { ok: true, key: d.chr, n: d.value }, f = SPELL_FAM[d.chr];
     // Pozione e Fulmine: basta avere sul tavolo la famiglia giusta
     var team = has(side.board, f[0]) ? f[1] : 0;
-    // Lahiri rinforza tutte le magie (due copie non si sommano)
-    var arc = side.board.reduce(function (m, x) { var a = DEFS[x.id].arcano; return a && x.hp > 0 ? Math.max(m, a.n) : m; }, 0);
+    // Lahiri rinforza tutte le magie
+    var arc = arcOf(side.board);
+    if (arc) res.arc = arc;
     if (d.chr === 'potion') {
       if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
       res.n = heal(side, d.value + team + arc);
@@ -1280,7 +1283,7 @@
   }
 
   var api = {
-    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, sync: sync, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit,
+    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, sync: sync, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit, arcOf: arcOf,
     reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,

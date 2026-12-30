@@ -416,10 +416,10 @@
     if (card.s === 'meteor' && f.some(function (x) { return fam(x) === 'l'; })) v += 1;
     if (card.s === 'frost' && f.some(function (x) { return fam(x) === 'v'; })) v += 2;
     if (card.s === 'feather' && target && fam(target) === 'r') v += 2;
-    // Lahiri rinforza tutte le magie (due copie non si sommano)
-    v += f.reduce(function (m, x) { return x.chr === 'lahiri' && hp(x) > 0 ? Math.max(m, step(x, 1, 2)) : m; }, 0);
-    return v;
+    return v + arcOf(f);
   }
+  // Lahiri rinforza tutte le magie (due copie non si sommano)
+  function arcOf(f) { return f.reduce(function (m, x) { return x.chr === 'lahiri' && hp(x) > 0 ? Math.max(m, step(x, 1, 2)) : m; }, 0); }
   // bersagli possibili di una magia: uid di creature, oppure 'me' per la pozione
   function spellTargets(S, p, card) {
     var ids = function (side) { return side.field.map(function (u) { return u.uid; }); };
@@ -441,7 +441,9 @@
     payAny(me, costOf(c));
     var t = target === 'me' ? null : find(me.field, target) || find(S.p[1 - p].field, target);
     var v = spellValue(S, p, c, t);
-    log(S, { t: 'spell', s: c.s, p: p, uid: target });
+    var said = { t: 'spell', s: c.s, p: p, uid: target };
+    if (arcOf(me.field)) said.arc = 1;   // l'animazione diventa viola
+    log(S, said);
     if (c.s === 'bolt') hit(S, 1 - p, t, v, 0, true);
     else if (c.s === 'meteor') S.p[1 - p].field.slice().forEach(function (x) { hit(S, 1 - p, x, v, 0, true); });
     else if (c.s === 'frost') { t.ti = (t.ti || 0) + v; log(S, { t: 'buff', uid: t.uid }); }

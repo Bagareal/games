@@ -747,7 +747,7 @@
         var all = e.s === 'meteor' ? ev.filter(function (h) { return h.t === 'hit' || h.t === 'block'; }).map(function (h) { return h.uid; }) : [e.uid];
         all.forEach(function (uid, i) {
           var target = uid === 'me' ? boxOf(e.p) : cardOf(uid);
-          if (target) fx().spell(e.s, target, i * 130);
+          if (target) fx().spell(e.s, target, i * 130, e.arc);
         });
       });
       // la meteora: i danni compaiono quando è arrivata anche l'ultima

@@ -903,6 +903,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       board.forEach(function (u) { if (si) u.uid += FAR; });
       return { chr: chr[si], hp: num(d.hp), board: board };
     });
+    var arcs = sides.map(function (s) { return E.arcOf(s.board); });
     data.forEach(function (d, si) {
       (Array.isArray(d.bolts) ? d.bolts : []).slice(0, FOE_HITS).forEach(function (b) {
         sides[1 - si].board.forEach(function (u) { if (u.uid !== num(b.uid) + (si ? 0 : FAR)) return; if (b.ice) E.frostHit(u, num(b.ice)); else E.boltHit(u, num(b.dmg), sides[1 - si].board); });
@@ -915,7 +916,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if (b.ice) { E.frostHit(u, num(b.ice)); return; }
         var before = u.hp;
         E.boltHit(u, num(b.dmg), G.me.board);
-        hits.push({ u: u, before: before, key: b.k === 'meteor' ? 'meteor' : 'bolt' });
+        hits.push({ u: u, before: before, key: b.k === 'meteor' ? 'meteor' : 'bolt', arc: arcs[N.isHost ? 1 : 0] });
       });
     });
     var room = N;
@@ -1042,9 +1043,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   // mine: la squadra su cui l'avversario ha tirato il Gelo
   function foeFx(board, mine) {
-    var out = [];
-    (mine || []).forEach(function (u) { if (u.bIce) out.push(['frost', u.uid]); });
-    board.forEach(function (u) { if (u.bArm) out.push(['stone', u.uid]); if (u.bRise) out.push(['feather', u.uid]); if (u.bAtk - (u.bRage || 0) > 0) out.push(['blade', u.uid]); });
+    var out = [], arc = E.arcOf(board);
+    (mine || []).forEach(function (u) { if (u.bIce) out.push(['frost', u.uid, arc]); });
+    board.forEach(function (u) { if (u.bArm) out.push(['stone', u.uid, arc]); if (u.bRise) out.push(['feather', u.uid, arc]); if (u.bAtk - (u.bRage || 0) > 0) out.push(['blade', u.uid, arc]); });
     return out;
   }
   function firstSide() { var f = (G.turn + 1) % 2; return N && !N.isHost ? 1 - f : f; }
@@ -1057,7 +1058,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
     var key = used.some(function (u) { return D[u.id].chr === 'meteor'; }) ? 'meteor' : 'bolt';
     var hits = [];
-    G.me.board.forEach(function (u, i) { if (u.hp < had[i] || u.risen) hits.push({ u: u, before: had[i], key: key }); });
+    G.me.board.forEach(function (u, i) { if (u.hp < had[i] || u.risen) hits.push({ u: u, before: had[i], key: key, arc: E.arcOf(G.ai.board) }); });
     incoming(hits, function () { cpuFight(used); });
   }
   function cpuFight(used) {
@@ -1191,17 +1192,39 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   // effetto sulla carta che riceve una magia: saetta, scudo o spada
   var FALL = 430, NEXT = 130;   // meteora: durata della caduta e distanza tra una e l'altra
-  // wait: ritardo di questa meteora rispetto alla prima
-  function spellFx(key, uid, node, wait) {
+  // l'influsso di Lahiri sulla magia: la magia diventa viola
+  var ARC = 'grayscale(1) sepia(1) hue-rotate(222deg) saturate(4.2) brightness(1.12) drop-shadow(0 0 7px #a63dff) drop-shadow(0 0 16px #7a1fd6)';
+  // alone viola e rune che salgono attorno al bersaglio
+  function arcane(c, wait) {
+    var sp = G.speed, w = c.w;
+    function add(css, txt, keys, delay, ms) {
+      var d = document.createElement('div'); d.className = 'spx'; d.style.cssText = 'position:absolute;opacity:0;' + css; if (txt) d.textContent = txt;
+      $('fx').appendChild(d); d.animate(keys, { delay: (wait + delay) / sp, duration: ms / sp, easing: 'ease-out', fill: 'both' });
+      setTimeout(function () { d.remove(); }, (wait + delay + ms) / sp + 60);
+    }
+    var gs = w * 1.9;
+    add('left:' + (c.x - gs / 2) + 'px;top:' + (c.y - gs / 2) + 'px;width:' + gs + 'px;height:' + gs + 'px;border-radius:50%;background:radial-gradient(circle,rgba(190,110,255,.75) 0,rgba(130,40,220,.45) 35%,transparent 70%);mix-blend-mode:screen', '',
+      [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)', offset: .25 }, { opacity: .8, offset: .65 }, { opacity: 0, transform: 'scale(1.2)' }], 0, 950);
+    var R = 'ᚠᚱᛉᛟᚦᛇ';
+    for (var i = 0; i < 10; i++) {
+      var an = i / 10 * 6.283, x = c.x + Math.cos(an) * w * .62, y = c.y + Math.sin(an) * w * .55, fz = Math.round(w * (.17 + (i % 3) * .04));
+      add('left:' + (x - fz / 2) + 'px;top:' + (y - fz / 2) + 'px;font:700 ' + fz + 'px/1 serif;color:#ecd4ff;text-shadow:0 0 6px #a63dff,0 0 12px #7a1fd6', R[i % 6],
+        [{ opacity: 0, transform: 'translate(0,8px) scale(.5)' }, { opacity: 1, transform: 'translate(0,0) scale(1)', offset: .25 }, { opacity: 1, offset: .65 }, { opacity: 0, transform: 'translate(' + Math.cos(an) * w * .2 + 'px,-' + w * .35 + 'px) scale(.8)' }], (i % 5) * 35, 850);
+    }
+  }
+  // wait: ritardo di questa meteora rispetto alla prima; arc: magia rinforzata da Lahiri
+  function spellFx(key, uid, node, wait, arc) {
     var el = node || elOf(uid); if (!el || !el.animate) return;
     var c = ctr(el), sp = G.speed, w = c.w, h = c.h;
     function box(cls, x, y, bw, bh, html) {
       var d = document.createElement('div');
       d.className = cls; d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + bw + 'px;height:' + bh + 'px';
       d.innerHTML = html; $('fx').appendChild(d);
+      if (arc) d.style.filter = ARC;
       setTimeout(function () { d.remove(); }, (1100 + (wait || 0)) / sp);
       return d;
     }
+    if (arc && (key !== 'potion' || node)) arcane(c, key === 'meteor' ? (wait || 0) + FALL - 60 : key === 'bolt' ? 120 : 200);
     function pic(name, x, y, bw, bh) { return box('spx', x, y, bw, bh, '<img src="img/fx_' + name + '.webp" alt="">'); }
     if (key === 'meteor') {
       // cade dritta dall'alto e scoppia sulla carta
@@ -1219,7 +1242,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         bit.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + Math.cos(an) * far * 0.7 + 'px,' + Math.sin(an) * far * 0.8 + 'px)', opacity: 1, offset: 0.45 },
           { transform: 'translate(' + Math.cos(an) * far + 'px,' + (Math.sin(an) * far * 0.4 + h * 0.4) + 'px)', opacity: 0 }], { delay: hit, duration: 620 / sp, easing: 'ease-out' });
       }
-      later(function () { impact(c, '#ff7a1a', w * 1.6); shake(el, 360, Math.max(4, w * 0.1)); }, hit);
+      later(function () { impact(c, arc ? '#b45cff' : '#ff7a1a', w * 1.6); shake(el, 360, Math.max(4, w * 0.1)); }, hit);
     } else if (key === 'bolt') {
       // la saetta scende dall'alto e finisce con la punta sulla carta
       // tutta intera tra il bordo in alto e la carta, anche per le carte in cima allo schermo
@@ -1227,12 +1250,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var z = pic(key, c.x - wb / 2, 0, wb, hb);
       z.firstChild.style.objectFit = 'fill';
       z.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], { duration: 750 / sp, fill: 'forwards' });
-      later(function () { impact(c, '#5ab8ff', w * 1.6); shake(el, 320, Math.max(4, w * 0.1)); }, 180 / sp);
+      later(function () { impact(c, arc ? '#b45cff' : '#5ab8ff', w * 1.6); shake(el, 320, Math.max(4, w * 0.1)); }, 180 / sp);
     } else if (key === 'potion' && node) {
       // solo nella modalità Mazzo: la pozione si versa sul bersaglio
       var pw = Math.max(w * 0.95, 54), pv = box('spx', c.x - pw / 2, c.y - pw * 0.65, pw, pw * 1.3, '<img src="img/fx_potion.webp" alt="">');
       pv.animate([{ transform: 'translateY(-30px) scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.5 }, { transform: 'rotate(-35deg)', opacity: 1, offset: 0.75 }, { transform: 'translateY(14px) scale(.7)', opacity: 0 }], { duration: 1000 / sp, fill: 'forwards' });
-      later(function () { impact(c, '#6dff6a', pw * 1.3); }, 320 / sp);
+      later(function () { impact(c, arc ? '#b45cff' : '#6dff6a', pw * 1.3); }, 320 / sp);
     } else if (key === 'stone' || key === 'blade' || key === 'frost' || key === 'feather') {
       // scudo e spada compaiono un momento sulla carta
       var sw = w * (key === 'stone' ? 0.95 : 1.05), sh = sw * (key === 'stone' ? 1.45 : 1.42);
@@ -1278,13 +1301,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       [{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.15 }, { transform: 'translateY(-6px)', opacity: 1, offset: 0.8 }, { transform: 'translateY(-18px)', opacity: 0 }], 1400, 1400);
   }
   // fulmine su una carta gia' ridisegnata: si parte dalla vita di prima e cala quando arriva
-  function strike(u, before, key, wait) {
+  function strike(u, before, key, wait, arc) {
     var at = key === 'meteor' ? FALL + (wait || 0) : 190;
     var el = elOf(u.uid); if (!el) return;
     var num = el.querySelector('.st.h'), cls = num.className;
     el.classList.remove('dead');
     num.textContent = before; num.className = 'st h';
-    spellFx(key || 'bolt', u.uid, null, wait);
+    spellFx(key || 'bolt', u.uid, null, wait, arc);
     var why = u.risen; delete u.risen;
     later(function () {
       num.textContent = Math.max(u.hp, 0); num.className = cls;
@@ -1300,7 +1323,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!hits.length) { then(); return; }
     G.phase = 'prep'; G.sel = null; G.aim = null; G.incoming = true;
     render();
-    later(function () { hits.forEach(function (h, i) { strike(h.u, h.before, h.key, h.key === 'meteor' ? i * NEXT : 0); }); }, 80);
+    later(function () { hits.forEach(function (h, i) { strike(h.u, h.before, h.key, h.key === 'meteor' ? i * NEXT : 0, h.arc); }); }, 80);
     var extra = hits.some(function (h) { return h.u.risen; }) ? RISE : 0;
     function go() {
       if (menuOpen) { later(go, 300); return; }
@@ -1309,7 +1332,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     later(go, 1700 + extra);
   }
   // dopo che la carta è stata ridisegnata
-  function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt' && r.key !== 'meteor') later(function () { spellFx(r.key, r.uid); }, 30); return r; }
+  function fxLater(r) { if (r.ok && r.uid !== undefined && r.key !== 'bolt' && r.key !== 'meteor') later(function () { spellFx(r.key, r.uid, null, 0, r.arc); }, 30); return r; }
   // powWait: dopo quanto arriva l'effetto di un'abilità, il suo danno compare allora
   function hitEffects(f, prevMap, powWait) {
     var cw = cwNow;
@@ -1862,7 +1885,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     fit();
     if (f && G.phase === 'battle' && G.animate && G.fi === 0 && G.openFx) {
       var open = G.openFx; G.openFx = null;
-      later(function () { open.forEach(function (x) { spellFx(x[0], x[1]); }); }, 60);
+      later(function () { open.forEach(function (x) { spellFx(x[0], x[1], null, 0, x[2]); }); }, 60);
     }
     if (f && G.phase === 'battle' && G.animate) animateFrame(f, G.fi > 0 ? G.frames[G.fi - 1] : null, spots);
     // le cure al giocatore volano insieme ai punti vita
@@ -2068,12 +2091,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (r.ok && r.key === 'bolt') {
       if (N) N.bolts.push({ uid: uid, dmg: r.n });
       // subito dopo il ridisegno
-      later(function () { strike(t, before); }, 30);
+      later(function () { strike(t, before, 'bolt', 0, r.arc); }, 30);
     }
     if (r.ok && r.key === 'meteor') {
       r.hits.forEach(function (h, i) {
         if (N) N.bolts.push({ uid: h.uid, dmg: r.n, k: 'meteor' });
-        later(function () { strike(h.u, h.before, 'meteor', i * NEXT); }, 30);
+        later(function () { strike(h.u, h.before, 'meteor', i * NEXT, r.arc); }, 30);
       });
     }
     if (r.ok && r.key === 'frost' && N) N.bolts.push({ uid: uid, ice: r.n });
@@ -2488,7 +2511,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // nel Mazzo gli effetti vanno sopra il suo palco e a velocità normale
       on: function (yes) { G.speed = 1; document.documentElement.style.setProperty('--sp', 1); $('fx').classList.toggle('over', yes); if (!yes) $('fx').innerHTML = ''; },
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
-      spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, rise: riseFx, life: lifeFly,
+      spell: function (key, node, wait, arc) { spellFx(key, 0, node, wait, arc); }, rise: riseFx, life: lifeFly,
       powers: function (list) { BazarPowers.play($('fx'), list, 1); }, powMs: BazarPowers.ms,
       mark: function (c, what, v) { var w = c.w; BazarPowers.mark($('fx'), { x: c.x, y: c.y, w: w, h: c.h || w * 1.4 }, what, v, 0, 1); }
     },
