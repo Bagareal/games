@@ -23,9 +23,9 @@
   hero('ciro', 'Ciro', 'fantasma', [[2,0,2],[3,0,3],[4,0,5],[6,1,7]], function (n) { return { when: 'inizio', eff: { t: 'damage', n: n }, key: 'ciro', n: n }; });
   hero('massimo', 'Massimo', 'fantasma', [[2,0,4],[2,1,7],[3,2,8],[4,3,12]], function (n) { return { when: 'inizio', eff: { t: 'buffAll', atk: 0, hp: 1 }, key: 'massimo', n: 1 }; });
   hero('ugo', 'Ugo', 'fantasma', [[2,0,2],[3,0,2],[3,1,4],[4,1,10]], function (n) { return n < 4 ? { when: 'ultimo', eff: { t: 'buffOne', atk: n, hp: n }, key: 'ugo', n: n } : { when: 'ultimo', eff: { t: 'buffAll', atk: 3, hp: 3 }, key: 'ugo4', n: 3 }; });
-  hero('franco', 'Franco', 'mostro', [[2,0,2],[2,1,3],[3,1,6],[4,2,9]], function (n) { return { when: 'grido', eff: { t: 'buffAll', atk: 0, hp: n }, key: 'franco', n: n }; });
-  hero('pierpaolo', 'Pierpaolo', 'mostro', [[3,0,2],[3,0,3],[6,0,4],[7,1,6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: n, hp: 0 }, key: 'pierpaolo', n: n }; });
-  hero('tony', 'Tony', 'mostro', [[1,0,2],[2,0,3],[3,1,3],[5,1,5]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'fine', eff: { t: 'buffSelf', atk: v, hp: 0 }, key: 'tony', n: v }; });
+  hero('franco', 'Franco', 'mostro', [[2,0,2],[2,1,3],[3,1,6],[4,2,9]], function (n) { return { when: 'grido', eff: { t: 'buffAll', atk: 0, hp: Math.ceil(n / 2) }, key: 'franco', n: Math.ceil(n / 2) }; });
+  hero('pierpaolo', 'Pierpaolo', 'mostro', [[3,0,2],[3,0,3],[6,0,4],[7,1,6]], function (n) { return { when: 'grido', eff: { t: 'buffOne', atk: Math.ceil(n / 2), hp: 0 }, key: 'pierpaolo', n: Math.ceil(n / 2) }; });
+  hero('tony', 'Tony', 'mostro', [[1,0,2],[2,0,3],[3,1,3],[5,1,5]], function (n) { return { when: 'fine', eff: { t: 'buffSelf', atk: 1, hp: 0 }, key: 'tony', n: 1 }; });
 
   // gli insetti avvelenano: danni in più che ignorano lo scudo, a ogni colpo dato o reso
   hero('maura', 'Maura', 'insetto', [[2,0,3],[2,0,4],[4,0,5],[6,1,6]], function (n) { return { when: 'veleno', eff: { t: 'poison', n: n }, key: 'maura', n: n }; });
@@ -163,16 +163,16 @@
       if (eff.t === 'buffOne') { var same = kin(ctx.own, ctx.self); c = [pick(same.length ? same : c, rng)]; }
       c.forEach(function (t) {
         var more = famOf(t) === fam ? 1 : 0, atk = eff.atk || 0, hp = eff.hp || 0;
-        // Pierpaolo dà anche 1 vita a un Mostro; gli altri Fantasmi ricevono 1 in più,
-        // i Mostri di Franco solo dal livello 3
+        // i Fantasmi ricevono 1 in più; Franco e Pierpaolo non danno extra ai Mostri
         var chr = DEFS[ctx.self.id].chr;
-        if (chr === 'pierpaolo') give(t, atk, hp + more);
-        else if (chr === 'franco') give(t, atk, hp + (DEFS[ctx.self.id].tier >= 3 ? more : 0));
+        if (chr === 'pierpaolo' || chr === 'franco') give(t, atk, hp);
         else give(t, atk && atk + more, hp && hp + more);
       });
     } else if (eff.t === 'buffSelf') {
-      // Tony cresce anche in vita se ha altri due Mostri con sé
-      give(ctx.self, eff.atk || 0, (eff.hp || 0) + (kin(ctx.own, ctx.self).length >= 2 ? 1 : 0));
+      // Tony cresce al massimo 3 volte: salendo di livello la carta nuova riparte
+      if ((ctx.self.grown || 0) >= 3) return;
+      ctx.self.grown = (ctx.self.grown || 0) + 1;
+      give(ctx.self, eff.atk || 0, eff.hp || 0);
     }
   }
 
@@ -328,7 +328,7 @@
 
   // ---------- magie ----------
   // la famiglia che ogni magia aiuta di più, e di quanto
-  var SPELL_FAM = { potion: ['fantasma', 2], blade: ['mostro', 2], stone: ['insetto', 1], bolt: ['notte', 2], meteor: ['luce', 1], frost: ['pianta', 2], feather: ['bestia', 2] };
+  var SPELL_FAM = { potion: ['fantasma', 2], blade: ['mostro', 1], stone: ['insetto', 1], bolt: ['notte', 2], meteor: ['luce', 1], frost: ['pianta', 2], feather: ['bestia', 2] };
   // le magie che si tirano sull'avversario, solo prima dello scontro
   var FOE_SPELL = { bolt: true, meteor: true, frost: true };
   // pozione: solo su di te; lama e scudo: su un tuo mostro; fulmine: su un mostro avversario

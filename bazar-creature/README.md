@@ -260,7 +260,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Family | Creatures | Spell | Bonus |
 |---|---|---|---|
 | Ghosts (blue) | Ciro, Massimo, Ugo | Potion (heals you) | +2 with a Ghost on the battlefield |
-| Monsters (turquoise) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +2 on a Monster |
+| Monsters (turquoise) | Franco, Pierpaolo, Tony | Sharp blade (attack) | +1 on a Monster |
 | Insects (orange) | Maura, Andreina, Rina | Stone shield (shield) | +1 on an Insect |
 | Night (purple) | Mauro, Palmiro, Daniele | Lightning (damage) | +2 with a Night creature on the battlefield |
 | Light (yellow) | Gennaro, Peppe, Adalberto | Meteor | +1 with a Light creature. At the end of a fight you recover 1 health for every Light creature still alive |
@@ -271,7 +271,8 @@ Creatures of the same family help each other, and each spell is stronger with on
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
-- Tony gains +1 attack at the end of each turn (+2 from level 3).
+- Franco gives the other creatures +1 health (+2 from level 3, +3 gold), Pierpaolo +1 attack to one (+2 from level 3, +3 gold), with no extra for Monsters.
+- Tony gains +1 attack at the end of a turn, up to 3 times per level.
 - Andreina traps one enemy; the gold card makes Insects hit it harder.
 
 ### Light creatures
