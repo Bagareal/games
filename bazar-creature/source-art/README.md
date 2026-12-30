@@ -34,7 +34,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `red.png` | Beasts (recoloured from the blue one) | `frame_r.webp`, `small_r.webp` |
 | `yellow.png` | Light creatures (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
 | `bordeaux.png` | Wanderers (recoloured from the blue one) | `frame_b.webp`, `small_b.webp` |
-| `pink.png` | Robots (recoloured from the blue one, then glitched by `build_glitch.py`) | `frame_p.webp`, `small_p.webp` |
+| `pink.png` | Robots (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
 
 ## Deck mode
 
@@ -44,8 +44,6 @@ Original, full-quality images used to build the cards. The game does not load an
 | `templates/deck-spells.png` | Silver card for spells, with a plain plate at the bottom | `deck_w.webp`, `deck_w_sm.webp` |
 | `templates/deck-<category>.png`, `deck-gold.png` | The same card without circles, one colour each (made by the script) | `deck_*.webp` (640x960), `deck_*_sm.webp` (416x493, without description and level plate) |
 | `ui/deck-back.png` | Card back | `deck_back.webp` (624x964) |
-
-`python3 build_glitch.py`, run after it, makes the glitched frames of the Robots (`frame_p`, `small_p`, `deck_p`, `deck_p_sm`): they are wider than the other frames because the tears stick out of the card.
 
 `python3 build_deck.py` rebuilds all of them, plus `fx_potion.webp` (the potion of the effect, without background) (needs `opencv-python` and `numpy`).
 

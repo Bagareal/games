@@ -75,7 +75,7 @@ Before every game each player chooses the deck; the
 **Deck** tile in the main menu sets the one that is preselected. A deck builder is not there yet.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Wanderers use a bordeaux frame and Robots a pink one with a glitch that sticks out of the card (the plates with name, text and numbers stay clean). Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
+is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Wanderers use a bordeaux frame and Robots a pink one. Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
 that builds these images are in `source-art/`.
 
 ### Ready decks
@@ -267,7 +267,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Beasts (red) | Nicoletta, Colore, Tunzio | Phoenix Feather | +2 health on a Beast. When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
 | Plants (green) | Aspasio, Mariute, Spinosa | Frost | +2 with a Plant on the battlefield. With at least two Plants standing, each wounded Plant recovers 1 at the end of a round |
 | Wanderers (bordeaux) | Burletta, Zizabel, Lahiri | none | With at least two different Wanderers on the battlefield, each has +1 shield |
-| Robots (pink glitch) | 3miliano, 5antino, Sandr4 | none | With at least two different Robots on the battlefield, each has +1 attack |
+| Robots (pink) | 3miliano, 5antino, Sandr4 | none | With at least two different Robots on the battlefield, each has +1 attack |
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.

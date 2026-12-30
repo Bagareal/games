@@ -106,7 +106,6 @@
 /* carte creatura del mazzo: template proprio, costo in mana nei cerchi */
 .card.tp.fantasma{--gl:#3a9be8}.card.tp.mostro{--gl:#2fd6c8}.card.tp.pianta{--gl:#86d63a}.card.tp.insetto{--gl:#e8832f}
 .card.tp.notte{--gl:#9a45e8}.card.tp.luce{--gl:#f0d63a}.card.tp.bestia{--gl:#e8393f}.card.tp.viandante{--gl:#86163a}.card.tp.robot{--gl:#ff4fd8}
-.dk-half img[src$="small_p.webp"]{width:116.4%;margin-left:-8.2%;max-width:none}
 .card.tp .art{left:15.7%;top:11.2%;width:68.5%;height:44.9%}
 .card.tp .art img{object-fit:contain}
 .card.tp .nm{left:14.4%;top:3%;width:71.2%;height:6.1%;font-size:calc(var(--cw)*.062)}
