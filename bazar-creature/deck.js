@@ -728,11 +728,11 @@
   }
   // punti vita che arrivano da una creatura: si vedono partire da lei
   function gifts(ev) { return ev.filter(function (e) { return e.t === 'heal' && e.from !== undefined; }); }
-  function lifeMs(ev) { var g = gifts(ev).length; return g ? 1100 + 200 * (g - 1) : 0; }
+  function lifeMs(ev) { var g = gifts(ev).length; return g ? 1100 + 200 * (g - 1) + (gifts(ev).some(function (e) { return e.lit; }) ? BazarBeasts.LIGHT_MS : 0) : 0; }
   function flyLife(ev, cardOf, wait_) {
     [0, 1].forEach(function (p) {
       var list = [], bx = boxOf(p);
-      gifts(ev).forEach(function (e) { var card = e.p === p && cardOf(e.from); if (card) list.push({ el: card, rect: card.getBoundingClientRect(), n: e.n }); });
+      gifts(ev).forEach(function (e) { var card = e.p === p && cardOf(e.from); if (card) list.push({ el: card, rect: card.getBoundingClientRect(), n: e.n, lit: e.lit }); });
       if (bx && list.length) fx().life(list, bx.querySelector('b'), Math.max(0, G.S.p[p].life), wait_);
     });
   }

@@ -1090,6 +1090,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var f = G.frames[G.fi];
     var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'ragnatela' ? 650 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
     if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
+    if (f.gift && f.gift.some(function (x) { return x.lit; })) d = Math.max(d, BazarBeasts.LIGHT_MS + 1100 + f.gift.length * 200);
     if (f.rise && f.rise.length) d += RISE - 450;
     if (f.pow && f.pow.length && f.note !== 'morti') d += f.note === 'attacco' ? 1000 : 600;
     // la goccia di veleno deve finire di colare prima che le carte si muovano
@@ -1161,6 +1162,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function lifeFly(list, label, final, wait) {
     var left = list.reduce(function (a, s) { return a + s.n; }, 0), sp = G.speed || 1;
     label.textContent = Math.max(0, final - left);
+    // le creature della Luce si illuminano prima, poi partono i cuori
+    var lit = list.filter(function (s) { return s.lit; });
+    lit.forEach(function (s, i) {
+      var r = (s.el && s.el.isConnected) || !s.rect ? s.el.getBoundingClientRect() : s.rect;
+      BazarBeasts.play($('fx'), 'light', { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, i: i }, 0, sp);
+    });
+    if (lit.length) wait = (wait || 0) + BazarBeasts.LIGHT_MS;
     list.forEach(function (s, i) {
       setTimeout(function () {
         var on = s.el && s.el.isConnected, r = on || !s.rect ? s.el.getBoundingClientRect() : s.rect;
@@ -1915,7 +1923,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (G.phase === 'recruit' || G.phase === 'prep') flushPow();
     if (gift) [0, 1].forEach(function (side) {
       var list = [];
-      gift.forEach(function (x, i) { var e = elOf(x.uid); if (x.side === side && (e || giftAt[i])) list.push({ el: e, rect: giftAt[i], n: x.n }); });
+      gift.forEach(function (x, i) { var e = elOf(x.uid); if (x.side === side && (e || giftAt[i])) list.push({ el: e, rect: giftAt[i], n: x.n, lit: x.lit }); });
       if (list.length) lifeFly(list, $(side === 0 ? 'hpMe' : 'hpFoe'), Math.max(0, side === 0 ? f.hpA : f.hpB));
     });
   }

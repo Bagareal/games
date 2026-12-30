@@ -18,11 +18,12 @@
    Le Radici delle Piante (disegnate dal codice, col logo della categoria) avvolgono la Pianta ferita che recupera vita. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image(), MOON = new Image(), PLANT = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image(), MOON = new Image(), PLANT = new Image(), LIGHT = new Image();
   RET.src = 'img/fx_reticle.webp';
   NOVA.src = 'img/fx_supernova.webp';
   MOON.src = 'img/fx_moon.webp';
   PLANT.src = 'img/cat_plants.webp';
+  LIGHT.src = 'img/cat_light.webp';
   WALL.src = 'img/fx_firewall.webp'; WFIRE.src = 'img/fx_firewall_fire.webp';
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
@@ -713,7 +714,37 @@ function roots(x,c,t){
     x.save();x.globalAlpha=a;x.shadowColor='#8cff6a';x.shadowBlur=14;x.drawImage(PLANT,cx-sz/2,top+h*.42-sz/2,sz,sz);x.restore();}
 }
 
-  var KINDS = { roots: { draw: roots, at: 0, end: ROOTS_END }, roar: { draw: function (g, c, t) { roar(g, c.from, c, t); }, at: ROAR_HIT, end: ROAR_END }, moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+// la Luce: raggi di sole sulla carta, poi si accende il logo della categoria; il cuore parte a LIGHT_AT
+const LIGHT_AT=1.6,LIGHT_END=2.35;
+let SUN;
+function light(x,c,t){
+  const K=.22,i=c.i||0,w=c.w,h=c.h,top=c.y-h/2,cx=c.x,cy=top+h*.42,u=t-.05-i*.1;
+  if(!i){x.fillStyle='rgba(20,10,0,'+.3*clamp(t/.4)*(1-clamp((t-1.75)/.4))+')';x.fillRect(0,0,innerWidth,innerHeight);}
+  if(u<=0)return;
+  const a=clamp(u/.35)*(1-clamp((t-1.75)/.45)),rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);};
+  if(a>0){
+    // i raggi su una tela piccola e poi ingrandita: restano morbidi senza filtri
+    const ox=cx-w,oy=top-w,sw=w*2,sh=h+w*1.1;
+    SUN=SUN||document.createElement('canvas');SUN.width=Math.ceil(sw*K);SUN.height=Math.ceil(sh*K);
+    const f=SUN.getContext('2d');f.setTransform(K,0,0,K,-ox*K,-oy*K);f.globalCompositeOperation='lighter';
+    const sx=cx-w*.55,sy=top-w*.85,ex=cx+w*.08,ey=top+h*.92,len=ease(clamp(u/.55));
+    for(let j=0;j<10;j++){const rn=rnd(j+i*17),off=(j-4.5)/4.5+Math.sin(t*1.2+j*1.9+i)*.08,fl=.55+.45*Math.sin(t*(2+rn*3)+j*2.3+i),tw=1+rn*2,bw=w*(.03+rn*.09),bx=sx+(ex+off*w*.48-sx)*len,by=sy+(ey-sy)*len,x0=sx+off*w*.16;
+      [1.6,1,.5].forEach(m=>{const q=f.createLinearGradient(x0,sy,bx,by+1),al=(.14+rn*.2)*a*fl;q.addColorStop(0,'rgba(255,236,170,0)');q.addColorStop(.2,'rgba(255,236,170,'+al+')');q.addColorStop(.65,'rgba(255,200,90,'+al*.6+')');q.addColorStop(1,'rgba(255,180,60,0)');
+        f.fillStyle=q;f.beginPath();f.moveTo(x0-tw*m,sy);f.lineTo(x0+tw*m,sy);f.lineTo(bx+bw*m,by);f.lineTo(bx-bw*m,by);f.closePath();f.fill();});}
+    x.save();x.globalCompositeOperation='lighter';x.imageSmoothingQuality='high';x.drawImage(SUN,ox,oy,SUN.width/K,SUN.height/K);
+    const dot=(px,py,r,al,col)=>{const q=x.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,'rgba('+col+','+al+')');q.addColorStop(1,'rgba('+col+',0)');x.fillStyle=q;x.beginPath();x.arc(px,py,r,0,7);x.fill();};
+    dot(cx,cy,w*.8,.3*a,'255,200,90');
+    for(let j=0;j<30;j++){const p=(rnd(j*3+i)+t*(.05+rnd(j+7+i)*.08))%1;x.globalAlpha=a*Math.sin(Math.PI*p)*(.4+.6*Math.abs(Math.sin(t*3+j)));x.fillStyle='#fff1c0';x.beginPath();x.arc(cx-w*.5*(1-p)+(rnd(j*11+i)-.5)*w*(.3+p*.7),top-w*.5+(h+w*.4)*p,.5+rnd(j*5)*1.2,0,7);x.fill();}
+    x.restore();
+  }
+  const l=t-.5-i*.1;
+  if(l<=0||l>1.35||!LIGHT.width)return;
+  const al=clamp(l/.18)*(1-clamp((l-1.05)/.3)),sz=w*.6*(1+.55*(1-ease(clamp(l/.28))));
+  x.save();x.globalCompositeOperation='lighter';const q=x.createRadialGradient(cx,cy,0,cx,cy,sz*.85);q.addColorStop(0,'rgba(255,210,90,'+.6*al+')');q.addColorStop(1,'rgba(255,210,90,0)');x.fillStyle=q;x.beginPath();x.arc(cx,cy,sz*.85,0,7);x.fill();x.restore();
+  x.save();x.globalAlpha=al;x.shadowColor='#ffd34a';x.shadowBlur=16;x.drawImage(LIGHT,cx-sz/2,cy-sz/2,sz,sz);x.restore();
+}
+
+  var KINDS = { light: { draw: light, at: 0, end: LIGHT_END }, roots: { draw: roots, at: 0, end: ROOTS_END }, roar: { draw: function (g, c, t) { roar(g, c.from, c, t); }, at: ROAR_HIT, end: ROAR_END }, moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
@@ -748,5 +779,5 @@ function roots(x,c,t){
     })();
   }
 
-  window.BazarBeasts = { play: play, ROOTS_MARK_MS: ROOTS_MARK * 1000, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, LIGHT_MS: LIGHT_AT * 1000, ROOTS_MARK_MS: ROOTS_MARK * 1000, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

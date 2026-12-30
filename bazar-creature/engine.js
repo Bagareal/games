@@ -865,7 +865,7 @@
       var lit = S[si].board.filter(function (u) { return famOf(u) === 'luce'; });
       var got = lit.length && !over ? heal(S[si], lit.length) : 0;
       if (!got) return;
-      lit.slice(0, got).forEach(function (u) { gifts.push({ side: si, uid: u.uid, n: 1 }); });
+      lit.slice(0, got).forEach(function (u) { gifts.push({ side: si, uid: u.uid, n: 1, lit: 1 }); });
       frame('inizio', { side: si, uid: lit[0].uid });
     });
     frame('fine');

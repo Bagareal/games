@@ -157,10 +157,10 @@
     var a = S.p[0].life <= 0, b = S.p[1].life <= 0;
     if (a || b) S.winner = a && b ? S.active : a ? 1 : 0;
   }
-  function gain(S, p, n, from) {
+  function gain(S, p, n, from, lit) {
     var me = S.p[p], got = Math.max(0, Math.min(me.top || LIFE, me.life + n) - me.life);
     me.life += got;
-    if (got) log(S, { t: 'heal', p: p, n: got, from: from });
+    if (got) log(S, lit ? { t: 'heal', p: p, n: got, from: from, lit: 1 } : { t: 'heal', p: p, n: got, from: from });
   }
   function face(S, p, n) { if (n > 0) { S.p[p].life -= n; log(S, { t: 'face', p: p, n: n }); } }
 
@@ -772,7 +772,7 @@
         pow(S, 'sword', u.uid, [{ uid: u.uid, sword: step(u, 1, 2), gain: mates >= 2 ? 1 : 0 }]);
       }
       if (u.chr === 'massimo' && u.lv === GOLD) gain(S, p, 1, u.uid);
-      if (fam(u) === 'l') gain(S, p, 1, u.uid);
+      if (fam(u) === 'l') gain(S, p, 1, u.uid, true);
       if (u.web) u.web--;
     });
     // anche quelli usati da chi difendeva
