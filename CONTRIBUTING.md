@@ -69,6 +69,10 @@ is animated as a bite). When you add or change a creature or a category:
 - **Raising attack**: every creature that raises attack uses the same animation, the sword with the value written on it
   (`draw: 'sword'` in `powers.js`, with `sword` on each target). Creature that also gives health: heart first, then
   sword. The exception is spells, which have their own animation (the blade spell).
+- **Lowering attack**: same sword, with a red `-N`, on the card that loses it (`lost` on the target). It comes after the
+  effect that causes the loss (smoke, hit, scratch): first the effect, then the sword.
+- **Hearts and swords are for every ability that changes health or attack**, up or down. The creature's own animation
+  is there to make the fight lively; the heart or the sword says what changed.
 - **Creature ability** (belongs to one creature): animate it with artwork made for it, an image of the thing that acts
   (Palmiro's jaws, Ugo's soul, Andreina's web, Spinosa's thorns), stored as `bazar-creature/img/fx_<name>.webp`.
 

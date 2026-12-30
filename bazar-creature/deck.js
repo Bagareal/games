@@ -597,7 +597,7 @@
   }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
   // le abilità scattate: l'effetto parte dalla carta che agisce
-  function powMs(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
+  function powMs(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pierpaolo_down'; })) return BazarPowers.HIT + 1900; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
   function powers(ev, cardOf) {
     var f = fx(), srcs = {}, shots = [];
     function spot(card) { var c = f.ctr(card); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
@@ -607,7 +607,7 @@
       var to = [];
       e.to.forEach(function (x) {
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
-        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.smoke = x.smoke; to.push(p); }
+        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; to.push(p); }
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (e.k === 'andreina') e.to.forEach(function (x) {

@@ -278,10 +278,15 @@ function makeSword(){
   g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fillStyle=bronze(-34,34);g.beginPath();g.arc(0,674,31,0,7);g.fill();g.restore();g.lineWidth=2.5;g.strokeStyle='#2a1c06';g.stroke();gem(0,674,11);
   SWD=c;
 }
-function sput(g,x,y,w,sc,al,txt){if(al<=0||sc<=0)return;if(!SWD)makeSword();const H=w*1.55,k=H/720;
+function sput(g,x,y,w,sc,al,txt,col){if(al<=0||sc<=0)return;if(!SWD)makeSword();const H=w*1.55,k=H/720;
   g.save();g.globalAlpha=al;g.translate(x,y);g.scale(sc,sc);
   g.save();g.rotate(Math.PI/5);g.drawImage(SWD,-150*k,-360*k,300*k,H);g.restore();
-  g.font='900 '+w*.4+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w*.085;g.strokeStyle='#10141b';g.strokeText(txt,0,w*.04);g.fillStyle='#fff';g.fillText(txt,0,w*.04);g.restore();}
+  g.font='900 '+w*.4+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w*.085;g.strokeStyle='#10141b';g.strokeText(txt,0,w*.04);g.fillStyle=col||'#fff';g.fillText(txt,0,w*.04);g.restore();}
+// attacco tolto: la stessa spada, col numero in rosso, sulla carta che lo perde (dopo l'effetto che l'ha causato)
+function loss(g,b,t,n){if(t<0||!n)return;const a=b.w,v=t,out=clamp((v-1.15)/.25),beat=v<.25?Math.sin(Math.PI*v/.25)*.25:0;
+  flash(g,b.x,b.y,a,.55*(1-clamp(v/.3))*clamp(v/.05),'rgba(255,110,100,A)');
+  sput(g,b.x,b.y+out*a*.25,a*.78,back(clamp(v/.24))+beat,clamp(v/.1)*(1-out),'-'+n,'#ff6a5e');
+  sparks(g,b.x,b.y,v,14,31,['#fff','#ffb4a8','#ff5a4a'],a*.8,3);}
 function sword(g,a,b,t,n){
   const GO=.3,FLY=.5,w=a.w*.78,u=(t-GO)/FLY,v=t-GO-FLY,txt='+'+n;
   if(t<0)return;
@@ -320,11 +325,8 @@ function sword(g,a,b,t,n){
       var px = (r() - 0.5) * b.w * 1.05, py = (r() - 0.35) * b.h * 0.95, sp = (r() - 0.5) * 2;
       puff(g, i, b.x + px + Math.sin(t * 1.1 + i) * w * 0.08 + px * 0.25 * u, b.y + py - w * 0.55 * ease(u), w * (0.35 + 0.75 * ease(u)), r() * 6 + t * sp * 0.5, (0.34 + r() * 0.3) * clamp(u / 0.18) * Math.pow(1 - u, 0.8));
     }
-    // l'attacco perso
-    var v = t - 2.3; if (v <= 0 || !lost) return;
-    g.save(); g.globalAlpha = clamp(v / 0.12) * (1 - clamp((v - 1.3) / 0.4)); g.translate(b.x, b.y + w * 0.14 * ease(clamp(v / 0.6)));
-    var k = back(clamp(v / 0.28)); g.scale(k, k);
-    g.font = '900 ' + w * 0.5 + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = w * 0.1; g.strokeStyle = '#141a10'; g.strokeText('-' + lost, 0, 0); g.fillStyle = '#e4f0d2'; g.fillText('-' + lost, 0, 0); g.restore();
+    // andato via il fumo, la spada con l'attacco perso
+    loss(g, b, t - 3.7, lost);
   }
 
   var PACK_AT = 0.85;
@@ -340,7 +342,8 @@ function sword(g,a,b,t,n){
     heart: { draw: function (g, c, t) { heart(g, c.from, c, t, c.gain); }, at: 0.8, end: 1.9 },
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 },
-    smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.smoke); }, at: 0, end: 4.6 } };
+    smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.lost); }, at: 0, end: 5.15 },
+    loss: { draw: function (g, c, t) { loss(g, c, t, c.lost); }, at: 0, end: 1.45 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
   function play(layer, kind, t, hit, sp) {
@@ -360,5 +363,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 3600, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

@@ -161,7 +161,7 @@
     e.to.forEach(function (t) {
       var veil = add(layer, at(t.x, t.y, t.w, t.h) + 'border-radius:8px;background:rgba(27,34,22,.25);-webkit-backdrop-filter:grayscale(.9);backdrop-filter:grayscale(.9)');
       run(veil, [{ opacity: 0 }, { opacity: 1, offset: 0.27 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 1550, 2900, sp);
-      BazarBeasts.play(layer, 'smoke', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from, smoke: t.smoke }, 0, sp);
+      BazarBeasts.play(layer, 'smoke', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from, lost: t.lost }, 0, sp);
     });
   }
 
@@ -213,6 +213,8 @@
         if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }
         (fx.line ? line : shot)(layer, e.from, t, fx, sp);
         arrive(layer, t, fx, sp);
+        // se l'abilità toglie attacco, dopo il colpo esce la spada col valore
+        if (t.lost) BazarBeasts.play(layer, 'loss', { x: t.x, y: t.y, w: t.w, h: t.h, lost: t.lost }, HIT + 500, sp);
       });
     });
   }

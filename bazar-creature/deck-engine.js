@@ -278,7 +278,11 @@
         give(S, t, n, fam(t) === 'm' ? 1 : 0);
         pow(S, 'pierpaolo', u.uid, [{ uid: t.uid, sword: n, gain: fam(t) === 'm' ? 1 : 0 }]);
       }
-      if (u.lv === GOLD && strongest.length) { strongest[0].ba -= 3; pow(S, 'pierpaolo_down', u.uid, [{ uid: strongest[0].uid }]); }
+      if (u.lv === GOLD && strongest.length) {
+        var had = atk(S, 1 - p, strongest[0]);
+        strongest[0].ba -= 3;
+        pow(S, 'pierpaolo_down', u.uid, [{ uid: strongest[0].uid, lost: had - atk(S, 1 - p, strongest[0]) }]);
+      }
     }
     // la Notte prende attacco appena Mauro scende o sale di livello
     if (u.chr === 'mauro') pow(S, 'sword', u.uid, me.field.filter(function (x) { return fam(x) === 'n' && hp(x) > 0; }).map(function (x) { return { uid: x.uid, sword: step(u, 1, 2) }; }));
@@ -588,8 +592,8 @@
     var to = list.map(function (u) {
       var side = S.p[0].field.indexOf(u) >= 0 ? 0 : 1, was = atk(S, side, u);
       u.smoke += from.lv < 3 ? 1 : 2;
-      return { uid: u.uid, smoke: was - atk(S, side, u) };
-    }).filter(function (x) { return x.smoke > 0; });
+      return { uid: u.uid, lost: was - atk(S, side, u) };
+    }).filter(function (x) { return x.lost > 0; });
     if (to.length) pow(S, 'mariute', from.uid, to);
   }
   // Radici: con almeno due Piante in campo, chi è stata ferita in questo scambio recupera 1

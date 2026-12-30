@@ -574,8 +574,10 @@
         if (u.hp <= 0 || S[si].board.indexOf(u) < 0) return;
         if (u.id === 'pierpaolo_' + GOLD_LEVEL && foe.length) {
           var top = foe.reduce(function (a, b) { return b.atk > a.atk ? b : a; });
+          var had = top.atk;
           top.atk = Math.max(0, top.atk - 3);
-          pow('pierpaolo_down', at(u), [at(top)]);
+          var down = at(top); down.lost = had - top.atk;
+          pow('pierpaolo_down', at(u), [down]);
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: top.uid });
         }
         // Gennaro oro: supernova su tutta la squadra nemica
@@ -670,7 +672,7 @@
       var f = DEFS[from.id].fumo;
       if (!f) return;
       var smoked = [];
-      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.atk > 1) { var was = u.atk; u.atk = Math.max(1, u.atk - f.n); var hit = at(u); hit.smoke = was - u.atk; smoked.push(hit); } });
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.atk > 1) { var was = u.atk; u.atk = Math.max(1, u.atk - f.n); var hit = at(u); hit.lost = was - u.atk; smoked.push(hit); } });
       pow('mariute', at(from), smoked);
     }
     // Radici: con almeno due Piante in piedi, a fine giro ognuna ferita recupera 1 vita
