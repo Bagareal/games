@@ -931,7 +931,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
       var flip = function (x) { if (!x) return x; var o = {}, k; for (k in x) o[k] = x[k]; o.side = 1 - o.side; return o; };
-      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }), bit: w.bit && flip(w.bit) }; }) }; });
+      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, wall: f.wall, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }), bit: w.bit && flip(w.bit) }; }) }; });
       res.dealt.reverse(); res.hits.reverse();
     }
     G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
@@ -1095,6 +1095,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // la goccia di veleno deve finire di colare prima che le carte si muovano
     if (f.note === 'attacco' && f.pow && f.pow.some(function (w) { return w.k === 'maura'; })) d += 450;
     // il fumo di Mariute va piano, e il segno di vita o attacco va visto
+    if (f.pow && f.pow.some(function (w) { return w.k === 'santino'; })) d = Math.max(d, 2100);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mariute'; })) d = Math.max(d, BazarBeasts.SMOKE_MS);
     if (f.pow && f.note !== 'morti') d = Math.max(d, BazarPowers.ms(f.pow) + (f.note === 'attacco' ? 700 : 0));
     G.timer = setTimeout(tick, d / G.speed);
@@ -1495,6 +1496,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       ], { duration: dur, easing: 'ease-in-out' });
     }
     var dur = 780 / sp;
+    // Firewall: si rompe quando arriva il colpo (chi attacca lo mostra quando è tornato al suo posto)
+    (f.wall || []).forEach(function (uid) {
+      var spot = cardSpot(uid); if (!spot) return;
+      var ms = f.note !== 'attacco' ? BazarPowers.HIT : f.atk && f.atk.uid === uid ? 780 : 780 * 0.46;
+      BazarBeasts.play($('fx'), 'wallbreak', spot, ms, sp);
+    });
     if (f.note === 'attacco' && f.atk && f.tgt) {
       var a = elOf(f.atk.uid), t = elOf(f.tgt.uid);
       if (!a || !t) { changes(); return; }
@@ -2513,6 +2520,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
       spell: function (key, node, wait, arc) { spellFx(key, 0, node, wait, arc); }, rise: riseFx, life: lifeFly,
       powers: function (list) { BazarPowers.play($('fx'), list, 1); }, powMs: BazarPowers.ms,
+      wall: function (c, ms) { BazarBeasts.play($('fx'), 'wallbreak', { x: c.x, y: c.y, w: c.w, h: c.h }, ms, 1); },
       mark: function (c, what, v) { var w = c.w; BazarPowers.mark($('fx'), { x: c.x, y: c.y, w: w, h: c.h || w * 1.4 }, what, v, 0, 1); }
     },
     cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, famHTML: famHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,

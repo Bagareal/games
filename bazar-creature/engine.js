@@ -451,6 +451,7 @@
     var gifts = [];   // punti vita ridati da una creatura, mostrati nel prossimo quadro
     var rises = [];   // creature rinate, con il motivo, per l'animazione
     var pows = [];    // abilità scattate: chi e su chi, per l'animazione
+    var walled = [];   // chi ha appena usato il suo Firewall
     function at(u, n) { var x = { side: S[0].board.indexOf(u) >= 0 ? 0 : 1, uid: u.uid }; if (n) x.n = n; return x; }
     // bersaglio a cui sale l'attacco: si vede la spada col valore
     function blade(u, n) { var x = at(u); x.sword = n; return x; }
@@ -458,7 +459,7 @@
     // bit = il nemico morso (Palmiro): il morso si vede anche quando non c'è vita da recuperare
     function pow(k, from, to, bit) { if (from && (to.length || bit)) { var w = { k: k, from: from, to: to }; if (bit) w.bit = bit; pows.push(w); } }
     function frame(note, atk, tgt, dmg, face) {
-      frames.push({ pow: pows.splice(0), rise: rises.splice(0), gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
+      frames.push({ pow: pows.splice(0), wall: walled.splice(0), rise: rises.splice(0), gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
     // Burletta oro, Nell'ombra: non si può colpire finché non attacca
     function hidden(u) { return u.id === 'burletta_' + GOLD_LEVEL && !u.charged; }
@@ -495,7 +496,7 @@
       // il bersaglio agganciato da Sandr4 subisce di più
       n += u.mark || 0;
       // il Firewall vale solo per il primo danno
-      if (u.wall) { var cut = Math.min(n, u.wall); n -= cut; u.wall = 0; changed = true; if (!n) return 0; }
+      if (u.wall) { var cut = Math.min(n, u.wall); n -= cut; u.wall = 0; walled.push(u.uid); changed = true; if (!n) return 0; }
       var soak = pierce ? 0 : Math.min(n, Math.max(0, u.armor));
       u.armor -= soak; n -= soak;
       if (soak) changed = true;
@@ -566,6 +567,11 @@
     function alive(u) { return u.hp > 0; }
     frames[0].a = frames[0].a.filter(alive); frames[0].b = frames[0].b.filter(alive);
     deaths(first);
+    // il Firewall si alza davanti agli alleati
+    [first, 1 - first].forEach(function (si) {
+      var by = S[si].board.filter(function (u) { return DEFS[u.id].muro && u.hp > 0; })[0];
+      if (by) { pow('santino', at(by), S[si].board.filter(alive).map(function (x) { return at(x); })); frame('inizio', { side: si, uid: by.uid }); }
+    });
     // Tony è cresciuto alla fine del turno, fuori dallo scontro: la sua spada si vede qui
     [first, 1 - first].forEach(function (si) {
       S[si].board.forEach(function (u) { if (u.fed && u.hp > 0) { pow('sword', at(u), [blade(u, u.fed)]); frame('inizio', { side: si, uid: u.uid }); } });

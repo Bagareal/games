@@ -44,6 +44,8 @@
     gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
     andreina: { c: '#e8ecf2', draw: 'web' },
     sandra: { c: '#ff4fd8', emb: 'robots', line: 'aim' },
+    // il Firewall di 5antino davanti agli alleati (quando si rompe lo fa chi mostra il colpo)
+    santino: { c: '#4fc8ff', draw: 'wall' },
     mauro: { c: '#b98bff', emb: 'night', line: 'moon' }
   };
 
@@ -241,6 +243,10 @@
       if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
       if (fx.draw === 'zap') { zaps(layer, e, sp); return; }
       if (fx.draw === 'mend') return;
+      if (fx.draw === 'wall') {
+        e.to.forEach(function (t, i) { BazarBeasts.play(layer, 'wallup', { x: t.x, y: t.y, w: t.w, h: t.h, i: i }, 0, sp); });
+        return;
+      }
       // l'ascia va solo a chi perde lo scudo (l'oro ha tra i bersagli anche se stessa)
       if (fx.draw === 'axe') {
         e.to.forEach(function (t) { if (t.broke) BazarBeasts.play(layer, 'axe', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.AXE_MS, sp); });

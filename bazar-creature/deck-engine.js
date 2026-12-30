@@ -116,6 +116,7 @@
   function company(side, u) { return fam(u) === 'b' && side.field.some(function (x) { return fam(x) === 'b' && x.chr !== u.chr; }) ? 1 : 0; }
   // Robot: con almeno due Robot diversi in campo, ognuno ha +1 attacco
   function sync(side, u) { return fam(u) === 'p' && side.field.some(function (x) { return fam(x) === 'p' && x.chr !== u.chr; }) ? 1 : 0; }
+  function raiseWall(S, side) { var by = some(side, 'santino')[0]; if (by) pow(S, 'santino', by.uid, side.field.map(function (x) { return { uid: x.uid }; })); }
   // 5antino, Firewall: quanto viene tolto al primo danno di ogni turno (l'oro lo annulla)
   function wall(side) { return some(side, 'santino').reduce(function (m, x) { return Math.max(m, x.lv === GOLD ? 99 : x.lv < 3 ? 1 : x.lv - 1); }, 0); }
   // Sandr4: il nemico agganciato subisce danni in più
@@ -346,6 +347,7 @@
     me.field.splice(at === undefined ? me.field.length : at, 0, u);
     log(S, { t: 'spawn', uid: u.uid, p: p });
     enter(S, p, u);
+    if (u.chr === 'santino') raiseWall(S, me);
     return yes();
   }
   function levelUp(S, p, u, from) {
@@ -728,6 +730,8 @@
     var p = S.active, me = S.p[p];
     S.turn++;
     S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; u.walled = false; }); });
+    // il Firewall si ricarica a ogni turno: lo si rivede salire
+    S.p.forEach(function (side) { raiseWall(S, side); });
     me.used = {};
     me.put = false;
     me.attacked = false;

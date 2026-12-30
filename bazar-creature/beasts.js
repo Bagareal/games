@@ -14,7 +14,8 @@
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image();
+  WALL.src = 'img/fx_firewall.webp'; WFIRE.src = 'img/fx_firewall_fire.webp';
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
   DROP.src = 'img/fx_venom.webp';
@@ -488,7 +489,36 @@ function sword(g,a,b,t,n){
     murk(g,c.x,c.y,w*.35,.7*(1-clamp(t/.6))*clamp(t/.05),41,T);
     sparks(g,c.x,c.y,t,22,9,['#fff','#bfffe0','#3fbf90','#c3cad4'],w*1.15,3.2);}
 
-  var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+  // Firewall di 5antino: lo scudo sale dal fondo della carta, le fiamme ondeggiano sopra
+  const WALL_AT=.36, WALL_GO=WALL_AT+.16;
+  function wallBox(c){const w=c.w*1.18,h=w*(WALL.height/WALL.width||.6);return {w:w,h:h,x:c.x-w/2,y:c.y+c.h/2-h};}
+  function shield(g,c,t,rise,alpha,glow){if(rise<=0||alpha<=0||!WALL.width)return;const b=wallBox(c),w=b.w,h=b.h,bx=b.x,y=b.y,d=Math.min(2,window.devicePixelRatio||1);
+    g.save();g.globalAlpha=alpha;g.beginPath();g.rect(bx-30,y+h*(1-rise)-6,w+60,h*rise+30);g.clip();
+    g.shadowColor='rgba(70,190,255,.95)';g.shadowBlur=(8+glow*22)*d;g.drawImage(WALL,bx,y,w,h);g.shadowBlur=0;g.globalCompositeOperation='lighter';
+    if(WFIRE.width)for(let i=0;i<22;i++){const sh=WFIRE.height/22,off=Math.sin(t*12+i*.8)*w*.014,up=Math.sin(t*9+i*.5)*h*.012;
+      g.globalAlpha=alpha*(.28+.18*Math.sin(t*15+i));g.drawImage(WFIRE,0,sh*i,WFIRE.width,sh+1,bx+off,y+h*i/22+up,w,h/22+1);}
+    if(glow>0){g.globalAlpha=alpha*glow*.55;g.drawImage(WALL,bx,y,w,h);}
+    if(rise<1){g.globalAlpha=alpha;g.fillStyle='rgba(180,235,255,.9)';g.fillRect(bx,y+h*(1-rise)-2,w,3);}
+    g.restore();}
+  // a inizio scontro: sale davanti a ogni alleato, uno dopo l'altro, e rientra
+  function wallup(g,c,t){const s=t-(c.i||0)*.09,down=clamp((t-1.65)/.4);
+    shield(g,c,t,ease(clamp(s/.45))*(1-down*down),1-down*.3,s>.4?Math.max(0,1-(s-.4)/.5):0);}
+  // al primo colpo: compare, si crepa e va in schegge esagonali
+  function wallbreak(g,c,t){const hit=t>=WALL_AT;
+    if(t<WALL_GO){const sx=hit?Math.sin(t*90)*4:0,d=Math.min(2,window.devicePixelRatio||1);
+      shield(g,{x:c.x+sx,y:c.y,w:c.w,h:c.h},t,ease(clamp(t/.3)),1,hit?1:0);
+      if(hit){g.save();g.strokeStyle='#eaffff';g.shadowColor='#35c8ff';g.shadowBlur=8*d;g.lineWidth=2.5;const cx=c.x+sx,cy=c.y+c.h*.12;
+        for(let k=0;k<7;k++){const a=k*.9+.3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*c.w*.19+4,cy+Math.sin(a)*c.w*.15);g.lineTo(cx+Math.cos(a+.25)*c.w*.44,cy+Math.sin(a+.25)*c.w*.32);g.stroke();}g.restore();}}
+    const u=t-WALL_GO;
+    if(u>0&&u<.9&&WALL.width){const b=wallBox(c),cols=5,rws=4,w=b.w/cols,h=b.h/rws;
+      for(let j=0;j<rws;j++)for(let i=0;i<cols;i++){const n=(i*7+j*13)%10/10,vx=(i-2)*34+(n-.5)*40,vy=-90-(rws-j)*30-n*50;
+        g.save();g.globalAlpha=clamp(1-(u-.45)/.45);g.translate(b.x+i*w+w/2+vx*u,b.y+j*h+h/2+vy*u+420*u*u);g.rotate((n-.5)*9*u);g.beginPath();
+        for(let k=0;k<6;k++){const q=k*Math.PI/3;g[k?'lineTo':'moveTo'](Math.cos(q)*w*.62,Math.sin(q)*h*.68);}
+        g.closePath();g.clip();g.drawImage(WALL,i/cols*WALL.width,j/rws*WALL.height,WALL.width/cols,WALL.height/rws,-w/2,-h/2,w,h);g.restore();}
+      for(let k=0;k<18;k++){const a=k*2.4,d=ease(clamp(u/.6))*(40+k%5*12);g.save();g.globalAlpha=clamp(1-u/.6);g.fillStyle=k%2?'#aeeaff':'#ff8a2a';
+        g.fillRect(c.x+Math.cos(a)*d,c.y+c.h*.05+Math.sin(a)*d*.7,3.5,3.5);g.restore();}}}
+
+  var KINDS = { wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
