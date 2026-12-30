@@ -29,7 +29,7 @@
     aspasio: { c: '#ffe27a', emb: 'plants', w: 0.3, h: 0.18, n: 6, arc: 0.45, spin: 540, html: svg('0 0 30 18', path('M1 9C8 -1 22 -1 29 9C22 19 8 19 1 9Z', '#fffdf2', '#e8c84a', 1.2) + dot(5, 9, 2.6, '#ffc92e')) },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#ffd65c', emb: 'light', w: 0.3, h: 0.3, n: 5, arc: -0.35, trail: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff,#ffd65c 45%,transparent 72%)"></div>' },
-    pack: { c: '#ff5a5a', emb: 'beasts', w: 0.5, h: 0.5, n: 1, arc: 0.35, grow: true, html: paw('#ff5a5a') },
+    pack: { c: '#ff3a20', draw: 'pack' },
     // questi non lanciano un oggetto: tracciano una linea
     emiliano: { c: '#8fd8ff', emb: 'robots', line: 'bolt' },
     gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
@@ -153,6 +153,16 @@
     });
   }
 
+  // il Branco (categoria Bestie): il logo si timbra sulle altre Bestie, che prendono 1 attacco
+  function packs(layer, e, sp) {
+    e.to.forEach(function (t) {
+      var ms = BazarBeasts.PACK_MS;
+      BazarBeasts.play(layer, 'pack', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, ms, sp);
+      var n = add(layer, at(t.x, t.y + t.w * 0.4, t.w, t.w * 0.6) + 'display:flex;align-items:center;justify-content:center;color:#6dff7a;font-weight:900;font-size:' + Math.round(t.w * 0.5) + 'px;-webkit-text-stroke:2px #000', '+1');
+      run(n, [{ opacity: 0, transform: 'translateY(8px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-20px)' }], ms, 1000, sp);
+    });
+  }
+
   // list: [{ k, from: {x,y,w,h,html?}, to: [{x,y,w,h,heal?}], bit?: {x,y,w,h}, own? }]
   function play(layer, list, speed) {
     var sp = speed || 1;
@@ -165,6 +175,7 @@
       if (lit.indexOf(e.from) < 0) { lit.push(e.from); source(layer, e.from, fx.c, sp); }
       if (fx.draw === 'fangs') { fangs(layer, e, sp); return; }
       if (fx.draw === 'soul') { souls(layer, e, sp); return; }
+      if (fx.draw === 'pack') { packs(layer, e, sp); return; }
       // ragnatela: parte da Andreina; spine: ognuna col suo numero, partono in fila
       if (fx.draw === 'web' || fx.draw === 'spines') {
         e.to.forEach(function (t) {

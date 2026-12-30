@@ -1097,7 +1097,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var next = G.frames[G.fi + 1];
     var go = function () { G.fi++; render(); schedule(); };
     if (!next) finishBattle();
-    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); var has = function (k) { return next.pow.some(function (w) { return w.k === k; }); }; G.timer = setTimeout(go, (has('ugo') ? BazarBeasts.SOUL_MS + 700 : has('spinosa') ? BazarPowers.HIT + 1400 : BazarPowers.HIT + 750) / G.speed); }
+    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); var has = function (k) { return next.pow.some(function (w) { return w.k === k; }); }; G.timer = setTimeout(go, (has('ugo') ? BazarBeasts.SOUL_MS + 700 : has('pack') ? BazarBeasts.PACK_MS + 1100 : has('spinosa') ? BazarPowers.HIT + 1400 : BazarPowers.HIT + 750) / G.speed); }
     else go();
   }
   function finishBattle() {
@@ -1380,14 +1380,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var at = powSpots(f.pow), units = byUid(f);
     // chi agisce si riaccende, anche se è appena caduto
     // Ugo resta spento (parte la sua anima) e anche Spinosa (partono le spine)
-    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el && w.k !== 'ugo' && w.k !== 'spinosa') el.classList.remove('dead', 'now'); });
+    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el && w.k !== 'ugo' && w.k !== 'spinosa' && w.k !== 'pack') el.classList.remove('dead', 'now'); });
     playPowers(f.pow, at, false);
-    // chi aspetta l'anima di Ugo cambia numeri solo quando arriva
-    var soul = {};
+    // chi aspetta l'anima di Ugo o il segno del Branco cambia numeri solo quando arriva
+    var soul = {}, mark = {};
     f.pow.forEach(function (w) { if (w.k === 'ugo') w.to.forEach(function (x) { soul[x.uid] = 1; }); });
-    var show = function (late) {
+    f.pow.forEach(function (w) { if (w.k === 'pack') w.to.forEach(function (x) { if (!soul[x.uid]) mark[x.uid] = 1; }); });
+    var show = function (when) {
       var sum = {};
-      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined && !soul[x.uid] === !late) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0); }); });
+      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined && (soul[x.uid] ? 2 : mark[x.uid] ? 1 : 0) === when) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0); }); });
       Object.keys(sum).forEach(function (uid) {
         var el = elOf(uid); if (!el) return;
         if (units[uid]) showStats(units[uid]);
@@ -1396,8 +1397,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         floatText(ctr(el), '-' + sum[uid], '#ff5a4a', Math.round(cwNow * 0.46));
       });
     };
-    later(function () { show(false); }, BazarPowers.HIT / G.speed);
-    later(function () { show(true); }, BazarBeasts.SOUL_MS / G.speed);
+    later(function () { show(0); }, BazarPowers.HIT / G.speed);
+    later(function () { show(1); }, BazarBeasts.PACK_MS / G.speed);
+    later(function () { show(2); }, BazarBeasts.SOUL_MS / G.speed);
   }
   // fase di acquisto: chi entra in campo aiuta i compagni
   function flushPow() {

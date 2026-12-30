@@ -55,6 +55,19 @@ pull requests: whatever you push goes live, so test the game in a browser (phone
   `cosmy/` for one with pause and levels.
 - Menu texts live in per-language strings inside the game's script (`it`, `en`, `fr`).
 
+## Bazar delle Creature: ability animations
+
+Every ability must be visible on the table, with an animation that matches the card and what the ability does (a bite
+is animated as a bite). When you add or change a creature or a category:
+
+- **Category ability** (shared by a whole category, for example the Beasts' pack): animate it with the category logo,
+  `bazar-creature/img/cat_<category>.webp`, tinted with the category colour. Example: the pack mark in
+  `bazar-creature/beasts.js`.
+- **Creature ability** (belongs to one creature): animate it with artwork made for it, an image of the thing that acts
+  (Palmiro's jaws, Ugo's soul, Andreina's web, Spinosa's thorns), stored as `bazar-creature/img/fx_<name>.webp`.
+
+Both modes (Classic and Deck) must show it, and the effect of the rules stays in the engines, not in the animation.
+
 ## Technical structure
 
 - One folder per game with `index.html`, `script.js` and `style.css`: plain HTML, CSS and JS, no build step, so that it

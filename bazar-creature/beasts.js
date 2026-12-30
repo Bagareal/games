@@ -3,10 +3,12 @@
    Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
    L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
    La ragnatela (fx_web) parte da Andreina, si apre in volo e si appiccica sul nemico (resta con fx_web_card, vedi style.css).
-   Le spine (fx_spine) escono da Spinosa, volano dritte e si piantano nelle carte colpite. */
+   Le spine (fx_spine) escono da Spinosa, volano dritte e si piantano nelle carte colpite.
+   Il Branco è un'abilità di categoria: il logo delle Bestie (cat_beasts), rosso, sale dalla Bestia caduta e si timbra sulle altre. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image();
+  BEAST.src = 'img/cat_beasts.webp';
   WEB.src = 'img/fx_web.webp'; STUCK.src = 'img/fx_web_card.webp'; SPINE.src = 'img/fx_spine.webp';
   SOUL.src = 'img/fx_soul.webp';
   UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
@@ -118,12 +120,32 @@ function spine(g,a,b,i,t){const POP=.16,F=.22,len=b.w*.92,hh=len*(SPINE.height/S
   g.save();g.globalAlpha=al;g.fillStyle='rgba(10,6,4,.8)';g.translate(tx,ty);g.rotate(ang);g.beginPath();g.ellipse(0,0,hh*.09,hh*.3,0,0,7);g.fill();g.restore();
   if(v<.3){g.save();g.globalAlpha=1-v/.3;g.strokeStyle='#ffe9b0';g.lineWidth=2.5;g.lineCap='round';for(let k=0;k<7;k++){const q=ang+Math.PI+(k-3)*.42,r1=len*(.08+v*1.3),r2=r1+len*.18*(1-v/.3);g.beginPath();g.moveTo(tx+Math.cos(q)*r1,ty+Math.sin(q)*r1);g.lineTo(tx+Math.cos(q)*r2,ty+Math.sin(q)*r2);g.stroke();}g.restore();}}
 
+  const eo=u=>1-Math.pow(1-u,3);
+  let RED=null;
+  function red(){if(!RED&&BEAST.width){RED=document.createElement('canvas');RED.width=BEAST.width;RED.height=BEAST.height;const q=RED.getContext('2d');q.drawImage(BEAST,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#e8262b';q.fillRect(0,0,RED.width,RED.height);}return RED;}
+  function logo(g,x,y,s,al,blur){const im=red();if(al<=0||!im)return;g.save();g.globalAlpha=al;g.translate(x,y);
+    g.shadowColor='#ff3a20';g.shadowBlur=blur;g.drawImage(im,-s/2,-s/2,s,s);g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=4;g.drawImage(im,-s/2,-s/2,s,s);g.restore();}
+// il segno del Branco: sale dalla Bestia caduta (a) e si timbra su un'altra (b)
+function pack(g,a,b,t){const RISE=.45,FLY=.4,w=a.w;if(t<0)return;
+  if(t<RISE){const k=clamp(t/RISE);logo(g,a.x,a.y-w*.12*eo(k),w*(.35+.45*back(k)),clamp(t/.12),24+14*Math.sin(k*3.14));return;}
+  const u=clamp((t-RISE)/FLY),v=t-RISE-FLY,x0=a.x,y0=a.y-w*.12;
+  if(v<0){const at=e=>[x0+(b.x-x0)*e,y0+(b.y-y0)*e-Math.sin(Math.PI*e)*w*.55],e=u*u*(3-2*u);
+    for(let k=5;k>0;k--){const q=at(clamp(e-k*.045));logo(g,q[0],q[1],w*(.5-k*.04),.16*(1-k/7),6);}
+    const q=at(e);logo(g,q[0],q[1],w*(.8-.3*u+.55*Math.max(0,(u-.6)/.4)),1,20);return;}
+  const s=b.w*(1.05-.38*eo(clamp(v/.12))),al=(1-.12*clamp(v/.3))*(1-clamp((v-.8)/.35));
+  if(v<.3){g.save();g.globalAlpha=1-v/.3;const gr=g.createRadialGradient(b.x,b.y,0,b.x,b.y,b.w);gr.addColorStop(0,'#fff0d0');gr.addColorStop(.35,'rgba(255,60,30,.8)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(b.x,b.y,b.w,0,7);g.fill();
+    g.strokeStyle='#ffb070';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y,b.w*(.35+v*1.6),0,7);g.stroke();g.restore();}
+  logo(g,b.x,b.y-b.w*.08,s,al,14+10*Math.sin(v*14));
+  if(al>0){g.save();g.globalAlpha=al;g.strokeStyle='#ff3a20';g.lineWidth=3;g.shadowColor='#ff3a20';g.shadowBlur=22;g.beginPath();g.roundRect(b.x-b.w/2-1,b.y-b.h/2-1,b.w+2,b.h+2,8);g.stroke();g.restore();}}
+
+  var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
   var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
+    pack: { draw: function (g, c, t) { pack(g, c.from, c, t); }, at: PACK_AT, end: 2.05 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
@@ -144,5 +166,5 @@ function spine(g,a,b,i,t){const POP=.16,F=.22,len=b.w*.92,hh=len*(SPINE.height/S
     })();
   }
 
-  window.BazarBeasts = { play: play, SOUL_MS: SOUL_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, SOUL_MS: SOUL_AT * 1000, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();
