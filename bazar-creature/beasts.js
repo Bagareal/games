@@ -7,16 +7,18 @@
    Il Branco è un'abilità di categoria: il logo delle Bestie (cat_beasts), rosso, sale dalla Bestia caduta e si timbra sulle altre.
    Il fuoco fatuo (fx_ghost_fire) parte da Ciro, va dritto e accende la carta colpita.
    La goccia di veleno (fx_venom, per Maura e per le prossime creature velenose) cade sulla carta colpita, schizza e cola.
+   L'ascia di Zizabel (fx_axe) vola roteando dalla sua carta, si pianta nel bersaglio e manda in pezzi lo scudo.
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
   DROP.src = 'img/fx_venom.webp';
   BEAST.src = 'img/cat_beasts.webp';
   WEB.src = 'img/fx_web.webp'; STUCK.src = 'img/fx_web_card.webp'; SPINE.src = 'img/fx_spine.webp';
   SOUL.src = 'img/fx_soul.webp';
+  AXE.src = 'img/fx_axe.webp';
   UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
   PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
 function rng(s){return ()=>(s=(s*16807)%2147483647)/2147483647;}
@@ -357,6 +359,37 @@ function sword(g,a,b,t,n){
   var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
+  /* L'ascia di Zizabel: parte dalla sua carta, gira sul suo centro col filo in avanti, si pianta nella carta colpita
+     e manda in pezzi lo scudo. Le coordinate sono i punti di img/fx_axe.webp */
+  const AXE_AT=.95,AXE_END=2.2;
+  // px,py = perno: il centro in volo, il filo della lama quando è piantata (la parte dentro la carta non si disegna)
+  function axeAt(g,x,y,sc,turn,al,px,py,cut){if(al<=0||!AXE.complete)return;g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(turn);g.scale(sc,sc);g.translate(-px,-py);
+    if(cut){g.beginPath();g.moveTo(-203,947);g.lineTo(-203,-323);g.lineTo(992,-323);g.lineTo(992,207);[[452,517],[362,577],[332,612],[277,632],[242,677],[157,717]].forEach(p=>g.lineTo(p[0],p[1]));g.closePath();g.clip();}
+    g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=14;g.shadowOffsetY=6;g.drawImage(AXE,0,0);g.restore();}
+  function crack(g,x,y,w,u,al){if(u<=0||al<=0)return;const r=rng(17);g.save();g.lineCap='round';g.lineJoin='round';
+    [[2.45,.62],[-.7,.58],[.35,.3],[1.5,.42],[3.5,.36],[-2.2,.28],[.9,.34]].forEach(([an,len])=>{const pts=[[x,y]];
+      for(let i=1;i<=4;i++){const d=w*len*i/4*u,j=(r()-.5)*w*.07;pts.push([x+Math.cos(an)*d-Math.sin(an)*j,y+Math.sin(an)*d+Math.cos(an)*j]);}
+      [['rgba(255,235,200,'+.55*al+')',w*.028,1.4],['rgba(8,4,2,'+.95*al+')',w*.024,0]].forEach(([col,lw,off])=>{g.strokeStyle=col;
+        for(let i=1;i<pts.length;i++){g.lineWidth=lw*(1-(i-1)/4.6);g.beginPath();g.moveTo(pts[i-1][0]+off,pts[i-1][1]+off);g.lineTo(pts[i][0]+off,pts[i][1]+off);g.stroke();}});});
+    g.restore();}
+  function shards(g,x,y,w,t){if(t<0||t>.7)return;if(!SHD)makeShield();const r=rng(5),W=w*.8,H=W*1.2,e=ease(t/.7);
+    [[0,0,.55,.35],[.55,0,1,.4],[0,.35,.4,.68],[.4,.35,1,.62],[0,.68,.55,1],[.55,.62,1,1]].forEach(([x0,y0,x1,y1])=>{
+      const cx=(x0+x1)/2-.5,cy=(y0+y1)/2-.5,an=Math.atan2(cy,cx)+(r()-.5)*.6,d=w*(.35+r()*.5)*e,turn=(r()-.5)*4*e;
+      g.save();g.globalAlpha=clamp((.7-t)/.3);g.translate(x+cx*W+Math.cos(an)*d,y+cy*H+Math.sin(an)*d+w*1.1*t*t);g.rotate(turn);
+      g.beginPath();g.moveTo((x0-.5-cx)*W,(y0-.5-cy)*H);g.lineTo((x1-.5-cx)*W,(y0-.5-cy)*H+W*.07*(r()-.5));g.lineTo((x1-.5-cx)*W+W*.08*(r()-.5),(y1-.5-cy)*H);
+      g.lineTo((x0-.5-cx)*W,(y1-.5-cy)*H+W*.07*(r()-.5));g.closePath();g.clip();g.drawImage(SHD,(-.5-cx)*W,(-.5-cy)*H,W,H);g.restore();});}
+  function axe(g,a,c,s){const w=c.w,t=s-AXE_AT,sc=w*.82/816,hx=c.x-w*.08,hy=c.y+w*.08;
+    if(t<0){const app=clamp(s/.2),u=clamp((s-.25)/(AXE_AT-.25)),e=u*u*.5+u*.5,sx=a.x,sy=a.y-a.h*.15,ex=hx+115*sc,ey=hy-215*sc,dir=ex<sx?1:-1;
+      const pos=v=>[sx+(ex-sx)*v,sy+(ey-sy)*v-Math.sin(Math.PI*v)*w*.55],turn=v=>dir*Math.PI*4*(1-v);
+      for(let i=3;i>0;i--){const v=clamp(e-i*.022);if(u>0){const p=pos(v);axeAt(g,p[0],p[1],sc,turn(v),.1*(4-i),392,407);}}
+      const p=pos(e);axeAt(g,p[0],p[1],sc*(u>0?1:back(app)),turn(e),app,392,407);return;}
+    const al=1-clamp((t-.95)/.25);
+    crack(g,hx,hy,w,ease(clamp(t/.12)),al);
+    flash(g,hx,hy,w*.9,.9*(1-clamp(t/.28)),'rgba(255,220,160,A)');
+    axeAt(g,hx,hy,sc,Math.sin(t*48)*.09*Math.exp(-t*7),al,277,622,true);
+    sparks(g,hx,hy,t,26,9,['#fff','#ffe2a0','#c3cad4','#8a6526'],w*1.1,3.4);
+    shards(g,c.x,c.y,w,t-.04);}
+
   var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
@@ -367,6 +400,7 @@ function sword(g,a,b,t,n){
     heart: { draw: function (g, c, t) { heart(g, c.from, c, t, c.gain); }, at: 0.8, end: 1.9 },
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 },
+    axe: { draw: function (g, c, t) { axe(g, c.from, c, t); }, at: AXE_AT, end: AXE_END },
     smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.lost); }, at: 0, end: 5.15 },
     mark: { draw: function (g, c, t) { mark(g, c, t, c.what, c.v); }, at: 0, end: 1.45 } };
 
@@ -388,5 +422,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, AXE_MS: AXE_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

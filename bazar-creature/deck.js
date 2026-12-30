@@ -612,6 +612,7 @@
         if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; p.broke = x.broke; p.armor = x.armor; to.push(p); }
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
+      if (e.k === 'zizabel') e.to.forEach(function (x) { var c = x.broke && cardOf(x.uid); if (c) setTimeout(function () { f.shake(c, 320, 6); }, BazarBeasts.AXE_MS); });
       if (e.k === 'andreina') e.to.forEach(function (x) {
         var c = cardOf(x.uid); if (!c) return;
         c.classList.add('weaving');

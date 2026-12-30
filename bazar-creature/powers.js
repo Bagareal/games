@@ -31,8 +31,7 @@
     mariute: { c: '#b7c9a0', draw: 'smoke' },
     // solo cura, senza un effetto proprio (Radici, Peppe oro): compare il cuore
     mend: { c: '#e07a84', draw: 'mend' },
-    // Zizabel non ha ancora un effetto suo: compare lo scudo tolto (e preso)
-    zizabel: { c: '#c9d1da', draw: 'mend' },
+    zizabel: { c: '#c9d1da', draw: 'axe' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#d9707a', draw: 'heart' },
@@ -157,7 +156,7 @@
   }
 
   // quando il colpo è arrivato, per ogni effetto: dopo quello compare il segno di vita o attacco
-  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, pack: BazarBeasts.PACK_MS, mend: 0 };
+  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, axe: 1500, pack: BazarBeasts.PACK_MS, mend: 0 };
   function mark(layer, t, what, v, delay, sp) { BazarBeasts.play(layer, 'mark', { x: t.x, y: t.y, w: t.w, h: t.h, what: what, v: v }, delay, sp); }
   // somma quello che cambia a ogni carta, così tre spine sono un cuore solo col totale: i segni di una carta
   // escono uno dopo l'altro. Vale per le carte sul tavolo (x, y) e per quelle del motore (uid)
@@ -237,6 +236,11 @@
       if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
       if (fx.draw === 'zap') { zaps(layer, e, sp); return; }
       if (fx.draw === 'mend') return;
+      // l'ascia va solo a chi perde lo scudo (l'oro ha tra i bersagli anche se stessa)
+      if (fx.draw === 'axe') {
+        e.to.forEach(function (t) { if (t.broke) BazarBeasts.play(layer, 'axe', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.AXE_MS, sp); });
+        return;
+      }
       // vita e attacco dati: prima il cuore, poi la spada
       if (fx.draw === 'heart' || fx.draw === 'sword') {
         e.to.forEach(function (t) {

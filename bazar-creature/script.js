@@ -1369,6 +1369,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });
+      // la carta sobbalza quando l'ascia si pianta
+      if (w.k === 'zizabel') w.to.forEach(function (x) { if (x.broke) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.1)); }, BazarBeasts.AXE_MS / G.speed); });
       if (to.length || bit) shots.push({ k: w.k, from: from, to: to, bit: bit, own: !w.to.length || w.to[0].uid === uid });
     });
     BazarPowers.play($('fx'), shots, G.speed);
