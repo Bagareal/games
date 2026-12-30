@@ -597,7 +597,7 @@
   }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
   // le abilità scattate: l'effetto parte dalla carta che agisce
-  function powBase(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'santino'; })) return 2100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
+  function powBase(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'sandra'; })) return BazarBeasts.LOCK_END_MS; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'santino'; })) return 2100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
   // e in più il tempo perché si vedano cuore e spada
   function powMs(ev) { return Math.max(powBase(ev), U().fx.powMs(ev.filter(function (e) { return e.t === 'pow'; }))); }
   function powers(ev, cardOf) {
@@ -616,6 +616,12 @@
       if (e.k === 'adalberto') e.to.forEach(function (x) { var c = x.eyed && (x.face !== undefined ? boxOf(x.face) : cardOf(x.uid)); if (c) setTimeout(function () { f.shake(c, 320, 7); }, BazarBeasts.EYE_MS); });
       if (e.k === 'burletta') e.to.forEach(function (x) { var c = x.stab && (x.face !== undefined ? boxOf(x.face) : cardOf(x.uid)); if (c) setTimeout(function () { f.shake(c, 320, 7); }, BazarBeasts.DAG_MS); });
       if (e.k === 'rina') e.to.forEach(function (x) { var c = x.gored && (x.face !== undefined ? boxOf(x.face) : cardOf(x.uid)); if (c) setTimeout(function () { f.shake(c, 320, 7); }, BazarBeasts.HORN_MS); });
+      if (e.k === 'sandra') e.to.forEach(function (x) {
+        var c = cardOf(x.uid); if (!c) return;
+        c.classList.add('locking');
+        setTimeout(function () { f.shake(c, 320, 6); }, BazarBeasts.LOCK_MS);
+        setTimeout(function () { c.classList.remove('locking'); }, BazarBeasts.LOCK_END_MS - 150);
+      });
       if (e.k === 'andreina') e.to.forEach(function (x) {
         var c = cardOf(x.uid); if (!c) return;
         c.classList.add('weaving');
@@ -646,7 +652,7 @@
       }
       if (!card) return;
       var at = f.ctr(card), cw = at.w;
-      if (e.t === 'hit') total[e.uid] = (total[e.uid] || 0) + e.n;
+      if (e.t === 'hit') { total[e.uid] = (total[e.uid] || 0) + e.n; if (card.classList.contains('marked')) f.lockhit(at); }
       else if (e.t === 'soak') { if (!e.broke) f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34)); }
       else if (e.t === 'mend') { mended[e.uid] = (mended[e.uid] || 0) + e.n; return; }
       else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
@@ -786,6 +792,10 @@
         else if (e.t === 'echo' && e.p === ME) say(t('echo'));
         else if (e.t === 'deckOut') G.deckOut = true;
       });
+      // il segno piccolo del mirino aspetta che arrivi quello grande
+      var aimed = [];
+      ev.forEach(function (e) { if (e.t === 'pow' && e.k === 'sandra') e.to.forEach(function (x) { aimed.push(x.uid); }); });
+      aimed.forEach(function (uid) { var c = cardOf(uid); if (c) c.classList.add('locking'); });
       // abilità di chi scende in campo: parte un colpo verso i bersagli
       var reborn = ev.some(function (e) { return e.t === 'reborn'; });
       var after = settle().then(function () { return wait(reborn ? 2200 : ev.length ? 250 : 60); });

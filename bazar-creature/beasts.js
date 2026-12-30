@@ -14,7 +14,8 @@
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image();
+  RET.src = 'img/fx_reticle.webp';
   WALL.src = 'img/fx_firewall.webp'; WFIRE.src = 'img/fx_firewall_fire.webp';
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
@@ -518,7 +519,25 @@ function sword(g,a,b,t,n){
       for(let k=0;k<18;k++){const a=k*2.4,d=ease(clamp(u/.6))*(40+k%5*12);g.save();g.globalAlpha=clamp(1-u/.6);g.fillStyle=k%2?'#aeeaff':'#ff8a2a';
         g.fillRect(c.x+Math.cos(a)*d,c.y+c.h*.05+Math.sin(a)*d*.7,3.5,3.5);g.restore();}}}
 
-  var KINDS = { wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+  // Bersaglio agganciato di Sandr4: il mirino parte da lei, cala girando sulla preda e si aggancia
+  const LOCK_AT=.9, LOCK_END=2.05;
+  function reticle(g,x,y,s,rot,a,glow){if(a<=0||!RET.width)return;const d=Math.min(2,window.devicePixelRatio||1);
+    g.save();g.globalAlpha=a;g.translate(x,y);g.rotate(rot);g.shadowColor='rgba(255,30,20,.95)';g.shadowBlur=glow*d;g.drawImage(RET,-s/2,-s/2,s,s);g.restore();}
+  function lock(g,c,t){const w=c.w,x=c.x,y=c.y-c.h*.02,from=c.from,p=clamp(t/LOCK_AT),e=ease(p),u=t-LOCK_AT,d=Math.min(2,window.devicePixelRatio||1);
+    let s=w*(3.4-2.25*e),rot=(1-e)*3.6,a=clamp(t/.2),glow=10;
+    if(p<1&&from){const sx=from.x,sy=from.y-from.h*.15,k=clamp(t/.35);g.save();g.globalAlpha=.75*clamp(t/.15)*(1-clamp((p-.85)/.15));g.strokeStyle='#ff3a2a';g.lineWidth=1.6;g.shadowColor='#ff2a1f';g.shadowBlur=8*d;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+(x-sx)*k,sy+(y-sy)*k);g.stroke();g.restore();}
+    if(u>0){s=w*1.15*(1+.16*Math.sin(Math.PI*clamp(u/.14)));glow=10+16*Math.max(0,1-u/.4);
+      // si stringe fino alla misura del segno che resta sulla carta
+      const q=ease(clamp((u-.75)/.35));s=w*(1.15*(1+.16*Math.sin(Math.PI*clamp(u/.14)))-.27*q);a=1-.2*q;rot=0;
+      if(u>1)a*=1-clamp((t-LOCK_END+.15)/.15);}
+    reticle(g,x,y,s,rot,a,glow);
+    if(u>0){flash(g,x,y,w*.75,.85*(1-clamp(u/.28)),'rgba(255,70,40,A)');
+      if(u<.45){g.save();g.globalAlpha=1-u/.45;g.strokeStyle='#ff5a45';g.lineWidth=2.5;g.beginPath();g.arc(x,y,w*(.55+u*1.3),0,7);g.stroke();g.restore();}}}
+  // il bersaglio agganciato viene colpito: il mirino si accende
+  function lockhit(g,c,t){const x=c.x,y=c.y-c.h*.02;reticle(g,x,y,c.w*.88*(1+.3*Math.sin(Math.PI*clamp(t/.22))),0,1-clamp((t-.22)/.18),10+22*Math.max(0,1-t/.4));
+    flash(g,x,y,c.w,.9*(1-clamp(t/.3)),'rgba(255,70,40,A)');}
+
+  var KINDS = { lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
@@ -553,5 +572,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

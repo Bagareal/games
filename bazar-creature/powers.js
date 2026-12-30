@@ -43,7 +43,7 @@
     emiliano: { c: '#8fd8ff', draw: 'zap' },
     gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
     andreina: { c: '#e8ecf2', draw: 'web' },
-    sandra: { c: '#ff4fd8', emb: 'robots', line: 'aim' },
+    sandra: { c: '#ff3a2a', draw: 'reticle' },
     // il Firewall di 5antino davanti agli alleati (quando si rompe lo fa chi mostra il colpo)
     santino: { c: '#4fc8ff', draw: 'wall' },
     mauro: { c: '#b98bff', emb: 'night', line: 'moon' }
@@ -125,11 +125,6 @@
       var half = t.w * 0.3;
       var d2 = 'M' + (s.x + nx * 4) + ' ' + (s.y + ny * 4) + 'L' + (t.x + nx * half) + ' ' + (t.y + ny * half) + 'L' + (t.x - nx * half) + ' ' + (t.y - ny * half) + 'L' + (s.x - nx * 4) + ' ' + (s.y - ny * 4) + 'Z';
       draw(path(d2, 'rgba(255,214,92,.55)') + path(straight, null, '#fff6c8', 5), [{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], 80, 900);
-    } else if (fx.line === 'aim') {
-      grow(straight, 2.5, fx.c, '3 3', 60, 1100);
-      var z = t.w * 0.9;
-      var mark = add(layer, at(t.x, t.y, z, z) + 'filter:drop-shadow(0 0 6px ' + fx.c + ')', svg('0 0 40 40', dot(20, 20, 13, 'none', ' stroke="#ff4fd8" stroke-width="2.4"') + dot(20, 20, 2.6, '#ff4fd8') + path('M20 1V12M20 28V39M1 20H12M28 20H39', null, '#ff4fd8', 2.4)));
-      run(mark, [{ opacity: 0, transform: 'scale(2.6) rotate(-180deg)' }, { opacity: 1, transform: 'scale(1) rotate(0)', offset: 0.55 }, { opacity: 1, transform: 'scale(1.1) rotate(0)', offset: 0.75 }, { opacity: 0, transform: 'scale(1) rotate(0)' }], 200, 1000, sp);
     } else {
       // la luna di Mauro si alza sopra di lui e la sua luce tocca le creature della Notte
       var m = s.w * 0.6, my = Math.max(m / 2 + 2, s.y - s.h * 0.75);
@@ -243,6 +238,11 @@
       if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
       if (fx.draw === 'zap') { zaps(layer, e, sp); return; }
       if (fx.draw === 'mend') return;
+      // il mirino di Sandr4 parte da lei e si aggancia sulla preda
+      if (fx.draw === 'reticle') {
+        e.to.forEach(function (t) { BazarBeasts.play(layer, 'lock', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.LOCK_MS, sp); });
+        return;
+      }
       if (fx.draw === 'wall') {
         e.to.forEach(function (t, i) { BazarBeasts.play(layer, 'wallup', { x: t.x, y: t.y, w: t.w, h: t.h, i: i }, 0, sp); });
         return;

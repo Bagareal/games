@@ -1095,6 +1095,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // la goccia di veleno deve finire di colare prima che le carte si muovano
     if (f.note === 'attacco' && f.pow && f.pow.some(function (w) { return w.k === 'maura'; })) d += 450;
     // il fumo di Mariute va piano, e il segno di vita o attacco va visto
+    if (f.pow && f.pow.some(function (w) { return w.k === 'sandra'; })) d = Math.max(d, BazarBeasts.LOCK_END_MS);
     if (f.pow && f.pow.some(function (w) { return w.k === 'santino'; })) d = Math.max(d, 2100);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mariute'; })) d = Math.max(d, BazarBeasts.SMOKE_MS);
     if (f.pow && f.note !== 'morti') d = Math.max(d, BazarPowers.ms(f.pow) + (f.note === 'attacco' ? 700 : 0));
@@ -1351,6 +1352,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var el = elOf(uid); if (!el) return;
       var c = ctr(el);
       shake(el, 320, Math.max(4, cw * 0.1));
+      if (el.classList.contains('marked')) BazarBeasts.play($('fx'), 'lockhit', cardSpot(+uid), 0, G.speed);
       floatText(c, '-' + n, '#ff5a4a', Math.round(cw * (n >= 6 ? 0.62 : 0.46)));
       if (n >= 6) screenShake(Math.min(10, 3 + n / 2));
     });
@@ -1394,6 +1396,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });
       // la carta sobbalza quando l'ascia si pianta
+      // finché il mirino grande sta arrivando, quello piccolo sulla carta non si vede
+      if (w.k === 'sandra') w.to.forEach(function (x) {
+        var el = elOf(x.uid); if (!el) return;
+        el.classList.add('locking');
+        later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.1)); }, BazarBeasts.LOCK_MS / G.speed);
+        later(function () { var now = elOf(x.uid); if (now) now.classList.remove('locking'); }, (BazarBeasts.LOCK_END_MS - 150) / G.speed);
+      });
       if (w.k === 'zizabel') w.to.forEach(function (x) { if (x.broke) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.1)); }, BazarBeasts.AXE_MS / G.speed); });
       // e quando si pianta il corno di Rina
       if (w.k === 'rina') w.to.forEach(function (x) { if (x.gored) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.12)); }, BazarBeasts.HORN_MS / G.speed); });
@@ -2521,6 +2530,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       spell: function (key, node, wait, arc) { spellFx(key, 0, node, wait, arc); }, rise: riseFx, life: lifeFly,
       powers: function (list) { BazarPowers.play($('fx'), list, 1); }, powMs: BazarPowers.ms,
       wall: function (c, ms) { BazarBeasts.play($('fx'), 'wallbreak', { x: c.x, y: c.y, w: c.w, h: c.h }, ms, 1); },
+      lockhit: function (c) { BazarBeasts.play($('fx'), 'lockhit', { x: c.x, y: c.y, w: c.w, h: c.h }, 0, 1); },
       mark: function (c, what, v) { var w = c.w; BazarPowers.mark($('fx'), { x: c.x, y: c.y, w: w, h: c.h || w * 1.4 }, what, v, 0, 1); }
     },
     cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, famHTML: famHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
