@@ -67,11 +67,12 @@ is animated as a bite). When you add or change a creature or a category:
   category's own animation (spines, scratch, fire, smoke...), then the mark on the card that changes: a heart for
   health, a sword for attack, a shield for shield, with `+N` in white or `-N` in red. The creature's animation makes
   the fight lively; the mark says what changed. Life going to the player flies as the same heart.
-  - Heart and sword are automatic: `marks()` in `bazar-creature/powers.js` reads what the engine puts on each target of
+  - Heart, sword and shield are automatic: `marks()` in `bazar-creature/powers.js` reads what the engine puts on each target of
     the ability (`n` damage, `heal`, `lost`, Ugo's `up`, the pack). Targets with `gain` or `sword` use `draw: 'heart'` /
     `draw: 'sword'`. A new ability only has to carry those fields, in both `engine.js` and `deck-engine.js`, and set how
     long its own animation takes to land in `LAND`.
-  - The shield mark is designed but not in the game yet.
+  - The shield mark is automatic too: `armor` (given) and `broke` (taken away) on the target. Fixed bonuses that are
+    always on (gold Franco, the Wayfarers' company) have no animation.
   - Potions and spells do **not** use these marks: they keep their own animations.
   - Normal attack damage stays the red number.
 - **Creature ability** (belongs to one creature): animate it with artwork made for it, an image of the thing that acts

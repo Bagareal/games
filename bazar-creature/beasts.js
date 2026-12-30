@@ -284,10 +284,33 @@ function sput(g,x,y,w,sc,al,txt,col){if(al<=0||sc<=0)return;if(!SWD)makeSword();
   g.font='900 '+w*.4+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w*.085;g.strokeStyle='#10141b';g.strokeText(txt,0,w*.04);g.fillStyle=col||'#fff';g.fillText(txt,0,w*.04);g.restore();}
 // il segno di ciò che è cambiato (cuore = vita, spada = attacco) compare sulla carta, dopo l'effetto che l'ha causato:
 // v positivo in bianco, negativo in rosso
+/* lo scudo: acciaio brunito, bordo in bronzo con borchie, umbone al centro */
+let SHD;
+function makeShield(){const c=document.createElement('canvas');c.width=400;c.height=480;const g=c.getContext('2d');let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  g.translate(200,0);g.lineJoin='round';g.lineCap='round';
+  const lin=(x0,y0,x1,y1,st)=>{const q=g.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,col])=>q.addColorStop(o,col));return q;};
+  const path=k=>{g.beginPath();g.moveTo(0,240-222*k);g.bezierCurveTo(60*k,240-188*k,120*k,240-196*k,170*k,240-200*k);g.bezierCurveTo(180*k,240-30*k,150*k,240+130*k,0,240+224*k);g.bezierCurveTo(-150*k,240+130*k,-180*k,240-30*k,-170*k,240-200*k);g.bezierCurveTo(-120*k,240-196*k,-60*k,240-188*k,0,240-222*k);g.closePath();};
+  g.save();g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=20;g.shadowOffsetY=6;path(1);g.fillStyle=lin(-170,20,170,460,[[0,'#f6dd93'],[.3,'#b88f3c'],[.5,'#f0d488'],[.75,'#8a6526'],[1,'#3d2a0d']]);g.fill();g.restore();
+  path(1);g.strokeStyle='#2a1c06';g.lineWidth=6;g.stroke();
+  g.save();path(.83);g.clip();
+  g.fillStyle=lin(-150,0,0,0,[[0,'#c9d1da'],[.5,'#8a94a1'],[1,'#b6bfca']]);g.fillRect(-200,0,200,480);
+  g.fillStyle=lin(0,0,150,0,[[0,'#5b6470'],[.6,'#78828f'],[1,'#47505c']]);g.fillRect(0,0,200,480);
+  g.fillStyle=lin(-160,60,140,330,[[0,'rgba(255,255,255,0)'],[.38,'rgba(255,255,255,0)'],[.47,'rgba(255,255,255,.5)'],[.58,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']]);g.fillRect(-200,0,400,480);
+  g.fillStyle=lin(0,260,0,440,[[0,'rgba(15,18,26,0)'],[1,'rgba(15,18,26,.55)']]);g.fillRect(-200,260,400,220);
+  for(let i=0;i<220;i++){const x=-140+r()*280,y=50+r()*370,l=5+r()*30,a=-.6+r()*.3;g.strokeStyle=r()<.5?'rgba(255,255,255,.22)':'rgba(25,30,40,.3)';g.lineWidth=.6+r()*1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+  g.restore();path(.83);g.strokeStyle='#22272f';g.lineWidth=5;g.stroke();path(.805);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.stroke();
+  const stud=(x,y,rad)=>{g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6;g.shadowOffsetY=3;const q=g.createRadialGradient(x-rad*.35,y-rad*.4,1,x,y,rad);q.addColorStop(0,'#fff0b8');q.addColorStop(.45,'#b88f3c');q.addColorStop(1,'#3d2a0d');g.fillStyle=q;g.beginPath();g.arc(x,y,rad,0,7);g.fill();g.restore();};
+  [[0,37],[-148,56],[148,56],[-153,190],[153,190],[-112,336],[112,336],[0,445]].forEach(p=>stud(p[0],p[1],11));
+  stud(0,218,46);
+  SHD=c;}
+function shput(g,x,y,w,sc,al,txt,col){if(al<=0||sc<=0)return;if(!SHD)makeShield();const W=w*.98,H=W*1.2;
+  g.save();g.globalAlpha=al;g.translate(x,y);g.scale(sc,sc);g.drawImage(SHD,-W/2,-H/2,W,H);
+  g.font='900 '+w*.42+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w*.095;g.strokeStyle='#10141b';g.strokeText(txt,0,-w*.02);g.fillStyle=col||'#fff';g.fillText(txt,0,-w*.02);g.restore();}
 function mark(g,b,t,kind,v){if(t<0||!v)return;const a=b.w,out=clamp((t-1.15)/.25),beat=t<.25?Math.sin(Math.PI*t/.25)*.25:0,down=v<0,txt=(down?'-':'+')+Math.abs(v);
   flash(g,b.x,b.y,a,.55*(1-clamp(t/.3))*clamp(t/.05),down?'rgba(255,110,100,A)':kind==='heart'?'rgba(255,100,115,A)':'rgba(220,230,255,A)');
   const x=b.x,y=b.y+(down?out:-out)*a*.25,sc=back(clamp(t/.24))+beat,al=clamp(t/.1)*(1-out);
-  if(kind==='heart')hput(g,x,y,a*.64,sc,al,txt);else sput(g,x,y,a*.78,sc,al,txt,down?'#ff6a5e':'#fff');
+  if(kind==='shield')shput(g,x,y,a*.72,sc,al,txt,down?'#ff6a5e':'#fff');
+  else if(kind==='heart')hput(g,x,y,a*.64,sc,al,txt);else sput(g,x,y,a*.78,sc,al,txt,down?'#ff6a5e':'#fff');
   sparks(g,b.x,b.y,t,14,31,down?['#fff','#ffb4a8','#ff5a4a']:['#fff','#ffe2a0','#c3cad4'],a*.8,3);}
 function sword(g,a,b,t,n){
   const GO=.3,FLY=.5,w=a.w*.78,u=(t-GO)/FLY,v=t-GO-FLY,txt='+'+n;

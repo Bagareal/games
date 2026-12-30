@@ -651,7 +651,7 @@
         // Zizabel: prima del colpo spacca lo scudo; l'oro se lo prende
         if (a.chr === 'zizabel') {
           var taken = Math.min(Math.min(a.lv, 4), shield(S, o, d));
-          if (taken) { d.worn += taken; if (a.lv === GOLD) a.worn -= taken; log(S, { t: 'soak', uid: d.uid, n: taken }); }
+          if (taken) { d.worn += taken; if (a.lv === GOLD) a.worn -= taken; log(S, { t: 'soak', uid: d.uid, n: taken, broke: true }); pow(S, 'zizabel', a.uid, [{ uid: d.uid, broke: taken }].concat(a.lv === GOLD ? [{ uid: a.uid, armor: taken }] : [])); }
         }
         got = hit(S, o, d, share, pa, piercA);
         if (pa) pow(S, 'maura', a.uid, [{ uid: d.uid, n: Math.min(pa, got.dealt) }]);

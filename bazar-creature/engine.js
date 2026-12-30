@@ -734,7 +734,13 @@
         var taken = Math.min(cut.n, Math.max(0, t.armor));
         t.armor -= taken;
         if (DEFS[a.id].gold) a.armor += taken;
-        if (taken) changed = true;
+        if (taken) {
+          changed = true;
+          var broken = [at(t)];
+          broken[0].broke = taken;
+          if (DEFS[a.id].gold) { var mine = at(a); mine.armor = taken; broken.push(mine); }
+          pow('zizabel', at(a), broken);
+        }
       }
       m[t.uid] = damage(t, d1, sees(si, a));
       // chi cade al primo colpo di Burletta non contrattacca

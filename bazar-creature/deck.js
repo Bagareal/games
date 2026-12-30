@@ -609,7 +609,7 @@
       var to = [];
       e.to.forEach(function (x) {
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
-        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; to.push(p); }
+        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; p.broke = x.broke; p.armor = x.armor; to.push(p); }
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (e.k === 'andreina') e.to.forEach(function (x) {
@@ -643,7 +643,7 @@
       if (!card) return;
       var at = f.ctr(card), cw = at.w;
       if (e.t === 'hit') total[e.uid] = (total[e.uid] || 0) + e.n;
-      else if (e.t === 'soak') f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34));
+      else if (e.t === 'soak') { if (!e.broke) f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34)); }
       else if (e.t === 'mend') { mended[e.uid] = (mended[e.uid] || 0) + e.n; return; }
       else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
       else if (e.t === 'wall') f.text(at, 'Firewall', '#ff4fd8', Math.round(cw * 0.22));

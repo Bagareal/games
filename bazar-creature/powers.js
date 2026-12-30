@@ -31,6 +31,8 @@
     mariute: { c: '#b7c9a0', draw: 'smoke' },
     // solo cura, senza un effetto proprio (Radici, Peppe oro): compare il cuore
     mend: { c: '#e07a84', draw: 'mend' },
+    // Zizabel non ha ancora un effetto suo: compare lo scudo tolto (e preso)
+    zizabel: { c: '#c9d1da', draw: 'mend' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#d9707a', draw: 'heart' },
@@ -157,35 +159,39 @@
   // quando il colpo è arrivato, per ogni effetto: dopo quello compare il segno di vita o attacco
   var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, pack: BazarBeasts.PACK_MS, mend: 0 };
   function mark(layer, t, what, v, delay, sp) { BazarBeasts.play(layer, 'mark', { x: t.x, y: t.y, w: t.w, h: t.h, what: what, v: v }, delay, sp); }
-  // somma quello che cambia a ogni carta, così tre spine sono un cuore solo col totale
-  function marks(layer, list, sp) {
+  // somma quello che cambia a ogni carta, così tre spine sono un cuore solo col totale: i segni di una carta
+  // escono uno dopo l'altro. Vale per le carte sul tavolo (x, y) e per quelle del motore (uid)
+  function tally(list) {
     var seen = [];
     function card(t) {
-      var c = seen.filter(function (s) { return Math.abs(s.x - t.x) < 2 && Math.abs(s.y - t.y) < 2; })[0];
-      if (!c) seen.push(c = { x: t.x, y: t.y, w: t.w, h: t.h, hurt: 0, heal: 0, atk: 0, down: 0, at: 0 });
+      var key = t.uid !== undefined ? 'u' + t.uid : Math.round(t.x) + ':' + Math.round(t.y);
+      var c = seen.filter(function (s) { return s.key === key; })[0];
+      if (!c) seen.push(c = { key: key, x: t.x, y: t.y, w: t.w, h: t.h, hurt: 0, heal: 0, atk: 0, down: 0, sh: 0, broke: 0, at: 0 });
       return c;
     }
-    list.forEach(function (e) {
+    (list || []).forEach(function (e) {
       var fx = SHOTS[e.k]; if (!fx) return;
-      var land = fx.draw in LAND ? LAND[fx.draw] : 350;
-      if (fx.draw === 'soul') land = land - HIT + 250;
-      if (fx.draw === 'pack') land = land - HIT + 800;
-      e.to.forEach(function (t) {
-        var hurt = t.n || 0, heal = t.heal || 0, atk = 0;
-        if (fx.draw === 'soul' && t.up) { atk = t.up[0]; heal = t.up[1]; }
-        if (fx.draw === 'pack') atk = 1;
-        var down = fx.draw === 'smoke' ? 0 : t.lost || 0;
-        if (!hurt && !heal && !atk && !down) return;
+      var land = fx.draw in LAND ? LAND[fx.draw] : 350, at = HIT + land;
+      if (fx.draw === 'soul') at = land + 250;
+      if (fx.draw === 'pack') at = land + 800;
+      (e.to || []).forEach(function (t) {
+        var v = { hurt: t.n || 0, heal: t.heal || 0, atk: 0, down: fx.draw === 'smoke' ? 0 : t.lost || 0, sh: t.armor || 0, broke: t.broke || 0 };
+        if (fx.draw === 'soul' && t.up) { v.atk = t.up[0]; v.heal = t.up[1]; }
+        if (fx.draw === 'pack') v.atk = 1;
+        if (!v.hurt && !v.heal && !v.atk && !v.down && !v.sh && !v.broke) return;
         var c = card(t);
-        c.hurt += hurt; c.heal += heal; c.atk += atk; c.down += down; c.at = Math.max(c.at, HIT + land);
+        Object.keys(v).forEach(function (k) { c[k] += v[k]; });
+        c.at = Math.max(c.at, at);
       });
     });
     seen.forEach(function (c) {
-      var wait = c.at;
-      [['heart', -c.hurt], ['heart', c.heal], ['sword', c.atk], ['sword', -c.down]].forEach(function (m) {
-        if (!m[1]) return;
-        mark(layer, c, m[0], m[1], wait, sp); wait += 1200;
-      });
+      c.marks = [['heart', -c.hurt], ['heart', c.heal], ['sword', c.atk], ['sword', -c.down], ['shield', -c.broke], ['shield', c.sh]].filter(function (m) { return m[1]; });
+    });
+    return seen;
+  }
+  function marks(layer, list, sp) {
+    tally(list).forEach(function (c) {
+      c.marks.forEach(function (m, i) { mark(layer, c, m[0], m[1], c.at + i * 1200, sp); });
     });
   }
 
@@ -261,18 +267,7 @@
 
   // quanto serve (a velocità 1) perché si vedano anche i segni
   function ms(list) {
-    var max = 0;
-    (list || []).forEach(function (e) {
-      var fx = SHOTS[e.k]; if (!fx) return;
-      var land = fx.draw in LAND ? LAND[fx.draw] : 350, at = HIT + land;
-      if (fx.draw === 'soul') at = land + 250;
-      if (fx.draw === 'pack') at = land + 800;
-      (e.to || []).forEach(function (t) {
-        var n = (t.n ? 1 : 0) + (t.heal || (fx.draw === 'soul' && t.up) ? 1 : 0) + ((fx.draw === 'soul' && t.up) || fx.draw === 'pack' || (t.lost && fx.draw !== 'smoke') ? 1 : 0);
-        if (n) max = Math.max(max, at + n * 1200);
-      });
-    });
-    return max;
+    return tally(list).reduce(function (max, c) { return Math.max(max, c.at + c.marks.length * 1200); }, 0);
   }
   window.BazarPowers = { HIT: HIT, play: play, ms: ms, mark: mark };
 })();

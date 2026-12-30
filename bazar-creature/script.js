@@ -1365,7 +1365,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if ((x.face !== undefined) !== faces) return;
         if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
-        if (s) to.push(x.heal || x.up || x.gain || x.sword || x.lost || x.n ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain, sword: x.sword, lost: x.lost, n: x.n } : s);
+        if (s) to.push(x.heal || x.up || x.gain || x.sword || x.lost || x.n || x.broke || x.armor ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain, sword: x.sword, lost: x.lost, n: x.n, broke: x.broke, armor: x.armor } : s);
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });
