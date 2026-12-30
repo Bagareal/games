@@ -1155,7 +1155,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       setTimeout(function () {
         var on = s.el && s.el.isConnected, r = on || !s.rect ? s.el.getBoundingClientRect() : s.rect;
         var a = { x: r.left + r.width / 2, y: r.top + r.height / 2 }, b = ctr(label), d = fxAdd('fxl', a, {}, 900), done = false;
-        d.textContent = '+' + s.n;
+        d.style.cssText += ';background:none;border:0;box-shadow:none;padding:0';
+        d.appendChild(BazarBeasts.heartIcon(s.n, Math.max(34, r.width * 0.56)));
         if (on) { s.el.classList.remove('buffed'); void s.el.offsetWidth; s.el.classList.add('buffed'); }
         function land() {
           if (done) return; done = true; d.remove(); left -= s.n;
@@ -1166,8 +1167,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if (!d.animate) { land(); return; }
         d.animate([
           { transform: 'translate(-50%,-50%) scale(.6)', offset: 0 },
-          { transform: 'translate(-50%,-50%) scale(1.35)', offset: 0.3 },
-          { transform: 'translate(calc(-50% + ' + (b.x - a.x) + 'px),calc(-50% + ' + (b.y - a.y) + 'px)) scale(.9)', offset: 1 }
+          { transform: 'translate(-50%,-50%) scale(1.15)', offset: 0.3 },
+          { transform: 'translate(calc(-50% + ' + (b.x - a.x) + 'px),calc(-50% + ' + (b.y - a.y) + 'px)) scale(.7)', offset: 1 }
         ], { duration: 800 / sp, easing: 'ease-in', fill: 'forwards' }).onfinish = land;
       }, ((wait || 0) + i * 200) / sp);
     });

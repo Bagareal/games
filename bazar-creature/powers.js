@@ -20,15 +20,15 @@
     maura: { c: '#b040ff', draw: 'venom' },
     ciro: { c: '#5ab8ff', draw: 'fire' },
     franco: { c: '#d9707a', draw: 'heart' },
-    massimo: { c: '#3a9be8', emb: 'ghosts', w: 0.6, h: 0.6, n: 1, arc: 0.35, grow: true, html: svg('0 0 40 40', dot(20, 20, 18, 'rgba(110,200,255,.28)', ' stroke="#bfe8ff" stroke-width="1.6"') + path(HEART.replace('M20 35', 'M20 35'), 'rgba(232,248,255,.9)') + dot(12, 11, 3.4, '#fff')) },
+    massimo: { c: '#d9707a', draw: 'heart' },
     ugo: { c: '#9fd8ff', draw: 'soul' },
     nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
     colore: { c: '#ff8a5a', draw: 'paw' },
     pierpaolo: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
     mariute: { c: '#b7c9a0', emb: 'plants', w: 0.55, h: 0.45, n: 4, arc: 0.2, grow: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#e8f0dccc,#8a9a78aa 45%,transparent 72%);filter:blur(2px)"></div>' },
-    aspasio: { c: '#ffe27a', emb: 'plants', w: 0.3, h: 0.18, n: 6, arc: 0.45, spin: 540, html: svg('0 0 30 18', path('M1 9C8 -1 22 -1 29 9C22 19 8 19 1 9Z', '#fffdf2', '#e8c84a', 1.2) + dot(5, 9, 2.6, '#ffc92e')) },
+    aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
-    peppe: { c: '#ffd65c', emb: 'light', w: 0.3, h: 0.3, n: 5, arc: -0.35, trail: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff,#ffd65c 45%,transparent 72%)"></div>' },
+    peppe: { c: '#d9707a', draw: 'heart' },
     pack: { c: '#ff3a20', draw: 'pack' },
     // questi non lanciano un oggetto: tracciano una linea
     emiliano: { c: '#8fd8ff', emb: 'robots', line: 'bolt' },
@@ -179,6 +179,8 @@
       // ragnatela: parte da Andreina; spine: ognuna col suo numero, partono in fila
       if (fx.draw === 'web' || fx.draw === 'spines' || fx.draw === 'fire' || fx.draw === 'heart') {
         e.to.forEach(function (t) {
+          // la vita data al giocatore vola già col suo cuore insieme ai punti vita (lifeFly in script.js)
+          if (fx.draw === 'heart' && !t.gain) return;
           var c = { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from, gain: t.gain };
           if (fx.draw === 'spines') { c.i = thorns.filter(function (f) { return f === e.from; }).length; thorns.push(e.from); }
           BazarBeasts.play(layer, fx.draw === 'spines' ? 'spine' : fx.draw, c, HIT, sp);

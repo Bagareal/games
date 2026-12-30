@@ -605,7 +605,7 @@
         } else {
           var helped = [];
           applyEffect(d.inizio, { own: S[si].board, self: u, rng: rng, hit: helped });
-          pow(DEFS[u.id].chr, at(u), helped.map(function (x) { return at(x); }));
+          pow(DEFS[u.id].chr, at(u), helped.map(function (x) { var to = at(x); if (d.inizio.hp) to.gain = d.inizio.hp; return to; }));
           frame('inizio', { side: si, uid: u.uid });
         }
       });
@@ -763,7 +763,7 @@
       if (!t.web) smoke(a, t, nearT);
       if (care) {
         var sick = me.board.filter(function (u) { return famOf(u) === 'pianta' && u.hp > 0 && u.hp < u.max; }).sort(function (x, y) { return (y.max - y.hp) - (x.max - x.hp); })[0];
-        if (sick) { sick.hp = Math.min(sick.max, sick.hp + care); pow('aspasio', at(a), [at(sick)]); }
+        if (sick) { var had = sick.hp; sick.hp = Math.min(sick.max, sick.hp + care); var well = at(sick); well.gain = sick.hp - had; pow('aspasio', at(a), [well]); }
       }
       var killed = t.hp <= 0;
       // il Morso scatta solo se si toglie vita (la Furia sta in damage, vale per qualunque danno)

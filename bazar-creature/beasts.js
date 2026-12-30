@@ -217,13 +217,16 @@ function fire(g,a,b,t){
   sparks(g,b.x,b.y,v,28,23,['#fff','#bfeaff','#3fb6ff'],w*1.05,3.2);
 }
 
-// la vita data da Franco: un cuore col valore sopra, parte da lui e arriva su ogni alleato
+// la vita data da una creatura (Franco, Massimo, Aspasio, Peppe...): un cuore col valore sopra
 function hpath(g){g.beginPath();g.moveTo(0,46);g.bezierCurveTo(-18,32,-52,10,-52,-18);g.bezierCurveTo(-52,-40,-36,-50,-24,-50);g.bezierCurveTo(-11,-50,-2,-42,0,-31);g.bezierCurveTo(2,-42,11,-50,24,-50);g.bezierCurveTo(36,-50,52,-40,52,-18);g.bezierCurveTo(52,10,18,32,0,46);g.closePath();}
 function hput(g,x,y,w,sc,al,txt){if(al<=0||sc<=0)return;g.save();g.globalAlpha=al;g.translate(x,y);g.scale(w/104*sc,w/104*sc);
   g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=14;g.shadowOffsetY=4;hpath(g);const gr=g.createLinearGradient(0,-50,0,46);gr.addColorStop(0,'#c4545c');gr.addColorStop(.55,'#a93642');gr.addColorStop(1,'#7c222e');g.fillStyle=gr;g.fill();g.shadowColor='transparent';
   g.lineWidth=5;g.strokeStyle='#4a0410';g.stroke();g.save();hpath(g);g.clip();g.lineWidth=7;g.strokeStyle='rgba(255,190,190,.18)';g.translate(0,3);hpath(g);g.stroke();g.restore();
   g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(-29,-30,13,8,-.65,0,7);g.fill();
   g.font='900 44px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#3a0009';g.strokeText(txt,0,-9);g.fillStyle='#fff';g.fillText(txt,0,-9);g.restore();}
+// lo stesso cuore come immagine a sé: per la vita che vola al numero del giocatore
+function heartIcon(n,w){const cv=document.createElement('canvas'),d=Math.min(2,window.devicePixelRatio||1),s=w*1.3,g=cv.getContext('2d');
+  cv.width=cv.height=Math.ceil(s*d);g.scale(d,d);hput(g,s/2,s/2,w,1,1,'+'+n);cv.style.cssText='display:block;width:'+s+'px;height:'+s+'px';return cv;}
 function heart(g,a,b,t,n){
   const GO=.3,FLY=.5,w=a.w,u=(t-GO)/FLY,v=t-GO-FLY,txt='+'+n;
   if(t<0)return;
@@ -267,5 +270,5 @@ function heart(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, SOUL_MS: SOUL_AT * 1000, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

@@ -63,6 +63,9 @@ is animated as a bite). When you add or change a creature or a category:
 - **Category ability** (shared by a whole category, for example the Beasts' pack): animate it with the category logo,
   `bazar-creature/img/cat_<category>.webp`, tinted with the category colour. Example: the pack mark in
   `bazar-creature/beasts.js`.
+- **Giving health**: every creature that gives health uses the same animation, the heart with the value written on it
+  (`draw: 'heart'` in `bazar-creature/powers.js`, with `gain` on each target; life going to the player already flies as
+  that heart). No artwork is needed.
 - **Creature ability** (belongs to one creature): animate it with artwork made for it, an image of the thing that acts
   (Palmiro's jaws, Ugo's soul, Andreina's web, Spinosa's thorns), stored as `bazar-creature/img/fx_<name>.webp`.
 

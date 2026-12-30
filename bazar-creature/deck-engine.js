@@ -263,7 +263,7 @@
     if (u.chr === 'ciro' && foe.field.length) {
       strikeFx(S, 'ciro', u, 1 - p, pick(foe.field, S.rng), n + (others.some(function (x) { return fam(x) === 'g'; }) ? 1 : 0), true);
     }
-    if (u.chr === 'massimo' && others.length) { give(S, others[0], 0, 1); pow(S, 'massimo', u.uid, [{ uid: others[0].uid }]); }
+    if (u.chr === 'massimo' && others.length) { give(S, others[0], 0, 1); pow(S, 'massimo', u.uid, [{ uid: others[0].uid, gain: 1 }]); }
     if (u.chr === 'andreina' && strongest.length) {
       var free = strongest.filter(function (x) { return !x.web; });
       var prey = free[0] || strongest[0];
