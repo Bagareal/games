@@ -1097,7 +1097,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var next = G.frames[G.fi + 1];
     var go = function () { G.fi++; render(); schedule(); };
     if (!next) finishBattle();
-    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); G.timer = setTimeout(go, (next.pow.some(function (w) { return w.k === 'ugo'; }) ? BazarBeasts.SOUL_MS + 700 : BazarPowers.HIT + 750) / G.speed); }
+    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); var has = function (k) { return next.pow.some(function (w) { return w.k === k; }); }; G.timer = setTimeout(go, (has('ugo') ? BazarBeasts.SOUL_MS + 700 : has('spinosa') ? BazarPowers.HIT + 1400 : BazarPowers.HIT + 750) / G.speed); }
     else go();
   }
   function finishBattle() {
@@ -1362,17 +1362,25 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
         if (s) to.push(x.heal || x.up ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up } : s);
       });
+      // la ragnatela sul nemico compare quando quella lanciata è arrivata
+      if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });
       if (to.length || bit) shots.push({ k: w.k, from: from, to: to, bit: bit, own: !w.to.length || w.to[0].uid === uid });
     });
     BazarPowers.play($('fx'), shots, G.speed);
+  }
+  function weave(el) {
+    if (!el) return;
+    el.classList.add('weaving');
+    later(function () { shake(el, 320, Math.max(4, cwNow * 0.08)); }, BazarPowers.HIT / G.speed);
+    later(function () { el.classList.remove('weaving'); }, (BazarPowers.HIT + BazarBeasts.WEB_END_MS) / G.speed);
   }
   // una creatura caduta colpisce o aiuta: lo si vede prima di toglierla dal tavolo
   function hasDeathPow(f) { return !!f && f.note === 'morti' && (f.pow || []).some(function (w) { return w.to.some(function (x) { return x.face === undefined; }); }); }
   function playDeathPow(f) {
     var at = powSpots(f.pow), units = byUid(f);
     // chi agisce si riaccende, anche se è appena caduto
-    // Ugo resta spento: è la sua anima che parte
-    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el && w.k !== 'ugo') el.classList.remove('dead', 'now'); });
+    // Ugo resta spento (parte la sua anima) e anche Spinosa (partono le spine)
+    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el && w.k !== 'ugo' && w.k !== 'spinosa') el.classList.remove('dead', 'now'); });
     playPowers(f.pow, at, false);
     // chi aspetta l'anima di Ugo cambia numeri solo quando arriva
     var soul = {};
@@ -2552,7 +2560,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
-  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
+  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul', 'web', 'web_card', 'spine'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

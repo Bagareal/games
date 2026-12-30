@@ -15,7 +15,7 @@
 
   // forma, misura (in larghezze di carta), traiettoria (arc), quante, giro su se stessa (spin) o punta in avanti (aim)
   var SHOTS = {
-    spinosa: { c: '#8fe04a', emb: 'plants', w: 0.46, h: 0.15, n: 3, arc: 0.4, aim: true, html: svg('0 0 46 14', path('M0 3L46 7L0 11L8 7Z', '#b9f26a', '#2c5a12', 1.4)) },
+    spinosa: { c: '#8fe04a', draw: 'spines' },
     tunzio: { c: '#ff6a5a', draw: 'claw' },
     maura: { c: '#7dff5a', emb: 'insects', w: 0.24, h: 0.34, n: 1, arc: 0.45, aim: false, drip: true, html: svg('0 0 24 34', path('M12 1C18 13 23 18 23 23A11 11 0 0 1 1 23C1 18 6 13 12 1Z', '#6fe83a', '#1f5a10', 1.5) + dot(8, 22, 3, '#d8ffb0')) },
     ciro: { c: '#5ab8ff', emb: 'ghosts', w: 0.34, h: 0.46, n: 1, arc: 0.3, trail: true, html: svg('0 0 30 42', path('M15 1C17 10 28 15 28 27C28 35 22 41 15 41C8 41 2 35 2 27C2 20 7 18 8 12C11 16 13 17 13 21C16 16 17 9 15 1Z', '#6ec8ff') + path('M15 19C18 24 22 26 22 32A7 7 0 0 1 8 32C8 27 13 25 15 19Z', '#e8f8ff')) },
@@ -33,7 +33,7 @@
     // questi non lanciano un oggetto: tracciano una linea
     emiliano: { c: '#8fd8ff', emb: 'robots', line: 'bolt' },
     gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
-    andreina: { c: '#e8ecf2', emb: 'insects', line: 'web' },
+    andreina: { c: '#e8ecf2', draw: 'web' },
     sandra: { c: '#ff4fd8', emb: 'robots', line: 'aim' },
     mauro: { c: '#b98bff', emb: 'night', line: 'moon' }
   };
@@ -114,14 +114,6 @@
       var half = t.w * 0.3;
       var d2 = 'M' + (s.x + nx * 4) + ' ' + (s.y + ny * 4) + 'L' + (t.x + nx * half) + ' ' + (t.y + ny * half) + 'L' + (t.x - nx * half) + ' ' + (t.y - ny * half) + 'L' + (s.x - nx * 4) + ' ' + (s.y - ny * 4) + 'Z';
       draw(path(d2, 'rgba(255,214,92,.55)') + path(straight, null, '#fff6c8', 5), [{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], 80, 900);
-    } else if (fx.line === 'web') {
-      grow(straight, 2.4, '#fff', null, 100, 1100);
-      var r = t.w * 0.55, web = '';
-      for (var a = 0; a < 8; a++) web += 'M' + t.x + ' ' + t.y + 'L' + (t.x + Math.cos(a * Math.PI / 4) * r) + ' ' + (t.y + Math.sin(a * Math.PI / 4) * r);
-      [0.45, 0.8].forEach(function (q) {
-        for (var b = 0; b <= 8; b++) web += (b ? 'L' : 'M') + (t.x + Math.cos(b * Math.PI / 4) * r * q) + ' ' + (t.y + Math.sin(b * Math.PI / 4) * r * q);
-      });
-      draw(path(web, null, '#fff', 1.8), [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], HIT - 80, 800);
     } else if (fx.line === 'aim') {
       grow(straight, 2.5, fx.c, '3 3', 60, 1100);
       var z = t.w * 0.9;
@@ -165,7 +157,7 @@
   function play(layer, list, speed) {
     var sp = speed || 1;
     if (!layer || !layer.animate) return;
-    var lit = [];
+    var lit = [], thorns = [];
     list.forEach(function (e) {
       var fx = SHOTS[e.k];
       if (!fx || !e.from || !(e.to.length || e.bit)) return;
@@ -173,6 +165,15 @@
       if (lit.indexOf(e.from) < 0) { lit.push(e.from); source(layer, e.from, fx.c, sp); }
       if (fx.draw === 'fangs') { fangs(layer, e, sp); return; }
       if (fx.draw === 'soul') { souls(layer, e, sp); return; }
+      // ragnatela: parte da Andreina; spine: ognuna col suo numero, partono in fila
+      if (fx.draw === 'web' || fx.draw === 'spines') {
+        e.to.forEach(function (t) {
+          var c = { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from };
+          if (fx.draw === 'spines') { c.i = thorns.filter(function (f) { return f === e.from; }).length; thorns.push(e.from); }
+          BazarBeasts.play(layer, fx.draw === 'web' ? 'web' : 'spine', c, HIT, sp);
+        });
+        return;
+      }
       e.to.forEach(function (t) {
         // graffio e zampata si disegnano sulla carta colpita: chi agisce si illumina soltanto
         if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }

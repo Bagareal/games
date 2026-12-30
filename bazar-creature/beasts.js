@@ -1,10 +1,13 @@
-/* Graffio di Tunzio, zampata di Colore, morso di Palmiro e anima di Ugo: disegnati su canvas direttamente sulla carta colpita.
+/* Graffio di Tunzio, zampata di Colore, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
    La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
    Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
-   L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno. */
+   L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
+   La ragnatela (fx_web) parte da Andreina, si apre in volo e si appiccica sul nemico (resta con fx_web_card, vedi style.css).
+   Le spine (fx_spine) escono da Spinosa, volano dritte e si piantano nelle carte colpite. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image();
+  WEB.src = 'img/fx_web.webp'; STUCK.src = 'img/fx_web_card.webp'; SPINE.src = 'img/fx_spine.webp';
   SOUL.src = 'img/fx_soul.webp';
   UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
   PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
@@ -87,10 +90,40 @@ function soul(g,a,b,t){const w=a.w,dir=b.x>=a.x?1:-1,s=w*1.15/640;if(t<0||t>2.9)
   const u=t-F1;if(u>=0){flash(g,b.x,b.y,w*1.15,.85*(1-clamp(u/.4)),'rgba(130,200,255,A)');sparks(g,b.x,b.y,u,24,19,['#fff','#bfe6ff','#5ab8ff'],w*.9,3);
     if(u<.6){g.save();g.globalAlpha=1-u/.6;g.strokeStyle='#bfe6ff';g.lineWidth=3;g.shadowColor='#5ab8ff';g.shadowBlur=24;g.beginPath();g.roundRect(b.x-b.w/2-3,b.y-b.h/2-3,b.w+6,b.h+6,9);g.stroke();g.restore();}}}
 
-  var SOUL_AT = 2.1;   // secondi di volo dell'anima
+  const back=u=>{const s=1.9;u-=1;return 1+u*u*((s+1)*u+s);};
+// la ragnatela di Andreina: lanciata con un filo di seta, si apre in volo e resta sul nemico (b)
+function web(g,a,b,t){const F=.45,size=b.w*1.5,u=clamp(t/F),e=u*u*(3-2*u);if(t<0)return;
+  const x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e-Math.sin(Math.PI*e)*b.w*.35,fa=1-clamp((t-F)/.3);
+  if(fa>0){g.save();g.globalAlpha=fa*.8;g.strokeStyle='#eef2f8';g.lineWidth=1.6;g.shadowColor='#000';g.shadowBlur=3;g.beginPath();g.moveTo(a.x,a.y);
+    g.quadraticCurveTo((a.x+x)/2,(a.y+y)/2+b.w*.3*u,x,y);g.stroke();g.restore();}
+  if(t<F){const s=size*(.18+.62*e);g.save();g.translate(x,y);g.rotate(-2.2*(1-e));g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.drawImage(WEB,-s/2,-s/2,s,s);g.restore();return;}
+  const v=t-F,k=.8+.2*back(clamp(v/.28)),iw=STUCK.width||1,ih=STUCK.height||1,f=Math.min(b.w*1.16/iw,b.h*1.1/ih)*k;
+  g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=3;g.shadowOffsetY=2;g.drawImage(STUCK,b.x-iw*f/2,b.y-ih*f/2,iw*f,ih*f);g.restore();
+  if(v<.25){g.save();g.globalAlpha=1-v/.25;g.strokeStyle='#fff';g.lineWidth=3;g.shadowColor='#fff';g.shadowBlur=14;g.beginPath();g.arc(b.x,b.y,b.w*(.2+v*2.2),0,7);g.stroke();g.restore();}}
+// una spina di Spinosa (i = quale): spunta fuori dal personaggio, parte dritta, si pianta e trema
+function spine(g,a,b,i,t){const POP=.16,F=.22,len=b.w*.92,hh=len*(SPINE.height/SPINE.width||.2);if(t<0)return;
+  const tx=b.x+[-.06,.08,0,-.1][i%4]*b.w,ty=b.y+[0,-.08,.1,.04][i%4]*b.w,ang=Math.atan2(ty-a.y,tx-a.x),dx=Math.cos(ang),dy=Math.sin(ang);
+  const r0=Math.min(len+a.w*.2,Math.hypot(tx-a.x,ty-a.y)*.95);  // la punta alla partenza: la base resta fuori dal personaggio
+  const draw=(x,y,r,al)=>{g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(r);g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=6;g.drawImage(SPINE,-len,-hh/2,len,hh);g.restore();};  // x,y = punta
+  if(t<POP){const k=back(clamp(t/POP)),r=r0-a.w*.3*(1-k);draw(a.x+dx*r,a.y+dy*r,ang,clamp(t/.05));return;}
+  const u=(t-POP)/F,x0=a.x+dx*r0,y0=a.y+dy*r0;
+  if(u<1){const p=u*u*.4+u*.6,x=x0+(tx-x0)*p,y=y0+(ty-y0)*p;
+    g.save();const gr=g.createLinearGradient(x,y,x-dx*len*1.6,y-dy*len*1.6);gr.addColorStop(0,'rgba(255,240,200,.75)');gr.addColorStop(1,'rgba(255,240,200,0)');g.strokeStyle=gr;g.lineWidth=hh*.35;g.lineCap='round';g.beginPath();g.moveTo(x-dx*len*.3,y-dy*len*.3);g.lineTo(x-dx*len*1.6,y-dy*len*1.6);g.stroke();g.restore();
+    draw(x,y,ang,1);return;}
+  const v=t-POP-F,wob=Math.sin(v*55)*.13*Math.exp(-v*7),al=1-clamp((v-.75)/.3);
+  if(al<=0)return;
+  // la punta è dentro la carta: si vede solo quello che resta fuori
+  g.save();g.translate(tx,ty);g.rotate(ang);g.beginPath();g.rect(-len*2,-len,len*2,len*2);g.clip();g.rotate(-ang);g.translate(-tx,-ty);
+  draw(tx+dx*len*.24,ty+dy*len*.24,ang+wob,al);g.restore();
+  g.save();g.globalAlpha=al;g.fillStyle='rgba(10,6,4,.8)';g.translate(tx,ty);g.rotate(ang);g.beginPath();g.ellipse(0,0,hh*.09,hh*.3,0,0,7);g.fill();g.restore();
+  if(v<.3){g.save();g.globalAlpha=1-v/.3;g.strokeStyle='#ffe9b0';g.lineWidth=2.5;g.lineCap='round';for(let k=0;k<7;k++){const q=ang+Math.PI+(k-3)*.42,r1=len*(.08+v*1.3),r2=r1+len*.18*(1-v/.3);g.beginPath();g.moveTo(tx+Math.cos(q)*r1,ty+Math.sin(q)*r1);g.lineTo(tx+Math.cos(q)*r2,ty+Math.sin(q)*r2);g.stroke();}g.restore();}}
+
+  var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
   var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
+    web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
+    spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
@@ -111,5 +144,5 @@ function soul(g,a,b,t){const w=a.w,dir=b.x>=a.x?1:-1,s=w*1.15/640;if(t<0||t>2.9)
     })();
   }
 
-  window.BazarBeasts = { play: play, SOUL_MS: SOUL_AT * 1000 };
+  window.BazarBeasts = { play: play, SOUL_MS: SOUL_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

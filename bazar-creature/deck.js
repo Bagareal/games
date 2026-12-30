@@ -597,7 +597,7 @@
   }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
   // le abilità scattate: l'effetto parte dalla carta che agisce
-  function powMs(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
+  function powMs(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
   function powers(ev, cardOf) {
     var f = fx(), srcs = {}, shots = [];
     function spot(card) { var c = f.ctr(card); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
@@ -608,6 +608,13 @@
       e.to.forEach(function (x) {
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
         if (t_) { var p = spot(t_); p.up = x.up; to.push(p); }
+      });
+      // la ragnatela sul nemico compare quando quella lanciata è arrivata
+      if (e.k === 'andreina') e.to.forEach(function (x) {
+        var c = cardOf(x.uid); if (!c) return;
+        c.classList.add('weaving');
+        setTimeout(function () { f.shake(c, 320, 5); }, BazarPowers.HIT);
+        setTimeout(function () { c.classList.remove('weaving'); }, BazarPowers.HIT + BazarBeasts.WEB_END_MS);
       });
       var bit = e.bit !== undefined && cardOf(e.bit);
       shots.push({ k: e.k, from: srcs[e.from] || (srcs[e.from] = spot(card)), to: to, bit: bit ? spot(bit) : null, own: !e.to.length || e.to[0].uid === e.from });
