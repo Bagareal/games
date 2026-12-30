@@ -63,16 +63,17 @@ is animated as a bite). When you add or change a creature or a category:
 - **Category ability** (shared by a whole category, for example the Beasts' pack): animate it with the category logo,
   `bazar-creature/img/cat_<category>.webp`, tinted with the category colour. Example: the pack mark in
   `bazar-creature/beasts.js`.
-- **Giving health**: every creature that gives health uses the same animation, the heart with the value written on it
-  (`draw: 'heart'` in `bazar-creature/powers.js`, with `gain` on each target; life going to the player already flies as
-  that heart). No artwork is needed.
-- **Raising attack**: every creature that raises attack uses the same animation, the sword with the value written on it
-  (`draw: 'sword'` in `powers.js`, with `sword` on each target). Creature that also gives health: heart first, then
-  sword. The exception is spells, which have their own animation (the blade spell).
-- **Lowering attack**: same sword, with a red `-N`, on the card that loses it (`lost` on the target). It comes after the
-  effect that causes the loss (smoke, hit, scratch): first the effect, then the sword.
-- **Hearts and swords are for every ability that changes health or attack**, up or down. The creature's own animation
-  is there to make the fight lively; the heart or the sword says what changed.
+- **Health, attack and shield changed by a creature ability** (new creatures included): first the creature's or the
+  category's own animation (spines, scratch, fire, smoke...), then the mark on the card that changes: a heart for
+  health, a sword for attack, a shield for shield, with `+N` in white or `-N` in red. The creature's animation makes
+  the fight lively; the mark says what changed. Life going to the player flies as the same heart.
+  - Heart and sword are automatic: `marks()` in `bazar-creature/powers.js` reads what the engine puts on each target of
+    the ability (`n` damage, `heal`, `lost`, Ugo's `up`, the pack). Targets with `gain` or `sword` use `draw: 'heart'` /
+    `draw: 'sword'`. A new ability only has to carry those fields, in both `engine.js` and `deck-engine.js`, and set how
+    long its own animation takes to land in `LAND`.
+  - The shield mark is designed but not in the game yet.
+  - Potions and spells do **not** use these marks: they keep their own animations.
+  - Normal attack damage stays the red number.
 - **Creature ability** (belongs to one creature): animate it with artwork made for it, an image of the thing that acts
   (Palmiro's jaws, Ugo's soul, Andreina's web, Spinosa's thorns), stored as `bazar-creature/img/fx_<name>.webp`.
 

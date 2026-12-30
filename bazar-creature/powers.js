@@ -29,12 +29,14 @@
     pierpaolo: { c: '#c3cad4', draw: 'sword' },
     sword: { c: '#c3cad4', draw: 'sword' },
     mariute: { c: '#b7c9a0', draw: 'smoke' },
+    // solo cura, senza un effetto proprio (Radici, Peppe oro): compare il cuore
+    mend: { c: '#e07a84', draw: 'mend' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#d9707a', draw: 'heart' },
     pack: { c: '#ff3a20', draw: 'pack' },
     // questi non lanciano un oggetto: tracciano una linea
-    emiliano: { c: '#8fd8ff', emb: 'robots', line: 'bolt' },
+    emiliano: { c: '#8fd8ff', draw: 'zap' },
     gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
     andreina: { c: '#e8ecf2', draw: 'web' },
     sandra: { c: '#ff4fd8', emb: 'robots', line: 'aim' },
@@ -138,10 +140,52 @@
     e.to.forEach(function (t) {
       var b = e.bit;
       BazarBeasts.play(layer, 'life', { x: b.x, y: b.y, w: b.w, h: b.h, to: t }, HIT + 400, sp);
-      // quanto recupera (in Mazzo il numero lo mostra già il gioco)
-      if (!t.heal) return;
-      var n = add(layer, at(t.x, t.y, t.w, t.w * 0.6) + 'display:flex;align-items:center;justify-content:center;color:#6dff7a;font-weight:900;font-size:' + Math.round(t.w * 0.46) + 'px;-webkit-text-stroke:2px #000', '+' + t.heal);
-      run(n, [{ opacity: 0, transform: 'translateY(8px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-20px)' }], HIT + 900, 900, sp);
+    });
+  }
+
+  // Cortocircuito di 3miliano: la stessa saetta della magia, che scende sulla carta colpita
+  function zaps(layer, e, sp) {
+    e.to.forEach(function (t) {
+      var hb = t.y + t.h * 0.3, wb = Math.max(hb * 0.424, t.w * 1.1);
+      var z = add(layer, 'left:' + (t.x - wb / 2) + 'px;top:0;width:' + wb + 'px;height:' + hb + 'px', '<img src="img/fx_bolt.webp" alt="" style="width:100%;height:100%;object-fit:fill">');
+      run(z, [{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], HIT - 180, 750, sp);
+      var f = add(layer, at(t.x, t.y, t.w * 1.7, t.w * 1.7) + 'border-radius:50%;background:radial-gradient(circle,#fff 0,#5ab8ff 30%,transparent 70%)');
+      run(f, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.3)' }], HIT, 380, sp);
+    });
+  }
+
+  // quando il colpo è arrivato, per ogni effetto: dopo quello compare il segno di vita o attacco
+  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, pack: BazarBeasts.PACK_MS, mend: 0 };
+  function mark(layer, t, what, v, delay, sp) { BazarBeasts.play(layer, 'mark', { x: t.x, y: t.y, w: t.w, h: t.h, what: what, v: v }, delay, sp); }
+  // somma quello che cambia a ogni carta, così tre spine sono un cuore solo col totale
+  function marks(layer, list, sp) {
+    var seen = [];
+    function card(t) {
+      var c = seen.filter(function (s) { return Math.abs(s.x - t.x) < 2 && Math.abs(s.y - t.y) < 2; })[0];
+      if (!c) seen.push(c = { x: t.x, y: t.y, w: t.w, h: t.h, hurt: 0, heal: 0, atk: 0, down: 0, at: 0 });
+      return c;
+    }
+    list.forEach(function (e) {
+      var fx = SHOTS[e.k]; if (!fx) return;
+      var land = fx.draw in LAND ? LAND[fx.draw] : 350;
+      if (fx.draw === 'soul') land = land - HIT + 250;
+      if (fx.draw === 'pack') land = land - HIT + 800;
+      e.to.forEach(function (t) {
+        var hurt = t.n || 0, heal = t.heal || 0, atk = 0;
+        if (fx.draw === 'soul' && t.up) { atk = t.up[0]; heal = t.up[1]; }
+        if (fx.draw === 'pack') atk = 1;
+        var down = fx.draw === 'smoke' ? 0 : t.lost || 0;
+        if (!hurt && !heal && !atk && !down) return;
+        var c = card(t);
+        c.hurt += hurt; c.heal += heal; c.atk += atk; c.down += down; c.at = Math.max(c.at, HIT + land);
+      });
+    });
+    seen.forEach(function (c) {
+      var wait = c.at;
+      [['heart', -c.hurt], ['heart', c.heal], ['sword', c.atk], ['sword', -c.down]].forEach(function (m) {
+        if (!m[1]) return;
+        mark(layer, c, m[0], m[1], wait, sp); wait += 1200;
+      });
     });
   }
 
@@ -150,9 +194,6 @@
     e.to.forEach(function (t) {
       var a = e.from, ms = BazarBeasts.SOUL_MS;
       BazarBeasts.play(layer, 'soul', { x: a.x, y: a.y, w: a.w, h: a.h, to: t }, ms, sp);
-      if (!t.up) return;
-      var n = add(layer, at(t.x, t.y, t.w * 1.4, t.w * 0.6) + 'display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#6dff7a;font-weight:900;font-size:' + Math.round(t.w * 0.32) + 'px;-webkit-text-stroke:2px #000', '+' + t.up[0] + ' +' + t.up[1]);
-      run(n, [{ opacity: 0, transform: 'translateY(8px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-20px)' }], ms, 900, sp);
     });
   }
 
@@ -170,8 +211,6 @@
     e.to.forEach(function (t) {
       var ms = BazarBeasts.PACK_MS;
       BazarBeasts.play(layer, 'pack', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, ms, sp);
-      var n = add(layer, at(t.x, t.y + t.w * 0.4, t.w, t.w * 0.6) + 'display:flex;align-items:center;justify-content:center;color:#6dff7a;font-weight:900;font-size:' + Math.round(t.w * 0.5) + 'px;-webkit-text-stroke:2px #000', '+1');
-      run(n, [{ opacity: 0, transform: 'translateY(8px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-20px)' }], ms, 1000, sp);
     });
   }
 
@@ -180,6 +219,7 @@
     var sp = speed || 1;
     if (!layer || !layer.animate) return;
     var lit = [], thorns = [];
+    marks(layer, list, sp);
     list.forEach(function (e) {
       var fx = SHOTS[e.k];
       if (!fx || !e.from || !(e.to.length || e.bit)) return;
@@ -189,6 +229,8 @@
       if (fx.draw === 'soul') { souls(layer, e, sp); return; }
       if (fx.draw === 'pack') { packs(layer, e, sp); return; }
       if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
+      if (fx.draw === 'zap') { zaps(layer, e, sp); return; }
+      if (fx.draw === 'mend') return;
       // vita e attacco dati: prima il cuore, poi la spada
       if (fx.draw === 'heart' || fx.draw === 'sword') {
         e.to.forEach(function (t) {
@@ -213,11 +255,24 @@
         if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }
         (fx.line ? line : shot)(layer, e.from, t, fx, sp);
         arrive(layer, t, fx, sp);
-        // se l'abilità toglie attacco, dopo il colpo esce la spada col valore
-        if (t.lost) BazarBeasts.play(layer, 'loss', { x: t.x, y: t.y, w: t.w, h: t.h, lost: t.lost }, HIT + 500, sp);
       });
     });
   }
 
-  window.BazarPowers = { HIT: HIT, play: play };
+  // quanto serve (a velocità 1) perché si vedano anche i segni
+  function ms(list) {
+    var max = 0;
+    (list || []).forEach(function (e) {
+      var fx = SHOTS[e.k]; if (!fx) return;
+      var land = fx.draw in LAND ? LAND[fx.draw] : 350, at = HIT + land;
+      if (fx.draw === 'soul') at = land + 250;
+      if (fx.draw === 'pack') at = land + 800;
+      (e.to || []).forEach(function (t) {
+        var n = (t.n ? 1 : 0) + (t.heal || (fx.draw === 'soul' && t.up) ? 1 : 0) + ((fx.draw === 'soul' && t.up) || fx.draw === 'pack' || (t.lost && fx.draw !== 'smoke') ? 1 : 0);
+        if (n) max = Math.max(max, at + n * 1200);
+      });
+    });
+    return max;
+  }
+  window.BazarPowers = { HIT: HIT, play: play, ms: ms, mark: mark };
 })();

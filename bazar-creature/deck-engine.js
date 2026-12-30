@@ -654,14 +654,14 @@
           if (taken) { d.worn += taken; if (a.lv === GOLD) a.worn -= taken; log(S, { t: 'soak', uid: d.uid, n: taken }); }
         }
         got = hit(S, o, d, share, pa, piercA);
-        if (pa) pow(S, 'maura', a.uid, [{ uid: d.uid }]);
-        if (pa && a.lv === GOLD) back[k].near.forEach(function (x) { if (ds.indexOf(x) < 0) { hit(S, o, x, 0, pa); pow(S, 'maura', a.uid, [{ uid: x.uid }]); } });
+        if (pa) pow(S, 'maura', a.uid, [{ uid: d.uid, n: Math.min(pa, got.dealt) }]);
+        if (pa && a.lv === GOLD) back[k].near.forEach(function (x) { if (ds.indexOf(x) < 0) { var g = hit(S, o, x, 0, pa); pow(S, 'maura', a.uid, [{ uid: x.uid, n: g.dealt }]); } });
       }
       // chi cade al primo colpo di Burletta non contrattacca
       var quiet = ambush && share > 0 && hp(d) <= 0;
       var b = back[k], ret = quiet ? { dealt: 0, excess: 0 } : hit(S, p, a, b.n, b.poison, b.pierce);
-      if (!quiet && b.poison) pow(S, 'maura', d.uid, [{ uid: a.uid }]);
-      if (!quiet && b.poison && d.lv === GOLD) nearA.forEach(function (x) { hit(S, p, x, 0, b.poison); pow(S, 'maura', d.uid, [{ uid: x.uid }]); });
+      if (!quiet && b.poison) pow(S, 'maura', d.uid, [{ uid: a.uid, n: Math.min(b.poison, ret.dealt) }]);
+      if (!quiet && b.poison && d.lv === GOLD) nearA.forEach(function (x) { var g = hit(S, p, x, 0, b.poison); pow(S, 'maura', d.uid, [{ uid: x.uid, n: g.dealt }]); });
       // le spine di Tunzio
       if (d.chr === 'tunzio' && share > 0) strikeFx(S, 'tunzio', d, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, d.lv === GOLD);
       if (a.chr === 'tunzio' && b.n > 0) strikeFx(S, 'tunzio', a, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, a.lv === GOLD);

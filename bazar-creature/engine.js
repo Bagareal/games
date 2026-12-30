@@ -534,7 +534,7 @@
             if (d.addio && S[si].hp > 0) {
               var got = heal(S[si], d.addio.n);
               if (got) { gifts.push({ side: si, uid: u.uid, n: got }); pow('peppe', me, [{ face: si }]); }
-              if (d.gold) b.forEach(function (x) { if (x.hp > 0) x.hp = Math.max(x.hp, x.max); });
+              if (d.gold) pow('mend', me, b.filter(function (x) { return x.hp > 0 && x.hp < x.max; }).map(function (x) { var y = at(x); y.heal = x.max - x.hp; x.hp = x.max; return y; }));
             }
             // Spinosa: cadendo spara le spine su nemici a caso
             if (d.scoppio) for (var s = 0; s < d.scoppio.n; s++) {
@@ -681,6 +681,7 @@
       if (green.length < 2) return;
       var hurtOnes = green.filter(function (u) { return u.hp < u.max; });
       hurtOnes.forEach(function (u) { u.hp++; });
+      if (hurtOnes.length) pow('mend', at(hurtOnes[0]), hurtOnes.map(function (u) { var x = at(u); x.heal = 1; return x; }));
       if (hurtOnes.length) frame('inizio', { side: si, uid: hurtOnes[0].uid });
     }
     function attack(si, uid) {

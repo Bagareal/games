@@ -282,11 +282,13 @@ function sput(g,x,y,w,sc,al,txt,col){if(al<=0||sc<=0)return;if(!SWD)makeSword();
   g.save();g.globalAlpha=al;g.translate(x,y);g.scale(sc,sc);
   g.save();g.rotate(Math.PI/5);g.drawImage(SWD,-150*k,-360*k,300*k,H);g.restore();
   g.font='900 '+w*.4+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w*.085;g.strokeStyle='#10141b';g.strokeText(txt,0,w*.04);g.fillStyle=col||'#fff';g.fillText(txt,0,w*.04);g.restore();}
-// attacco tolto: la stessa spada, col numero in rosso, sulla carta che lo perde (dopo l'effetto che l'ha causato)
-function loss(g,b,t,n){if(t<0||!n)return;const a=b.w,v=t,out=clamp((v-1.15)/.25),beat=v<.25?Math.sin(Math.PI*v/.25)*.25:0;
-  flash(g,b.x,b.y,a,.55*(1-clamp(v/.3))*clamp(v/.05),'rgba(255,110,100,A)');
-  sput(g,b.x,b.y+out*a*.25,a*.78,back(clamp(v/.24))+beat,clamp(v/.1)*(1-out),'-'+n,'#ff6a5e');
-  sparks(g,b.x,b.y,v,14,31,['#fff','#ffb4a8','#ff5a4a'],a*.8,3);}
+// il segno di ciò che è cambiato (cuore = vita, spada = attacco) compare sulla carta, dopo l'effetto che l'ha causato:
+// v positivo in bianco, negativo in rosso
+function mark(g,b,t,kind,v){if(t<0||!v)return;const a=b.w,out=clamp((t-1.15)/.25),beat=t<.25?Math.sin(Math.PI*t/.25)*.25:0,down=v<0,txt=(down?'-':'+')+Math.abs(v);
+  flash(g,b.x,b.y,a,.55*(1-clamp(t/.3))*clamp(t/.05),down?'rgba(255,110,100,A)':kind==='heart'?'rgba(255,100,115,A)':'rgba(220,230,255,A)');
+  const x=b.x,y=b.y+(down?out:-out)*a*.25,sc=back(clamp(t/.24))+beat,al=clamp(t/.1)*(1-out);
+  if(kind==='heart')hput(g,x,y,a*.64,sc,al,txt);else sput(g,x,y,a*.78,sc,al,txt,down?'#ff6a5e':'#fff');
+  sparks(g,b.x,b.y,t,14,31,down?['#fff','#ffb4a8','#ff5a4a']:['#fff','#ffe2a0','#c3cad4'],a*.8,3);}
 function sword(g,a,b,t,n){
   const GO=.3,FLY=.5,w=a.w*.78,u=(t-GO)/FLY,v=t-GO-FLY,txt='+'+n;
   if(t<0)return;
@@ -326,7 +328,7 @@ function sword(g,a,b,t,n){
       puff(g, i, b.x + px + Math.sin(t * 1.1 + i) * w * 0.08 + px * 0.25 * u, b.y + py - w * 0.55 * ease(u), w * (0.35 + 0.75 * ease(u)), r() * 6 + t * sp * 0.5, (0.34 + r() * 0.3) * clamp(u / 0.18) * Math.pow(1 - u, 0.8));
     }
     // andato via il fumo, la spada con l'attacco perso
-    loss(g, b, t - 3.7, lost);
+    mark(g, b, t - 3.7, 'sword', -lost);
   }
 
   var PACK_AT = 0.85;
@@ -343,7 +345,7 @@ function sword(g,a,b,t,n){
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 },
     smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.lost); }, at: 0, end: 5.15 },
-    loss: { draw: function (g, c, t) { loss(g, c, t, c.lost); }, at: 0, end: 1.45 } };
+    mark: { draw: function (g, c, t) { mark(g, c, t, c.what, c.v); }, at: 0, end: 1.45 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
   function play(layer, kind, t, hit, sp) {
