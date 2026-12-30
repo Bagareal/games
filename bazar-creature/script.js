@@ -1097,7 +1097,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var next = G.frames[G.fi + 1];
     var go = function () { G.fi++; render(); schedule(); };
     if (!next) finishBattle();
-    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); G.timer = setTimeout(go, (BazarPowers.HIT + 750) / G.speed); }
+    else if (G.animate && hasDeathPow(next)) { playDeathPow(next); G.timer = setTimeout(go, (next.pow.some(function (w) { return w.k === 'ugo'; }) ? BazarBeasts.SOUL_MS + 700 : BazarPowers.HIT + 750) / G.speed); }
     else go();
   }
   function finishBattle() {
@@ -1360,7 +1360,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if ((x.face !== undefined) !== faces) return;
         if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
-        if (s) to.push(x.heal ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal } : s);
+        if (s) to.push(x.heal || x.up ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up } : s);
       });
       if (to.length || bit) shots.push({ k: w.k, from: from, to: to, bit: bit, own: !w.to.length || w.to[0].uid === uid });
     });
@@ -1371,11 +1371,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function playDeathPow(f) {
     var at = powSpots(f.pow), units = byUid(f);
     // chi agisce si riaccende, anche se è appena caduto
-    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el) el.classList.remove('dead', 'now'); });
+    // Ugo resta spento: è la sua anima che parte
+    f.pow.forEach(function (w) { var el = elOf(w.from.uid); if (el && w.k !== 'ugo') el.classList.remove('dead', 'now'); });
     playPowers(f.pow, at, false);
-    later(function () {
+    // chi aspetta l'anima di Ugo cambia numeri solo quando arriva
+    var soul = {};
+    f.pow.forEach(function (w) { if (w.k === 'ugo') w.to.forEach(function (x) { soul[x.uid] = 1; }); });
+    var show = function (late) {
       var sum = {};
-      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0); }); });
+      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined && !soul[x.uid] === !late) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0); }); });
       Object.keys(sum).forEach(function (uid) {
         var el = elOf(uid); if (!el) return;
         if (units[uid]) showStats(units[uid]);
@@ -1383,7 +1387,9 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         shake(el, 320, Math.max(4, cwNow * 0.1));
         floatText(ctr(el), '-' + sum[uid], '#ff5a4a', Math.round(cwNow * 0.46));
       });
-    }, BazarPowers.HIT / G.speed);
+    };
+    later(function () { show(false); }, BazarPowers.HIT / G.speed);
+    later(function () { show(true); }, BazarBeasts.SOUL_MS / G.speed);
   }
   // fase di acquisto: chi entra in campo aiuta i compagni
   function flushPow() {
@@ -2546,7 +2552,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
-  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
+  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low', 'soul'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

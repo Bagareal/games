@@ -1,9 +1,11 @@
-/* Graffio di Tunzio, zampata di Colore e morso di Palmiro: disegnati su canvas direttamente sulla carta colpita.
+/* Graffio di Tunzio, zampata di Colore, morso di Palmiro e anima di Ugo: disegnati su canvas direttamente sulla carta colpita.
    La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
-   Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura. */
+   Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
+   L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image();
+  SOUL.src = 'img/fx_soul.webp';
   UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
   PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
 function rng(s){return ()=>(s=(s*16807)%2147483647)/2147483647;}
@@ -65,9 +67,31 @@ function life(g,c,t){const a=c,b=c.to,R=rng(7);for(let i=0;i<16;i++){const u=(t-
   const p=[[a.x+ox,a.y+oy],[(a.x+b.x)/2+off*1.4,(a.y+b.y)/2],[b.x+ox*.3,b.y+oy*.3]];
   for(let k=5;k>=0;k--){const q=bez(p,ease(clamp(u-k*.035)));g.globalAlpha=(1-k/6)*(k?0.55:1);g.fillStyle=k?'#c0102a':'#ff4a62';g.shadowColor='#ff1030';g.shadowBlur=k?0:12;g.beginPath();g.arc(q[0],q[1],sz*(1-k*.12),0,7);g.fill();}}g.globalAlpha=1;g.shadowBlur=0;}
 
+// l'anima esce dalla carta di Ugo, fa un arco e gli entra dentro il compagno (c.to)
+function soul(g,a,b,t){const w=a.w,dir=b.x>=a.x?1:-1,s=w*1.15/640;if(t<0||t>2.9)return;
+  const F1=2.1;
+  // un solo movimento continuo: parte piano dalla carta, arco ampio, arriva piano
+  const P0=[a.x,a.y],H=(Math.min(a.y,b.y)-Math.max(w*.55,Math.min(a.y,b.y)-w*.7))/.75,P1=[a.x-w*.55*dir,a.y-H*1.08],P2=[b.x-w*.15*dir,b.y-H*.92],P3=[b.x,b.y];
+  function path(e){const v=1-e;return [v*v*v*P0[0]+3*v*v*e*P1[0]+3*v*e*e*P2[0]+e*e*e*P3[0],v*v*v*P0[1]+3*v*v*e*P1[1]+3*v*e*e*P2[1]+e*e*e*P3[1]];}
+  function pose(u){const k=clamp(u/F1),s5=k*k*k*(k*(k*6-15)+10),e=.35*k+.65*s5,q=path(e),n=path(Math.min(1,e+.01)),m=path(Math.max(0,e-.01));
+    const bob=Math.sin(u*5.2)*w*.09*Math.sin(Math.PI*k),an=clamp((n[1]-m[1])/(w*.12),-1,1)*.28*Math.sin(Math.PI*k),end=clamp((k-.86)/.14),en=end*end*(3-2*end);
+    return [q[0],q[1]+bob,(.45+.55*ease(clamp(u/.5)))*(1-.75*en),clamp(u/.25)*(1-clamp((u-F1+.12)/.12)),an];}
+  flash(g,a.x,a.y,w*.95,.5*(1-clamp(t/.5)),'rgba(150,210,255,A)');
+  // la coda ondeggia piano
+  if(!soul.off){soul.off=document.createElement('canvas');soul.off.width=640;soul.off.height=760;}
+  function wave(u){const o=soul.off.getContext('2d');o.clearRect(0,0,640,760);for(let x=0;x<640;x+=2){const k=clamp((400-x)/340),dy=Math.sin(x*.017+u*7)*30*k*k;o.drawImage(SOUL,x,0,2,640,x,60+dy,2.6,640);}return soul.off;}
+  if(t<F1){const [x,y,sc,al,an]=pose(t);if(al>0){g.save();g.globalAlpha=al;g.translate(x,y);g.scale(dir,1);g.rotate(an);g.scale(s*sc,s*sc);g.shadowColor='#8fd0ff';g.shadowBlur=30;g.drawImage(wave(t),-380,-390);g.restore();}}
+  // scia di luce
+  for(let i=1;i<=26;i++){const born=t-i*.022;if(born<.15||born>F1-.05)continue;const [x,y]=pose(born),f=1-i/27;g.globalAlpha=f*.5;g.fillStyle='#bfe6ff';g.shadowColor='#8fd0ff';g.shadowBlur=14;
+    g.beginPath();g.arc(x,y+Math.sin(born*9)*w*.05,w*.085*f,0,7);g.fill();}g.globalAlpha=1;g.shadowBlur=0;
+  const u=t-F1;if(u>=0){flash(g,b.x,b.y,w*1.15,.85*(1-clamp(u/.4)),'rgba(130,200,255,A)');sparks(g,b.x,b.y,u,24,19,['#fff','#bfe6ff','#5ab8ff'],w*.9,3);
+    if(u<.6){g.save();g.globalAlpha=1-u/.6;g.strokeStyle='#bfe6ff';g.lineWidth=3;g.shadowColor='#5ab8ff';g.shadowBlur=24;g.beginPath();g.roundRect(b.x-b.w/2-3,b.y-b.h/2-3,b.w+6,b.h+6,9);g.stroke();g.restore();}}}
+
+  var SOUL_AT = 2.1;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
   var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
-    bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 } };
+    bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
+    soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
   function play(layer, kind, t, hit, sp) {
@@ -87,5 +111,5 @@ function life(g,c,t){const a=c,b=c.to,R=rng(7);for(let i=0;i<16;i++){const u=(t-
     })();
   }
 
-  window.BazarBeasts = { play: play };
+  window.BazarBeasts = { play: play, SOUL_MS: SOUL_AT * 1000 };
 })();

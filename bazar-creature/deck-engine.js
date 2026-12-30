@@ -231,13 +231,13 @@
     if (u.chr === 'ugo') {
       if (u.lv >= 4) {
         alive.forEach(function (x) { var n = 3 + (fam(x) === 'g' ? 1 : 0); give(S, x, n, n); });
-        pow(S, 'ugo', u.uid, alive.map(function (x) { return { uid: x.uid }; }));
+        pow(S, 'ugo', u.uid, alive.map(function (x) { var n = 3 + (fam(x) === 'g' ? 1 : 0); return { uid: x.uid, up: [n, n] }; }));
       }
       else if (alive.length) {
         var ghosts = alive.filter(function (x) { return fam(x) === 'g'; }), t = pick(ghosts.length ? ghosts : alive, S.rng);
         var m = u.lv + (fam(t) === 'g' ? 1 : 0);
         give(S, t, m, m);
-        pow(S, 'ugo', u.uid, [{ uid: t.uid }]);
+        pow(S, 'ugo', u.uid, [{ uid: t.uid, up: [m, m] }]);
       }
     }
     if (u.chr === 'peppe') {

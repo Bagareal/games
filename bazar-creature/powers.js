@@ -21,7 +21,7 @@
     ciro: { c: '#5ab8ff', emb: 'ghosts', w: 0.34, h: 0.46, n: 1, arc: 0.3, trail: true, html: svg('0 0 30 42', path('M15 1C17 10 28 15 28 27C28 35 22 41 15 41C8 41 2 35 2 27C2 20 7 18 8 12C11 16 13 17 13 21C16 16 17 9 15 1Z', '#6ec8ff') + path('M15 19C18 24 22 26 22 32A7 7 0 0 1 8 32C8 27 13 25 15 19Z', '#e8f8ff')) },
     franco: { c: '#2fd6c8', emb: 'monsters', w: 0.34, h: 0.34, n: 3, arc: 0.45, html: svg('0 0 40 40', path(HEART, '#2fd6c8', '#eafffc', 2)) },
     massimo: { c: '#3a9be8', emb: 'ghosts', w: 0.6, h: 0.6, n: 1, arc: 0.35, grow: true, html: svg('0 0 40 40', dot(20, 20, 18, 'rgba(110,200,255,.28)', ' stroke="#bfe8ff" stroke-width="1.6"') + path(HEART.replace('M20 35', 'M20 35'), 'rgba(232,248,255,.9)') + dot(12, 11, 3.4, '#fff')) },
-    ugo: { c: '#9fd8ff', emb: 'ghosts', w: 0.44, h: 0.52, n: 1, arc: -0.5, trail: true, html: svg('0 0 34 40', path('M17 2C27 2 31 10 31 19V38L26 33L21 38L17 33L13 38L8 33L3 38V19C3 10 7 2 17 2Z', 'rgba(214,240,255,.9)', '#5ab8ff', 1.5) + dot(12, 17, 3, '#1c4a78') + dot(22, 17, 3, '#1c4a78')) },
+    ugo: { c: '#9fd8ff', draw: 'soul' },
     nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
     colore: { c: '#ff8a5a', draw: 'paw' },
     pierpaolo: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
@@ -150,6 +150,17 @@
     });
   }
 
+  // Ugo: la sua anima vola nel compagno, che prende attacco e vita (up)
+  function souls(layer, e, sp) {
+    e.to.forEach(function (t) {
+      var a = e.from, ms = BazarBeasts.SOUL_MS;
+      BazarBeasts.play(layer, 'soul', { x: a.x, y: a.y, w: a.w, h: a.h, to: t }, ms, sp);
+      if (!t.up) return;
+      var n = add(layer, at(t.x, t.y, t.w * 1.4, t.w * 0.6) + 'display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#6dff7a;font-weight:900;font-size:' + Math.round(t.w * 0.32) + 'px;-webkit-text-stroke:2px #000', '+' + t.up[0] + ' +' + t.up[1]);
+      run(n, [{ opacity: 0, transform: 'translateY(8px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-20px)' }], ms, 900, sp);
+    });
+  }
+
   // list: [{ k, from: {x,y,w,h,html?}, to: [{x,y,w,h,heal?}], bit?: {x,y,w,h}, own? }]
   function play(layer, list, speed) {
     var sp = speed || 1;
@@ -161,6 +172,7 @@
       // una sola luce per creatura, anche se agisce più volte
       if (lit.indexOf(e.from) < 0) { lit.push(e.from); source(layer, e.from, fx.c, sp); }
       if (fx.draw === 'fangs') { fangs(layer, e, sp); return; }
+      if (fx.draw === 'soul') { souls(layer, e, sp); return; }
       e.to.forEach(function (t) {
         // graffio e zampata si disegnano sulla carta colpita: chi agisce si illumina soltanto
         if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }

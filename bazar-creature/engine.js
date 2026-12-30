@@ -539,9 +539,13 @@
             }
             if (u.mark) S[1 - si].board.forEach(function (x) { var dx = DEFS[x.id]; if (dx.mira && dx.gold && x.hp > 0) lock(1 - si, x); });
             if (d.ultimo) {
-              var soul = [];
+              var soul = [], was = b.map(function (x) { return { u: x, atk: x.atk, max: x.max }; });
               applyEffect(d.ultimo, { own: b, self: u, rng: rng, hit: soul });
-              pow('ugo', me, soul.map(function (x) { return at(x); }));
+              pow('ugo', me, soul.map(function (x) {
+                var e = at(x), old = was.filter(function (w) { return w.u === x; })[0];
+                if (old) e.up = [x.atk - old.atk, x.max - old.max];
+                return e;
+              }));
             }
             again = any = true; i--;
           }
