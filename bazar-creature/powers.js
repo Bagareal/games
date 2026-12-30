@@ -16,14 +16,14 @@
   // forma, misura (in larghezze di carta), traiettoria (arc), quante, giro su se stessa (spin) o punta in avanti (aim)
   var SHOTS = {
     spinosa: { c: '#8fe04a', emb: 'plants', w: 0.46, h: 0.15, n: 3, arc: 0.4, aim: true, html: svg('0 0 46 14', path('M0 3L46 7L0 11L8 7Z', '#b9f26a', '#2c5a12', 1.4)) },
-    tunzio: { c: '#ff6a5a', emb: 'beasts', w: 0.5, h: 0.5, n: 1, arc: 0.15, html: svg('0 0 40 40', path('M4 6Q20 14 30 36M13 3Q29 12 37 30M2 17Q13 24 19 38', null, '#fff', 4) + path('M4 6Q20 14 30 36M13 3Q29 12 37 30M2 17Q13 24 19 38', null, '#ff5a4a', 1.6)) },
+    tunzio: { c: '#ff6a5a', draw: 'claw' },
     maura: { c: '#7dff5a', emb: 'insects', w: 0.24, h: 0.34, n: 1, arc: 0.45, aim: false, drip: true, html: svg('0 0 24 34', path('M12 1C18 13 23 18 23 23A11 11 0 0 1 1 23C1 18 6 13 12 1Z', '#6fe83a', '#1f5a10', 1.5) + dot(8, 22, 3, '#d8ffb0')) },
     ciro: { c: '#5ab8ff', emb: 'ghosts', w: 0.34, h: 0.46, n: 1, arc: 0.3, trail: true, html: svg('0 0 30 42', path('M15 1C17 10 28 15 28 27C28 35 22 41 15 41C8 41 2 35 2 27C2 20 7 18 8 12C11 16 13 17 13 21C16 16 17 9 15 1Z', '#6ec8ff') + path('M15 19C18 24 22 26 22 32A7 7 0 0 1 8 32C8 27 13 25 15 19Z', '#e8f8ff')) },
     franco: { c: '#2fd6c8', emb: 'monsters', w: 0.34, h: 0.34, n: 3, arc: 0.45, html: svg('0 0 40 40', path(HEART, '#2fd6c8', '#eafffc', 2)) },
     massimo: { c: '#3a9be8', emb: 'ghosts', w: 0.6, h: 0.6, n: 1, arc: 0.35, grow: true, html: svg('0 0 40 40', dot(20, 20, 18, 'rgba(110,200,255,.28)', ' stroke="#bfe8ff" stroke-width="1.6"') + path(HEART.replace('M20 35', 'M20 35'), 'rgba(232,248,255,.9)') + dot(12, 11, 3.4, '#fff')) },
     ugo: { c: '#9fd8ff', emb: 'ghosts', w: 0.44, h: 0.52, n: 1, arc: -0.5, trail: true, html: svg('0 0 34 40', path('M17 2C27 2 31 10 31 19V38L26 33L21 38L17 33L13 38L8 33L3 38V19C3 10 7 2 17 2Z', 'rgba(214,240,255,.9)', '#5ab8ff', 1.5) + dot(12, 17, 3, '#1c4a78') + dot(22, 17, 3, '#1c4a78')) },
     nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
-    colore: { c: '#ff8a5a', emb: 'beasts', w: 0.55, h: 0.55, n: 1, arc: 0.12, spin: 40, html: paw('#ffd0a8') },
+    colore: { c: '#ff8a5a', draw: 'paw' },
     pierpaolo: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
     mariute: { c: '#b7c9a0', emb: 'plants', w: 0.55, h: 0.45, n: 4, arc: 0.2, grow: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#e8f0dccc,#8a9a78aa 45%,transparent 72%);filter:blur(2px)"></div>' },
     aspasio: { c: '#ffe27a', emb: 'plants', w: 0.3, h: 0.18, n: 6, arc: 0.45, spin: 540, html: svg('0 0 30 18', path('M1 9C8 -1 22 -1 29 9C22 19 8 19 1 9Z', '#fffdf2', '#e8c84a', 1.2) + dot(5, 9, 2.6, '#ffc92e')) },
@@ -148,6 +148,8 @@
       // una sola luce per creatura, anche se agisce più volte
       if (lit.indexOf(e.from) < 0) { lit.push(e.from); source(layer, e.from, fx.c, sp); }
       e.to.forEach(function (t) {
+        // graffio e zampata si disegnano sulla carta colpita: chi agisce si illumina soltanto
+        if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }
         (fx.line ? line : shot)(layer, e.from, t, fx, sp);
         arrive(layer, t, fx, sp);
       });

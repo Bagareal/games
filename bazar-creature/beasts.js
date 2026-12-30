@@ -1,0 +1,73 @@
+/* Graffio di Tunzio e zampata di Colore: disegnati su canvas direttamente sulla carta colpita.
+   La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open). */
+(function () {
+  'use strict';
+  var PAW = new Image(), PAWC = new Image();
+  PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
+function rng(s){return ()=>(s=(s*16807)%2147483647)/2147483647;}
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>1-Math.pow(1-t,3);
+function bez(p,u){const v=1-u;return [v*v*p[0][0]+2*v*u*p[1][0]+u*u*p[2][0], v*v*p[0][1]+2*v*u*p[1][1]+u*u*p[2][1]];}
+// lama affusolata e frastagliata lungo una curva, scoperta fino a k
+function blade(g,p,w,k,seed,jag){const r=rng(seed),L=[],R=[],N=26;
+  for(let i=0;i<=N;i++){const u=i/N*k,a=bez(p,u),b=bez(p,Math.min(1,u+.01)),c=bez(p,Math.max(0,u-.01));let dx=b[0]-c[0],dy=b[1]-c[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+    const th=w*Math.pow(Math.sin(Math.PI*clamp(i/N*.96+.02)),.8)*(1+(r()-.5)*jag);L.push([a[0]-dy*th,a[1]+dx*th]);R.push([a[0]+dy*th*(1+(r()-.5)*jag),a[1]-dx*th]);}
+  g.beginPath();g.moveTo(...L[0]);L.forEach(q=>g.lineTo(...q));R.reverse().forEach(q=>g.lineTo(...q));g.closePath();}
+function sparks(g,x,y,t,n,seed,cols,sp,size){const r=rng(seed);for(let i=0;i<n;i++){const a=r()*6.283,v=sp*(.3+r()),life=.25+r()*.35;if(t<0||t>life)continue;const e=ease(t/life);
+  const px=x+Math.cos(a)*v*e,py=y+Math.sin(a)*v*e+120*t*t;g.strokeStyle=cols[i%cols.length];g.globalAlpha=1-t/life;g.lineWidth=size*(1-t/life)+.4;g.lineCap='round';
+  g.beginPath();g.moveTo(px,py);g.lineTo(px-Math.cos(a)*9*(1-e),py-Math.sin(a)*9*(1-e));g.stroke();}g.globalAlpha=1;}
+function shards(g,x,y,t,n,seed,w){const r=rng(seed);for(let i=0;i<n;i++){const a=r()*6.283,v=w*(.4+r()),life=.5;if(t<0||t>life){r();r();continue;}const px=x+Math.cos(a)*v*ease(t/life),py=y+Math.sin(a)*v*ease(t/life)+w*3*t*t,s=w*(.03+r()*.06);
+  g.save();g.translate(px,py);g.rotate(a+t*14*(r()-.5));g.globalAlpha=1-t/life;g.fillStyle=i%2?'#1b0f0a':'#8a1f14';g.beginPath();g.moveTo(-s,0);g.lineTo(s*.9,-s*.5);g.lineTo(s*.3,s*.8);g.closePath();g.fill();g.restore();}g.globalAlpha=1;}
+function flash(g,x,y,rad,a,col){if(a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.35,col.replace('A',a*.8));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
+
+function slashes(c){const w=c.w,h=c.h,x=c.x,y=c.y;return [-1,0,1].map((i)=>{const o=i*w*.24;return [[x+w*.42+o*.8,y-h*.46+o*.55],[x+w*.06+o,y+o*.2-h*.02],[x-w*.34+o*.9,y+h*.44+o*.4]];});}
+function clawA(g,c,t){const w=c.w,S=slashes(c),fade=1-clamp((t-.75)/.35);if(t<0||fade<=0)return;g.save();g.globalAlpha=fade;
+  S.forEach((p,i)=>{const k=ease(clamp((t-i*.045)/.11));if(k<=0)return;const wd=w*(i==1?.085:.065);
+    g.shadowColor='#ff2a12';g.shadowBlur=18;blade(g,p,wd*1.25,k,11+i,.5);g.fillStyle='#5a0700';g.fill();g.shadowBlur=0;
+    blade(g,p,wd,k,31+i,.9);g.fillStyle='#160201';g.fill();
+    const hot=1-clamp((t-.12)/.4);const gr=g.createLinearGradient(...p[0],...p[2]);gr.addColorStop(0,'#c4140a');gr.addColorStop(.5,hot>.3?'#ffb14a':'#e0301a');gr.addColorStop(1,'#8a0d05');
+    blade(g,p,wd*.55,k,51+i,.8);g.fillStyle=gr;g.fill();
+    if(hot>0){g.globalAlpha=fade*hot;g.shadowColor='#fff';g.shadowBlur=10;blade(g,p,wd*.17,k,71+i,.3);g.fillStyle='#fff';g.fill();g.shadowBlur=0;g.globalAlpha=fade;}
+    // bordo chiaro dello strappo
+    g.strokeStyle='rgba(255,210,180,.75)';g.lineWidth=1;blade(g,[[p[0][0]-2,p[0][1]-1],[p[1][0]-3,p[1][1]-1],[p[2][0]-2,p[2][1]]],wd,k,31+i,.9);g.stroke();
+    if(k<1){const tip=bez(p,k);flash(g,tip[0],tip[1],w*.22,.95,'rgba(255,190,90,A)');}
+  });g.restore();
+  flash(g,c.x,c.y,w*.9,.55*(1-clamp(t/.18)),'rgba(255,80,40,A)');
+  S.forEach((p,i)=>{const m=bez(p,.55);sparks(g,m[0],m[1],t-.08-i*.045,16,5+i,['#ffd27a','#ff6a2a','#fff'],w*.8,3);});
+  shards(g,c.x,c.y,t-.1,18,99,w*.75);}
+function zampa(g,c,t){const w=c.w;const s=w*1.75/640, hit=.3, ang0=Math.PI+.95, ang1=Math.PI+.42;
+  // posizione della zampa nel tempo: si alza, piomba sulla carta, striscia via
+  function pose(u){if(u<.2){const k=ease(u/.2);return [c.x+w*(1.15+.25*k),c.y-w*(1.0+.35*k),ang0+.25*k,1+.25*k,clamp(u/.08)];}
+    if(u<hit){const k=Math.pow((u-.2)/(hit-.2),2);return [c.x+w*(1.4-1.34*k),c.y-w*(1.35-1.33*k),ang0+.25+(ang1-ang0-.25)*k,1.25-.3*k,1];}
+    if(u<.62){const k=ease((u-hit)/.32);return [c.x+w*(.06-.22*k),c.y+w*(-.02+.2*k),ang1-.14*k,.95-.03*Math.sin(k*3.14),1];}
+    const k=clamp((u-.62)/.23);return [c.x-w*(.16+1.0*k*k),c.y+w*(.18+.75*k*k),ang1-.14-.35*k,.95,1-k];}
+  function put(u,a){const [x,y,an,sc,al]=pose(u);if(al*a<=0)return;
+    const open=clamp((u-hit)/.06)*(1-clamp((u-.6)/.07)), press=u>=hit&&u<.62?Math.sin(Math.PI*clamp((u-hit)/.14))*.09+.04*open:0;g.save();g.globalAlpha=al*a;g.translate(x,y);g.rotate(an-Math.PI);g.scale(s*sc*(1+press),s*sc*(1-press*.6));
+    if(a==1){g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=18;g.shadowOffsetY=10;}const al_=g.globalAlpha;if(open<1){g.globalAlpha=al_*(1-clamp((open-.5)*2));g.drawImage(PAWC,-320,-430);}
+    if(open>0){g.globalAlpha=al_*clamp(open*2);g.drawImage(PAW,-320,-430);}g.restore();}
+  if(t>=hit)flash(g,c.x,c.y,w*1.2,.6*(1-clamp((t-hit)/.16)),'rgba(80,160,255,A)');
+  if(t>=0&&t<.85){if(t>.21&&t<.42)[.055,.04,.027,.014].forEach((d,i)=>put(t-d,.14+i*.06));put(t,1);}
+  const u=t-hit;if(u>=0){    sparks(g,c.x,c.y,u,26,44,['#fff','#9fd0ff','#2a7aff'],w*1.05,3.2);}}
+
+  // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
+  var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 } };
+
+  // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
+  function play(layer, kind, t, hit, sp) {
+    var k = KINDS[kind], W = window.innerWidth, H = window.innerHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    var cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = W * d; cv.height = H * d;
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none';
+    layer.appendChild(cv);
+    var start = null, wait = hit / 1000 - k.at;
+    (function step(now) {
+      if (!cv.parentNode) return;
+      if (now !== undefined && start === null) start = now;
+      var s = start === null ? -wait : (now - start) / 1000 * sp - wait;
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+      if (s >= 0) k.draw(g, t, s);
+      if (s < k.end) requestAnimationFrame(step); else cv.remove();
+    })();
+  }
+
+  window.BazarBeasts = { play: play };
+})();

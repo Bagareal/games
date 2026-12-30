@@ -363,6 +363,7 @@ Daniele's rage triggers every time it loses health, whatever the source. The lev
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `deck-engine.js` | Deck mode rules and computer player. No DOM: it also runs in Node |
+| `beasts.js` | The two effects drawn on the hit card itself: Tunzio's claw gashes (canvas) and Colore's paw swipe (`img/fx_paw_closed.webp` flies in, `img/fx_paw_open.webp` shows while it presses) |
 | `powers.js` | Ability effects: the creature that acts lights up and its own effect reaches the targets (thorns, poison, claws, web, moon...). The engines only record who did what (`pow` in the Classic frames, `pow` events in Deck mode), without changing the rules |
 | `burn.js` | The death animation, the same in every mode: the card burns from the inside and embers fly away |
 | `deck.js`, `deck.css` | Deck mode: deck choice, playing field, texts in three languages |
