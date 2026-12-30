@@ -271,7 +271,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
-- Franco gives the other creatures +1 health (+2 from level 3, +3 gold), Pierpaolo +1 attack to one (+2 from level 3, +3 gold), with no extra for Monsters.
+- Franco gives the other creatures +1 health (+2 from level 3), Pierpaolo +1 attack to one (+2 from level 3), with no extra for Monsters.
 - Tony gains +1 attack at the end of a turn, up to 3 times per level.
 - Andreina traps one enemy; the gold card makes Insects hit it harder.
 
