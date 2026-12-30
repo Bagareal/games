@@ -601,3 +601,12 @@ body.sheetpick #pickcar .nb,body.sheetpick #pickcar .ar{display:none}
 #pickside>*{flex:none}
 #pickside .vsline{text-align:center;font:700 14px Cin,Georgia,serif;color:#fff}
 body.sheetpick #stage #pickside button.go[data-a=choose]{flex:1;width:auto}
+/* riquadro della categoria nella carta aperta */
+.fam{box-sizing:border-box;width:100%;max-width:420px;flex:none;border:1.5px solid var(--fc);border-radius:10px;background:#0f1016;background:color-mix(in srgb,var(--fc) 14%,#0f1016);padding:6px 10px;text-align:center;font-family:Ale,Georgia,serif;font-size:13.5px;line-height:1.25;color:#fff}
+.fam b{display:flex;align-items:center;justify-content:center;gap:6px;font:900 13px Cin,Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+.fam b img{width:20px;height:20px}
+.fam p{margin:2px 0 0}
+.fam em{display:block;margin-top:2px;font-style:normal;color:#9dff7a}
+/* Mazzo senza scheda di fianco: il riquadro sta accanto alla carta */
+.dk-shade:has(>.fam){flex-direction:row;flex-wrap:wrap;align-content:center}
+.dk-shade>.fam{width:230px}

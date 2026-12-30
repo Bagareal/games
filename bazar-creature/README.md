@@ -257,6 +257,10 @@ Cards can come from the hand or the battlefield. Permanent bonuses are kept. A g
 
 Creatures of the same family help each other, and each spell is stronger with one family.
 
+Opening a creature card shows, under its own ability, a box with its family: emblem, name and family bonus, with the
+rules of the mode being played (Classic or Deck). For the bonuses that need two creatures on the battlefield (Plants,
+Wanderers, Robots) a green **Active** line appears when the bonus is on.
+
 | Family | Creatures | Spell | Bonus |
 |---|---|---|---|
 | Ghosts (blue) | Ciro, Massimo, Ugo | Potion (heals you) | +2 with a Ghost on the battlefield |

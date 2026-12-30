@@ -318,6 +318,7 @@
   function fieldCard(c, p, w, big) {
     var m = monParts(c, p, true);
     if (!big) { delete m.o.pips; delete m.o.need; }
+    else m.o.team = G.S.p[p].field.filter(function (x) { return E.hp(x) > 0; }).map(function (x) { return x.chr; }).join(',');
     return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w }));
   }
 
@@ -513,6 +514,8 @@
     o.innerHTML = h;
     U().fitText();
     var box_ = o.querySelector('.dk-sheet');
+    var shown_ = !box_ && G.zoom && !G.zoom.back && o.querySelector('.dk-shade > .card');
+    if (shown_) shown_.insertAdjacentHTML('afterend', U().famHTML(shown_));
     if (box_) { box_.innerHTML = U().sheetHTML(o.querySelector('.dk-shade > .card')); U().fitSheet(box_.parentNode); }
   }
 

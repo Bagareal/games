@@ -183,6 +183,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var attrs = o.z ? ' data-z="' + o.z + '" data-i="' + o.i + '"' : '';
     if (u.uid) attrs += ' data-uid="' + u.uid + '"';
     if (o.cw) attrs += ' style="--cw:' + o.cw + 'px"';
+    if (o.team) attrs += ' data-team="' + o.team + '"';
     var foot = '', ref = o.ref || d;
     if (d.kind === 'mon') {
       var atk = Math.max(0, u.atk + (u.bAtk || 0) + (o.sync || 0) - (u.bIce || 0)), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
@@ -1426,6 +1427,75 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function sheetOn() { return innerWidth > innerHeight && innerHeight <= 520; }
   function sheetCw() { return Math.floor(Math.min((innerHeight - 8) / 1.5, innerWidth * 0.42)); }
   // i dati si leggono dalla carta gia' disegnata, cosi' vale anche per quelle del Mazzo
+  // ---------- categoria: il riquadro con l'abilità, sotto quella della creatura ----------
+  var FAM_TXT = {
+    it: { on: 'Attivo: ', atk: '+1 attacco', def: '+1 scudo', heal: 'le ferite recuperano 1 vita',
+      fantasma: 'Con un Fantasma in campo la Pozione cura 2 PV in più.',
+      mostro: ['Su un Mostro la Lama affilata dà +1 in più.', 'Su un Mostro la Lama affilata dà +2 in più.'],
+      insetto: 'Su un Insetto lo Scudo di pietra dà +1 in più.',
+      notte: 'Con una creatura Notte in campo il Fulmine fa 2 danni in più.',
+      luce: ['Con una creatura Luce in campo la Meteora fa 1 danno in più. A fine scontro ogni Luce ancora viva ti ridà 1 PV.', 'Con una creatura Luce in campo la Meteora fa 1 danno in più. A fine del tuo turno ogni Luce ti ridà 1 PV.'],
+      bestia: 'Quando una Bestia cade, le altre hanno +1 attacco (massimo 2). Su una Bestia la Piuma di fenice dà 2 vita in più.',
+      pianta: ['Con 2 Piante in campo, a fine giro quelle ferite recuperano 1 vita. Con una Pianta il Gelo toglie 2 attacco in più.', 'Con 2 Piante in campo, quella ferita che sopravvive a uno scambio recupera 1 vita. Con una Pianta il Gelo toglie 2 attacco in più.'],
+      viandante: 'Con 2 Viandanti diversi in campo, ognuno ha +1 scudo.',
+      robot: 'Con 2 Robot diversi in campo, ognuno ha +1 attacco.' },
+    en: { on: 'Active: ', atk: '+1 attack', def: '+1 shield', heal: 'wounds recover 1 health',
+      fantasma: 'With a Ghost on the field the Potion heals 2 more.',
+      mostro: ['On a Monster the Sharp Blade gives +1 more.', 'On a Monster the Sharp Blade gives +2 more.'],
+      insetto: 'On an Insect the Stone Shield gives +1 more.',
+      notte: 'With a Night creature on the field Lightning deals 2 more damage.',
+      luce: ['With a Light creature on the field Meteor deals 1 more damage. After the fight each Light survivor gives you back 1 health.', 'With a Light creature on the field Meteor deals 1 more damage. At the end of your turn each Light gives you back 1 health.'],
+      bestia: 'When a Beast falls, the others get +1 attack (up to 2). On a Beast the Phoenix Feather gives 2 more health.',
+      pianta: ['With 2 Plants on the field, wounded ones recover 1 health at the end of a round. With a Plant, Frost removes 2 more attack.', 'With 2 Plants on the field, a wounded one that survives an exchange recovers 1 health. With a Plant, Frost removes 2 more attack.'],
+      viandante: 'With 2 different Wanderers on the field, each has +1 shield.',
+      robot: 'With 2 different Robots on the field, each has +1 attack.' },
+    fr: { on: 'Actif : ', atk: '+1 en attaque', def: '+1 de bouclier', heal: 'les blessures récupèrent 1 PV',
+      fantasma: 'Avec un Fantôme en jeu, la Potion soigne 2 PV de plus.',
+      mostro: ['Sur un Monstre, la Lame affûtée donne +1 de plus.', 'Sur un Monstre, la Lame affûtée donne +2 de plus.'],
+      insetto: 'Sur un Insecte, le Bouclier de pierre donne +1 de plus.',
+      notte: 'Avec une créature Nuit en jeu, la Foudre fait 2 dégâts de plus.',
+      luce: ['Avec une créature Lumière en jeu, le Météore fait 1 dégât de plus. Après le combat, chaque Lumière en vie te rend 1 PV.', 'Avec une créature Lumière en jeu, le Météore fait 1 dégât de plus. À la fin de ton tour, chaque Lumière te rend 1 PV.'],
+      bestia: 'Quand une Bête tombe, les autres gagnent +1 en attaque (2 au plus). Sur une Bête, la Plume de phénix donne 2 PV de plus.',
+      pianta: ['Avec 2 Plantes en jeu, les blessées récupèrent 1 PV en fin de tour. Avec une Plante, le Gel retire 2 en attaque de plus.', 'Avec 2 Plantes en jeu, la blessée qui survit à un échange récupère 1 PV. Avec une Plante, le Gel retire 2 en attaque de plus.'],
+      viandante: 'Avec 2 Voyageurs différents en jeu, chacun a +1 de bouclier.',
+      robot: 'Avec 2 Robots différents en jeu, chacun a +1 en attaque.' }
+  };
+  // i dati si leggono dalla carta disegnata; data-team sono le creature in campo dalla sua parte
+  function famHTML(card) {
+    var f = card && card.classList.contains('mon') && CATS.filter(function (c) { return c[0] !== 'spell' && card.classList.contains(c[0]); })[0];
+    if (!f) return '';
+    var fam = f[0], x = FAM_TXT[LANG], txt = x[fam];
+    if (typeof txt !== 'string') txt = txt[card.closest('.dk-shade') ? 1 : 0];
+    var mates = (card.getAttribute('data-team') || '').split(',').filter(function (c) { return D[c + '_1'] && D[c + '_1'].fam === fam; });
+    var kinds = mates.filter(function (c, i) { return mates.indexOf(c) === i; }).length;
+    var on = fam === 'robot' && kinds > 1 ? x.atk : fam === 'viandante' && kinds > 1 ? x.def : fam === 'pianta' && mates.length > 1 ? x.heal : '';
+    return '<div class="fam" style="--fc:' + CAT_GLOW[fam] + '"><b><img src="img/cat_' + CAT_FILE[fam] + '.webp" alt="">' + esc(T(f[1])) + '</b><p>' + esc(txt) + '</p>' +
+      (on ? '<em>\u25CF ' + esc(x.on + on) + '</em>' : '') + '</div>';
+  }
+  // la squadra in campo di questa carta (vuota se è in mano o dal mercante)
+  function boardOf(uid) {
+    var fr = G.phase !== 'wait' && G.frames && G.frames[G.fi];
+    var boards = fr ? [fr.a, fr.b] : G.me ? [G.me.board] : [];
+    return boards.filter(function (l) { return l.some(function (c) { return c.uid === uid; }); })[0] || [];
+  }
+  function teamOf(uid) { return boardOf(uid).filter(function (c) { return c.hp > 0; }).map(function (c) { return D[c.id].chr; }).join(','); }
+  // la carta aperta mostra gli stessi bonus di quella sul tavolo
+  function bonusOf(u) {
+    var b = boardOf(u.uid);
+    return b.length ? { sync: E.sync(b, u), aura: E.aura(b, u) } : {};
+  }
+  function merge(a, b) { for (var k in b) a[k] = b[k]; return a; }
+  // senza la scheda di fianco (tablet, computer) il riquadro sta sotto la carta
+  function placeFam(card) {
+    var old = $('pvfam');
+    if (old) old.parentNode.removeChild(old);
+    var html = famHTML(card);
+    if (!html) return;
+    var box = document.createElement('div');
+    box.id = 'pvfam'; box.innerHTML = html;
+    $('pv').insertBefore(box, $('pvside'));
+  }
+
   function sheetHTML(card) {
     var q = function (s) { var e = card.querySelector(s); return e ? e.textContent : ''; };
     var st = ['.st.a', '.st.r', '.st.h'].map(function (s, i) {
@@ -1433,7 +1503,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       return e ? '<span class="' + e.className.replace('st ', '') + '"><b>' + esc(e.textContent) + '</b><small>' + SHEET_ST[LANG][i] + '</small></span>' : '';
     }).join('');
     var mana = card.classList.contains('mana'), sub = card.classList.contains('mon') || mana ? q('.lv') : q('.foot') || q('.lv');
-    return '<h3>' + esc(q('.nm')) + '</h3><h4>' + esc(sub) + '</h4><p class="sx">' + esc(q('.ds')) + '</p>' + (st ? '<div class="sst">' + st + '</div>' : '');
+    return '<h3>' + esc(q('.nm')) + '</h3><h4>' + esc(sub) + '</h4><p class="sx">' + esc(q('.ds')) + '</p>' + famHTML(card) + (st ? '<div class="sst">' + st + '</div>' : '');
   }
   // il testo dell'abilita' parte grande e si stringe solo se la colonna non ci sta
   function fitSheet(column) {
@@ -1494,7 +1564,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       pv.style.setProperty('--ccw', cw + 'px');
       $('pvcard').innerHTML = carousel(s.i, n, function (k) { var id = col ? goldId(k) : ids[k]; return cardHTML(fresh(id), { locked: col && COLL.indexOf(D[id].chr) < 0 }); });
       $('pvn').textContent = (s.i + 1) + ' / ' + n;
-    } else $('pvcard').innerHTML = cardHTML(u, { cw: cw });
+    } else $('pvcard').innerHTML = cardHTML(u, merge(bonusOf(u), { cw: cw, team: teamOf(u.uid) }));
     var info = [];
     if (d.kind === 'mon' && u.hp < u.max) info.push(T('hpNow', { a: u.hp, b: u.max }));
     var b = '';
@@ -1534,6 +1604,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!sheet) { sheet = document.createElement('div'); sheet.id = 'pvsheet'; $('pvside').insertBefore(sheet, $('pvside').firstChild); }
     var shown = side && $('pvcard').querySelector(browsing ? '.main .card' : '.card');
     sheet.innerHTML = !shown ? '' : sheetHTML(shown) + (browsing ? '<div class="snav"><button class="ico" data-side="-1" aria-label="\u25C0">\u25C0</button><span>' + $('pvn').textContent + '</span><button class="ico" data-side="1" aria-label="\u25B6">\u25B6</button></div>' : '');
+    placeFam(side ? null : $('pvcard').querySelector(browsing ? '.main .card' : '.card'));
     fitSheet($('pvside'));
   }
   function startText() { return !N ? T(firstSide() === 0 ? 'youStart' : 'foeStart') : O(firstSide() === 0 ? 'youStart' : 'foeStart', { name: N.name }); }
@@ -2308,7 +2379,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       ctr: ctr, impact: impact, text: floatText, shake: shake, screenShake: screenShake, add: fxAdd,
       spell: function (key, node, wait) { spellFx(key, 0, node, wait); }, rise: riseFx, life: lifeFly
     },
-    cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
+    cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, famHTML: famHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },
     fitText: function () { fitNames(); fitDesc(); },
     character: function () { try { var c = localStorage.getItem(CHAR_KEY); if (CHARS.indexOf(c) >= 0) return c; } catch (e) {} return CHARS[0]; },
