@@ -690,7 +690,7 @@
       if (green.length < 2) return;
       var hurtOnes = green.filter(function (u) { return u.hp < u.max; });
       hurtOnes.forEach(function (u) { u.hp++; });
-      if (hurtOnes.length) pow('mend', at(hurtOnes[0]), hurtOnes.map(function (u) { var x = at(u); x.heal = 1; return x; }));
+      if (hurtOnes.length) pow('roots', at(hurtOnes[0]), hurtOnes.map(function (u) { var x = at(u); x.heal = 1; return x; }));
       if (hurtOnes.length) frame('inizio', { side: si, uid: hurtOnes[0].uid });
     }
     function attack(si, uid) {

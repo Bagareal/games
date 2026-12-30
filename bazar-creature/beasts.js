@@ -14,13 +14,15 @@
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso.
    La supernova di Gennaro oro (fx_supernova) nasce da lui, sale gonfiandosi, si comprime ed esplode su tutta la squadra nemica.
    La luna di Mauro (fx_moon) sale sopra di lui nella notte che cala e i suoi raggi toccano le creature della Notte.
-   Il ruggito di Pierpaolo oro (tutto disegnato dal codice): onde d'urto e scariche dalla sua carta al nemico più forte. */
+   Il ruggito di Pierpaolo oro (tutto disegnato dal codice): onde d'urto e scariche dalla sua carta al nemico più forte.
+   Le Radici delle Piante (disegnate dal codice, col logo della categoria) avvolgono la Pianta ferita che recupera vita. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image(), MOON = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image(), MOON = new Image(), PLANT = new Image();
   RET.src = 'img/fx_reticle.webp';
   NOVA.src = 'img/fx_supernova.webp';
   MOON.src = 'img/fx_moon.webp';
+  PLANT.src = 'img/cat_plants.webp';
   WALL.src = 'img/fx_firewall.webp'; WFIRE.src = 'img/fx_firewall_fire.webp';
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
@@ -650,7 +652,68 @@ function roarCards(src,dst,sp){
   src.animate(A,{duration:ms/sp});dst.animate(B,{duration:ms/sp});
 }
 
-  var KINDS = { roar: { draw: function (g, c, t) { roar(g, c.from, c, t); }, at: ROAR_HIT, end: ROAR_END }, moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+// le radici delle Piante: escono da sotto la carta ferita, la avvolgono, la linfa risale e la cura
+const ROOTS_MARK=2.4,ROOTS_END=3.15;
+ // le radici di una carta: si costruiscono una volta, poi crescono
+ function rootsBuild(r,i){ let seed=91+i*733; const R=()=>(seed=(seed*16807)%2147483647)/2147483647; const w=r.width,h=r.height,x0=r.x,y1=r.y+h,list=[];
+   function root(sx,sy,pts,width,delay,dur){ // curva morbida per i punti dati, con nodi e torsioni
+     const P=[[sx,sy],...pts],out=[];
+     for(let s=0;s<P.length-1;s++){const p0=P[Math.max(0,s-1)],p1=P[s],p2=P[s+1],p3=P[Math.min(P.length-1,s+2)];
+       for(let k=0;k<16;k++){const t=k/16,t2=t*t,t3=t2*t;const f=j=>.5*(2*p1[j]+(p2[j]-p0[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(3*p1[j]-p0[j]-3*p2[j]+p3[j])*t3);
+         out.push([f(0)+(R()-.5)*1.3,f(1)+(R()-.5)*1.3,1+(R()-.5)*.16+(R()<.05?.3:0)]);}}
+     list.push({pts:out,width,delay,dur});
+     // radichette laterali e peluria
+     for(let k=10;k<out.length-6;k+=9+Math.floor(R()*9)){const a=out[k],b=out[k+2],an=Math.atan2(b[1]-a[1],b[0]-a[0])+(R()<.5?-1:1)*(.7+R()*.7),L=w*(.07+R()*.15);
+       const m=[a[0]+Math.cos(an)*L*.55+(R()-.5)*7,a[1]+Math.sin(an)*L*.55+(R()-.5)*7],e=[a[0]+Math.cos(an+(R()-.5))*L,a[1]+Math.sin(an+(R()-.5))*L];
+       const q=[];for(let j=0;j<=14;j++){const t=j/14;q.push([(1-t)*(1-t)*a[0]+2*(1-t)*t*m[0]+t*t*e[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*m[1]+t*t*e[1],1]);}
+       list.push({pts:q,width:width*(.18+R()*.16)*(1-k/out.length*.5),delay:delay+dur*k/out.length,dur:.35});}
+   }
+   const X=f=>x0+w*f, Y=f=>r.y+h*f;
+   root(X(.12),y1+14,[[X(.02),Y(.82)],[X(.09),Y(.62)],[X(-.02),Y(.42)],[X(.1),Y(.24)],[X(.26),Y(.2)]],w*.12,0,.95);
+   root(X(.3),y1+16,[[X(.24),Y(.9)],[X(.5),Y(.82)],[X(.78),Y(.68)],[X(1.02),Y(.54)],[X(.92),Y(.4)]],w*.1,.12,.9);
+   root(X(.86),y1+14,[[X(.98),Y(.84)],[X(.9),Y(.64)],[X(1.0),Y(.4)],[X(.88),Y(.2)],[X(.7),Y(.17)]],w*.115,.06,1.0);
+   root(X(.68),y1+16,[[X(.72),Y(.92)],[X(.48),Y(.9)],[X(.18),Y(.76)],[X(.0),Y(.66)],[X(.12),Y(.52)]],w*.085,.2,.85);
+   return list.sort((a,b)=>a.width-b.width);
+ }
+ function rootStrip(x,o,n,dx,dy,k,col){ // nastro pieno che si assottiglia verso la punta
+   const P=o.pts,L=[],Rr=[];
+   for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],an=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2;
+     const tip=Math.min(1,(n-1-i)/14), wd=o.width*(1-.72*i/P.length)*(.12+.88*tip)*P[i][2]*k/2;
+     L.push([P[i][0]+dx+Math.cos(an)*wd,P[i][1]+dy+Math.sin(an)*wd]);Rr.push([P[i][0]+dx-Math.cos(an)*wd,P[i][1]+dy-Math.sin(an)*wd]);}
+   x.fillStyle=col;x.beginPath();L.concat(Rr.reverse()).forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();
+ }
+ function rootDraw(x,o,grow){const n=Math.floor(o.pts.length*grow);if(n<3)return;
+   rootStrip(x,o,n,3,4,1.25,'rgba(0,0,0,.45)');
+   rootStrip(x,o,n,0,0,1,'#2a180c');rootStrip(x,o,n,-.5,-.8,.8,'#4d3119');rootStrip(x,o,n,-1,-1.6,.5,'#70492a');rootStrip(x,o,n,-1.5,-2.3,.22,'#a17a4e');
+   // venature della corteccia
+   if(o.width>6){let s=o.width*97;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+     for(let i=3;i<n-8;i+=2){const p=o.pts[i],q=o.pts[i+3],an=Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2,off=(r()-.5)*o.width*(1-.7*i/o.pts.length)*.8;
+       x.strokeStyle=r()<.62?'rgba(20,9,2,.7)':'rgba(215,175,125,.45)';x.lineWidth=.5+r()*.8;x.beginPath();x.moveTo(p[0]+Math.cos(an)*off,p[1]+Math.sin(an)*off);x.lineTo(q[0]+Math.cos(an)*off,q[1]+Math.sin(an)*off);x.stroke();}}
+ }
+function roots(x,c,t){
+  const w=c.w,h=c.h,cx=c.x,left=c.x-w/2,top=c.y-h/2,bot=top+h,i=c.i||0,u=t-.15-i*.1,gone=clamp((t-2.55)/.55);
+  if(!c.roots)c.roots=rootsBuild({x:left,y:top,width:w,height:h},i);
+  const glow=(px,py,r,a,col)=>{if(a<=0||r<=0)return;const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();};
+  // la terra si smuove alla base
+  if(u>0){let seed=7+i*31;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(let j=0;j<46;j++){const sx=left+w*R(),vx=(R()-.5)*60,vy=-(30+R()*110),d=u-R()*.45,life=.55+R()*.35,sz=1+R()*3.2,col=R()<.5?'#3a2413':'#6b4a2b';
+      if(d<=0||d>life)continue;x.globalAlpha=1-d/life;x.fillStyle=col;x.beginPath();x.arc(sx+vx*d,bot+vy*d+170*d*d,sz,0,7);x.fill();}
+    x.globalAlpha=1;glow(cx,bot,w*.7,.55*clamp(u/.3)*(1-gone),'45,28,12');}
+  x.save();x.globalAlpha=1-gone;
+  c.roots.forEach(o=>rootDraw(x,o,ease(clamp((u-o.delay)/o.dur))*(1-.35*gone)));
+  x.restore();
+  // la linfa verde risale nelle radici
+  const s=t-1.35-i*.1;
+  if(s>0&&s<1.1){x.save();x.globalCompositeOperation='lighter';
+    c.roots.filter(o=>o.width>6).forEach((o,j)=>{for(let k=0;k<3;k++){const p=s*1.35-k*.16-j*.04;if(p<=0||p>=1)continue;const q=o.pts[Math.floor(p*(o.pts.length-1))];glow(q[0],q[1],o.width*1.5,.85*Math.sin(Math.PI*p),'140,255,110');glow(q[0],q[1],o.width*.45,Math.sin(Math.PI*p),'235,255,210');}});
+    glow(cx,top+h*.45,w*.8,.3*Math.sin(Math.PI*clamp(s/1.1)),'120,230,90');x.restore();}
+  // il logo delle Piante si accende
+  const l=t-1.45-i*.1;
+  if(l>0&&l<.95&&PLANT.width){const a=clamp(l/.15)*(1-clamp((l-.65)/.3)),sz=w*.56*(1+.6*(1-ease(clamp(l/.25))));glow(cx,top+h*.42,sz,.6*a,'130,240,100');
+    x.save();x.globalAlpha=a;x.shadowColor='#8cff6a';x.shadowBlur=14;x.drawImage(PLANT,cx-sz/2,top+h*.42-sz/2,sz,sz);x.restore();}
+}
+
+  var KINDS = { roots: { draw: roots, at: 0, end: ROOTS_END }, roar: { draw: function (g, c, t) { roar(g, c.from, c, t); }, at: ROAR_HIT, end: ROAR_END }, moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
@@ -685,5 +748,5 @@ function roarCards(src,dst,sp){
     })();
   }
 
-  window.BazarBeasts = { play: play, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, ROOTS_MARK_MS: ROOTS_MARK * 1000, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

@@ -29,7 +29,8 @@
     pierpaolo: { c: '#c3cad4', draw: 'sword' },
     sword: { c: '#c3cad4', draw: 'sword' },
     mariute: { c: '#b7c9a0', draw: 'smoke' },
-    // solo cura, senza un effetto proprio (Radici, Peppe oro): compare il cuore
+    roots: { c: '#7ddc5a', draw: 'roots' },
+    // solo cura, senza un effetto proprio (Peppe oro): compare il cuore
     mend: { c: '#e07a84', draw: 'mend' },
     zizabel: { c: '#c9d1da', draw: 'axe' },
     rina: { c: '#c98a3a', draw: 'horn' },
@@ -145,6 +146,7 @@
       if (fx.draw === 'nova') at = BazarBeasts.NOVA_MS + 450;
       if (fx.draw === 'moon') at = BazarBeasts.MOON_MS;
       if (fx.draw === 'roar') at = BazarBeasts.ROAR_MARK_MS;
+      if (fx.draw === 'roots') at = BazarBeasts.ROOTS_MARK_MS;
       if (fx.draw === 'pack') at = land + 800;
       // la carica degli altri Insetti non ha il corno: la spada arriva subito
       if (fx.draw === 'horn' && !e.to.some(function (t) { return t.gored; })) at = HIT;
@@ -216,6 +218,14 @@
       if (fx.draw === 'moon') {
         BazarBeasts.play(layer, 'moon', { x: e.from.x, y: e.from.y, w: e.from.w, h: e.from.h, to: e.to }, 0, sp);
         layer.insertBefore(layer.lastChild, layer.firstChild); // la notte sta sotto le spade, che restano chiare
+        return;
+      }
+      // le radici su ogni Pianta curata; stanno sotto i cuori
+      if (fx.draw === 'roots') {
+        e.to.forEach(function (t, i) {
+          BazarBeasts.play(layer, 'roots', { x: t.x, y: t.y, w: t.w, h: t.h, i: i }, 0, sp);
+          layer.insertBefore(layer.lastChild, layer.firstChild);
+        });
         return;
       }
       // il ruggito va sul bersaglio; il buio sta sotto i segni

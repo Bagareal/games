@@ -603,7 +603,12 @@
   // Radici: con almeno due Piante in campo, chi è stata ferita in questo scambio recupera 1
   function roots(S, p, list) {
     if (S.p[p].field.filter(function (u) { return fam(u) === 'v' && hp(u) > 0; }).length < 2) return;
-    list.forEach(function (u) { if (fam(u) === 'v') heal(S, u, 1); });
+    list.forEach(function (u) {
+      if (fam(u) !== 'v') return;
+      var was = u.dmg;
+      heal(S, u, 1);
+      if (u.dmg < was) pow(S, 'roots', u.uid, [{ uid: u.uid, heal: 1 }]);
+    });
   }
   // il combattimento di un solo attaccante; blockers = le creature che lo parano, in ordine
   function strike(S, p, uid, blockers) {

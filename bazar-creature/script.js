@@ -1098,6 +1098,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (f.pow && f.pow.some(function (w) { return w.k === 'sandra'; })) d = Math.max(d, BazarBeasts.LOCK_END_MS);
     if (f.pow && f.pow.some(function (w) { return w.k === 'santino'; })) d = Math.max(d, 2100);
     if (f.pow && f.pow.some(function (w) { return w.k === 'pierpaolo_down'; })) d = Math.max(d, BazarBeasts.ROAR_MARK_MS + 1300);
+    if (f.pow && f.pow.some(function (w) { return w.k === 'roots'; })) d = Math.max(d, BazarBeasts.ROOTS_MARK_MS + 1300);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mauro'; })) d = Math.max(d, BazarBeasts.MOON_MS + 1300);
     if (f.pow && f.pow.some(function (w) { return w.k === 'gennaro'; })) d = Math.max(d, BazarBeasts.NOVA_MS + 900);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mariute'; })) d = Math.max(d, BazarBeasts.SMOKE_MS);
@@ -1541,7 +1542,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (cs) cs.classList.add('cast');
       if (f.pow && f.pow.length) {
         playPowers(f.pow, spots, false);
-        var lands = f.pow.some(function (w) { return w.k === 'gennaro'; }) ? BazarBeasts.NOVA_MS : f.pow.some(function (w) { return w.k === 'pierpaolo_down'; }) ? BazarBeasts.ROAR_MARK_MS : BazarPowers.HIT;
+        var lands = f.pow.some(function (w) { return w.k === 'gennaro'; }) ? BazarBeasts.NOVA_MS : f.pow.some(function (w) { return w.k === 'pierpaolo_down'; }) ? BazarBeasts.ROAR_MARK_MS : f.pow.some(function (w) { return w.k === 'roots'; }) ? BazarBeasts.ROOTS_MARK_MS : BazarPowers.HIT;
         later(function () { changes(); hitEffects(f, prevMap); }, lands / sp);
       } else if (late) changes();
     }

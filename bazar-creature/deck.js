@@ -581,9 +581,10 @@
   function healsAfter(ev) {
     return ev.some(function (e) { return e.t === 'mend' && ev.some(function (h) { return h.t === 'hit' && h.uid === e.uid; }); });
   }
-  function showHeal(card, uid, n, later, spell) {
+  // roots: la cura delle Radici arriva dopo l'animazione, e il cuore lo mette lei
+  function showHeal(card, uid, n, later, spell, roots) {
     var f = fx(), num = card.querySelector('.st.h');
-    var say_ = function () { var c = f.ctr(card); if (spell) f.text(later ? { x: c.x, y: c.y + c.w * 0.45 } : c, '+' + n, '#8dff6a', Math.round(c.w * 0.46)); else f.mark(c, 'heart', n); };
+    var say_ = function () { if (roots) return; var c = f.ctr(card); if (spell) f.text(later ? { x: c.x, y: c.y + c.w * 0.45 } : c, '+' + n, '#8dff6a', Math.round(c.w * 0.46)); else f.mark(c, 'heart', n); };
     showNums(card, uid);
     var alive_ = E.find(G.S.p[0].field, uid) || E.find(G.S.p[1].field, uid);
     if (!later || !num || !alive_) { say_(); return; }
@@ -593,11 +594,11 @@
       if (!card.isConnected) return;
       num.textContent = after; num.className = cls;
       card.classList.add('buffed'); say_();
-    }, HEAL_AFTER);
+    }, roots || HEAL_AFTER);
   }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
   // le abilità scattate: l'effetto parte dalla carta che agisce
-  function powBase(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pierpaolo_down'; })) return BazarBeasts.ROAR_MARK_MS + 1300; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mauro'; })) return BazarBeasts.MOON_MS + 1300; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'gennaro'; })) return BazarBeasts.NOVA_MS + 900; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'sandra'; })) return BazarBeasts.LOCK_END_MS; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'santino'; })) return 2100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
+  function powBase(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'roots'; })) return BazarBeasts.ROOTS_MARK_MS + 2200; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pierpaolo_down'; })) return BazarBeasts.ROAR_MARK_MS + 1300; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mauro'; })) return BazarBeasts.MOON_MS + 1300; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'gennaro'; })) return BazarBeasts.NOVA_MS + 900; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'sandra'; })) return BazarBeasts.LOCK_END_MS; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'santino'; })) return 2100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
   // e in più il tempo perché si vedano cuore e spada
   function powMs(ev) { return Math.max(powBase(ev), U().fx.powMs(ev.filter(function (e) { return e.t === 'pow'; }))); }
   function powers(ev, cardOf) {
@@ -609,7 +610,7 @@
       var to = [];
       e.to.forEach(function (x) {
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
-        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; p.broke = x.broke; p.armor = x.armor; p.gored = x.gored; p.charge = x.charge; p.eyed = x.eyed; p.stab = x.stab; to.push(p); }
+        if (t_) { var p = spot(t_); p.up = x.up; p.heal = x.heal; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; p.broke = x.broke; p.armor = x.armor; p.gored = x.gored; p.charge = x.charge; p.eyed = x.eyed; p.stab = x.stab; to.push(p); }
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (e.k === 'zizabel') e.to.forEach(function (x) { var c = x.broke && cardOf(x.uid); if (c) setTimeout(function () { f.shake(c, 320, 6); }, BazarBeasts.AXE_MS); });
@@ -638,8 +639,13 @@
   function impacts(ev, cardOf, wait_) {
     var S = G.S, f = fx(), total = {}, mended = {}, byPow = {};
     ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n; }); });
-    var now = session, fire = function () { if (alive(now)) powers(ev, cardOf); };
+    // le Radici partono dopo il colpo, quando chi ha attaccato è tornato al suo posto
+    var isRoot = function (e) { return e.t === 'pow' && e.k === 'roots'; };
+    var rootsIn = (wait_ || 0) + 500, rooted = {};
+    ev.forEach(function (e) { if (isRoot(e)) rooted[e.from] = rootsIn + BazarBeasts.ROOTS_MARK_MS; });
+    var now = session, fire = function () { if (alive(now)) powers(ev.filter(function (e) { return !isRoot(e); }), cardOf); };
     if (wait_) setTimeout(fire, wait_); else fire();
+    if (ev.some(isRoot)) setTimeout(function () { if (alive(now)) powers(ev.filter(isRoot), cardOf); }, rootsIn);
     ev.forEach(function (e) {
       var card = e.uid !== undefined && cardOf(e.uid);
       if (e.t === 'heal' && e.from !== undefined && cardOf(e.from)) return;
@@ -682,7 +688,7 @@
       if (n >= 6) f.screenShake(Math.min(10, 3 + n / 2), box);
     });
     var spell = ev.some(function (e) { return e.t === 'spell'; });
-    Object.keys(mended).forEach(function (uid) { showHeal(cardOf(+uid), +uid, mended[uid], total[uid] > 0, spell); });
+    Object.keys(mended).forEach(function (uid) { showHeal(cardOf(+uid), +uid, mended[uid], total[uid] > 0 || !!rooted[uid], spell, rooted[uid]); });
     // chi ha appena attaccato prima torna al suo posto
     flyLife(ev, cardOf, ev.some(function (e) { return e.t === 'attack'; }) ? 450 : 0);
   }
