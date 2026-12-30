@@ -744,6 +744,8 @@
       }
       // Adalberto: l'occhio sulla preda, poi la spada con i danni in più
       if (sight) { var eyed = at(t); eyed.eyed = true; var seer = at(a); seer.charge = sight.n; pow('adalberto', at(a), [eyed, seer]); }
+      // Burletta: il pugnale alle spalle, poi la spada con i danni in più
+      if (ambush) { var stabbed = at(t); stabbed.stab = true; var rogue = at(a); rogue.charge = ambush.n; pow('burletta', at(a), [stabbed, rogue]); }
       // Rina carica: il corno sul bersaglio; chi prende la carica da lei mostra solo la spada
       if (charge) {
         var mineC = at(a); mineC.charge = charge;

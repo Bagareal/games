@@ -10,10 +10,11 @@
    L'ascia di Zizabel (fx_axe) vola roteando dalla sua carta, si pianta nel bersaglio e manda in pezzi lo scudo.
    Il corno di Rina (fx_horn) carica dalla sua carta e si pianta al centro del bersaglio.
    L'occhio di Adalberto (fx_eye, fx_eye_shut) si apre sotto la preda e la colpisce con un lampo.
+   Il pugnale di Burletta (fx_dagger) esce dall'ombra alle spalle del bersaglio e lo trafigge.
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
   DROP.src = 'img/fx_venom.webp';
@@ -24,6 +25,7 @@
   HORN.src = 'img/fx_horn.webp';
   EYE.src = 'img/fx_eye.webp';
   SHUT.src = 'img/fx_eye_shut.webp';
+  DAG.src = 'img/fx_dagger.webp';
   UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
   PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
 function rng(s){return ()=>(s=(s*16807)%2147483647)/2147483647;}
@@ -458,6 +460,34 @@ function sword(g,a,b,t,n){
       flash(g,c.x,c.y,w*1.1,1-clamp(t/.32),'rgba(255,225,130,A)');
       sparks(g,c.x,c.y,t,24,9,['#fff','#ffe59a','#ffb830'],w*1.1,3.2);}}
 
+  /* il pugnale di Burletta: l'ombra lo avvolge, scivola alle spalle del nemico, il pugnale esce dal buio e
+     trafigge. DTX,DTY: la punta in img/fx_dagger.webp; DAX,DAY: il punto a filo della carta; DUX,DUY: verso la punta */
+  const DAG_AT=1.3,DAG_END=2.4,DTX=2,DTY=811,DAX=170,DAY=633,DUX=-.694,DUY=.720;
+  function dagAt(g,x,y,sc,fy,al,wob,cut){if(al<=0||!DAG.complete)return;g.save();g.globalAlpha=al;g.translate(x,y);g.scale(1,fy);g.rotate(wob);g.scale(sc,sc);
+    if(cut){const nx=-DUY,ny=DUX,L=3000;g.beginPath();g.moveTo(nx*L,ny*L);g.lineTo(-nx*L,-ny*L);g.lineTo(-nx*L-DUX*L,-ny*L-DUY*L);g.lineTo(nx*L-DUX*L,ny*L-DUY*L);g.closePath();g.clip();}
+    g.translate(-DAX,-DAY);g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=14;g.shadowOffsetY=6;g.drawImage(DAG,0,0);g.restore();}
+  function murk(g,x,y,rad,al,seed,T){if(al<=0||rad<=0)return;const r=rng(seed);for(let i=0;i<18;i++){const an=r()*6.283+T*(r()-.5)*5,d=rad*.6*Math.sqrt(r()),px=x+Math.cos(an)*d,py=y+Math.sin(an)*d*.8,q=rad*(.3+r()*.4),
+    gr=g.createRadialGradient(px,py,0,px,py,q);gr.addColorStop(0,(i%4?'rgba(6,10,12,':'rgba(30,90,70,')+al*.8+')');gr.addColorStop(1,'rgba(6,10,12,0)');g.fillStyle=gr;g.beginPath();g.arc(px,py,q,0,7);g.fill();}}
+  function cutline(g,x,y,w,fy,t){if(t<0||t>.5)return;const k=clamp(t/.07);g.save();g.translate(x,y);g.scale(1,fy);g.rotate(Math.atan2(DUY,DUX));g.globalAlpha=1-clamp((t-.15)/.35);
+    const L=w*.95,x1=-L+2*L*k;[[w*.11,'rgba(60,220,160,.45)'],[w*.035,'#fff']].forEach(([h,col])=>{g.fillStyle=col;g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo((x1-L)/2,-h,x1,0);g.quadraticCurveTo((x1-L)/2,h,-L,0);g.fill();});g.restore();}
+  function dagger(g,a,c,T){const w=Math.min(c.w,a.w),fy=c.y>a.y?-1:1,sc=w*1.38/1120,t=T-DAG_AT,dx=DUX,dy=DUY*fy;
+    const along=d=>[c.x-dx*d,c.y-dy*d],tip=Math.hypot(DAX-DTX,DAY-DTY)*sc,home=along(w*.45);
+    murk(g,a.x,a.y,a.w*.75,clamp(T/.2)*(1-clamp((T-.75)/.35)),11,T);
+    const fly=clamp((T-.25)/.45);if(fly>0&&fly<1){for(let i=9;i>=0;i--){const v=ease(clamp(fly-i*.045));murk(g,a.x+(home[0]-a.x)*v-Math.sin(Math.PI*v)*w*.7,a.y+(home[1]-a.y)*v,w*.34*(1-i/14),1-i/11,20+i,T);}}
+    murk(g,home[0],home[1],w*.8*ease(clamp((T-.62)/.25)),clamp((T-.62)/.2)*(1-clamp((t-.05)/.4)),31,T);
+    const al=clamp((T-.75)/.18)*(1-clamp((t-.75)/.3));
+    if(t<0){const show=back(clamp((T-.75)/.25)),pull=ease(clamp((T-1)/.2)),lunge=Math.pow(clamp((T-1.2)/.1),3);
+      let d=tip+w*(.05*show+.22*pull);d+=(tip*.2-d)*lunge;
+      if(lunge>0)for(let i=3;i>0;i--){const p=along(d+i*w*.14);dagAt(g,p[0],p[1],sc,fy,.14*(4-i),0);}
+      const p=along(d);dagAt(g,p[0],p[1],sc,fy,al,Math.sin(T*40)*.015*pull);
+      if(T>1.05)flash(g,p[0]+dx*tip,p[1]+dy*tip,w*.22,Math.sin(Math.PI*clamp((T-1.05)/.15)),'rgba(230,255,245,A)');
+      return;}
+    cutline(g,c.x,c.y,w,fy,t);flash(g,c.x,c.y,w*.95,.9*(1-clamp(t/.25)),'rgba(190,255,225,A)');
+    const p=along(Math.max(0,tip*(1-back(clamp(t/.09)))));
+    dagAt(g,p[0],p[1],sc,fy,al,Math.sin(t*55)*.06*Math.exp(-t*7),t>.03);
+    murk(g,c.x,c.y,w*.35,.7*(1-clamp(t/.6))*clamp(t/.05),41,T);
+    sparks(g,c.x,c.y,t,22,9,['#fff','#bfffe0','#3fbf90','#c3cad4'],w*1.15,3.2);}
+
   var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
@@ -471,6 +501,7 @@ function sword(g,a,b,t,n){
     axe: { draw: function (g, c, t) { axe(g, c.from, c, t); }, at: AXE_AT, end: AXE_END },
     horn: { draw: function (g, c, t) { horn(g, c.from, c, t); }, at: HORN_AT, end: HORN_END },
     eye: { draw: function (g, c, t) { eye(g, c.from, c, t); }, at: EYE_AT, end: EYE_END },
+    dagger: { draw: function (g, c, t) { dagger(g, c.from, c, t); }, at: DAG_AT, end: DAG_END },
     smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.lost); }, at: 0, end: 5.15 },
     mark: { draw: function (g, c, t) { mark(g, c, t, c.what, c.v); }, at: 0, end: 1.45 } };
 
@@ -492,5 +523,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

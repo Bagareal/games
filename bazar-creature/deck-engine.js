@@ -635,6 +635,8 @@
     log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
     // Adalberto: l'occhio sulla preda, poi la spada con i danni in più
     if (a.chr === 'adalberto' && (ds.length || !blocked)) pow(S, 'adalberto', a.uid, [ds.length ? { uid: ds[0].uid, eyed: true } : { face: o, eyed: true }, { uid: a.uid, charge: step(a, 1, 2) }]);
+    // Burletta: il pugnale alle spalle, poi la spada con i danni in più
+    if (ambush && (ds.length || !blocked)) pow(S, 'burletta', a.uid, [ds.length ? { uid: ds[0].uid, stab: true } : { face: o, stab: true }, { uid: a.uid, charge: step(a, 1, 2) }]);
     // Rina carica: il corno sul bersaglio; chi prende la carica da lei mostra solo la spada
     if (charge && (ds.length || !blocked)) {
       var mine = { uid: a.uid, charge: charge };
