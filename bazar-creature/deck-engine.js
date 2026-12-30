@@ -281,8 +281,9 @@
       if (u.lv === GOLD && strongest.length) { strongest[0].ba -= 3; pow(S, 'pierpaolo', u.uid, [{ uid: strongest[0].uid }]); }
     }
     if (u.chr === 'franco') {
-      others.forEach(function (x) { give(S, x, 0, n + (u.lv >= 3 && fam(x) === 'm' ? 1 : 0)); });
-      pow(S, 'franco', u.uid, others.map(function (x) { return { uid: x.uid }; }));
+      var gain = function (x) { return n + (u.lv >= 3 && fam(x) === 'm' ? 1 : 0); };
+      others.forEach(function (x) { give(S, x, 0, gain(x)); });
+      pow(S, 'franco', u.uid, others.map(function (x) { return { uid: x.uid, gain: gain(x) }; }));
     }
     if (u.chr === 'sandra') lock(S, p, u);
     if (u.chr === 'gennaro' && u.lv === GOLD) foe.field.forEach(function (x) { strikeFx(S, 'gennaro', u, 1 - p, x, 2, true); });

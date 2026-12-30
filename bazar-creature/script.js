@@ -1362,7 +1362,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if ((x.face !== undefined) !== faces) return;
         if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
-        if (s) to.push(x.heal || x.up ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up } : s);
+        if (s) to.push(x.heal || x.up || x.gain ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain } : s);
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });
@@ -1407,7 +1407,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function flushPow() {
     var w = G.me && G.me.pow; if (!w) return;
     delete G.me.pow;
-    later(function () { playPowers([{ k: w.k, from: { uid: w.from }, to: w.to.map(function (uid) { return { uid: uid }; }) }], null, false); }, 120);
+    later(function () { playPowers([{ k: w.k, from: { uid: w.from }, to: w.to.map(function (uid) { return { uid: uid, gain: w.gain }; }) }], null, false); }, 120);
   }
   // frame con un colpo in volo: la carta tiene i numeri di prima finché il colpo non arriva
   function hasImpact(f) { return f.note === 'attacco' || f.note === 'fulmine' || (f.note === 'inizio' && !!f.tgt); }

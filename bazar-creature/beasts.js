@@ -1,4 +1,4 @@
-/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
+/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, cuore di Franco, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
    La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
    Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
    L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
@@ -217,6 +217,25 @@ function fire(g,a,b,t){
   sparks(g,b.x,b.y,v,28,23,['#fff','#bfeaff','#3fb6ff'],w*1.05,3.2);
 }
 
+// la vita data da Franco: un cuore col valore sopra, parte da lui e arriva su ogni alleato
+function hpath(g){g.beginPath();g.moveTo(0,46);g.bezierCurveTo(-18,32,-52,10,-52,-18);g.bezierCurveTo(-52,-40,-36,-50,-24,-50);g.bezierCurveTo(-11,-50,-2,-42,0,-31);g.bezierCurveTo(2,-42,11,-50,24,-50);g.bezierCurveTo(36,-50,52,-40,52,-18);g.bezierCurveTo(52,10,18,32,0,46);g.closePath();}
+function hput(g,x,y,w,sc,al,txt){if(al<=0||sc<=0)return;g.save();g.globalAlpha=al;g.translate(x,y);g.scale(w/104*sc,w/104*sc);
+  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=14;g.shadowOffsetY=4;hpath(g);const gr=g.createLinearGradient(0,-50,0,46);gr.addColorStop(0,'#c4545c');gr.addColorStop(.55,'#a93642');gr.addColorStop(1,'#7c222e');g.fillStyle=gr;g.fill();g.shadowColor='transparent';
+  g.lineWidth=5;g.strokeStyle='#4a0410';g.stroke();g.save();hpath(g);g.clip();g.lineWidth=7;g.strokeStyle='rgba(255,190,190,.18)';g.translate(0,3);hpath(g);g.stroke();g.restore();
+  g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(-29,-30,13,8,-.65,0,7);g.fill();
+  g.font='900 44px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#3a0009';g.strokeText(txt,0,-9);g.fillStyle='#fff';g.fillText(txt,0,-9);g.restore();}
+function heart(g,a,b,t,n){
+  const GO=.3,FLY=.5,w=a.w,u=(t-GO)/FLY,v=t-GO-FLY,txt='+'+n;
+  if(t<0)return;
+  flash(g,a.x,a.y,w,.5*clamp(t/.15)*(1-clamp((t-.35)/.3)),'rgba(255,90,110,A)');
+  if(t<GO){hput(g,a.x,a.y,w*.64,back(clamp(t/.24)),clamp(t/.1),txt);return;}
+  if(u<1){const e=u*u*(3-2*u);hput(g,a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e-Math.sin(Math.PI*e)*w*.6,w*.64,1-.12*Math.sin(Math.PI*e),1,txt);return;}
+  flash(g,b.x,b.y,w,.6*(1-clamp(v/.3)),'rgba(255,100,115,A)');
+  const beat=v<.25?Math.sin(Math.PI*v/.25)*.25:0,out=clamp((v-.8)/.3);
+  hput(g,b.x,b.y-out*w*.25,w*.64,1+beat,1-out,txt);
+  sparks(g,b.x,b.y,v,14,31,['#fff','#ffb4bc','#c4545c'],w*.8,3);
+}
+
   var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
@@ -226,6 +245,7 @@ function fire(g,a,b,t){
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
     pack: { draw: function (g, c, t) { pack(g, c.from, c, t); }, at: PACK_AT, end: 2.05 },
     venom: { draw: venom, at: 0.64, end: 1.72 },
+    heart: { draw: function (g, c, t) { heart(g, c.from, c, t, c.gain); }, at: 0.8, end: 1.9 },
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
 

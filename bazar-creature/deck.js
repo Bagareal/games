@@ -607,7 +607,7 @@
       var to = [];
       e.to.forEach(function (x) {
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
-        if (t_) { var p = spot(t_); p.up = x.up; to.push(p); }
+        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; to.push(p); }
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (e.k === 'andreina') e.to.forEach(function (x) {

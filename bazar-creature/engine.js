@@ -221,7 +221,7 @@
     var got = [];
     applyEffect(d.grido, { own: side.board, self: u, rng: rng, hit: got });
     // per l'animazione in fase di acquisto
-    if (got.length) side.pow = { k: d.chr, from: u.uid, to: got.map(function (x) { return x.uid; }) };
+    if (got.length) side.pow = { k: d.chr, from: u.uid, to: got.map(function (x) { return x.uid; }), gain: d.grido.hp };
   }
   function zoneOf(side, zone) { return zone === 'h' ? side.hand : side.board; }
   function sell(side, zone, i) {
