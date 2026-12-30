@@ -184,8 +184,8 @@
     log(S, { t: 'hit', uid: u.uid, n: n });
     // chi è ferito si infuria
     if (hp(u) > 0) {
-      if (u.chr === 'daniele') u.ba += step(u, 1, 2);
-      else if (fam(u) === 'n' && some(S.p[p], 'daniele').length) u.ba += 1;
+      var mad = u.chr === 'daniele' ? u : fam(u) === 'n' ? some(S.p[p], 'daniele')[0] : null;
+      if (mad) { var rage = mad === u ? step(u, 1, 2) : 1; u.ba += rage; pow(S, 'sword', mad.uid, [{ uid: u.uid, sword: rage }]); }
     }
     return out;
   }
@@ -276,10 +276,12 @@
       if (others.length) {
         var same = others.filter(function (x) { return fam(x) === 'm'; }), t = pick(same.length ? same : others, S.rng);
         give(S, t, n, fam(t) === 'm' ? 1 : 0);
-        pow(S, 'pierpaolo', u.uid, [{ uid: t.uid }]);
+        pow(S, 'pierpaolo', u.uid, [{ uid: t.uid, sword: n, gain: fam(t) === 'm' ? 1 : 0 }]);
       }
-      if (u.lv === GOLD && strongest.length) { strongest[0].ba -= 3; pow(S, 'pierpaolo', u.uid, [{ uid: strongest[0].uid }]); }
+      if (u.lv === GOLD && strongest.length) { strongest[0].ba -= 3; pow(S, 'pierpaolo_down', u.uid, [{ uid: strongest[0].uid }]); }
     }
+    // la Notte prende attacco appena Mauro scende o sale di livello
+    if (u.chr === 'mauro') pow(S, 'sword', u.uid, me.field.filter(function (x) { return fam(x) === 'n' && hp(x) > 0; }).map(function (x) { return { uid: x.uid, sword: step(u, 1, 2) }; }));
     if (u.chr === 'franco') {
       var gain = function (x) { return n + (u.lv >= 3 && fam(x) === 'm' ? 1 : 0); };
       others.forEach(function (x) { give(S, x, 0, gain(x)); });
@@ -710,7 +712,7 @@
     me.attacked = false;
     me.field.forEach(function (u) {
       u.sick = false; u.done = false; u.again = false; u.didAgain = false; u.tapped = false;
-      if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); }
+      if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); pow(S, 'sword', u.uid, [{ uid: u.uid, sword: step(u, 1, 2) }]); }
     });
     // chi comincia non pesca al primo turno
     // con la mano piena la carta pescata si scarta, altrimenti la partita potrebbe non finire mai
@@ -737,6 +739,7 @@
       if (u.chr === 'tony') {
         var mates = me.field.filter(function (x) { return x !== u && fam(x) === 'm'; }).length;
         give(S, u, step(u, 1, 2), mates >= 2 ? 1 : 0);
+        pow(S, 'sword', u.uid, [{ uid: u.uid, sword: step(u, 1, 2), gain: mates >= 2 ? 1 : 0 }]);
       }
       if (u.chr === 'massimo' && u.lv === GOLD) gain(S, p, 1, u.uid);
       if (fam(u) === 'l') gain(S, p, 1, u.uid);

@@ -24,7 +24,10 @@
     ugo: { c: '#9fd8ff', draw: 'soul' },
     nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
     colore: { c: '#ff8a5a', draw: 'paw' },
-    pierpaolo: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
+    // il dono di Pierpaolo è la spada (chiave sword); il suo oro toglie attacco al nemico e tiene gli archi
+    pierpaolo_down: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
+    pierpaolo: { c: '#c3cad4', draw: 'sword' },
+    sword: { c: '#c3cad4', draw: 'sword' },
     mariute: { c: '#b7c9a0', emb: 'plants', w: 0.55, h: 0.45, n: 4, arc: 0.2, grow: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#e8f0dccc,#8a9a78aa 45%,transparent 72%);filter:blur(2px)"></div>' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
@@ -176,12 +179,20 @@
       if (fx.draw === 'fangs') { fangs(layer, e, sp); return; }
       if (fx.draw === 'soul') { souls(layer, e, sp); return; }
       if (fx.draw === 'pack') { packs(layer, e, sp); return; }
-      // ragnatela: parte da Andreina; spine: ognuna col suo numero, partono in fila
-      if (fx.draw === 'web' || fx.draw === 'spines' || fx.draw === 'fire' || fx.draw === 'heart') {
+      // vita e attacco dati: prima il cuore, poi la spada
+      if (fx.draw === 'heart' || fx.draw === 'sword') {
         e.to.forEach(function (t) {
           // la vita data al giocatore vola già col suo cuore insieme ai punti vita (lifeFly in script.js)
-          if (fx.draw === 'heart' && !t.gain) return;
-          var c = { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from, gain: t.gain };
+          var c = { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from, gain: t.gain, sword: t.sword };
+          if (t.gain) BazarBeasts.play(layer, 'heart', c, HIT, sp);
+          if (t.sword) BazarBeasts.play(layer, 'sword', c, t.gain ? HIT + 1650 : HIT, sp);
+        });
+        return;
+      }
+      // ragnatela: parte da Andreina; spine: ognuna col suo numero, partono in fila
+      if (fx.draw === 'web' || fx.draw === 'spines' || fx.draw === 'fire') {
+        e.to.forEach(function (t) {
+          var c = { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from };
           if (fx.draw === 'spines') { c.i = thorns.filter(function (f) { return f === e.from; }).length; thorns.push(e.from); }
           BazarBeasts.play(layer, fx.draw === 'spines' ? 'spine' : fx.draw, c, HIT, sp);
         });

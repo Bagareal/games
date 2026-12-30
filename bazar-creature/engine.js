@@ -221,7 +221,7 @@
     var got = [];
     applyEffect(d.grido, { own: side.board, self: u, rng: rng, hit: got });
     // per l'animazione in fase di acquisto
-    if (got.length) side.pow = { k: d.chr, from: u.uid, to: got.map(function (x) { return x.uid; }), gain: d.grido.hp };
+    if (got.length) side.pow = { k: d.chr, from: u.uid, to: got.map(function (x) { return x.uid; }), gain: d.grido.hp, sword: d.grido.atk };
   }
   function zoneOf(side, zone) { return zone === 'h' ? side.hand : side.board; }
   function sell(side, zone, i) {
@@ -326,7 +326,9 @@
   function endTurn(side, rng) {
     side.board.forEach(function (u) {
       var d = DEFS[u.id];
+      var before = u.atk;
       if (d.fine) applyEffect(d.fine, { own: side.board, self: u, rng: rng });
+      u.fed = u.atk - before;
     });
   }
 
@@ -447,6 +449,8 @@
     var rises = [];   // creature rinate, con il motivo, per l'animazione
     var pows = [];    // abilità scattate: chi e su chi, per l'animazione
     function at(u, n) { var x = { side: S[0].board.indexOf(u) >= 0 ? 0 : 1, uid: u.uid }; if (n) x.n = n; return x; }
+    // bersaglio a cui sale l'attacco: si vede la spada col valore
+    function blade(u, n) { var x = at(u); x.sword = n; return x; }
     // k = creatura che agisce; to = bersagli già pronti (at(...) oppure { face: lato })
     // bit = il nemico morso (Palmiro): il morso si vede anche quando non c'è vita da recuperare
     function pow(k, from, to, bit) { if (from && (to.length || bit)) { var w = { k: k, from: from, to: to }; if (bit) w.bit = bit; pows.push(w); } }
@@ -559,6 +563,10 @@
     function alive(u) { return u.hp > 0; }
     frames[0].a = frames[0].a.filter(alive); frames[0].b = frames[0].b.filter(alive);
     deaths(first);
+    // Tony è cresciuto alla fine del turno, fuori dallo scontro: la sua spada si vede qui
+    [first, 1 - first].forEach(function (si) {
+      S[si].board.forEach(function (u) { if (u.fed && u.hp > 0) { pow('sword', at(u), [blade(u, u.fed)]); frame('inizio', { side: si, uid: u.uid }); } });
+    });
     // abilità di inizio scontro
     [first, 1 - first].forEach(function (si) {
       S[si].board.slice().forEach(function (u) {
@@ -567,7 +575,7 @@
         if (u.id === 'pierpaolo_' + GOLD_LEVEL && foe.length) {
           var top = foe.reduce(function (a, b) { return b.atk > a.atk ? b : a; });
           top.atk = Math.max(0, top.atk - 3);
-          pow('pierpaolo', at(u), [at(top)]);
+          pow('pierpaolo_down', at(u), [at(top)]);
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: top.uid });
         }
         // Gennaro oro: supernova su tutta la squadra nemica
@@ -593,7 +601,7 @@
         } else if (d.inizio.t === 'night') {
           give(u, d.inizio.n, 0);
           kin(S[si].board, u).forEach(function (x) { give(x, d.inizio.n, 0); });
-          pow('mauro', at(u), [at(u)].concat(kin(S[si].board, u).map(function (x) { return at(x); })));
+          pow('sword', at(u), [u].concat(kin(S[si].board, u)).map(function (x) { return blade(x, d.inizio.n); }));
           frame('inizio', { side: si, uid: u.uid });
         } else if (d.inizio.t === 'damage') {
           if (!foe.length) return;
@@ -636,6 +644,14 @@
       if (!r || u.hp <= 0) return;
       give(u, r.n, 0);
       kin(S[si].board, u).forEach(function (x) { give(x, 1, 0); });
+      var to = [blade(u, r.n)].concat(kin(S[si].board, u).map(function (x) { return blade(x, 1); }));
+      // ferito più volte nello stesso momento: una spada sola col totale
+      var had = pows.filter(function (w) { return w.k === 'sword' && w.from.uid === u.uid; })[0];
+      if (!had) return pow('sword', at(u), to);
+      to.forEach(function (t) {
+        var same = had.to.filter(function (y) { return y.uid === t.uid; })[0];
+        if (same) same.sword += t.sword; else had.to.push(t);
+      });
     }
     // Palmiro morde e recupera vita; gli altri della Notte recuperano 1
     function drain(si, u, prey) {
@@ -785,6 +801,7 @@
           var dawn = DEFS[u.id].alba;
           if (!dawn) return;
           u.atk += dawn.n; changed = true;
+          pow('sword', at(u), [blade(u, dawn.n)]);
           frame('inizio', { side: si, uid: u.uid });
         });
       });

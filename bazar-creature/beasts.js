@@ -1,4 +1,4 @@
-/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, cuore di Franco, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
+/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, cuore della vita, spada dell’attacco, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
    La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
    Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
    L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
@@ -239,6 +239,58 @@ function heart(g,a,b,t,n){
   sparks(g,b.x,b.y,v,14,31,['#fff','#ffb4bc','#c4545c'],w*.8,3);
 }
 
+// la spada: usata da ogni creatura che aumenta l’attacco (le magie hanno la loro animazione)
+var SWD;
+function makeSword(){
+  const c=document.createElement('canvas');c.width=300;c.height=720;const g=c.getContext('2d');let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  g.translate(150,0);g.lineJoin='round';g.lineCap='round';
+  const lin=(x0,y0,x1,y1,st)=>{const q=g.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,col])=>q.addColorStop(o,col));return q;};
+  const poly=p=>{g.beginPath();g.moveTo(...p[0]);p.slice(1).forEach(q=>g.lineTo(...q));g.closePath();};
+  // lama: due facce, una in luce e una in ombra, punta affilata
+  const blade=[[0,16],[30,70],[37,120],[33,300],[36,470],[-36,470],[-33,300],[-37,120],[-30,70]];
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=16;poly(blade);g.fillStyle='#8a929c';g.fill();g.restore();
+  g.save();poly(blade);g.clip();
+  g.fillStyle=lin(-38,0,0,0,[[0,'#f4f7fa'],[.22,'#aab3bd'],[.6,'#d9dfe6'],[1,'#929ba6']]);g.fillRect(-40,0,40,480);
+  g.fillStyle=lin(0,0,38,0,[[0,'#5d6570'],[.45,'#8d96a1'],[.8,'#6b737e'],[1,'#c4ccd5']]);g.fillRect(0,0,40,480);
+  // riflessi obliqui sul metallo
+  g.fillStyle=lin(-40,120,40,230,[[0,'rgba(255,255,255,0)'],[.45,'rgba(255,255,255,0)'],[.55,'rgba(255,255,255,.55)'],[.7,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']]);g.fillRect(-40,0,80,480);
+  g.fillStyle=lin(0,300,0,470,[[0,'rgba(20,24,32,0)'],[1,'rgba(20,24,32,.45)']]);g.fillRect(-40,300,80,180);
+  // graffi e brunitura
+  for(let i=0;i<150;i++){const x=-34+r()*68,y=60+r()*400,l=4+r()*26;g.strokeStyle=r()<.5?'rgba(255,255,255,.28)':'rgba(30,36,44,.28)';g.lineWidth=.6+r();g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*3,y+l);g.stroke();}
+  // scanalatura centrale
+  poly([[0,110],[9,140],[8,455],[-8,455],[-9,140]]);g.fillStyle=lin(-10,0,10,0,[[0,'#4c545f'],[.5,'#7e8793'],[1,'#e2e7ee']]);g.fill();
+  g.restore();
+  g.strokeStyle='#eef3f8';g.lineWidth=2.5;g.beginPath();g.moveTo(-36,462);g.lineTo(-33,300);g.lineTo(-37,120);g.lineTo(-30,70);g.lineTo(0,16);g.stroke();
+  g.strokeStyle='#2b3038';g.lineWidth=2.5;g.beginPath();g.moveTo(0,16);g.lineTo(30,70);g.lineTo(37,120);g.lineTo(33,300);g.lineTo(36,470);g.stroke();
+  const bronze=(x0,x1)=>lin(x0,0,x1,0,[[0,'#4a3413'],[.25,'#c9a24e'],[.42,'#f6dd93'],[.65,'#9c7430'],[1,'#3d2a0d']]);
+  // impugnatura avvolta in cuoio
+  g.fillStyle=lin(-22,0,22,0,[[0,'#1d0f08'],[.4,'#7a4a2a'],[.6,'#5c3620'],[1,'#170b05']]);g.beginPath();g.roundRect(-20,500,40,136,8);g.fill();
+  for(let y=506;y<630;y+=17){g.strokeStyle='rgba(15,7,3,.85)';g.lineWidth=4;g.beginPath();g.moveTo(-20,y+12);g.quadraticCurveTo(0,y+8,20,y-2);g.stroke();g.strokeStyle='rgba(190,135,90,.45)';g.lineWidth=2;g.beginPath();g.moveTo(-18,y+16);g.quadraticCurveTo(0,y+12,18,y+3);g.stroke();}
+  // guardia con le estremità ricurve
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.shadowOffsetY=5;g.beginPath();g.moveTo(-40,466);g.bezierCurveTo(-80,470,-118,452,-132,434);g.bezierCurveTo(-138,470,-104,508,-44,506);g.lineTo(44,506);g.bezierCurveTo(104,508,138,470,132,434);g.bezierCurveTo(118,452,80,470,40,466);g.closePath();g.fillStyle=lin(0,450,0,510,[[0,'#f3d98c'],[.45,'#b08a3a'],[1,'#4a3413']]);g.fill();g.restore();
+  g.strokeStyle='#2a1c06';g.lineWidth=2.5;g.stroke();
+  const gem=(x,y,rad)=>{const q=g.createRadialGradient(x-rad*.35,y-rad*.35,1,x,y,rad);q.addColorStop(0,'#ffb0b0');q.addColorStop(.4,'#b01830');q.addColorStop(1,'#3a0410');g.fillStyle=q;g.beginPath();g.arc(x,y,rad,0,7);g.fill();g.strokeStyle='#f3d98c';g.lineWidth=3;g.stroke();};
+  gem(0,486,13);
+  // collare e pomolo
+  g.fillStyle=bronze(-28,28);g.beginPath();g.roundRect(-27,630,54,16,4);g.fill();g.stroke();
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fillStyle=bronze(-34,34);g.beginPath();g.arc(0,674,31,0,7);g.fill();g.restore();g.lineWidth=2.5;g.strokeStyle='#2a1c06';g.stroke();gem(0,674,11);
+  SWD=c;
+}
+function sput(g,x,y,w,sc,al,txt){if(al<=0||sc<=0)return;if(!SWD)makeSword();const H=w*1.55,k=H/720;
+  g.save();g.globalAlpha=al;g.translate(x,y);g.scale(sc,sc);
+  g.save();g.rotate(Math.PI/5);g.drawImage(SWD,-150*k,-360*k,300*k,H);g.restore();
+  g.font='900 '+w*.4+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w*.085;g.strokeStyle='#10141b';g.strokeText(txt,0,w*.04);g.fillStyle='#fff';g.fillText(txt,0,w*.04);g.restore();}
+function sword(g,a,b,t,n){
+  const GO=.3,FLY=.5,w=a.w*.78,u=(t-GO)/FLY,v=t-GO-FLY,txt='+'+n;
+  if(t<0)return;
+  if(t<GO){sput(g,a.x,a.y,w,back(clamp(t/.24)),clamp(t/.1),txt);return;}
+  if(u<1){const e=u*u*(3-2*u);sput(g,a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e-Math.sin(Math.PI*e)*a.w*.6,w,1-.12*Math.sin(Math.PI*e),1,txt);return;}
+  flash(g,b.x,b.y,a.w,.55*(1-clamp(v/.3)),'rgba(220,230,255,A)');
+  const beat=v<.25?Math.sin(Math.PI*v/.25)*.25:0,out=clamp((v-.55)/.25);
+  sput(g,b.x,b.y-out*a.w*.25,w,1+beat,1-out,txt);
+  sparks(g,b.x,b.y,v,14,31,['#fff','#ffe2a0','#c3cad4'],a.w*.8,3);
+}
+
   var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
@@ -248,6 +300,7 @@ function heart(g,a,b,t,n){
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
     pack: { draw: function (g, c, t) { pack(g, c.from, c, t); }, at: PACK_AT, end: 2.05 },
     venom: { draw: venom, at: 0.64, end: 1.72 },
+    sword: { draw: function (g, c, t) { sword(g, c.from, c, t, c.sword); }, at: 0.8, end: 1.6 },
     heart: { draw: function (g, c, t) { heart(g, c.from, c, t, c.gain); }, at: 0.8, end: 1.9 },
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };

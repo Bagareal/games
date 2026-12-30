@@ -66,6 +66,9 @@ is animated as a bite). When you add or change a creature or a category:
 - **Giving health**: every creature that gives health uses the same animation, the heart with the value written on it
   (`draw: 'heart'` in `bazar-creature/powers.js`, with `gain` on each target; life going to the player already flies as
   that heart). No artwork is needed.
+- **Raising attack**: every creature that raises attack uses the same animation, the sword with the value written on it
+  (`draw: 'sword'` in `powers.js`, with `sword` on each target). Creature that also gives health: heart first, then
+  sword. The exception is spells, which have their own animation (the blade spell).
 - **Creature ability** (belongs to one creature): animate it with artwork made for it, an image of the thing that acts
   (Palmiro's jaws, Ugo's soul, Andreina's web, Spinosa's thorns), stored as `bazar-creature/img/fx_<name>.webp`.
 
