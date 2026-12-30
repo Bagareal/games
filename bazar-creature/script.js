@@ -1097,6 +1097,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // il fumo di Mariute va piano, e il segno di vita o attacco va visto
     if (f.pow && f.pow.some(function (w) { return w.k === 'sandra'; })) d = Math.max(d, BazarBeasts.LOCK_END_MS);
     if (f.pow && f.pow.some(function (w) { return w.k === 'santino'; })) d = Math.max(d, 2100);
+    if (f.pow && f.pow.some(function (w) { return w.k === 'gennaro'; })) d = Math.max(d, BazarBeasts.NOVA_MS + 900);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mariute'; })) d = Math.max(d, BazarBeasts.SMOKE_MS);
     if (f.pow && f.note !== 'morti') d = Math.max(d, BazarPowers.ms(f.pow) + (f.note === 'attacco' ? 700 : 0));
     G.timer = setTimeout(tick, d / G.speed);
@@ -1537,7 +1538,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (cs) cs.classList.add('cast');
       if (f.pow && f.pow.length) {
         playPowers(f.pow, spots, false);
-        later(function () { changes(); hitEffects(f, prevMap); }, BazarPowers.HIT / sp);
+        var lands = f.pow.some(function (w) { return w.k === 'gennaro'; }) ? BazarBeasts.NOVA_MS : BazarPowers.HIT;
+        later(function () { changes(); hitEffects(f, prevMap); }, lands / sp);
       } else if (late) changes();
     }
   }

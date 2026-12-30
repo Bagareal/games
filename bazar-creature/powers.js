@@ -41,7 +41,7 @@
     pack: { c: '#ff3a20', draw: 'pack' },
     // questi non lanciano un oggetto: tracciano una linea
     emiliano: { c: '#8fd8ff', draw: 'zap' },
-    gennaro: { c: '#ffd65c', emb: 'light', line: 'beam' },
+    gennaro: { c: '#ffb020', draw: 'nova' },
     andreina: { c: '#e8ecf2', draw: 'web' },
     sandra: { c: '#ff3a2a', draw: 'reticle' },
     // il Firewall di 5antino davanti agli alleati (quando si rompe lo fa chi mostra il colpo)
@@ -121,10 +121,6 @@
       d += 'L' + t.x + ' ' + t.y;
       var flick = [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: .2, offset: 0.3 }, { opacity: 1, offset: 0.45 }, { opacity: .3, offset: 0.65 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
       draw(path(d, null, '#3aa8ff', 7) + path(d, null, '#fff', 2.5), flick, 300, 500);
-    } else if (fx.line === 'beam') {
-      var half = t.w * 0.3;
-      var d2 = 'M' + (s.x + nx * 4) + ' ' + (s.y + ny * 4) + 'L' + (t.x + nx * half) + ' ' + (t.y + ny * half) + 'L' + (t.x - nx * half) + ' ' + (t.y - ny * half) + 'L' + (s.x - nx * 4) + ' ' + (s.y - ny * 4) + 'Z';
-      draw(path(d2, 'rgba(255,214,92,.55)') + path(straight, null, '#fff6c8', 5), [{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], 80, 900);
     } else {
       // la luna di Mauro si alza sopra di lui e la sua luce tocca le creature della Notte
       var m = s.w * 0.6, my = Math.max(m / 2 + 2, s.y - s.h * 0.75);
@@ -172,6 +168,7 @@
       var fx = SHOTS[e.k]; if (!fx) return;
       var land = fx.draw in LAND ? LAND[fx.draw] : 350, at = HIT + land;
       if (fx.draw === 'soul') at = land + 250;
+      if (fx.draw === 'nova') at = BazarBeasts.NOVA_MS + 450;
       if (fx.draw === 'pack') at = land + 800;
       // la carica degli altri Insetti non ha il corno: la spada arriva subito
       if (fx.draw === 'horn' && !e.to.some(function (t) { return t.gored; })) at = HIT;
@@ -238,6 +235,14 @@
       if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
       if (fx.draw === 'zap') { zaps(layer, e, sp); return; }
       if (fx.draw === 'mend') return;
+      // la supernova è una sola anche quando i colpi arrivano uno per bersaglio
+      if (fx.draw === 'nova') {
+        var same = list.filter(function (o) { return o.k === e.k && o.from === e.from; });
+        if (same[0] !== e) return;
+        var hitAll = [].concat.apply([], same.map(function (o) { return o.to; }));
+        BazarBeasts.play(layer, 'nova', { x: e.from.x, y: e.from.y, w: e.from.w, h: e.from.h, to: hitAll }, BazarBeasts.NOVA_MS, sp);
+        return;
+      }
       // il mirino di Sandr4 parte da lei e si aggancia sulla preda
       if (fx.draw === 'reticle') {
         e.to.forEach(function (t) { BazarBeasts.play(layer, 'lock', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.LOCK_MS, sp); });

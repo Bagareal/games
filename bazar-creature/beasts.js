@@ -11,11 +11,13 @@
    Il corno di Rina (fx_horn) carica dalla sua carta e si pianta al centro del bersaglio.
    L'occhio di Adalberto (fx_eye, fx_eye_shut) si apre sotto la preda e la colpisce con un lampo.
    Il pugnale di Burletta (fx_dagger) esce dall'ombra alle spalle del bersaglio e lo trafigge.
-   Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
+   Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso.
+   La supernova di Gennaro oro (fx_supernova) nasce da lui, sale gonfiandosi, si comprime ed esplode su tutta la squadra nemica. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image();
   RET.src = 'img/fx_reticle.webp';
+  NOVA.src = 'img/fx_supernova.webp';
   WALL.src = 'img/fx_firewall.webp'; WFIRE.src = 'img/fx_firewall_fire.webp';
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
@@ -537,7 +539,33 @@ function sword(g,a,b,t,n){
   function lockhit(g,c,t){const x=c.x,y=c.y-c.h*.02;reticle(g,x,y,c.w*.88*(1+.3*Math.sin(Math.PI*clamp(t/.22))),0,1-clamp((t-.22)/.18),10+22*Math.max(0,1-t/.4));
     flash(g,x,y,c.w,.9*(1-clamp(t/.3)),'rgba(255,70,40,A)');}
 
-  var KINDS = { lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+// la supernova di Gennaro oro: un sole solo per tutta la squadra nemica (c.to sono le carte colpite)
+const NOVA_BOOM=1.45,NOVA_AT=1.6,NOVA_END=2.4;
+function nova(g,c,t){
+  const w=c.w,xs=c.to.map(r=>r.x),ex=(Math.min(...xs)+Math.max(...xs))/2,ey=(c.to[0].y+c.y)/2;
+  const sun=(x,y,s,rot,al)=>{if(al<=0||!NOVA.width)return;g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(rot);g.drawImage(NOVA,-s/2,-s/2,s,s);g.restore();};
+  if(t<NOVA_BOOM){
+    // nasce da lui, sale e si gonfia; poco prima di esplodere si comprime
+    const up=ease(clamp((t-.05)/.8)),x=c.x+(ex-c.x)*up,y=c.y+(ey-c.y)*up,sq=clamp((t-1.15)/.3);
+    const s=w*(.35+1.75*ease(clamp((t-.05)/1.1)))*(1-.38*sq*sq)*(1+.035*Math.sin(t*22));
+    flash(g,x,y,s*.8,(.45+.4*sq)*clamp(t/.15),'rgba(255,170,40,A)');sun(x,y,s,t*.9,clamp((t-.05)/.15));
+    for(let i=0;i<16;i++){const ph=(t*1.6+i*.137)%1,an=i*2.4,d=s*(.95-.6*ph);g.globalAlpha=ph*clamp((t-.3)/.3);g.fillStyle=i%2?'#ffe9a0':'#ffb020';g.fillRect(x+Math.cos(an)*d,y+Math.sin(an)*d,3,3);}
+    g.globalAlpha=1;return;
+  }
+  // esplosione: il sole si spalanca, lampo e onda d'urto
+  const u=t-NOVA_BOOM;
+  sun(ex,ey,w*(1.4+5.2*ease(clamp(u/.45))),1.3+u*.5,1-clamp((u-.08)/.45));
+  flash(g,ex,ey,w*(1+4.5*ease(clamp(u/.3))),.95*(1-clamp(u/.5)),'rgba(255,180,50,A)');
+  if(u<.3){g.fillStyle='rgba(255,240,200,'+.7*(1-u/.3)+')';g.fillRect(0,0,window.innerWidth,window.innerHeight);}
+  [0,.1].forEach((d,i)=>{const q=(u-d)/.6;if(q<=0||q>=1)return;g.save();g.globalAlpha=1-q;g.strokeStyle=i?'#ff9a20':'#ffe9a0';g.lineWidth=(i?5:9)*(1-q)+1;g.shadowColor='#ffb020';g.shadowBlur=14;
+    g.beginPath();g.ellipse(ex,ey,w*6*ease(q),w*3.2*ease(q),0,0,7);g.stroke();g.restore();});
+  c.to.forEach((r,i)=>{const h=u-.12-Math.abs(r.x-ex)/1600;if(h<=0)return;
+    flash(g,r.x,r.y,w*.8,.8*(1-clamp(h/.35)),'rgba(255,150,30,A)');
+    for(let j=0;j<9;j++){const an=j*.7+i,d=ease(clamp(h/.7))*(24+j%3*16);g.globalAlpha=clamp(1-h/.7);g.fillStyle=j%2?'#ffd24a':'#ff6a1a';g.fillRect(r.x+Math.cos(an)*d,r.y+Math.sin(an)*d-18*h,3.5,3.5);}
+    g.globalAlpha=1;});
+}
+
+  var KINDS = { nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
@@ -572,5 +600,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();
