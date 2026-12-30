@@ -742,6 +742,12 @@
           pow('zizabel', at(a), broken);
         }
       }
+      // Rina carica: il corno sul bersaglio; chi prende la carica da lei mostra solo la spada
+      if (charge) {
+        var mineC = at(a); mineC.charge = charge;
+        if (DEFS[a.id].carica) { var gored = at(t); gored.gored = true; pow('rina', at(a), [gored, mineC]); }
+        else pow('rina', at(me.board.filter(function (u) { return DEFS[u.id].carica && u.hp > 0; })[0] || a), [mineC]);
+      }
       m[t.uid] = damage(t, d1, sees(si, a));
       // chi cade al primo colpo di Burletta non contrattacca
       var quiet = ambush && t.hp <= 0;

@@ -8,10 +8,11 @@
    Il fuoco fatuo (fx_ghost_fire) parte da Ciro, va dritto e accende la carta colpita.
    La goccia di veleno (fx_venom, per Maura e per le prossime creature velenose) cade sulla carta colpita, schizza e cola.
    L'ascia di Zizabel (fx_axe) vola roteando dalla sua carta, si pianta nel bersaglio e manda in pezzi lo scudo.
+   Il corno di Rina (fx_horn) carica dalla sua carta e si pianta al centro del bersaglio.
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
   DROP.src = 'img/fx_venom.webp';
@@ -19,6 +20,7 @@
   WEB.src = 'img/fx_web.webp'; STUCK.src = 'img/fx_web_card.webp'; SPINE.src = 'img/fx_spine.webp';
   SOUL.src = 'img/fx_soul.webp';
   AXE.src = 'img/fx_axe.webp';
+  HORN.src = 'img/fx_horn.webp';
   UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
   PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
 function rng(s){return ()=>(s=(s*16807)%2147483647)/2147483647;}
@@ -390,6 +392,37 @@ function sword(g,a,b,t,n){
     sparks(g,hx,hy,t,26,9,['#fff','#ffe2a0','#c3cad4','#8a6526'],w*1.1,3.4);
     shards(g,c.x,c.y,w,t-.04);}
 
+  /* il corno di Rina: carica dalla sua carta, si pianta al centro del bersaglio e resta infilzato.
+     HX,HY: il punto di img/fx_horn.webp che resta a filo della carta (sopra, la punta è dentro) */
+  const HORN_AT=.72,HORN_END=1.85,HX=728,HY=300,HTURN=-.18;
+  function hornAt(g,x,y,sc,turn,al,fx,fy,cut){if(al<=0||!HORN.complete)return;g.save();g.globalAlpha=al;g.translate(x,y);g.scale(fx,fy);g.rotate(turn);g.scale(sc,sc);
+    if(cut){g.beginPath();g.rect(-1500,0,3000,2000);g.clip();}g.translate(-HX,-HY);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=12;g.shadowOffsetY=6;g.drawImage(HORN,0,0);g.restore();}
+  function hole(g,x,y,w,t){const r=rng(7),k=clamp(t/.08);g.save();g.globalAlpha=1-clamp((t-.75)/.3);g.translate(x,y);
+    for(let i=0;i<9;i++){const an=i/9*6.283+r()*.4,len=w*(.16+r()*.3)*k;let px=0,py=0;g.beginPath();g.moveTo(0,0);
+      for(let j=1;j<=4;j++){const q=an+(r()-.5)*.7;px+=Math.cos(q)*len/4;py+=Math.sin(q)*len/4;g.lineTo(px,py);}
+      g.strokeStyle='rgba(10,5,0,.95)';g.lineWidth=3;g.stroke();g.strokeStyle='rgba(255,215,150,.7)';g.lineWidth=1;g.stroke();}
+    g.fillStyle='rgba(8,4,0,.9)';g.beginPath();g.ellipse(0,0,w*.11*k,w*.065*k,HTURN,0,7);g.fill();g.restore();}
+  function dust(g,x,y,w,t,seed,n,up){const r=rng(seed);for(let i=0;i<n;i++){const d=r()*.12,u=(t-d)/(.45+r()*.3);if(u<0||u>1)continue;
+    const an=Math.PI*(up?1+r():r()*2),far=w*(.2+r()*.55)*ease(u),px=x+Math.cos(an)*far,py=y+Math.sin(an)*far*.55,rad=w*(.07+r()*.09)*(.5+u),q=g.createRadialGradient(px,py,0,px,py,rad);
+    q.addColorStop(0,'rgba(190,160,120,'+.6*(1-u)+')');q.addColorStop(1,'rgba(150,120,90,0)');g.fillStyle=q;g.beginPath();g.arc(px,py,rad,0,7);g.fill();}}
+  function chips(g,x,y,w,t){if(t<0||t>.65)return;const r=rng(23);for(let i=0;i<22;i++){const an=-Math.PI*(.08+r()*.84),v=w*(.6+r()*1.3),px=x+Math.cos(an)*v*t*1.3,py=y+Math.sin(an)*v*t*1.3+w*3*t*t,z=w*(.025+r()*.045);
+    g.save();g.globalAlpha=clamp((.65-t)/.25);g.translate(px,py);g.rotate(r()*6+t*(r()-.5)*30);g.fillStyle=['#8a5a2a','#c9954a','#4a2c12','#e8cf9a'][i%4];
+    g.beginPath();g.moveTo(-z,0);g.lineTo(0,-z*.45);g.lineTo(z*1.2,0);g.lineTo(0,z*.4);g.closePath();g.fill();g.restore();}}
+  function horn(g,a,c,T){const w=Math.min(c.w,a.w),t=T-HORN_AT,sc=w*.95/792,fx=c.x<a.x?-1:1,fy=c.y>a.y?-1:1;
+    const dx=fx*.72,dy=fy*-.69,along=d=>[c.x-dx*d,c.y-dy*d],mix=(p,q,u)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];
+    const from=[a.x+fx*w*.35,a.y-fy*a.h*.3],wound=along(w*1.15),tip=Math.hypot(HX-726,HY-9)*sc;
+    dust(g,a.x,a.y+a.h*.42,w,T-.42,8,10,true);
+    const al=clamp((T-.1)/.15)*(1-clamp((t-.8)/.25));
+    if(T<.42){const p=mix(from,wound,ease(clamp((T-.15)/.27)));dust(g,a.x,a.y+a.h*.4,w,T-.25,3,8,true);hornAt(g,p[0],p[1],sc,HTURN*ease(clamp((T-.15)/.27)),al,fx,fy);return;}
+    if(T<HORN_AT){const u=(T-.42)/(HORN_AT-.42);for(let i=4;i>0;i--){const v=clamp(u-i*.07),q=mix(wound,along(tip),v*v*v);hornAt(g,q[0],q[1],sc,HTURN,.09*(5-i)*u,fx,fy);}
+      const q=mix(wound,along(tip),u*u*u);hornAt(g,q[0],q[1],sc,HTURN,al,fx,fy);return;}
+    hole(g,c.x,c.y,w,t);
+    flash(g,c.x,c.y,w*1.05,.9*(1-clamp(t/.26)),'rgba(255,200,120,A)');
+    dust(g,c.x,c.y+c.h*.3,w*1.2,t,41,16,false);
+    const p=along(Math.max(0,tip*(1-back(clamp(t/.1)))));
+    hornAt(g,p[0],p[1],sc,HTURN+Math.sin(t*55)*.07*Math.exp(-t*7),al,fx,fy,t>.035);
+    chips(g,c.x,c.y,w,t-.02);sparks(g,c.x,c.y,t,20,9,['#fff','#ffe2a0','#e0a050'],w*1.1,3.2);}
+
   var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
@@ -401,6 +434,7 @@ function sword(g,a,b,t,n){
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
     soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 },
     axe: { draw: function (g, c, t) { axe(g, c.from, c, t); }, at: AXE_AT, end: AXE_END },
+    horn: { draw: function (g, c, t) { horn(g, c.from, c, t); }, at: HORN_AT, end: HORN_END },
     smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.lost); }, at: 0, end: 5.15 },
     mark: { draw: function (g, c, t) { mark(g, c, t, c.what, c.v); }, at: 0, end: 1.45 } };
 
@@ -422,5 +456,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, AXE_MS: AXE_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

@@ -609,10 +609,11 @@
     var ds = (blockers || []).map(function (id) { return find(foe.field, id); }).filter(Boolean);
     // era parato ma i difensori non ci sono più: il colpo va a vuoto
     var blocked = !!(blockers && blockers.length);
-    var n = atk(S, p, a);
+    var n = atk(S, p, a), charge = 0;
     if (!a.struck) {
-      if (a.chr === 'rina') n += Math.min(a.lv, 4) + 1;
-      else if (fam(a) === 'i' && some(me, 'rina').length) n += 1;
+      if (a.chr === 'rina') charge = Math.min(a.lv, 4) + 1;
+      else if (fam(a) === 'i' && some(me, 'rina').length) charge = 1;
+      n += charge;
     }
     if (a.chr === 'adalberto') n += step(a, 1, 2);
     // le ragnatele di Andreina aiutano gli Insetti
@@ -632,6 +633,12 @@
     a.done = true;
     a.again = false;
     log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
+    // Rina carica: il corno sul bersaglio; chi prende la carica da lei mostra solo la spada
+    if (charge && (ds.length || !blocked)) {
+      var mine = { uid: a.uid, charge: charge };
+      if (a.chr === 'rina') pow(S, 'rina', a.uid, [ds.length ? { uid: ds[0].uid, gored: true } : { face: o, gored: true }, mine]);
+      else pow(S, 'rina', some(me, 'rina')[0].uid, [mine]);
+    }
     if (care) { var life = me.life; gain(S, p, care, a.uid); if (me.life > life) pow(S, 'aspasio', a.uid, [{ face: p }]); }
     if (!blocked) { face(S, o, n); zap(S, p, a); cleanup(S); checkWin(S); return; }
     if (!ds.length) return;

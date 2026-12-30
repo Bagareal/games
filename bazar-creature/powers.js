@@ -32,6 +32,7 @@
     // solo cura, senza un effetto proprio (Radici, Peppe oro): compare il cuore
     mend: { c: '#e07a84', draw: 'mend' },
     zizabel: { c: '#c9d1da', draw: 'axe' },
+    rina: { c: '#c98a3a', draw: 'horn' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#d9707a', draw: 'heart' },
@@ -156,7 +157,7 @@
   }
 
   // quando il colpo è arrivato, per ogni effetto: dopo quello compare il segno di vita o attacco
-  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, axe: 1500, pack: BazarBeasts.PACK_MS, mend: 0 };
+  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, axe: 1500, horn: 1200, pack: BazarBeasts.PACK_MS, mend: 0 };
   function mark(layer, t, what, v, delay, sp) { BazarBeasts.play(layer, 'mark', { x: t.x, y: t.y, w: t.w, h: t.h, what: what, v: v }, delay, sp); }
   // somma quello che cambia a ogni carta, così tre spine sono un cuore solo col totale: i segni di una carta
   // escono uno dopo l'altro. Vale per le carte sul tavolo (x, y) e per quelle del motore (uid)
@@ -173,8 +174,10 @@
       var land = fx.draw in LAND ? LAND[fx.draw] : 350, at = HIT + land;
       if (fx.draw === 'soul') at = land + 250;
       if (fx.draw === 'pack') at = land + 800;
+      // la carica degli altri Insetti non ha il corno: la spada arriva subito
+      if (fx.draw === 'horn' && !e.to.some(function (t) { return t.gored; })) at = HIT;
       (e.to || []).forEach(function (t) {
-        var v = { hurt: t.n || 0, heal: t.heal || 0, atk: 0, down: fx.draw === 'smoke' ? 0 : t.lost || 0, sh: t.armor || 0, broke: t.broke || 0 };
+        var v = { hurt: t.n || 0, heal: t.heal || 0, atk: t.charge || 0, down: fx.draw === 'smoke' ? 0 : t.lost || 0, sh: t.armor || 0, broke: t.broke || 0 };
         if (fx.draw === 'soul' && t.up) { v.atk = t.up[0]; v.heal = t.up[1]; }
         if (fx.draw === 'pack') v.atk = 1;
         if (!v.hurt && !v.heal && !v.atk && !v.down && !v.sh && !v.broke) return;
@@ -239,6 +242,11 @@
       // l'ascia va solo a chi perde lo scudo (l'oro ha tra i bersagli anche se stessa)
       if (fx.draw === 'axe') {
         e.to.forEach(function (t) { if (t.broke) BazarBeasts.play(layer, 'axe', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.AXE_MS, sp); });
+        return;
+      }
+      // il corno va sul bersaglio; su chi carica resta solo la spada
+      if (fx.draw === 'horn') {
+        e.to.forEach(function (t) { if (t.gored) BazarBeasts.play(layer, 'horn', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.HORN_MS, sp); });
         return;
       }
       // vita e attacco dati: prima il cuore, poi la spada
