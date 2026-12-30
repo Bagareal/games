@@ -13,7 +13,8 @@
    Il pugnale di Burletta (fx_dagger) esce dall'ombra alle spalle del bersaglio e lo trafigge.
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso.
    La supernova di Gennaro oro (fx_supernova) nasce da lui, sale gonfiandosi, si comprime ed esplode su tutta la squadra nemica.
-   La luna di Mauro (fx_moon) sale sopra di lui nella notte che cala e i suoi raggi toccano le creature della Notte. */
+   La luna di Mauro (fx_moon) sale sopra di lui nella notte che cala e i suoi raggi toccano le creature della Notte.
+   Il ruggito di Pierpaolo oro (tutto disegnato dal codice): onde d'urto e scariche dalla sua carta al nemico più forte. */
 (function () {
   'use strict';
   var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image(), MOON = new Image();
@@ -605,7 +606,51 @@ function moon(g,c,t){
   if(al>0&&MOON.width){dot(mx,my,s*.9,.5*al,'170,130,255');g.save();g.globalAlpha=al;g.translate(mx,my);g.rotate(-.22*(1-up));g.drawImage(MOON,-s/2,-s/2,s,s);g.restore();}
 }
 
-  var KINDS = { moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+// il ruggito di Pierpaolo oro: onde d'urto che partono da lui verso il bersaglio (c)
+const ROAR_START=.55,ROAR_GAP=.16,ROAR_FLY=.5,ROAR_N=7,ROAR_HIT=.96,ROAR_MARK=1.95,ROAR_END=2.4;
+function roar(g,a,b,t){
+  const w=a.w,sx=a.x,sy=a.y-a.h*.08,tx=b.x,ty=b.y-b.h*.05,ang=Math.atan2(ty-sy,tx-sx),D=Math.hypot(tx-sx,ty-sy);
+  const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);},out=v=>1-Math.pow(1-v,2);
+  const build=clamp((t-.05)/.45)*(1-clamp((t-.6)/.2));
+  g.fillStyle='rgba(2,6,20,'+.35*clamp((t-.1)/.4)*(1-clamp((t-1.9)/.4))+')';g.fillRect(0,0,window.innerWidth,window.innerHeight);
+  // il fiato risucchiato prima del ruggito
+  if(build>0)for(let i=0;i<26;i++){const p=(t*2.4+rnd(i))%1,an=rnd(i+40)*6.283,d=w*(1.1-p);g.strokeStyle='rgba(170,215,255,'+.6*build*p+')';g.lineWidth=1.2;g.beginPath();g.moveTo(sx+Math.cos(an)*d,sy+Math.sin(an)*d);g.lineTo(sx+Math.cos(an)*(d+9),sy+Math.sin(an)*(d+9));g.stroke();}
+  g.save();g.translate(sx,sy);g.rotate(ang);g.lineCap='round';
+  // ogni onda è un arco di aria compressa: ombra dietro, cresta chiara davanti, scariche blu
+  for(let i=0;i<ROAR_N;i++){const q=(t-ROAR_START-i*ROAR_GAP)/ROAR_FLY;if(q<=0||q>=1.18)continue;
+    const d=w*.3+(D-w*.3)*out(q),half=w*(.3+.62*Math.min(q,1)),al=clamp(q/.12)*(1-clamp((q-.82)/.36)),R=half*1.35,phi=Math.asin(Math.min(.98,half/R));
+    // i bordi morbidi sono tratti larghi e leggeri uno sopra l'altro (la sfocatura del canvas non va su tutti i telefoni)
+    const arc=(off,lw,rgb,a1,soft)=>{const gr=g.createLinearGradient(0,-half,0,half);gr.addColorStop(0,'rgba('+rgb+',0)');gr.addColorStop(.5,'rgba('+rgb+','+a1+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.strokeStyle=gr;
+      (soft?[[2,.3],[1.3,.4],[.7,.55]]:[[1,1]]).forEach(([m,o])=>{g.globalAlpha=o;g.lineWidth=lw*m;g.beginPath();
+        for(let k=0;k<=28;k++){const u=-phi+2*phi*k/28,r=R+off+(rnd(i*31+k+Math.floor(t*30)*.13)-.5)*2.2,px=d-R+Math.cos(u)*r,py=Math.sin(u)*r;k?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();});g.globalAlpha=1;};
+    arc(-13,14,'0,4,18',.6*al,true);
+    g.globalCompositeOperation='lighter';
+    arc(-3,13,'70,140,255',.45*al,true);arc(2,5,'170,220,255',.7*al,true);arc(5,1.6,'255,255,255',.95*al);
+    g.globalCompositeOperation='source-over';
+    g.strokeStyle='rgba(185,225,255,'+.9*al+')';g.lineWidth=1.3;g.shadowColor='#3f8cff';g.shadowBlur=8;
+    for(let s=0;s<2;s++){const u=(rnd(i*7+s+Math.floor(t*18))-.5)*1.7*phi;let px=d-R+Math.cos(u)*R,py=Math.sin(u)*R;g.beginPath();g.moveTo(px,py);
+      for(let k=1;k<5;k++){px+=(rnd(k+s*9+i+Math.floor(t*30))-.65)*14;py+=(rnd(k*3+s+i+Math.floor(t*30))-.5)*16;g.lineTo(px,py);}g.stroke();}
+    g.shadowBlur=0;
+  }
+  // polvere trascinata dal soffio
+  for(let i=0;i<90;i++){const q=(t-ROAR_START-rnd(i)*1.05)/(.45+rnd(i+9)*.25);if(q<=0||q>=1)continue;
+    const d=w*.3+(D+w*.3)*q,spread=(rnd(i+3)-.5)*(w*.4+w*1.3*q);g.strokeStyle='rgba(190,215,255,'+.7*Math.sin(Math.PI*q)+')';g.lineWidth=.6+rnd(i+5)*1.4;g.beginPath();g.moveTo(d,spread);g.lineTo(d-6-rnd(i+2)*14,spread*.97);g.stroke();}
+  g.restore();
+}
+// le carte vere: chi ruggisce si gonfia e trema, il bersaglio è scosso, spinto indietro e spento
+function roarCards(src,dst,sp){
+  if(!src||!dst||!src.animate)return;
+  const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),ang=Math.atan2(b.top-a.top,b.left-a.left),ms=2900;
+  const A=[],B=[];
+  for(let i=0;i<=87;i++){const t=ms/1000*i/87,r=clamp((t-.4)/.2)*(1-clamp((t-1.75)/.35)),build=clamp((t-.05)/.45)*(1-clamp((t-.6)/.2));
+    A.push({transform:'translate('+Math.sin(t*91)*3*r+'px,'+Math.cos(t*77)*2*r+'px) scale('+(1-.05*build+.12*r)+')',filter:'brightness('+(1+.35*r)+')'});
+    let hit=0;for(let n=0;n<ROAR_N;n++){const h=t-ROAR_START-n*ROAR_GAP-ROAR_FLY*.82;if(h>0&&h<.24)hit=Math.max(hit,1-h/.24);}
+    const push=14*clamp((t-ROAR_START-ROAR_FLY)/.15)*(1-clamp((t-1.85)/.3)),fear=clamp((t-1.15)/.3)*(1-clamp((t-2.5)/.4));
+    B.push({transform:'translate('+(Math.cos(ang)*(push+5*hit)+Math.sin(t*97)*6*hit)+'px,'+(Math.sin(ang)*(push+5*hit)+Math.cos(t*83)*3*hit)+'px) rotate('+Math.sin(t*71)*3*hit+'deg)',filter:'saturate('+(1-.65*fear)+') brightness('+(1-.25*fear+.6*hit)+')'});}
+  src.animate(A,{duration:ms/sp});dst.animate(B,{duration:ms/sp});
+}
+
+  var KINDS = { roar: { draw: function (g, c, t) { roar(g, c.from, c, t); }, at: ROAR_HIT, end: ROAR_END }, moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
@@ -640,5 +685,5 @@ function moon(g,c,t){
     })();
   }
 
-  window.BazarBeasts = { play: play, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

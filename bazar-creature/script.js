@@ -1097,6 +1097,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     // il fumo di Mariute va piano, e il segno di vita o attacco va visto
     if (f.pow && f.pow.some(function (w) { return w.k === 'sandra'; })) d = Math.max(d, BazarBeasts.LOCK_END_MS);
     if (f.pow && f.pow.some(function (w) { return w.k === 'santino'; })) d = Math.max(d, 2100);
+    if (f.pow && f.pow.some(function (w) { return w.k === 'pierpaolo_down'; })) d = Math.max(d, BazarBeasts.ROAR_MARK_MS + 1300);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mauro'; })) d = Math.max(d, BazarBeasts.MOON_MS + 1300);
     if (f.pow && f.pow.some(function (w) { return w.k === 'gennaro'; })) d = Math.max(d, BazarBeasts.NOVA_MS + 900);
     if (f.pow && f.pow.some(function (w) { return w.k === 'mariute'; })) d = Math.max(d, BazarBeasts.SMOKE_MS);
@@ -1406,6 +1407,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         later(function () { var now = elOf(x.uid); if (now) now.classList.remove('locking'); }, (BazarBeasts.LOCK_END_MS - 150) / G.speed);
       });
       if (w.k === 'zizabel') w.to.forEach(function (x) { if (x.broke) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.1)); }, BazarBeasts.AXE_MS / G.speed); });
+      if (w.k === 'pierpaolo_down') w.to.forEach(function (x) { BazarBeasts.roarCards(elOf(uid), elOf(x.uid), G.speed); });
       // e quando si pianta il corno di Rina
       if (w.k === 'rina') w.to.forEach(function (x) { if (x.gored) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.12)); }, BazarBeasts.HORN_MS / G.speed); });
       // e quando arriva il lampo di Adalberto
@@ -1539,7 +1541,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (cs) cs.classList.add('cast');
       if (f.pow && f.pow.length) {
         playPowers(f.pow, spots, false);
-        var lands = f.pow.some(function (w) { return w.k === 'gennaro'; }) ? BazarBeasts.NOVA_MS : BazarPowers.HIT;
+        var lands = f.pow.some(function (w) { return w.k === 'gennaro'; }) ? BazarBeasts.NOVA_MS : f.pow.some(function (w) { return w.k === 'pierpaolo_down'; }) ? BazarBeasts.ROAR_MARK_MS : BazarPowers.HIT;
         later(function () { changes(); hitEffects(f, prevMap); }, lands / sp);
       } else if (late) changes();
     }

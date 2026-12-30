@@ -25,7 +25,7 @@
     nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
     colore: { c: '#ff8a5a', draw: 'paw' },
     // il dono di Pierpaolo è la spada (chiave sword); il suo oro toglie attacco al nemico e tiene gli archi
-    pierpaolo_down: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
+    pierpaolo_down: { c: '#4f9bff', draw: 'roar' },
     pierpaolo: { c: '#c3cad4', draw: 'sword' },
     sword: { c: '#c3cad4', draw: 'sword' },
     mariute: { c: '#b7c9a0', draw: 'smoke' },
@@ -144,6 +144,7 @@
       if (fx.draw === 'soul') at = land + 250;
       if (fx.draw === 'nova') at = BazarBeasts.NOVA_MS + 450;
       if (fx.draw === 'moon') at = BazarBeasts.MOON_MS;
+      if (fx.draw === 'roar') at = BazarBeasts.ROAR_MARK_MS;
       if (fx.draw === 'pack') at = land + 800;
       // la carica degli altri Insetti non ha il corno: la spada arriva subito
       if (fx.draw === 'horn' && !e.to.some(function (t) { return t.gored; })) at = HIT;
@@ -215,6 +216,14 @@
       if (fx.draw === 'moon') {
         BazarBeasts.play(layer, 'moon', { x: e.from.x, y: e.from.y, w: e.from.w, h: e.from.h, to: e.to }, 0, sp);
         layer.insertBefore(layer.lastChild, layer.firstChild); // la notte sta sotto le spade, che restano chiare
+        return;
+      }
+      // il ruggito va sul bersaglio; il buio sta sotto i segni
+      if (fx.draw === 'roar') {
+        e.to.forEach(function (t) {
+          BazarBeasts.play(layer, 'roar', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.ROAR_MS, sp);
+          layer.insertBefore(layer.lastChild, layer.firstChild);
+        });
         return;
       }
       // la supernova è una sola anche quando i colpi arrivano uno per bersaglio
