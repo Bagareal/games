@@ -46,7 +46,7 @@
     sandra: { c: '#ff3a2a', draw: 'reticle' },
     // il Firewall di 5antino davanti agli alleati (quando si rompe lo fa chi mostra il colpo)
     santino: { c: '#4fc8ff', draw: 'wall' },
-    mauro: { c: '#b98bff', emb: 'night', line: 'moon' }
+    mauro: { c: '#b98bff', draw: 'moon' }
   };
 
   function add(layer, css, html) {
@@ -104,32 +104,6 @@
       }
     }
   }
-  function line(layer, s, t, fx, sp) {
-    var W = window.innerWidth, H = window.innerHeight, dx = t.x - s.x, dy = t.y - s.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var nx = -dy / len, ny = dx / len;
-    function draw(body, keys, delay, ms) { run(add(layer, 'left:0;top:0;width:' + W + 'px;height:' + H + 'px;filter:drop-shadow(0 0 7px ' + fx.c + ')', svg('0 0 ' + W + ' ' + H, body)), keys, delay, ms, sp); }
-    function grow(d, width, color, dash, delay, ms) {
-      var holder = add(layer, 'left:0;top:0;width:' + W + 'px;height:' + H + 'px;opacity:1;filter:drop-shadow(0 0 7px ' + fx.c + ')',
-        svg('0 0 ' + W + ' ' + H, '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="' + (dash || '100 100') + '" style="opacity:0"/>'));
-      holder.querySelector('path').animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.5 }, { strokeDashoffset: 0, opacity: 1, offset: 0.8 }, { strokeDashoffset: 0, opacity: 0 }], { delay: delay / sp, duration: ms / sp, fill: 'both' });
-      setTimeout(function () { holder.remove(); }, (delay + ms) / sp + 60);
-    }
-    var straight = 'M' + s.x + ' ' + s.y + 'L' + t.x + ' ' + t.y;
-    if (fx.line === 'bolt') {
-      var d = 'M' + s.x + ' ' + s.y;
-      for (var i = 1; i < 9; i++) { var off = (i % 2 ? 1 : -1) * (8 + (i * 7) % 11); d += 'L' + (s.x + dx * i / 9 + nx * off) + ' ' + (s.y + dy * i / 9 + ny * off); }
-      d += 'L' + t.x + ' ' + t.y;
-      var flick = [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: .2, offset: 0.3 }, { opacity: 1, offset: 0.45 }, { opacity: .3, offset: 0.65 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
-      draw(path(d, null, '#3aa8ff', 7) + path(d, null, '#fff', 2.5), flick, 300, 500);
-    } else {
-      // la luna di Mauro si alza sopra di lui e la sua luce tocca le creature della Notte
-      var m = s.w * 0.6, my = Math.max(m / 2 + 2, s.y - s.h * 0.75);
-      var moon = add(layer, at(s.x, my, m, m) + 'filter:drop-shadow(0 0 10px ' + fx.c + ')', svg('0 0 40 40', path('M27 3A18 18 0 1 0 37 30A15 15 0 0 1 27 3Z', '#e6d6ff')));
-      run(moon, [{ opacity: 0, transform: 'translateY(20px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.25 }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.75 }, { opacity: 0 }], 0, 1100, sp);
-      grow('M' + s.x + ' ' + my + 'L' + t.x + ' ' + t.y, 5, 'rgba(200,170,255,.85)', null, 260, 900);
-    }
-  }
-
   // Palmiro: se morde lui, le fauci si chiudono sul nemico (bit); poi la vita va a chi si cura (to)
   function fangs(layer, e, sp) {
     if (!e.bit) return;
@@ -169,6 +143,7 @@
       var land = fx.draw in LAND ? LAND[fx.draw] : 350, at = HIT + land;
       if (fx.draw === 'soul') at = land + 250;
       if (fx.draw === 'nova') at = BazarBeasts.NOVA_MS + 450;
+      if (fx.draw === 'moon') at = BazarBeasts.MOON_MS;
       if (fx.draw === 'pack') at = land + 800;
       // la carica degli altri Insetti non ha il corno: la spada arriva subito
       if (fx.draw === 'horn' && !e.to.some(function (t) { return t.gored; })) at = HIT;
@@ -176,6 +151,7 @@
         var v = { hurt: t.n || 0, heal: t.heal || 0, atk: t.charge || 0, down: fx.draw === 'smoke' ? 0 : t.lost || 0, sh: t.armor || 0, broke: t.broke || 0 };
         if (fx.draw === 'soul' && t.up) { v.atk = t.up[0]; v.heal = t.up[1]; }
         if (fx.draw === 'pack') v.atk = 1;
+        if (fx.draw === 'moon') v.atk = t.sword || 0;
         if (!v.hurt && !v.heal && !v.atk && !v.down && !v.sh && !v.broke) return;
         var c = card(t);
         Object.keys(v).forEach(function (k) { c[k] += v[k]; });
@@ -235,6 +211,12 @@
       if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
       if (fx.draw === 'zap') { zaps(layer, e, sp); return; }
       if (fx.draw === 'mend') return;
+      // la luna di Mauro: una sola, i raggi vanno a tutta la Notte
+      if (fx.draw === 'moon') {
+        BazarBeasts.play(layer, 'moon', { x: e.from.x, y: e.from.y, w: e.from.w, h: e.from.h, to: e.to }, 0, sp);
+        layer.insertBefore(layer.lastChild, layer.firstChild); // la notte sta sotto le spade, che restano chiare
+        return;
+      }
       // la supernova è una sola anche quando i colpi arrivano uno per bersaglio
       if (fx.draw === 'nova') {
         var same = list.filter(function (o) { return o.k === e.k && o.from === e.from; });
@@ -294,7 +276,7 @@
       e.to.forEach(function (t) {
         // graffio e zampata si disegnano sulla carta colpita: chi agisce si illumina soltanto
         if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }
-        (fx.line ? line : shot)(layer, e.from, t, fx, sp);
+        shot(layer, e.from, t, fx, sp);
         arrive(layer, t, fx, sp);
       });
     });

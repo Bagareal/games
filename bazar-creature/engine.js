@@ -612,7 +612,7 @@
         } else if (d.inizio.t === 'night') {
           give(u, d.inizio.n, 0);
           kin(S[si].board, u).forEach(function (x) { give(x, d.inizio.n, 0); });
-          pow('sword', at(u), [u].concat(kin(S[si].board, u)).map(function (x) { return blade(x, d.inizio.n); }));
+          pow('mauro', at(u), [u].concat(kin(S[si].board, u)).map(function (x) { return blade(x, d.inizio.n); }));
           frame('inizio', { side: si, uid: u.uid });
         } else if (d.inizio.t === 'damage') {
           if (!foe.length) return;

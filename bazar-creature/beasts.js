@@ -12,12 +12,14 @@
    L'occhio di Adalberto (fx_eye, fx_eye_shut) si apre sotto la preda e la colpisce con un lampo.
    Il pugnale di Burletta (fx_dagger) esce dall'ombra alle spalle del bersaglio e lo trafigge.
    Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso.
-   La supernova di Gennaro oro (fx_supernova) nasce da lui, sale gonfiandosi, si comprime ed esplode su tutta la squadra nemica. */
+   La supernova di Gennaro oro (fx_supernova) nasce da lui, sale gonfiandosi, si comprime ed esplode su tutta la squadra nemica.
+   La luna di Mauro (fx_moon) sale sopra di lui nella notte che cala e i suoi raggi toccano le creature della Notte. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), AXE = new Image(), HORN = new Image(), EYE = new Image(), SHUT = new Image(), DAG = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image(), WALL = new Image(), WFIRE = new Image(), RET = new Image(), NOVA = new Image(), MOON = new Image();
   RET.src = 'img/fx_reticle.webp';
   NOVA.src = 'img/fx_supernova.webp';
+  MOON.src = 'img/fx_moon.webp';
   WALL.src = 'img/fx_firewall.webp'; WFIRE.src = 'img/fx_firewall_fire.webp';
   SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
@@ -565,7 +567,45 @@ function nova(g,c,t){
     g.globalAlpha=1;});
 }
 
-  var KINDS = { nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+// la luna di Mauro: una sola per tutte le creature della Notte che prendono attacco (c.to)
+const MOON_MARK=2.05,MOON_END=2.9;
+let RAYS;
+function moon(g,c,t){
+  const w=c.w,h0=c.h,al=clamp((t-.2)/.25)*(1-clamp((t-2.5)/.4)),up=ease(clamp((t-.2)/.9)),s=w*(.3+1.2*up);
+  const top=Math.max(w*.75,c.y-h0*.92),mx=c.x,my=c.y+(top-c.y)*up+Math.sin(t*3)*2;
+  g.fillStyle='rgba(8,6,30,'+.55*clamp((t-.1)/.5)*(1-clamp((t-2.4)/.5))+')';g.fillRect(0,0,window.innerWidth,window.innerHeight);
+  const dot=(x,y,r,al2,col)=>{if(al2<=0||r<=0)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+col+','+al2+')');q.addColorStop(1,'rgba('+col+',0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+  const rnd=(a,b)=>{const n=Math.sin(a)*b;return n-Math.floor(n);};
+  // i fasci si disegnano piccoli e si ingrandiscono: i bordi restano sfumati su ogni telefono
+  const K=.22,W=window.innerWidth,H=window.innerHeight;
+  if(!RAYS)RAYS=document.createElement('canvas');
+  if(RAYS.width!==Math.ceil(W*K)||RAYS.height!==Math.ceil(H*K)){RAYS.width=Math.ceil(W*K);RAYS.height=Math.ceil(H*K);}
+  const f=RAYS.getContext('2d');f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,RAYS.width,RAYS.height);f.setTransform(K,0,0,K,0,0);f.globalCompositeOperation='lighter';
+  const beams=[];
+  c.to.forEach((r,i)=>{const h=t-1.15-i*.08;if(h<=0||al<=0)return;
+    const k=ease(clamp(h/.35)),a=clamp(h/.2)*(1-clamp((t-2.3)/.4)),botY=r.y+r.h*.42,bx=mx+(r.x-mx)*k,by=my+(botY-my)*k,bw=r.w*.5*k;
+    beams.push({r,i,k,a,botY,bx,by,bw});
+    const shaft=(off,tw,bot,al2,col)=>{[1.5,1,.55].forEach(m=>{const q=f.createLinearGradient(mx,my,bx,by+1);
+      q.addColorStop(0,'rgba('+col+',0)');q.addColorStop(.12,'rgba('+col+','+al2*.45+')');q.addColorStop(.6,'rgba('+col+','+al2*.25+')');q.addColorStop(1,'rgba('+col+',0)');
+      f.fillStyle=q;f.beginPath();f.moveTo(mx+off*6-tw*m,my);f.lineTo(mx+off*6+tw*m,my);f.lineTo(bx+off*bw+bot*m,by);f.lineTo(bx+off*bw-bot*m,by);f.closePath();f.fill();});};
+    shaft(0,7,bw*1.05,.3*a,'150,120,235');
+    for(let j=0;j<9;j++){const rn=rnd(j*12.9+i*4.1,43758.5453),off=-.82+j*.205+Math.sin(t*1.3+j*1.7+i)*.07,fl=.55+.45*Math.sin(t*(2+rn*3)+j*2.1+i);
+      shaft(off,.8+rn,bw*(.035+rn*.09),(.2+rn*.26)*a*fl,j%3?'200,185,255':'235,230,255');}
+  });
+  g.save();g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  if(beams.length)g.drawImage(RAYS,0,0,RAYS.width/K,RAYS.height/K);
+  beams.forEach(({r,i,k,a,botY,bx,by,bw})=>{
+    // chiazza di luce dove il fascio si posa, e il pulviscolo dentro
+    g.save();g.translate(r.x,botY);g.scale(1,.3);dot(0,0,r.w*.62,.55*a*k,'190,165,255');g.restore();
+    dot(r.x,r.y,r.w*.7,.22*a*k,'170,140,255');
+    for(let j=0;j<34;j++){const rn=rnd(j*78.2+i*9.7,43758.5453),r2=rnd(j*39.4+i,24634.6),p=(rn+t*(.04+r2*.07))%1;
+      g.globalAlpha=a*k*p*(1-p*.6)*(.4+.6*Math.abs(Math.sin(t*3+j)));g.fillStyle='#e9e2ff';g.beginPath();g.arc(mx+(bx-mx)*p+(r2-.5)*2*(6+(bw*.9-6)*p)+Math.sin(t*2+j)*2,my+(by-my)*p,.5+rn*1.1,0,7);g.fill();}
+    g.globalAlpha=1;});
+  g.restore();
+  if(al>0&&MOON.width){dot(mx,my,s*.9,.5*al,'170,130,255');g.save();g.globalAlpha=al;g.translate(mx,my);g.rotate(-.22*(1-up));g.drawImage(MOON,-s/2,-s/2,s,s);g.restore();}
+}
+
+  var KINDS = { moon: { draw: moon, at: 0, end: MOON_END }, nova: { draw: nova, at: NOVA_AT, end: NOVA_END }, lock: { draw: lock, at: LOCK_AT, end: LOCK_END }, lockhit: { draw: lockhit, at: 0, end: .4 }, wallup: { draw: wallup, at: 0, end: 2.1 }, wallbreak: { draw: wallbreak, at: WALL_AT, end: 1.45 }, claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
     bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 },
     web: { draw: function (g, c, t) { web(g, c.from, c, t); }, at: WEB_AT, end: WEB_END },
     spine: { draw: function (g, c, t) { spine(g, c.from, c, c.i, t - c.i * 0.11); }, at: 0.49, end: 1.8 },
@@ -600,5 +640,5 @@ function nova(g,c,t){
     })();
   }
 
-  window.BazarBeasts = { play: play, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

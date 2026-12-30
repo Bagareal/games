@@ -286,7 +286,7 @@
       }
     }
     // la Notte prende attacco appena Mauro scende o sale di livello
-    if (u.chr === 'mauro') pow(S, 'sword', u.uid, me.field.filter(function (x) { return fam(x) === 'n' && hp(x) > 0; }).map(function (x) { return { uid: x.uid, sword: step(u, 1, 2) }; }));
+    if (u.chr === 'mauro') pow(S, 'mauro', u.uid, me.field.filter(function (x) { return fam(x) === 'n' && hp(x) > 0; }).map(function (x) { return { uid: x.uid, sword: step(u, 1, 2) }; }));
     if (u.chr === 'franco') {
       var gain = function (x) { return n + (u.lv >= 3 && fam(x) === 'm' ? 1 : 0); };
       others.forEach(function (x) { give(S, x, 0, gain(x)); });
