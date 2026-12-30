@@ -609,10 +609,11 @@
       var to = [];
       e.to.forEach(function (x) {
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
-        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; p.broke = x.broke; p.armor = x.armor; p.gored = x.gored; p.charge = x.charge; to.push(p); }
+        if (t_) { var p = spot(t_); p.up = x.up; p.gain = x.gain; p.sword = x.sword; p.lost = x.lost; p.n = x.n; p.broke = x.broke; p.armor = x.armor; p.gored = x.gored; p.charge = x.charge; p.eyed = x.eyed; to.push(p); }
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (e.k === 'zizabel') e.to.forEach(function (x) { var c = x.broke && cardOf(x.uid); if (c) setTimeout(function () { f.shake(c, 320, 6); }, BazarBeasts.AXE_MS); });
+      if (e.k === 'adalberto') e.to.forEach(function (x) { var c = x.eyed && (x.face !== undefined ? boxOf(x.face) : cardOf(x.uid)); if (c) setTimeout(function () { f.shake(c, 320, 7); }, BazarBeasts.EYE_MS); });
       if (e.k === 'rina') e.to.forEach(function (x) { var c = x.gored && (x.face !== undefined ? boxOf(x.face) : cardOf(x.uid)); if (c) setTimeout(function () { f.shake(c, 320, 7); }, BazarBeasts.HORN_MS); });
       if (e.k === 'andreina') e.to.forEach(function (x) {
         var c = cardOf(x.uid); if (!c) return;

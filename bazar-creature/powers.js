@@ -33,6 +33,7 @@
     mend: { c: '#e07a84', draw: 'mend' },
     zizabel: { c: '#c9d1da', draw: 'axe' },
     rina: { c: '#c98a3a', draw: 'horn' },
+    adalberto: { c: '#ffcf5a', draw: 'eye' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#d9707a', draw: 'heart' },
@@ -157,7 +158,7 @@
   }
 
   // quando il colpo è arrivato, per ogni effetto: dopo quello compare il segno di vita o attacco
-  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, axe: 1500, horn: 1200, pack: BazarBeasts.PACK_MS, mend: 0 };
+  var LAND = { claw: 500, paw: 450, fire: 600, spines: 700, venom: 800, fangs: 500, soul: BazarBeasts.SOUL_MS, axe: 1500, horn: 1200, eye: 1880, pack: BazarBeasts.PACK_MS, mend: 0 };
   function mark(layer, t, what, v, delay, sp) { BazarBeasts.play(layer, 'mark', { x: t.x, y: t.y, w: t.w, h: t.h, what: what, v: v }, delay, sp); }
   // somma quello che cambia a ogni carta, così tre spine sono un cuore solo col totale: i segni di una carta
   // escono uno dopo l'altro. Vale per le carte sul tavolo (x, y) e per quelle del motore (uid)
@@ -247,6 +248,11 @@
       // il corno va sul bersaglio; su chi carica resta solo la spada
       if (fx.draw === 'horn') {
         e.to.forEach(function (t) { if (t.gored) BazarBeasts.play(layer, 'horn', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.HORN_MS, sp); });
+        return;
+      }
+      // l'occhio si apre sulla preda; su Adalberto resta solo la spada
+      if (fx.draw === 'eye') {
+        e.to.forEach(function (t) { if (t.eyed) BazarBeasts.play(layer, 'eye', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.EYE_MS, sp); });
         return;
       }
       // vita e attacco dati: prima il cuore, poi la spada

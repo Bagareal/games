@@ -1365,7 +1365,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if ((x.face !== undefined) !== faces) return;
         if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
-        if (s) to.push(x.heal || x.up || x.gain || x.sword || x.lost || x.n || x.broke || x.armor || x.gored || x.charge ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain, sword: x.sword, lost: x.lost, n: x.n, broke: x.broke, armor: x.armor, gored: x.gored, charge: x.charge } : s);
+        if (s) to.push(x.heal || x.up || x.gain || x.sword || x.lost || x.n || x.broke || x.armor || x.gored || x.charge || x.eyed ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain, sword: x.sword, lost: x.lost, n: x.n, broke: x.broke, armor: x.armor, gored: x.gored, charge: x.charge, eyed: x.eyed } : s);
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });
@@ -1373,6 +1373,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       if (w.k === 'zizabel') w.to.forEach(function (x) { if (x.broke) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.1)); }, BazarBeasts.AXE_MS / G.speed); });
       // e quando si pianta il corno di Rina
       if (w.k === 'rina') w.to.forEach(function (x) { if (x.gored) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.12)); }, BazarBeasts.HORN_MS / G.speed); });
+      // e quando arriva il lampo di Adalberto
+      if (w.k === 'adalberto') w.to.forEach(function (x) { if (x.eyed) later(function () { shake(elOf(x.uid), 320, Math.max(4, cwNow * 0.12)); }, BazarBeasts.EYE_MS / G.speed); });
       if (to.length || bit) shots.push({ k: w.k, from: from, to: to, bit: bit, own: !w.to.length || w.to[0].uid === uid });
     });
     BazarPowers.play($('fx'), shots, G.speed);

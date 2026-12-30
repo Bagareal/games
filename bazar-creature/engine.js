@@ -742,6 +742,8 @@
           pow('zizabel', at(a), broken);
         }
       }
+      // Adalberto: l'occhio sulla preda, poi la spada con i danni in più
+      if (sight) { var eyed = at(t); eyed.eyed = true; var seer = at(a); seer.charge = sight.n; pow('adalberto', at(a), [eyed, seer]); }
       // Rina carica: il corno sul bersaglio; chi prende la carica da lei mostra solo la spada
       if (charge) {
         var mineC = at(a); mineC.charge = charge;
