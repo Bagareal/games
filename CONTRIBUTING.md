@@ -79,6 +79,8 @@ is animated as a bite). When you add or change a creature or a category:
   (Palmiro's jaws, Ugo's soul, Andreina's web, Spinosa's thorns), stored as `bazar-creature/img/fx_<name>.webp`.
 
 Both modes (Classic and Deck) must show it, and the effect of the rules stays in the engines, not in the animation.
+The original artwork goes in `bazar-creature/source-art/effects/`. The files to touch, step by step, are in "Adding an
+ability animation" in `bazar-creature/source-art/README.md`.
 
 ## Technical structure
 
