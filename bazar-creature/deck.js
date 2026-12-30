@@ -8,14 +8,14 @@
   var REACT_SECONDS = 10, BLOCK_SECONDS = 20, ORDER_SECONDS = 15, TURN_SECONDS = 60, START_SECONDS = 30, IDLE_SECONDS = 120, BASE = 800, H = 390;
   // il palco è largo almeno 800 e si allarga quanto lo schermo; DX sposta al centro ciò che era pensato per 800
   var W = BASE, DX = 0;
-  var KEYS = ['gn', 'mr', 'il', 'vr', 'bm'];
-  var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts', v: 'plants', b: 'wanderers' };
+  var KEYS = ['gn', 'mr', 'il', 'vr', 'bm', 'pi'];
+  var CAT = { g: 'ghosts', m: 'monsters', i: 'insects', n: 'night', l: 'light', r: 'beasts', v: 'plants', b: 'wanderers', p: 'robots' };
   var SPELLS = ['potion', 'blade', 'stone', 'bolt', 'meteor', 'frost', 'feather'];
 
   var TXT = {
     it: {
       you: 'Tu', deck: 'Mazzo', deckSub: 'Il tuo mazzo da 60 carte, con i mana', quitOnline: 'Se esci vince il tuo avversario.', waitFoe: 'Aspetto {name}\u2026', yours: 'Il tuo mazzo', pickTitle: 'Scegli il mazzo', play: 'Gioca', playLast: '\u2713 Gioca', auto: 'Nessuna mossa: fine turno', back: 'Indietro', rules: 'Regole', inUse: '\u2713 In uso', use: 'Usa questo', soon: '+ Crea il tuo mazzo \u00b7 in arrivo',
-      cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie', v: 'Piante', b: 'Viandanti' },
+      cats: { g: 'Fantasmi', m: 'Mostri', i: 'Insetti', n: 'Notte', l: 'Luce', r: 'Bestie', v: 'Piante', b: 'Viandanti', p: 'Robot' },
       echo: 'Eco: la magia ti torna in mano',
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Usa le tue magie, poi passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite',
@@ -24,7 +24,7 @@
     },
     en: {
       you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', quitOnline: 'If you leave, your opponent wins.', waitFoe: 'Waiting for {name}\u2026', yours: 'Your deck', pickTitle: 'Choose your deck', play: 'Play', playLast: '\u2713 Play', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
-      cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts', v: 'Plants', b: 'Wanderers' },
+      cats: { g: 'Ghosts', m: 'Monsters', i: 'Insects', n: 'Night', l: 'Light', r: 'Beasts', v: 'Plants', b: 'Wanderers', p: 'Robots' },
       echo: 'Echo: the spell returns to your hand',
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use your spells, then pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left',
@@ -33,7 +33,7 @@
     },
     fr: {
       you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', quitOnline: 'Si tu quittes, ton adversaire gagne.', waitFoe: 'En attente de {name}\u2026', yours: 'Ton deck', pickTitle: 'Choisis ton deck', play: 'Jouer', playLast: '\u2713 Jouer', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
-      cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes', v: 'Plantes', b: 'Voyageurs' },
+      cats: { g: 'Fantômes', m: 'Monstres', i: 'Insectes', n: 'Nuit', l: 'Lumière', r: 'Bêtes', v: 'Plantes', b: 'Voyageurs', p: 'Robots' },
       echo: 'Écho : le sort revient en main',
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance tes sorts, puis passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes',
@@ -43,9 +43,9 @@
   };
   // nome e micro-racconto delle carte mana
   var MANA = {
-    it: { v: ['Vaso dimenticato', 'Nessuno lo innaffiava. Ha imparato a fare da solo, e se l’è legata al dito.'], g: ['Lenzuolo smarrito', 'Uscì per spaventare qualcuno. Da allora cerca la strada di casa.'], m: ['Tana del ringhio', 'Sotto il letto qualcosa russa. Meglio non chiedergli di spostarsi.'], i: ['Il formicaio', 'Mille zampe, una sola briciola. Nessuna vuole lasciarla.'], n: ['Luna storta', 'Chi la guarda troppo a lungo dimentica che deve dormire.'], l: ['Ultima lanterna', 'Il buio bussò tre volte. Lei rimase accesa.'], b: ['Il bivio', 'Tre strade e una sola mappa. La tiene chi non sa leggerla.'], r: ['Il richiamo', 'Un fischio nel bosco: risposero in tre, tutti affamati.'] },
-    en: { v: ['Forgotten Pot', 'No one watered it. It learned to manage alone, and it holds a grudge.'], g: ['Lost Sheet', 'It went out to scare someone. It is still looking for the way home.'], m: ['Growling Den', 'Something snores under the bed. Better not ask it to move.'], i: ['The Anthill', 'A thousand legs, one crumb. None of them will let go.'], n: ['Crooked Moon', 'Stare at it too long and you forget you have to sleep.'], l: ['Last Lantern', 'The dark knocked three times. She stayed lit.'], b: ['The Crossroads', 'Three roads and one map. It is held by the one who cannot read it.'], r: ['The Call', 'A whistle in the woods: three answered, all hungry.'] },
-    fr: { v: ['Le pot oublié', 'Personne ne l’arrosait. Il s’est débrouillé seul, et il n’a rien oublié.'], g: ['Drap égaré', 'Il est sorti faire peur à quelqu\u2019un. Depuis, il cherche sa maison.'], m: ['La tanière qui gronde', 'Sous le lit, quelque chose ronfle. Mieux vaut ne pas le déranger.'], i: ['La fourmilière', 'Mille pattes, une seule miette. Aucune ne veut la lâcher.'], n: ['Lune de travers', 'Qui la fixe trop longtemps oublie qu\u2019il doit dormir.'], l: ['La dernière lanterne', 'La nuit frappa trois fois. Elle resta allumée.'], b: ['La croisée', 'Trois chemins, une seule carte. C’est celui qui ne sait pas la lire qui la garde.'], r: ['L\u2019appel', 'Un sifflement dans les bois : trois répondirent, tous affamés.'] }
+    it: { p: ['La presa', 'Qualcuno l’ha lasciata accesa. Di notte, da lì, si sente fischiettare.'], v: ['Vaso dimenticato', 'Nessuno lo innaffiava. Ha imparato a fare da solo, e se l’è legata al dito.'], g: ['Lenzuolo smarrito', 'Uscì per spaventare qualcuno. Da allora cerca la strada di casa.'], m: ['Tana del ringhio', 'Sotto il letto qualcosa russa. Meglio non chiedergli di spostarsi.'], i: ['Il formicaio', 'Mille zampe, una sola briciola. Nessuna vuole lasciarla.'], n: ['Luna storta', 'Chi la guarda troppo a lungo dimentica che deve dormire.'], l: ['Ultima lanterna', 'Il buio bussò tre volte. Lei rimase accesa.'], b: ['Il bivio', 'Tre strade e una sola mappa. La tiene chi non sa leggerla.'], r: ['Il richiamo', 'Un fischio nel bosco: risposero in tre, tutti affamati.'] },
+    en: { p: ['The Socket', 'Someone left it on. At night, something whistles from in there.'], v: ['Forgotten Pot', 'No one watered it. It learned to manage alone, and it holds a grudge.'], g: ['Lost Sheet', 'It went out to scare someone. It is still looking for the way home.'], m: ['Growling Den', 'Something snores under the bed. Better not ask it to move.'], i: ['The Anthill', 'A thousand legs, one crumb. None of them will let go.'], n: ['Crooked Moon', 'Stare at it too long and you forget you have to sleep.'], l: ['Last Lantern', 'The dark knocked three times. She stayed lit.'], b: ['The Crossroads', 'Three roads and one map. It is held by the one who cannot read it.'], r: ['The Call', 'A whistle in the woods: three answered, all hungry.'] },
+    fr: { p: ['La prise', 'Quelqu’un l’a laissée allumée. La nuit, on y entend siffler.'], v: ['Le pot oublié', 'Personne ne l’arrosait. Il s’est débrouillé seul, et il n’a rien oublié.'], g: ['Drap égaré', 'Il est sorti faire peur à quelqu\u2019un. Depuis, il cherche sa maison.'], m: ['La tanière qui gronde', 'Sous le lit, quelque chose ronfle. Mieux vaut ne pas le déranger.'], i: ['La fourmilière', 'Mille pattes, une seule miette. Aucune ne veut la lâcher.'], n: ['Lune de travers', 'Qui la fixe trop longtemps oublie qu\u2019il doit dormir.'], l: ['La dernière lanterne', 'La nuit frappa trois fois. Elle resta allumée.'], b: ['La croisée', 'Trois chemins, une seule carte. C’est celui qui ne sait pas la lire qui la garde.'], r: ['L\u2019appel', 'Un sifflement dans les bois : trois répondirent, tous affamés.'] }
   };
   function v12(lv) { return lv < 3 ? 1 : 2; }
   function upTo4(lv) { return Math.min(lv, 4); }
@@ -56,6 +56,9 @@
       zizabel: [function (l) { return 'Quando attacca, prima toglie ' + upTo4(l) + ' scudo a chi colpisce.'; }, 'Lo scudo che toglie passa a lui.'],
       lahiri: [function (l) { return 'Le tue magie valgono +' + v12(l) + '.'; }, 'La prima magia della partita usata con lei in campo ti torna in mano.'],
       aspasio: [function (l) { return 'Un attacco fa +' + upTo4(l) + ' danni, il successivo ti cura ' + upTo4(l) + ' HP.'; }, 'Ogni attacco fa tutte e due le cose.'],
+      emiliano: [function (l) { return 'Ogni seconda volta che attacca o para: fulmine da ' + (l < 3 ? 1 : 2) + ' a un nemico a caso, ignora lo scudo.'; }, 'Il fulmine colpisce due nemici.'],
+      santino: [function (l) { return 'Firewall: il primo danno che ogni tua creatura subisce in un turno è ridotto di ' + (l < 3 ? 1 : l - 1) + '.'; }, 'Quel primo danno è annullato del tutto.'],
+      sandra: [function (l) { return 'Quando scende o sale di livello marca il nemico con più vita: subisce +' + (l < 3 ? 1 : Math.min(l, 4) - 1) + ' danni da ogni colpo.'; }, 'Quando il bersaglio cade ne aggancia un altro.'],
       mariute: [function (l) { return 'Chi scambia colpi con lui perde ' + v12(l) + ' attacco fino a fine combattimento (mai sotto 1).'; }, 'Il fumo prende anche i due vicini.'],
       spinosa: [function (l) { return 'Quando muore: ' + upTo4(l) + (l === 1 ? ' spina' : ' spine') + ' da 1 danno su nemici a caso.'; }, 'Ogni spina fa 2 danni.'],
       ugo: [function (l) { return l < 4 ? 'Quando muore, un\u2019altra tua creatura riceve +' + l + ' attacco e +' + l + ' HP (1 in più se è un Fantasma).' : 'Quando muore, tutte le tue creature ricevono +3 attacco e +3 HP (i Fantasmi 4).'; }, 'La prima volta che muore torna con 1 HP.'],
@@ -89,6 +92,9 @@
       zizabel: [function (l) { return 'When he attacks, first removes ' + upTo4(l) + ' shield from whoever he hits.'; }, 'The shield he removes becomes his.'],
       lahiri: [function (l) { return 'Your spells are worth +' + v12(l) + '.'; }, 'The first spell of the game used with her on the field returns to your hand.'],
       aspasio: [function (l) { return 'One attack deals +' + upTo4(l) + ' damage, the next heals you ' + upTo4(l) + ' HP.'; }, 'Every attack does both.'],
+      emiliano: [function (l) { return 'Every second time it attacks or blocks: a ' + (l < 3 ? 1 : 2) + ' damage bolt at a random enemy, ignoring shield.'; }, 'The bolt hits two enemies.'],
+      santino: [function (l) { return 'Firewall: the first damage each of your creatures takes in a turn is reduced by ' + (l < 3 ? 1 : l - 1) + '.'; }, 'That first damage is cancelled completely.'],
+      sandra: [function (l) { return 'When played or leveled up it marks the enemy with the most health: it takes +' + (l < 3 ? 1 : Math.min(l, 4) - 1) + ' damage from every hit.'; }, 'When the target falls, it locks onto another.'],
       mariute: [function (l) { return 'Whoever trades blows with him loses ' + v12(l) + ' attack until the combat ends (never below 1).'; }, 'The smoke also hits the two beside.'],
       spinosa: [function (l) { return 'When it dies: ' + upTo4(l) + (l === 1 ? ' thorn' : ' thorns') + ' of 1 damage at random enemies.'; }, 'Each thorn deals 2 damage.'],
       ugo: [function (l) { return l < 4 ? 'When it dies, another creature of yours gets +' + l + ' attack and +' + l + ' HP (1 more if it is a Ghost).' : 'When it dies, all your creatures get +3 attack and +3 HP (Ghosts 4).'; }, 'The first time it dies it returns with 1 HP.'],
@@ -122,6 +128,9 @@
       zizabel: [function (l) { return 'Quand il attaque, il retire d’abord ' + upTo4(l) + ' de bouclier à qui il frappe.'; }, 'Le bouclier qu’il retire devient le sien.'],
       lahiri: [function (l) { return 'Tes sorts valent +' + v12(l) + '.'; }, 'Le premier sort de la partie joué avec elle en jeu revient en main.'],
       aspasio: [function (l) { return 'Une attaque fait +' + upTo4(l) + ' dégâts, la suivante te soigne de ' + upTo4(l) + ' PV.'; }, 'Chaque attaque fait les deux.'],
+      emiliano: [function (l) { return 'Une fois sur deux qu’il attaque ou bloque : éclair de ' + (l < 3 ? 1 : 2) + ' sur un ennemi au hasard, sans tenir compte du bouclier.'; }, 'L’éclair touche deux ennemis.'],
+      santino: [function (l) { return 'Firewall : le premier dégât que chacune de tes créatures subit dans un tour est réduit de ' + (l < 3 ? 1 : l - 1) + '.'; }, 'Ce premier dégât est entièrement annulé.'],
+      sandra: [function (l) { return 'En arrivant ou en montant, elle marque l’ennemi qui a le plus de PV : il subit +' + (l < 3 ? 1 : Math.min(l, 4) - 1) + ' dégâts à chaque coup.'; }, 'Quand la cible tombe, elle en verrouille une autre.'],
       mariute: [function (l) { return 'Qui échange des coups avec lui perd ' + v12(l) + ' en attaque jusqu’à la fin du combat (jamais sous 1).'; }, 'La fumée touche aussi les deux voisins.'],
       spinosa: [function (l) { return 'À sa mort : ' + upTo4(l) + (l === 1 ? ' épine' : ' épines') + ' de 1 dégât sur des ennemis au hasard.'; }, 'Chaque épine fait 2 dégâts.'],
       ugo: [function (l) { return l < 4 ? 'À sa mort, une autre de tes créatures gagne +' + l + ' attaque et +' + l + ' PV (1 de plus si Fantôme).' : 'À sa mort, toutes tes créatures gagnent +3 attaque et +3 PV (Fantômes 4).'; }, 'La première mort, il revient avec 1 PV.'],
@@ -237,7 +246,7 @@
     var mine = chosen();
     var cards = KEYS.map(function (k) {
       var d = E.DECKS[k], on = k === mine;
-      return '<button class="dk-deck' + (on ? ' on' : '') + '" data-deck="' + k + '">' + fanPic(k, 74) +
+      return '<button class="dk-deck' + (on ? ' on' : '') + '" data-deck="' + k + '">' + fanPic(k, 60) +
         '<b>' + deckName(k) + '</b><small>' + SPELLS.filter(function (s) { return d.spells[s]; }).map(function (s) { return U().nameOf(s + '_1'); }).join(', ') + '</small>' +
         '<em>' + (picking ? (on ? t('playLast') : t('play')) : on ? t('inUse') : t('use')) + '</em></button>';
     }).join('');
@@ -274,7 +283,7 @@
   function monParts(c, p, onField) {
     var s = E.STATS[c.chr][(c.lv || 1) - 1], u = { id: c.chr + '_' + (c.lv || 1), uid: c.uid };
     if (onField) {
-      u.atk = E.atk(G.S, p, c); u.hp = E.hp(c); u.max = E.maxHp(c); u.armor = E.shield(G.S, p, c); u.web = c.web || 0;
+      u.atk = E.atk(G.S, p, c); u.hp = E.hp(c); u.max = E.maxHp(c); u.armor = E.shield(G.S, p, c); u.web = c.web || 0; u.mark = E.marked(G.S, p, c) ? 1 : 0;
     } else { u.atk = s[0]; u.hp = s[1]; u.max = s[1]; u.armor = s[2]; }
     var cost = E.CHR[c.chr].cost;
     return { u: u, o: { ref: { atk: s[0], hp: s[1], armor: s[2] }, desc: desc(c.chr, c.lv || 1), pips: cost, need: E.colorNeed(cost) } };
@@ -602,6 +611,7 @@
       else if (e.t === 'soak') f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34));
       else if (e.t === 'mend') { mended[e.uid] = (mended[e.uid] || 0) + e.n; return; }
       else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
+      else if (e.t === 'wall') f.text(at, 'Firewall', '#ff4fd8', Math.round(cw * 0.22));
       else return;
       showNums(card, e.uid);
     });
@@ -727,7 +737,7 @@
       var after = settle().then(function () { return wait(reborn ? 2200 : ev.length ? 250 : 60); });
       if (!hit && !spells.length) {
         var src = ev.filter(function (e) { return e.t === 'spawn' || e.t === 'level'; })[0];
-        var aims = ev.filter(function (e) { return e.t === 'hit' || e.t === 'soak' || e.t === 'web' || e.t === 'block'; });
+        var aims = ev.filter(function (e) { return e.t === 'hit' || e.t === 'soak' || e.t === 'web' || e.t === 'mark' || e.t === 'block'; });
         var origin = src && nodeOf(src.uid);
         if (origin && aims.length) {
           origin.firstChild.classList.add('cast');

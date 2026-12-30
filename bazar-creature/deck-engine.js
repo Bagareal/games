@@ -9,7 +9,8 @@
     g: ['ugo', 'ciro', 'massimo'], m: ['tony', 'pierpaolo', 'franco'], i: ['andreina', 'maura', 'rina'],
     n: ['mauro', 'palmiro', 'daniele'], l: ['gennaro', 'adalberto', 'peppe'], r: ['nicoletta', 'tunzio', 'colore'],
     v: ['mariute', 'aspasio', 'spinosa'],
-    b: ['burletta', 'zizabel', 'lahiri']
+    b: ['burletta', 'zizabel', 'lahiri'],
+    p: ['emiliano', 'santino', 'sandra']
   };
   // [attacco, HP, scudo] per i livelli 1-4 e oro
   var STATS = {
@@ -34,6 +35,9 @@
     mariute: [[2,7,0],[3,8,0],[3,10,1],[4,12,1],[5,14,2]],
     aspasio: [[3,6,0],[5,7,0],[6,8,1],[7,10,1],[9,12,2]],
     spinosa: [[5,8,0],[6,10,0],[7,11,1],[9,13,1],[11,15,2]],
+    emiliano: [[3,3,0],[4,4,0],[5,5,0],[6,6,1],[8,8,2]],
+    santino: [[3,7,0],[4,8,0],[5,9,1],[6,11,1],[8,13,2]],
+    sandra: [[5,7,0],[6,9,0],[7,10,1],[9,12,1],[11,14,2]],
     burletta: [[3,3,0],[4,3,0],[5,4,0],[6,5,1],[8,7,1]],
     zizabel: [[4,5,0],[5,6,0],[6,7,1],[7,9,1],[9,10,2]],
     lahiri: [[3,7,0],[4,8,0],[5,9,1],[6,11,1],[7,13,2]]
@@ -51,7 +55,8 @@
     mr: { cats: ['m', 'r'], spells: { potion: 3, blade: 3, bolt: 3, feather: 3 } },
     il: { cats: ['i', 'l'], spells: { potion: 3, stone: 3, bolt: 3, meteor: 3 } },
     vr: { cats: ['v', 'r'], spells: { blade: 3, stone: 3, frost: 3, feather: 3 } },
-    bm: { cats: ['b', 'm'], spells: { potion: 3, blade: 3, frost: 3, meteor: 3 } }
+    bm: { cats: ['b', 'm'], spells: { potion: 3, blade: 3, frost: 3, meteor: 3 } },
+    pi: { cats: ['p', 'i'], spells: { potion: 3, blade: 3, bolt: 3, frost: 3 } }
   };
 
   function buildDeck(key) {
@@ -98,7 +103,7 @@
   function fam(u) { return CHR[u.chr].fam; }
   function step(u, a, b) { return u.lv < 3 ? a : b; }
   function atk(S, p, u) {
-    var n = base(u)[0] + u.ba + u.pack + (u.ta || 0);
+    var n = base(u)[0] + u.ba + u.pack + (u.ta || 0) + sync(S.p[p], u);
     if (fam(u) === 'n') some(S.p[p], 'mauro').forEach(function (m) { n += step(m, 1, 2); });
     // il fumo di Mariute toglie attacco fino a fine combattimento, mai sotto 1
     if (u.smoke) n = Math.max(Math.min(n, 1), n - u.smoke);
@@ -109,6 +114,25 @@
   function shieldMax(S, p, u) { return base(u)[2] + u.bs + (u.ts || 0) + (some(S.p[p], 'franco', true, u).length ? 1 : 0) + company(S.p[p], u); }
   // la Compagnia: con almeno due Viandanti diversi in campo, ognuno ha +1 scudo
   function company(side, u) { return fam(u) === 'b' && side.field.some(function (x) { return fam(x) === 'b' && x.chr !== u.chr; }) ? 1 : 0; }
+  // Robot: con almeno due Robot diversi in campo, ognuno ha +1 attacco
+  function sync(side, u) { return fam(u) === 'p' && side.field.some(function (x) { return fam(x) === 'p' && x.chr !== u.chr; }) ? 1 : 0; }
+  // 5antino, Firewall: quanto viene tolto al primo danno di ogni turno (l'oro lo annulla)
+  function wall(side) { return some(side, 'santino').reduce(function (m, x) { return Math.max(m, x.lv === GOLD ? 99 : x.lv < 3 ? 1 : x.lv - 1); }, 0); }
+  // Sandr4: il nemico agganciato subisce danni in più
+  function marked(S, p, u) { return some(S.p[1 - p], 'sandra').reduce(function (m, x) { return x.aim === u.uid ? Math.max(m, x.lv < 3 ? 1 : Math.min(x.lv, 4) - 1) : m; }, 0); }
+  function lock(S, p, u) {
+    var list = S.p[1 - p].field.filter(function (x) { return hp(x) > 0; });
+    u.aim = list.length ? list.reduce(function (a, b) { return hp(b) > hp(a) ? b : a; }).uid : 0;
+    if (u.aim) log(S, { t: 'mark', uid: u.aim });
+  }
+  // 3miliano: ogni seconda volta che attacca o para scarica un fulmine che salta lo scudo (l'oro su due nemici)
+  function zap(S, p, u) {
+    if (u.chr !== 'emiliano' || hp(u) <= 0) return;
+    u.zaps = (u.zaps || 0) + 1;
+    if (u.zaps % 2) return;
+    var aims = S.p[1 - p].field.filter(function (x) { return hp(x) > 0 && !hidden(x); });
+    for (var i = 0; i < (u.lv === GOLD ? 2 : 1) && aims.length; i++) hit(S, 1 - p, aims.splice(Math.floor(S.rng() * aims.length), 1)[0], u.lv < 3 ? 1 : 2, 0, true);
+  }
   // Burletta oro, Nell'ombra: non si può colpire finché non attacca o para
   function hidden(u) { return u.chr === 'burletta' && u.lv === GOLD && !u.out; }
   function shield(S, p, u) { return Math.max(0, shieldMax(S, p, u) - u.worn); }
@@ -142,6 +166,9 @@
     extra = extra || 0;
     if (n + extra <= 0 || hidden(u)) return out;
     if (u.chr === 'ciro' && u.lv === GOLD && !u.blocked) { u.blocked = true; log(S, { t: 'block', uid: u.uid }); return out; }
+    n += marked(S, p, u);
+    var w = u.walled ? 0 : wall(S.p[p]);
+    if (w) { u.walled = true; var cut = Math.min(w, n + extra), first = Math.min(cut, n); n -= first; extra -= cut - first; log(S, { t: 'wall', uid: u.uid }); if (n + extra <= 0) return out; }
     if (!pierce) { var soak = Math.min(shield(S, p, u), n); u.worn += soak; n -= soak; if (soak) log(S, { t: 'soak', uid: u.uid, n: soak }); }
     n += extra;
     if (u.chr === 'rina' && u.lv === GOLD) n = Math.min(n, 4);
@@ -190,6 +217,8 @@
       }
     }
     checkWin(S);
+    // Sandr4 oro: caduto il bersaglio, ne aggancia un altro
+    S.p.forEach(function (side, p) { some(side, 'sandra', true).forEach(function (u) { if (u.aim && !find(S.p[1 - p].field, u.aim)) lock(S, p, u); }); });
   }
   function give(S, u, a, h) { u.ba += a; u.bh += h; log(S, { t: 'buff', uid: u.uid }); }
   function die(S, p, u) {
@@ -240,6 +269,7 @@
       if (u.lv === GOLD && strongest.length) strongest[0].ba -= 3;
     }
     if (u.chr === 'franco') others.forEach(function (x) { give(S, x, 0, n + (u.lv >= 3 && fam(x) === 'm' ? 1 : 0)); });
+    if (u.chr === 'sandra') lock(S, p, u);
     if (u.chr === 'gennaro' && u.lv === GOLD) foe.field.forEach(function (x) { hit(S, 1 - p, x, 2, 0, true); });
     cleanup(S);
   }
@@ -325,7 +355,7 @@
     me.field.splice(me.field.indexOf(a), 1);
     // i potenziamenti di tutte e due restano
     ['ba', 'bh', 'bs', 'ta', 'th', 'ts', 'ti'].forEach(function (k) { u[k] = (u[k] || 0) + (a[k] || 0); });
-    ['fr', 'web', 'webbed', 'petals'].forEach(function (k) { u[k] = Math.max(u[k] || 0, a[k] || 0); });
+    ['fr', 'web', 'webbed', 'petals', 'zaps'].forEach(function (k) { u[k] = Math.max(u[k] || 0, a[k] || 0); });
     u.pack = Math.min(2, u.pack + a.pack);
     // chi ha già agito o usato un'abilità non riparte da capo
     ['done', 'tapped', 'out', 'again', 'didAgain', 'reborn', 'revived', 'saved'].forEach(function (k) { if (a[k]) u[k] = a[k]; });
@@ -572,7 +602,7 @@
     a.again = false;
     log(S, { t: 'attack', uid: a.uid, target: ds.length ? ds[0].uid : 'face', p: p, blocked: blocked });
     if (care) gain(S, p, care, a.uid);
-    if (!blocked) { face(S, o, n); checkWin(S); return; }
+    if (!blocked) { face(S, o, n); zap(S, p, a); cleanup(S); checkWin(S); return; }
     if (!ds.length) return;
     var piercA = fam(a) === 'n' && some(me, 'mauro', true).length > 0;
     var pa = poisonOf(S, p, a);
@@ -618,6 +648,8 @@
         side.forEach(function (x) { hit(S, o, x, Math.min(a.lv, 4), 0, false); });
       }
     }
+    zap(S, p, a);
+    ds.forEach(function (d) { zap(S, o, d); });
     if (dealt) drain(S, p, a);
     // il danno avanzato passa al giocatore solo se muoiono tutti i difensori
     if (dead === ds.length && over) face(S, o, over * (a.chr === 'adalberto' && a.lv === GOLD ? 2 : 1));
@@ -647,7 +679,7 @@
   function startTurn(S) {
     var p = S.active, me = S.p[p];
     S.turn++;
-    S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; }); });
+    S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; u.walled = false; }); });
     me.used = {};
     me.put = false;
     me.attacked = false;
@@ -921,7 +953,7 @@
     cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, free: free, freeAll: freeAll,
     canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks, order: order, chooseOrder: chooseOrder, restore: restore,
     next: next, resolve: resolve, canReact: canReact,
-    atk: atk, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,
+    atk: atk, marked: marked, hp: hp, maxHp: maxHp, shield: shield, shieldMax: shieldMax, find: find,
     think: think, react: react, apply: apply, handicap: handicap
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

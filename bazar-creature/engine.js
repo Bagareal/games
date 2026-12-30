@@ -60,8 +60,13 @@
   hero('zizabel', 'Zizabel', 'viandante', [[3,1,4],[4,1,5],[5,1,7],[6,2,9]], function (n) { return { when: 'spacca', eff: { t: 'sunder', n: n }, key: 'zizabel', n: n }; });
   hero('lahiri', 'Lahiri', 'viandante', [[2,0,5],[3,0,6],[3,1,8],[4,1,10]], function (n) { var v = n < 3 ? 1 : 2; return { when: 'arcano', eff: { t: 'arcane', n: v }, key: 'lahiri', n: v }; });
 
+  // Robot
+  hero('emiliano', '3miliano', 'robot', [[2,0,3],[3,0,4],[4,0,5],[5,1,7]], function (n) { return { when: 'corto', eff: { t: 'short', n: n }, key: 'emiliano', n: n }; });
+  hero('santino', '5antino', 'robot', [[1,0,4],[2,0,5],[3,1,6],[4,1,9]], function (n) { var v = n < 3 ? 1 : n - 1; return { when: 'muro', eff: { t: 'firewall', n: v }, key: 'santino', n: v }; });
+  hero('sandra', 'Sandr4', 'robot', [[2,0,3],[2,1,4],[3,1,6],[5,2,7]], function (n) { var v = n < 3 ? 1 : n - 1; return { when: 'mira', eff: { t: 'lock', n: v }, key: 'sandra', n: v }; });
+
   // carte oro: valori del livello 4 +2/+1/+2, stessa abilità più una
-  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11], aspasio: [8,2,9], mariute: [5,3,13], spinosa: [8,2,10], burletta: [8,1,8], zizabel: [9,3,11], lahiri: [6,2,12] };
+  var GOLD_STATS = { ciro: [7,2,9], massimo: [7,4,13], ugo: [7,2,12], franco: [7,3,11], pierpaolo: [9,2,8], tony: [12,2,8], maura: [6,2,6], andreina: [2,0,5], rina: [8,2,11], mauro: [6,2,8], palmiro: [9,2,11], daniele: [6,2,10], gennaro: [6,2,10], peppe: [6,3,14], adalberto: [9,2,9], nicoletta: [7,2,8], colore: [8,2,9], tunzio: [6,2,11], aspasio: [8,2,9], mariute: [5,3,13], spinosa: [8,2,10], burletta: [8,1,8], zizabel: [9,3,11], lahiri: [6,2,12], emiliano: [7,2,9], santino: [6,2,11], sandra: [7,3,9] };
   MONSTERS.forEach(function (base) {
     var chr = DEFS[base].chr, four = DEFS[chr + '_4'], g = {}, k;
     for (k in four) g[k] = four[k];
@@ -411,10 +416,16 @@
     return board.some(function (x) { return famOf(x) === 'viandante' && DEFS[x.id].chr !== DEFS[u.id].chr; }) ? 1 : 0;
   }
 
+  // Robot: con almeno due Robot diversi in campo, ognuno ha +1 attacco
+  function sync(board, u) {
+    if (famOf(u) !== 'robot') return 0;
+    return board.some(function (x) { return famOf(x) === 'robot' && DEFS[x.id].chr !== DEFS[u.id].chr; }) ? 1 : 0;
+  }
+
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.mark; delete u.zaps; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -443,11 +454,29 @@
     }
     // i Franco oro danno il loro scudo agli alleati all'inizio dello scontro
     S.forEach(function (s) { var plus = s.board.map(function (u) { return aura(s.board, u); }); s.board.forEach(function (u, i) { u.armor += plus[i]; }); });
+    S.forEach(function (s) { var plus = s.board.map(function (u) { return sync(s.board, u); }); s.board.forEach(function (u, i) { u.atk += plus[i]; }); });
+    // Firewall di 5antino: il primo danno di ogni alleato in questo scontro è ridotto (l'oro lo annulla)
+    S.forEach(function (s) {
+      var w = s.board.reduce(function (m, x) { var d = DEFS[x.id]; return d.muro ? Math.max(m, d.gold ? 99 : d.muro.n) : m; }, 0);
+      if (w) s.board.forEach(function (u) { u.wall = w; });
+    });
+    // Sandr4 aggancia il nemico con più vita; l'oro ne sceglie un altro quando cade
+    function lock(si, u) {
+      var free = S[1 - si].board.filter(function (x) { return x.hp > 0 && !x.mark; });
+      if (!free.length) return;
+      var t = free.reduce(function (a, b) { return b.hp > a.hp ? b : a; });
+      t.mark = DEFS[u.id].mira.n;
+      frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: t.uid });
+    }
     // toglie prima lo scudo, che si consuma, poi gli HP; pierce (fulmine, veleno, Mauro oro) lo salta.
     // Ciro oro ignora il primo colpo di ogni scontro. Ritorna il danno totale subito.
     function damage(u, n, pierce) {
       if (n <= 0 || hidden(u)) return 0;
       if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; changed = true; return 0; }
+      // il bersaglio agganciato da Sandr4 subisce di più
+      n += u.mark || 0;
+      // il Firewall vale solo per il primo danno
+      if (u.wall) { var cut = Math.min(n, u.wall); n -= cut; u.wall = 0; changed = true; if (!n) return 0; }
       var soak = pierce ? 0 : Math.min(n, Math.max(0, u.armor));
       u.armor -= soak; n -= soak;
       if (soak) changed = true;
@@ -495,6 +524,7 @@
               var aim = S[1 - si].board.filter(function (x) { return x.hp > 0; });
               if (aim.length) damage(pick(aim, rng), d.gold ? 2 : 1);
             }
+            if (u.mark) S[1 - si].board.forEach(function (x) { var dx = DEFS[x.id]; if (dx.mira && dx.gold && x.hp > 0) lock(1 - si, x); });
             if (d.ultimo) applyEffect(d.ultimo, { own: b, self: u, rng: rng });
             again = any = true; i--;
           }
@@ -525,6 +555,7 @@
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: foe[0].uid }, all);
           deaths(first);
         }
+        if (d.mira) lock(si, u);
         if (!d.inizio) return;
         if (d.inizio.t === 'web') {
           // ne blocca uno; l'oro fa solo più male (webbed 2)
@@ -675,6 +706,18 @@
       }
       if (d1 > 0) thorns(t, a);
       if (d2 > 0) thorns(a, t);
+      // 3miliano: un attacco sì e uno no scarica un fulmine che salta lo scudo (l'oro su due nemici)
+      var zap = DEFS[a.id].corto;
+      if (zap) {
+        a.zaps = (a.zaps || 0) + 1;
+        if (a.zaps % 2 === 1) {
+          var aims = foe.board.filter(function (u) { return u.hp > 0 && !hidden(u); });
+          for (var z = 0; z < (DEFS[a.id].gold ? 2 : 1) && aims.length; z++) {
+            var zt = aims.splice(Math.floor(rng() * aims.length), 1)[0];
+            m[zt.uid] = (m[zt.uid] || 0) + damage(zt, zap.n, true);
+          }
+        }
+      }
       smoke(t, a, nearA);
       if (!t.web) smoke(a, t, nearT);
       if (care) {
@@ -752,7 +795,7 @@
 
   // ---------- computer ----------
   // quanto vale l'abilità speciale degli insetti, per le scelte del computer
-  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : d.petali ? d.petali.n * 2 : d.fumo ? d.fumo.n * 3 : d.agguato ? d.agguato.n * 2 : d.spacca ? d.spacca.n * 2 : d.arcano ? d.arcano.n * 3 : d.scoppio ? d.scoppio.n * 2 : 0; }
+  function venom(d) { return d.veleno ? d.veleno.n * 2 : d.carica ? d.carica.n : d.inizio && d.inizio.t === 'web' ? d.inizio.n * 2 : d.morso ? d.morso.n : d.furia ? d.furia.n * 2 : d.inizio && d.inizio.t === 'night' ? d.inizio.n * 2 : d.alba ? d.alba.n * 3 : d.addio ? d.addio.n : d.sguardo ? d.sguardo.n * 2 : d.rinasce ? d.rinasce.n * 2 : d.zampata ? d.zampata.n * 2 : d.spine ? d.spine.n * 2 : d.petali ? d.petali.n * 2 : d.fumo ? d.fumo.n * 3 : d.agguato ? d.agguato.n * 2 : d.spacca ? d.spacca.n * 2 : d.arcano ? d.arcano.n * 3 : d.scoppio ? d.scoppio.n * 2 : d.corto ? d.corto.n * 3 : d.muro ? d.muro.n * 3 : d.mira ? d.mira.n * 3 : 0; }
   // una carta vale di più se ha già compagni della sua famiglia
   function mates(side, d) { return Math.min(3, side.board.filter(function (u) { return famOf(u) === d.fam && DEFS[u.id].chr !== d.chr; }).length); }
   function power(u) { return u.atk * 2 + u.hp + u.armor * 2 + DEFS[u.id].tier * 3 + venom(DEFS[u.id]); }
@@ -1160,7 +1203,7 @@
   }
 
   var api = {
-    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit,
+    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, sync: sync, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit,
     reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,

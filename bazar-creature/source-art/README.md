@@ -34,7 +34,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `red.png` | Beasts (recoloured from the blue one) | `frame_r.webp`, `small_r.webp` |
 | `yellow.png` | Light creatures (recoloured from the blue one) | `frame_l.webp`, `small_l.webp` |
 | `bordeaux.png` | Wanderers (recoloured from the blue one) | `frame_b.webp`, `small_b.webp` |
-| `pink.png` | Free, for a future category (recoloured from the blue one) | `frame_p.webp`, `small_p.webp` |
+| `pink.png` | Robots (recoloured from the blue one, then glitched by `build_glitch.py`) | `frame_p.webp`, `small_p.webp` |
 
 ## Deck mode
 
@@ -44,6 +44,8 @@ Original, full-quality images used to build the cards. The game does not load an
 | `templates/deck-spells.png` | Silver card for spells, with a plain plate at the bottom | `deck_w.webp`, `deck_w_sm.webp` |
 | `templates/deck-<category>.png`, `deck-gold.png` | The same card without circles, one colour each (made by the script) | `deck_*.webp` (640x960), `deck_*_sm.webp` (416x493, without description and level plate) |
 | `ui/deck-back.png` | Card back | `deck_back.webp` (624x964) |
+
+`python3 build_glitch.py`, run after it, makes the glitched frames of the Robots (`frame_p`, `small_p`, `deck_p`, `deck_p_sm`): they are wider than the other frames because the tears stick out of the card.
 
 `python3 build_deck.py` rebuilds all of them, plus `fx_potion.webp` (the potion of the effect, without background) (needs `opencv-python` and `numpy`).
 
@@ -84,6 +86,8 @@ The Wanderers pictures have a smoky dark background instead of plain black, so t
 ## Category emblems
 
 `logos/category-emblems.png` is the sheet with the first seven emblems on black (without Plants). `logos/<category>.png` (ghosts, monsters, insects, night, light, beasts, plants, spells) are the single emblems with a transparent background, and `img/cat_<category>.webp` are the same pictures for the game. The coloured glow is not in the files: the game adds it, on the Cards page with CSS and in the Destiny draw on the canvas.
+
+`logos/robots.png` is the Robots head, drawn as a flat shape in the colour of the others. The Robot pictures are in `robots/`: the two small ones are cut out from their black background by brightness, Sandr4 with `rembg` (model `isnet-general-use`) keeping its red glow.
 
 `logos/wanderers.png` is the Wanderers compass, drawn as a flat shape in the colour of the others.
 

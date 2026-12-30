@@ -4,9 +4,9 @@ A card game against the computer or another player: buy creatures between fights
 
 It opens at `freeforreal.app/bazar-creature/` and is listed on the home page. Texts are in Italian, English and French; creature names are not translated.
 
-There are eight creature families with three creatures each: Ghosts, Monsters, Insects, Night, Light, Beasts, Plants and Wanderers (see **Families** below).
+There are nine creature families with three creatures each: Ghosts, Monsters, Insects, Night, Light, Beasts, Plants, Wanderers and Robots (see **Families** below).
 
-The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. The Gold collection shows one category at a time, three large cards, with the eight emblems above to switch and a **Back** button like the other pages. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
+The main menu has the three ways to play and three tiles: **Deck** (the 60 card mode, showing the card back and the chosen deck), **Cards** (one emblem for each category, then every card of that category at levels 1 to 4, with the **Gold collection** button at the top) and **Badges**. The Gold collection shows one category at a time, three large cards, with the nine emblems above to switch and a **Back** button like the other pages. Card lists show thumbnails; tapping one opens the full card in a carousel: the neighbouring cards are dimmed at its sides, and you browse with a swipe, the arrows, a tap on a side card or the keyboard. Tapping outside closes it.
 
 The character is chosen in the same carousel. Against the CPU the difficulty buttons are at the top, and on the levels where the computer gets extra coins a notice says so for a few seconds when the game starts.
 
@@ -56,9 +56,9 @@ disconnected for more than 30 seconds loses the game. The home screen shows how 
 
 ## Classic and Destiny
 
-Against the CPU and online there are two modes: **Classic** (four of the eight creature categories are drawn for each
+Against the CPU and online there are two modes: **Classic** (four of the nine creature categories are drawn for each
 match) and **Destiny** (a single category is drawn). In both, the draw is the same for the two players and the tavern only
-sells creatures of the drawn categories; spells are not affected. The draw is animated: the eight emblems spiral in faster
+sells creatures of the drawn categories; spells are not affected. The draw is animated: the nine emblems spiral in faster
 and faster, then the drawn ones burst out with their names (a tap after the burst skips the rest). A rematch or restart
 against the CPU keeps the mode and draws again. The same category (Destiny) or the same group of four (Classic) does not
 come out twice in a row. Online the four come from the shared match seed.
@@ -75,7 +75,7 @@ Before every game each player chooses the deck; the
 **Deck** tile in the main menu sets the one that is preselected. A deck builder is not there yet.
 
 In this mode creature cards use their own frame (`img/deck_*.webp`), one color per category and a gold one. The mana cost
-is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Wanderers use a bordeaux frame. Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
+is in the circles under the art, each one a filled dot with an **M**: the category color for mana of that color, white for mana of any color (white M on the dark dots, dark M on yellow and white). Wanderers use a bordeaux frame and Robots a pink one with a glitch that sticks out of the card (the plates with name, text and numbers stay clean). Spells use a silver version of the card with their cost in white dots. Creatures on the field look as in the classic mode, without the circles. Both decks show the card back: tap one to see it full size. The originals and the script
 that builds these images are in `source-art/`.
 
 ### Ready decks
@@ -89,8 +89,9 @@ Each ready deck holds 4 of the 7 spells, 3 copies each.
 | Insects + Light | 6 creatures, 24 cards | Potion, Shield, Bolt, Meteor | 12 + 12 |
 | Plants + Beasts | 6 creatures, 24 cards | Blade, Shield, Frost, Feather | 12 + 12 |
 | Wanderers + Monsters | 6 creatures, 24 cards | Potion, Blade, Frost, Meteor | 12 + 12 |
+| Robots + Insects | 6 creatures, 24 cards | Potion, Blade, Bolt, Frost | 12 + 12 |
 
-The CPU plays one of the other four. Online, both players use their own deck, even if it is the same one.
+The CPU plays one of the other five. Online, both players use their own deck, even if it is the same one.
 
 ### Online
 
@@ -141,6 +142,10 @@ Lightning, Meteor and Frost are used right before the fight, when both teams are
   (+2 from level 3) and a blocker it kills does not hit back; gold Burletta cannot be hit until it attacks or blocks.
   Zizabel removes 1 to 4 shield from each creature it hits when attacking; gold keeps it. Lahiri makes your spells worth
   +1 (+2 from level 3); with gold Lahiri on the field the first spell of the game returns to your hand.
+- Robots: with at least two different ones on the field, each has +1 attack. 3miliano fires a bolt of 1 (2 from level 3)
+  that ignores shield every second time it attacks or blocks (gold: two targets). 5antino reduces the first damage each
+  of your creatures takes in a turn by 1, 1, 2 or 3 (gold cancels it). Sandr4 marks the enemy with the most health when
+  played or levelled up, which takes +1, 1, 2 or 3 damage from every hit (gold locks onto another when it falls).
 - Abilities: Peppe must block if he can; only the enemy with the least health among those able to block can block Adalberto; while an enemy is
   trapped, attacking Insects get +1 (+2 with gold Andreina). Plants: with at least two on the field, a wounded
   Plant that survives an exchange recovers 1; Aspasio alternates extra damage and healing you; Mariute lowers the
@@ -262,6 +267,7 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Beasts (red) | Nicoletta, Colore, Tunzio | Phoenix Feather | +2 health on a Beast. When a Beast falls, the other Beasts get +1 attack (at most +2 each per fight) |
 | Plants (green) | Aspasio, Mariute, Spinosa | Frost | +2 with a Plant on the battlefield. With at least two Plants standing, each wounded Plant recovers 1 at the end of a round |
 | Wanderers (bordeaux) | Burletta, Zizabel, Lahiri | none | With at least two different Wanderers on the battlefield, each has +1 shield |
+| Robots (pink glitch) | 3miliano, 5antino, Sandr4 | none | With at least two different Robots on the battlefield, each has +1 attack |
 
 - Franco and Pierpaolo trigger when played or levelled up, **once per turn each**.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
@@ -299,6 +305,14 @@ Creatures of the same family help each other, and each spell is stronger with on
 | Burletta | Its first attack in a fight strikes first with +1 damage (+2 at levels 3-4); a target it kills does not hit back | Cannot be hit until it attacks |
 | Zizabel | When it attacks, first removes 1 to 4 shield from the target | The removed shield becomes its own |
 | Lahiri | While on the battlefield your spells are worth +1 (+2 at levels 3-4); two copies do not add up | The first spell of the match used with it on the battlefield stays in your hand |
+
+### Robots
+
+| Creature | Ability (grows with level) | Gold card also |
+|---|---|---|
+| 3miliano | Every other hit it fires a bolt of 1 to 4 damage at a random enemy, ignoring shield | The bolt hits two enemies |
+| 5antino | The first damage each of your creatures takes in the fight is reduced by 1, 1, 2 or 3 | That first damage is cancelled |
+| Sandr4 | When the fight starts it marks the enemy with the most health, which takes +1, 1, 2 or 3 damage from every hit | When the target falls it locks onto another |
 
 ### Characters
 
