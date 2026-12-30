@@ -1,4 +1,4 @@
-/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, cuore della vita, spada dell’attacco, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
+/* Graffio di Tunzio, zampata di Colore, fuoco di Ciro, cuore della vita, spada dell’attacco, fumo di Mariute, morso di Palmiro, anima di Ugo, ragnatela di Andreina e spine di Spinosa: disegnati su canvas.
    La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
    Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura.
    L'anima (fx_soul) lascia la carta di Ugo, fa un arco ed entra nel compagno.
@@ -6,10 +6,12 @@
    Le spine (fx_spine) escono da Spinosa, volano dritte e si piantano nelle carte colpite.
    Il Branco è un'abilità di categoria: il logo delle Bestie (cat_beasts), rosso, sale dalla Bestia caduta e si timbra sulle altre.
    Il fuoco fatuo (fx_ghost_fire) parte da Ciro, va dritto e accende la carta colpita.
-   La goccia di veleno (fx_venom, per Maura e per le prossime creature velenose) cade sulla carta colpita, schizza e cola. */
+   La goccia di veleno (fx_venom, per Maura e per le prossime creature velenose) cade sulla carta colpita, schizza e cola.
+   Il fumo di Mariute (fx_smoke, sei nuvole in fila) parte dalla canna, va dritto e piano sul nemico e mostra l'attacco perso. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image(), SOUL = new Image(), WEB = new Image(), STUCK = new Image(), SPINE = new Image(), BEAST = new Image(), DROP = new Image(), FIRE = new Image(), SMOKE = new Image();
+  SMOKE.src = 'img/fx_smoke.webp';
   FIRE.src = 'img/fx_ghost_fire.webp';
   DROP.src = 'img/fx_venom.webp';
   BEAST.src = 'img/cat_beasts.webp';
@@ -291,6 +293,40 @@ function sword(g,a,b,t,n){
   sparks(g,b.x,b.y,v,14,31,['#fff','#ffe2a0','#c3cad4'],a.w*.8,3);
 }
 
+  // il fumo di Mariute: a = lei, b = nemico colpito, lost = attacco tolto
+  function puff(g, i, x, y, s, rot, al) {
+    if (al <= 0 || s <= 0 || !SMOKE.width) return;
+    var n = SMOKE.height;
+    g.save(); g.globalAlpha = clamp(al); g.translate(x, y); g.rotate(rot); g.drawImage(SMOKE, (i % 6) * n, 0, n, n, -s / 2, -s / 2, s, s); g.restore();
+  }
+  function smoke(g, a, b, t, lost) {
+    var w = a.w, i, r, u, e;
+    // bocca della canna sulla carta di Mariute
+    var mx = a.x + a.w * 0.27, my = a.y + a.h * 0.06, dx = b.x - mx, dy = b.y - my;
+    for (i = 0; i < 12; i++) {
+      r = rng(5 + i * 31); u = (t - i * 0.08) / 1.6; if (u < 0 || u > 1) continue;
+      puff(g, i, mx + Math.sin(i * 1.7 + u * 4) * w * 0.1 * u, my - w * 0.55 * ease(u), w * (0.16 + 0.6 * u), r() * 6 + u * (r() - 0.5) * 3, 0.7 * Math.sin(Math.PI * Math.min(1, u * 1.3)) * (1 - u * 0.4));
+    }
+    // il fumo va dritto al nemico, piano
+    for (i = 0; i < 100; i++) {
+      r = rng(700 + i * 53); u = (t - 0.2 - i * 0.011) / 1.3; if (u < 0 || u > 1) continue;
+      e = 0.5 * u + 0.5 * u * u * (3 - 2 * u);
+      var j = (r() - 0.5) * w * 0.14 * e;
+      puff(g, i, mx + dx * e + j, my + dy * e + (r() - 0.5) * w * 0.14 * e, w * (0.18 + 0.42 * e + r() * 0.1), r() * 6 + t * (r() - 0.5) * 1.1, 0.5 * clamp(u / 0.1) * clamp((1 - u) / 0.25));
+    }
+    // avvolge la carta colpita e sale
+    for (i = 0; i < 44; i++) {
+      r = rng(3000 + i * 71); var born = 1.35 + r() * 1.15, life = 1.6 + r() * 0.9; u = (t - born) / life; if (u < 0 || u > 1) continue;
+      var px = (r() - 0.5) * b.w * 1.05, py = (r() - 0.35) * b.h * 0.95, sp = (r() - 0.5) * 2;
+      puff(g, i, b.x + px + Math.sin(t * 1.1 + i) * w * 0.08 + px * 0.25 * u, b.y + py - w * 0.55 * ease(u), w * (0.35 + 0.75 * ease(u)), r() * 6 + t * sp * 0.5, (0.34 + r() * 0.3) * clamp(u / 0.18) * Math.pow(1 - u, 0.8));
+    }
+    // l'attacco perso
+    var v = t - 2.3; if (v <= 0 || !lost) return;
+    g.save(); g.globalAlpha = clamp(v / 0.12) * (1 - clamp((v - 1.3) / 0.4)); g.translate(b.x, b.y + w * 0.14 * ease(clamp(v / 0.6)));
+    var k = back(clamp(v / 0.28)); g.scale(k, k);
+    g.font = '900 ' + w * 0.5 + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = w * 0.1; g.strokeStyle = '#141a10'; g.strokeText('-' + lost, 0, 0); g.fillStyle = '#e4f0d2'; g.fillText('-' + lost, 0, 0); g.restore();
+  }
+
   var PACK_AT = 0.85;
   var SOUL_AT = 2.1, WEB_AT = 0.45, WEB_END = 1.05;   // secondi di volo dell'anima
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
@@ -303,7 +339,8 @@ function sword(g,a,b,t,n){
     sword: { draw: function (g, c, t) { sword(g, c.from, c, t, c.sword); }, at: 0.8, end: 1.6 },
     heart: { draw: function (g, c, t) { heart(g, c.from, c, t, c.gain); }, at: 0.8, end: 1.9 },
     fire: { draw: function (g, c, t) { fire(g, c.from, c, t); }, at: 0.68, end: 1.5 },
-    soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 } };
+    soul: { draw: function (g, c, t) { soul(g, c, c.to, t); }, at: SOUL_AT, end: 2.9 },
+    smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.smoke); }, at: 0, end: 4.6 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
   function play(layer, kind, t, hit, sp) {
@@ -323,5 +360,5 @@ function sword(g,a,b,t,n){
     })();
   }
 
-  window.BazarBeasts = { play: play, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 3600, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

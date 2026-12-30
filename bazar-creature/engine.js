@@ -670,7 +670,7 @@
       var f = DEFS[from.id].fumo;
       if (!f) return;
       var smoked = [];
-      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.atk > 1) { u.atk = Math.max(1, u.atk - f.n); smoked.push(at(u)); } });
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.atk > 1) { var was = u.atk; u.atk = Math.max(1, u.atk - f.n); var hit = at(u); hit.smoke = was - u.atk; smoked.push(hit); } });
       pow('mariute', at(from), smoked);
     }
     // Radici: con almeno due Piante in piedi, a fine giro ognuna ferita recupera 1 vita

@@ -1091,6 +1091,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
     if (f.rise && f.rise.length) d += RISE - 450;
     if (f.pow && f.pow.length && f.note !== 'morti') d += f.note === 'attacco' ? 1000 : 600;
+    // il fumo di Mariute va piano: si aspetta che il nemico sia avvolto
+    if (f.pow && f.pow.some(function (w) { return w.k === 'mariute'; })) d = Math.max(d, BazarBeasts.SMOKE_MS);
     // la goccia di veleno deve finire di colare prima che le carte si muovano
     if (f.note === 'attacco' && f.pow && f.pow.some(function (w) { return w.k === 'maura'; })) d += 450;
     G.timer = setTimeout(tick, d / G.speed);
@@ -1363,7 +1365,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if ((x.face !== undefined) !== faces) return;
         if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
-        if (s) to.push(x.heal || x.up || x.gain || x.sword ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain, sword: x.sword } : s);
+        if (s) to.push(x.heal || x.up || x.gain || x.sword || x.smoke ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal, up: x.up, gain: x.gain, sword: x.sword, smoke: x.smoke } : s);
       });
       // la ragnatela sul nemico compare quando quella lanciata è arrivata
       if (w.k === 'andreina') w.to.forEach(function (x) { weave(elOf(x.uid)); });

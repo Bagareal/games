@@ -28,7 +28,7 @@
     pierpaolo_down: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
     pierpaolo: { c: '#c3cad4', draw: 'sword' },
     sword: { c: '#c3cad4', draw: 'sword' },
-    mariute: { c: '#b7c9a0', emb: 'plants', w: 0.55, h: 0.45, n: 4, arc: 0.2, grow: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#e8f0dccc,#8a9a78aa 45%,transparent 72%);filter:blur(2px)"></div>' },
+    mariute: { c: '#b7c9a0', draw: 'smoke' },
     aspasio: { c: '#d9707a', draw: 'heart' },
     palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#d9707a', draw: 'heart' },
@@ -156,6 +156,15 @@
     });
   }
 
+  // Mariute: il fumo va sul nemico, la sua carta si spegne e perde attacco
+  function smokes(layer, e, sp) {
+    e.to.forEach(function (t) {
+      var veil = add(layer, at(t.x, t.y, t.w, t.h) + 'border-radius:8px;background:rgba(27,34,22,.25);-webkit-backdrop-filter:grayscale(.9);backdrop-filter:grayscale(.9)');
+      run(veil, [{ opacity: 0 }, { opacity: 1, offset: 0.27 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 1550, 2900, sp);
+      BazarBeasts.play(layer, 'smoke', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from, smoke: t.smoke }, 0, sp);
+    });
+  }
+
   // il Branco (categoria Bestie): il logo si timbra sulle altre Bestie, che prendono 1 attacco
   function packs(layer, e, sp) {
     e.to.forEach(function (t) {
@@ -179,6 +188,7 @@
       if (fx.draw === 'fangs') { fangs(layer, e, sp); return; }
       if (fx.draw === 'soul') { souls(layer, e, sp); return; }
       if (fx.draw === 'pack') { packs(layer, e, sp); return; }
+      if (fx.draw === 'smoke') { smokes(layer, e, sp); return; }
       // vita e attacco dati: prima il cuore, poi la spada
       if (fx.draw === 'heart' || fx.draw === 'sword') {
         e.to.forEach(function (t) {

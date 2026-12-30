@@ -585,8 +585,12 @@
   function smoke(S, from, to, beside) {
     if (from.chr !== 'mariute') return;
     var list = from.lv === GOLD ? [to].concat(beside) : [to];
-    list.forEach(function (u) { u.smoke += from.lv < 3 ? 1 : 2; });
-    pow(S, 'mariute', from.uid, list.map(function (u) { return { uid: u.uid }; }));
+    var to = list.map(function (u) {
+      var side = S.p[0].field.indexOf(u) >= 0 ? 0 : 1, was = atk(S, side, u);
+      u.smoke += from.lv < 3 ? 1 : 2;
+      return { uid: u.uid, smoke: was - atk(S, side, u) };
+    }).filter(function (x) { return x.smoke > 0; });
+    if (to.length) pow(S, 'mariute', from.uid, to);
   }
   // Radici: con almeno due Piante in campo, chi è stata ferita in questo scambio recupera 1
   function roots(S, p, list) {
