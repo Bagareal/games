@@ -930,7 +930,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
       var flip = function (x) { if (!x) return x; var o = {}, k; for (k in x) o[k] = x[k]; o.side = 1 - o.side; return o; };
-      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }) }; }) }; });
+      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }), bit: w.bit && flip(w.bit) }; }) }; });
       res.dealt.reverse(); res.hits.reverse();
     }
     G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
@@ -1340,7 +1340,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function powSpots(list) {
     var at = {};
     (list || []).forEach(function (w) {
-      [w.from].concat(w.to).forEach(function (x) { if (x.uid !== undefined && !at[x.uid]) at[x.uid] = cardSpot(x.uid); });
+      [w.from].concat(w.to, w.bit || []).forEach(function (x) { if (x.uid !== undefined && !at[x.uid]) at[x.uid] = cardSpot(x.uid); });
     });
     return at;
   }
@@ -1354,14 +1354,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
         if (!spot) return;
         from = srcs[uid] = { x: spot.x, y: spot.y, w: spot.w, h: spot.h, html: now ? '' : spot.look };
       }
-      var to = [];
+      var to = [], bit = null;
+      if (w.bit && !faces) bit = elOf(w.bit.uid) ? cardSpot(w.bit.uid) : at && at[w.bit.uid];
       w.to.forEach(function (x) {
         if ((x.face !== undefined) !== faces) return;
         if (faces) { to.push(ctr($(x.face === 0 ? 'hpMe' : 'hpFoe'))); return; }
         var s = elOf(x.uid) ? cardSpot(x.uid) : at && at[x.uid];
-        if (s) to.push(s);
+        if (s) to.push(x.heal ? { x: s.x, y: s.y, w: s.w, h: s.h, heal: x.heal } : s);
       });
-      if (to.length) shots.push({ k: w.k, from: from, to: to });
+      if (to.length || bit) shots.push({ k: w.k, from: from, to: to, bit: bit, own: !w.to.length || w.to[0].uid === uid });
     });
     BazarPowers.play($('fx'), shots, G.speed);
   }
@@ -2545,7 +2546,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   first.push('img/small_c.webp', 'img/vs.webp', 'img/battlefield.webp', 'img/tavern.webp', 'img/coin.webp');
   ['potion', 'bolt', 'blade', 'stone', 'meteor', 'frost', 'feather'].forEach(function (c) { first.push('img/' + c + '.webp'); });
   first.push('img/fx_potion.webp');
-  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
+  ['bolt', 'blade', 'stone', 'meteor', 'frost', 'feather', 'paw_closed', 'paw_open', 'bite_up', 'bite_low'].forEach(function (c) { first.push('img/fx_' + c + '.webp'); });
   $('loading').querySelector('b').textContent = T('title');
   newGame();
   preload(first, function (p) { $('loadbar').style.width = Math.round(p * 100) + '%'; }, start);

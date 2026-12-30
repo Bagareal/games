@@ -597,7 +597,7 @@
   }
   // danni, scudo, cure e colpi al giocatore, sulle carte come sono in questo momento
   // le abilità scattate: l'effetto parte dalla carta che agisce
-  function powMs(ev) { return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + 700 : 0; }
+  function powMs(ev) { return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
   function powers(ev, cardOf) {
     var f = fx(), srcs = {}, shots = [];
     function spot(card) { var c = f.ctr(card); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
@@ -609,7 +609,8 @@
         var t_ = x.face !== undefined ? boxOf(x.face) : cardOf(x.uid);
         if (t_) to.push(spot(t_));
       });
-      shots.push({ k: e.k, from: srcs[e.from] || (srcs[e.from] = spot(card)), to: to });
+      var bit = e.bit !== undefined && cardOf(e.bit);
+      shots.push({ k: e.k, from: srcs[e.from] || (srcs[e.from] = spot(card)), to: to, bit: bit ? spot(bit) : null, own: !e.to.length || e.to[0].uid === e.from });
     });
     f.powers(shots);
   }

@@ -27,7 +27,7 @@
     pierpaolo: { c: '#2fd6c8', emb: 'monsters', w: 0.55, h: 0.7, n: 3, arc: 0, aim: true, grow: true, html: svg('0 0 30 40', path('M8 4Q28 20 8 36', null, '#8ff5ea', 4.5)) },
     mariute: { c: '#b7c9a0', emb: 'plants', w: 0.55, h: 0.45, n: 4, arc: 0.2, grow: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#e8f0dccc,#8a9a78aa 45%,transparent 72%);filter:blur(2px)"></div>' },
     aspasio: { c: '#ffe27a', emb: 'plants', w: 0.3, h: 0.18, n: 6, arc: 0.45, spin: 540, html: svg('0 0 30 18', path('M1 9C8 -1 22 -1 29 9C22 19 8 19 1 9Z', '#fffdf2', '#e8c84a', 1.2) + dot(5, 9, 2.6, '#ffc92e')) },
-    palmiro: { c: '#ff4a6a', emb: 'night', w: 0.46, h: 0.26, n: 3, arc: 0.55, flap: true, html: svg('0 0 46 24', path('M23 7C25 3 27 4 27 8C32 2 40 1 45 5C40 6 39 10 40 14C36 11 33 12 32 17C29 13 26 14 23 20C20 14 17 13 14 17C13 12 10 11 6 14C7 10 6 6 1 5C6 1 14 2 19 8C19 4 21 3 23 7Z', '#ff4a6a', '#4a0716', 1.2)) },
+    palmiro: { c: '#ff4a6a', draw: 'fangs' },
     peppe: { c: '#ffd65c', emb: 'light', w: 0.3, h: 0.3, n: 5, arc: -0.35, trail: true, html: '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff,#ffd65c 45%,transparent 72%)"></div>' },
     pack: { c: '#ff5a5a', emb: 'beasts', w: 0.5, h: 0.5, n: 1, arc: 0.35, grow: true, html: paw('#ff5a5a') },
     // questi non lanciano un oggetto: tracciano una linea
@@ -81,8 +81,7 @@
         var vx = dx + side * s.w * 0.22 * Math.PI * Math.cos(Math.PI * u), vy = dy - lift * Math.PI * Math.cos(Math.PI * u);
         var rot = fx.aim ? Math.atan2(vy, vx) * 180 / Math.PI : (fx.spin || 0) * u + side * 20;
         var size = fx.grow ? 0.45 + 0.75 * u : 1;
-        var flap = fx.flap ? ' scaleY(' + (k % 2 ? 0.55 : 1) + ')' : '';
-        keys.push({ transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + size + ')' + flap, opacity: u === 0 || u === 1 ? 0 : 1 });
+        keys.push({ transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + size + ')', opacity: u === 0 || u === 1 ? 0 : 1 });
       }
       var delay = 140 + i * (fx.n > 3 ? 45 : 70);
       var p = add(layer, at(s.x, s.y, w, h) + 'filter:drop-shadow(0 0 6px ' + fx.c + ')', fx.html);
@@ -137,16 +136,31 @@
     }
   }
 
-  // list: [{ k, from: {x,y,w,h,html?}, to: [{x,y,w,h}] }]
+  // Palmiro: se morde lui, le fauci si chiudono sul nemico (bit); poi la vita va a chi si cura (to)
+  function fangs(layer, e, sp) {
+    if (!e.bit) return;
+    if (e.own) BazarBeasts.play(layer, 'bite', e.bit, HIT, sp);
+    e.to.forEach(function (t) {
+      var b = e.bit;
+      BazarBeasts.play(layer, 'life', { x: b.x, y: b.y, w: b.w, h: b.h, to: t }, HIT + 400, sp);
+      // quanto recupera (in Mazzo il numero lo mostra già il gioco)
+      if (!t.heal) return;
+      var n = add(layer, at(t.x, t.y, t.w, t.w * 0.6) + 'display:flex;align-items:center;justify-content:center;color:#6dff7a;font-weight:900;font-size:' + Math.round(t.w * 0.46) + 'px;-webkit-text-stroke:2px #000', '+' + t.heal);
+      run(n, [{ opacity: 0, transform: 'translateY(8px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-20px)' }], HIT + 900, 900, sp);
+    });
+  }
+
+  // list: [{ k, from: {x,y,w,h,html?}, to: [{x,y,w,h,heal?}], bit?: {x,y,w,h}, own? }]
   function play(layer, list, speed) {
     var sp = speed || 1;
     if (!layer || !layer.animate) return;
     var lit = [];
     list.forEach(function (e) {
       var fx = SHOTS[e.k];
-      if (!fx || !e.from || !e.to.length) return;
+      if (!fx || !e.from || !(e.to.length || e.bit)) return;
       // una sola luce per creatura, anche se agisce più volte
       if (lit.indexOf(e.from) < 0) { lit.push(e.from); source(layer, e.from, fx.c, sp); }
+      if (fx.draw === 'fangs') { fangs(layer, e, sp); return; }
       e.to.forEach(function (t) {
         // graffio e zampata si disegnano sulla carta colpita: chi agisce si illumina soltanto
         if (fx.draw) { BazarBeasts.play(layer, fx.draw, t, HIT, sp); return; }

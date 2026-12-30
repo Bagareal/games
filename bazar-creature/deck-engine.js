@@ -149,7 +149,7 @@
 
   function log(S, e) { S.ev.push(e); }
   // abilità scattata: chi e su chi, solo per l'animazione. to = [{ uid, n }] oppure [{ face: giocatore }]
-  function pow(S, k, uid, to) { if (to.length) log(S, { t: 'pow', k: k, from: uid, to: to }); }
+  function pow(S, k, uid, to, bit) { if (to.length || bit) log(S, { t: 'pow', k: k, from: uid, to: to, bit: bit }); }
   function strikeFx(S, k, from, p, u, n, pierce) { var got = hit(S, p, u, n, 0, pierce); pow(S, k, from.uid, [{ uid: u.uid, n: got.dealt }]); }
   function checkWin(S) {
     if (S.winner !== null) return;
@@ -571,11 +571,12 @@
     var bugs = S.p[p].field.filter(function (x) { return x !== u && fam(x) === 'i'; }).length;
     return Math.min(u.lv, 4) + (bugs >= 2 ? 1 : 0);
   }
-  function drain(S, p, u) {
+  function drain(S, p, u, prey) {
     var was = u.dmg, pal = u.chr === 'palmiro' ? u : some(S.p[p], 'palmiro')[0];
     if (u.chr === 'palmiro') heal(S, u, Math.min(u.lv, 4));
     else if (fam(u) === 'n' && some(S.p[p], 'palmiro').length) heal(S, u, 1);
-    if (u.dmg < was) pow(S, 'palmiro', pal.uid, [{ uid: u.uid }]);
+    var to = u.dmg < was ? [{ uid: u.uid }] : [];
+    if (to.length || u.chr === 'palmiro') pow(S, 'palmiro', pal.uid, to, prey.uid);
   }
   // Mariute: chi scambia colpi con lei perde attacco; l'oro anche i due accanto
   function smoke(S, from, to, beside) {
@@ -657,8 +658,8 @@
       smoke(S, a, d, back[k].near.filter(function (x) { return ds.indexOf(x) < 0; }));
       if (got.dealt) roots(S, o, [d]);
       if (ret.dealt) roots(S, p, [a]);
-      if (got.dealt) dealt = true;
-      if (ret.dealt) drain(S, o, d);
+      if (got.dealt && !dealt) dealt = d;
+      if (ret.dealt) drain(S, o, d, a);
       over = hp(d) <= 0 ? got.excess : 0;
       left = hp(d) <= 0 ? Math.max(0, got.excess - pa) : 0;
       if (hp(d) <= 0) dead++;
@@ -673,7 +674,7 @@
     }
     zap(S, p, a);
     ds.forEach(function (d) { zap(S, o, d); });
-    if (dealt) drain(S, p, a);
+    if (dealt) drain(S, p, a, dealt);
     // il danno avanzato passa al giocatore solo se muoiono tutti i difensori
     if (dead === ds.length && over) face(S, o, over * (a.chr === 'adalberto' && a.lv === GOLD ? 2 : 1));
     if (dead && hp(a) > 0 && a.lv === GOLD) {

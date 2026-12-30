@@ -1,8 +1,10 @@
-/* Graffio di Tunzio e zampata di Colore: disegnati su canvas direttamente sulla carta colpita.
-   La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open). */
+/* Graffio di Tunzio, zampata di Colore e morso di Palmiro: disegnati su canvas direttamente sulla carta colpita.
+   La zampa sono due immagini: arriva chiusa (fx_paw_closed) e apre le dita quando preme (fx_paw_open).
+   Il morso sono le due mascelle (fx_bite_up, fx_bite_low) che scattano; poi la vita torna a chi si cura. */
 (function () {
   'use strict';
-  var PAW = new Image(), PAWC = new Image();
+  var PAW = new Image(), PAWC = new Image(), UP = new Image(), LOW = new Image();
+  UP.src = 'img/fx_bite_up.webp'; LOW.src = 'img/fx_bite_low.webp';
   PAW.src = 'img/fx_paw_open.webp'; PAWC.src = 'img/fx_paw_closed.webp';
 function rng(s){return ()=>(s=(s*16807)%2147483647)/2147483647;}
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>1-Math.pow(1-t,3);
@@ -48,8 +50,24 @@ function zampa(g,c,t){const w=c.w;const s=w*1.75/640, hit=.3, ang0=Math.PI+.95, 
   if(t>=0&&t<.85){if(t>.21&&t<.42)[.055,.04,.027,.014].forEach((d,i)=>put(t-d,.14+i*.06));put(t,1);}
   const u=t-hit;if(u>=0){    sparks(g,c.x,c.y,u,26,44,['#fff','#9fd0ff','#2a7aff'],w*1.05,3.2);}}
 
+function bite(g,c,t){const w=c.w,s=w*1.55/578,hit=.4;if(t<0||t>1.15)return;
+  // fauci: si aprono, scattano, stringono due volte, si allontanano
+  let gap;if(t<.28)gap=.55+.3*ease(t/.28);else if(t<hit)gap=.85*(1-Math.pow((t-.28)/(hit-.28),2));
+  else if(t<.85){const u=(t-hit)/.45;gap=.07*Math.abs(Math.sin(u*Math.PI*2));}else gap=.6*ease(clamp((t-.85)/.3));
+  const al=clamp(t/.1)*(1-clamp((t-.9)/.25)),sc=1+.25*(1-clamp(t/hit))+(t>=hit?.08*Math.max(0,1-(t-hit)/.12):0);
+  flash(g,c.x,c.y,w*1.2,.65*(1-clamp((t-hit)/.18))*(t>=hit?1:0),'rgba(200,30,60,A)');
+  g.save();g.globalAlpha=al;g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=18;g.shadowOffsetY=8;
+  g.save();g.translate(c.x,c.y+gap*w);g.scale(s*sc,s*sc);g.drawImage(LOW,-326,-341);g.restore();
+  g.save();g.translate(c.x,c.y-gap*w);g.scale(s*sc,s*sc);g.drawImage(UP,-320,-319);g.restore();g.restore();
+  if(t>=hit)sparks(g,c.x,c.y,t-hit,24,61,['#fff','#ff6a7a','#b00020'],w*1.0,3.2);}
+// la vita torna a chi ha morso (o a chi si cura grazie a lui)
+function life(g,c,t){const a=c,b=c.to,R=rng(7);for(let i=0;i<16;i++){const u=(t-i*.025)/.5,off=(R()-.5)*a.w*1.1,sz=a.w*(.035+R()*.035),ox=(R()-.5)*a.w*.5,oy=(R()-.5)*a.w*.5;if(u<0||u>1)continue;
+  const p=[[a.x+ox,a.y+oy],[(a.x+b.x)/2+off*1.4,(a.y+b.y)/2],[b.x+ox*.3,b.y+oy*.3]];
+  for(let k=5;k>=0;k--){const q=bez(p,ease(clamp(u-k*.035)));g.globalAlpha=(1-k/6)*(k?0.55:1);g.fillStyle=k?'#c0102a':'#ff4a62';g.shadowColor='#ff1030';g.shadowBlur=k?0:12;g.beginPath();g.arc(q[0],q[1],sz*(1-k*.12),0,7);g.fill();}}g.globalAlpha=1;g.shadowBlur=0;}
+
   // at = istante del disegno in cui arriva il colpo (secondi), end = quando è tutto sparito
-  var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 } };
+  var KINDS = { claw: { draw: clawA, at: 0.11, end: 1.15 }, paw: { draw: zampa, at: 0.3, end: 1 },
+    bite: { draw: bite, at: 0.4, end: 1.2 }, life: { draw: life, at: 0, end: 0.9 } };
 
   // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
   function play(layer, kind, t, hit, sp) {

@@ -448,7 +448,8 @@
     var pows = [];    // abilità scattate: chi e su chi, per l'animazione
     function at(u, n) { var x = { side: S[0].board.indexOf(u) >= 0 ? 0 : 1, uid: u.uid }; if (n) x.n = n; return x; }
     // k = creatura che agisce; to = bersagli già pronti (at(...) oppure { face: lato })
-    function pow(k, from, to) { if (from && to.length) pows.push({ k: k, from: from, to: to }); }
+    // bit = il nemico morso (Palmiro): il morso si vede anche quando non c'è vita da recuperare
+    function pow(k, from, to, bit) { if (from && (to.length || bit)) { var w = { k: k, from: from, to: to }; if (bit) w.bit = bit; pows.push(w); } }
     function frame(note, atk, tgt, dmg, face) {
       frames.push({ pow: pows.splice(0), rise: rises.splice(0), gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
@@ -633,14 +634,16 @@
       kin(S[si].board, u).forEach(function (x) { give(x, 1, 0); });
     }
     // Palmiro morde e recupera vita; gli altri della Notte recuperano 1
-    function drain(si, u) {
+    function drain(si, u, prey) {
       var d = DEFS[u.id];
       if (d.fam !== 'notte' || u.hp <= 0) return;
       var pal = S[si].board.some(function (x) { return DEFS[x.id].morso; });
       var n = d.morso ? d.morso.n : pal ? 1 : 0;
       var was = u.hp;
       u.hp = Math.max(u.hp, Math.min(u.max, u.hp + n));
-      if (u.hp > was) pow('palmiro', at(d.morso ? u : S[si].board.filter(function (x) { return DEFS[x.id].morso; })[0]), [at(u)]);
+      var healed = u.hp - was, to = [];
+      if (healed) { to.push(at(u)); to[0].heal = healed; }
+      if (healed || d.morso) pow('palmiro', at(d.morso ? u : S[si].board.filter(function (x) { return DEFS[x.id].morso; })[0]), to, at(prey));
     }
     // Mariute: chi scambia colpi con lei perde attacco (mai sotto 1); l'oro anche i due accanto
     function smoke(from, to, beside) {
@@ -760,8 +763,8 @@
       }
       var killed = t.hp <= 0;
       // il Morso scatta solo se si toglie vita (la Furia sta in damage, vale per qualunque danno)
-      if (t.hp < before) drain(si, a);
-      if (a.hp < beforeA) drain(fi, t);
+      if (t.hp < before) drain(si, a, t);
+      if (a.hp < beforeA) drain(fi, t, a);
       // Palmiro oro: quando uccide recupera tutta la vita
       if (killed && a.id === 'palmiro_' + GOLD_LEVEL && a.hp > 0) a.hp = a.max;
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);
