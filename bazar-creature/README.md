@@ -146,8 +146,9 @@ Lightning, Meteor and Frost are used right before the fight, when both teams are
   10 seconds for each spell; press Pass to stop. Then the attackers strike one at a time.
 - Unblocked attackers hit the player. A blocked attacker hits its blockers in that order; damage goes on
   to the player only if they all die. All blockers hit back.
-- When the combat is over every surviving creature gets all its health and shield back. There is no animation for
-  this, so that it does not look like healing.
+- When the combat is over, and at the end of every turn, every surviving creature gets all its health and shield
+  back, so damage from spells and abilities does not carry over. There is no animation for this, so that it does not
+  look like healing.
 - Wanderers: with at least two different ones on the field, each has +1 shield. Burletta's first attack deals +1
   (+2 from level 3) and a blocker it kills does not hit back; gold Burletta cannot be hit until it attacks or blocks.
   Zizabel removes 1 to 4 shield from each creature it hits when attacking; gold keeps it. Lahiri makes your spells worth
@@ -156,6 +157,8 @@ Lightning, Meteor and Frost are used right before the fight, when both teams are
   that ignores shield every second time it attacks or blocks (gold: two targets). 5antino reduces the first damage each
   of your creatures takes in a turn by 1, 1, 2 or 3 (gold cancels it). Sandr4 marks the enemy with the most health when
   played or levelled up, which takes +1, 1, 2 or 3 damage from every hit (gold locks onto another when it falls).
+- Andreina traps an enemy for the rest of the turn she is played or levelled up and for the opponent's turn, at
+  any level.
 - Abilities: Peppe must block if he can; only the enemy with the least health among those able to block can block Adalberto; while an enemy is
   trapped, attacking Insects get +1 (+2 with gold Andreina). Plants: with at least two on the field, a wounded
   Plant that survives an exchange recovers 1; Aspasio alternates extra damage and healing you; Mariute lowers the

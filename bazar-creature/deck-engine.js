@@ -285,7 +285,8 @@
     if (u.chr === 'andreina' && strongest.length) {
       var free = strongest.filter(function (x) { return !x.web; });
       var prey = free[0] || strongest[0];
-      prey.web = Math.max(prey.web, n);
+      // solo il resto di questo turno e il turno dell'avversario, a qualsiasi livello
+      prey.web = 1;
       prey.webbed = u.lv === GOLD ? 2 : 1;
       log(S, { t: 'web', uid: prey.uid });
       pow(S, 'andreina', u.uid, [{ uid: prey.uid }]);
@@ -845,6 +846,8 @@
     });
     // anche quelli usati da chi difendeva
     S.p.forEach(function (side) { side.field.forEach(expire); });
+    // chi è sopravvissuto torna pieno: il danno di magie e abilità non resta da un turno all'altro
+    restore(S);
     // il mana temporaneo non speso svanisce
     if (tempAll(me)) {
       var gone = [];
@@ -1060,6 +1063,13 @@
       var c = clone(S);
       if (!apply(c, p, m).ok) return;
       var g = score(c, p, sk.hold) - now;
+      // il danno di fulmine e meteora a fine turno sparisce: conta solo chi muore
+      if (m.k === 'cast' && FOE_SPELL[(find(me.hand, m.a) || {}).s]) {
+        var idle = clone(S);
+        restore(idle);
+        restore(c);
+        g = score(c, p, sk.hold) - score(idle, p, sk.hold);
+      }
       // unire due magie conviene solo con mana che avanza
       if (m.k === 'merge') g = freeAll(me) >= 4 ? 0.4 : -1;
       if (m.k === 'evolve' || m.k === 'gild') g += sk.evo || 0;
