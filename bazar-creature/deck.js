@@ -20,7 +20,8 @@
       start: 'La tua mano', youFirst: 'Cominci tu', foeFirst: 'Comincia l\u2019avversario', keep: 'Tieni', redraw: 'Rimescola', end: 'Fine turno', quit: 'Esci', quitAsk: 'Vuoi uscire? La partita non viene salvata.', stay: 'Continua', leave: 'Esci',
       mine: 'Tocca a te', theirs: 'Gioca l\u2019avversario', attacked: 'Usa le tue magie, poi passa', pass: 'Passa', attack: 'Attacca', block: 'Para', letPass: 'Lascia passare', blockHint: 'Tocca chi para, poi l\u2019attaccante', confirm: 'Conferma', orderHint: 'Tocca i difensori nell\u2019ordine in cui colpirli', hand: 'Mano {n}', burn: 'Mano piena: la carta è scartata', deckOut: 'Carte finite', discard: 'Troppe carte: tocca quella da scartare', cancel: 'Annulla',
       win: 'Hai vinto!', lose: 'Hai perso', again: 'Rivincita', menu: 'Menu principale', gild: 'Rendi oro ({n} mana)', close: 'Chiudi', magic: 'Magia', gold: 'Carta oro', level: 'Livello', deckName: 'Mazzo', blocked: 'Parato',
-      why: { turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante', tapped: 'È girata: ha appena attaccato e non può parare' }
+      evolveOk: 'Evolvi\u2002Liv. {n}', sacOk: 'Sacrifica +{n}', temp: 'TEMPORANEO', tempGain: '+{n} MANA TEMPORANEO', tempGainSub: 'Vale solo in questo turno', tempFade: 'IL MANA TEMPORANEO SVANISCE', tempFadeSub: 'Il mana delle carte resta',
+      why: { sacked: 'Un solo sacrificio per turno', fresh: 'È appena scesa: non puoi ancora sacrificarla', turn: 'Non puoi farlo adesso', manaDone: 'Un solo mana per turno', full: 'Il campo è pieno', mana: 'Non hai abbastanza mana', maxLevel: 'È già al livello più alto', sick: 'Attacca dal prossimo turno', target: 'Non puoi scegliere quel bersaglio', done: 'Ha già attaccato', web: 'È intrappolata', guard: 'Peppe deve parare', cantBlock: 'Non può parare quell\u2019attaccante', tapped: 'È girata: ha appena attaccato e non può parare' }
     },
     en: {
       you: 'You', deck: 'Deck', deckSub: 'Your 60 card deck, with mana', quitOnline: 'If you leave, your opponent wins.', waitFoe: 'Waiting for {name}\u2026', yours: 'Your deck', pickTitle: 'Choose your deck', play: 'Play', playLast: '\u2713 Play', auto: 'No moves left: turn over', back: 'Back', rules: 'Rules', inUse: '\u2713 In use', use: 'Use this', soon: '+ Build your own deck \u00b7 coming soon',
@@ -29,7 +30,8 @@
       start: 'Your hand', youFirst: 'You go first', foeFirst: 'Your opponent goes first', keep: 'Keep', redraw: 'Redraw', end: 'End turn', quit: 'Leave', quitAsk: 'Leave the game? It will not be saved.', stay: 'Keep playing', leave: 'Leave',
       mine: 'Your turn', theirs: 'Opponent\u2019s turn', attacked: 'Use your spells, then pass', pass: 'Pass', attack: 'Attack', block: 'Block', letPass: 'Let through', blockHint: 'Tap your blockers, then the attacker', confirm: 'Confirm', orderHint: 'Tap the blockers in the order to hit them', hand: 'Hand {n}', burn: 'Hand full: the card is discarded', deckOut: 'No cards left', discard: 'Too many cards: tap the one to discard', cancel: 'Cancel',
       win: 'You win!', lose: 'You lose', again: 'Rematch', menu: 'Main menu', gild: 'Make it gold ({n} mana)', close: 'Close', magic: 'Spell', gold: 'Gold card', level: 'Level', deckName: 'Deck', blocked: 'Blocked',
-      why: { turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker', tapped: 'It is turned: it just attacked and cannot block' }
+      evolveOk: 'Evolve\u2002Lv. {n}', sacOk: 'Sacrifice +{n}', temp: 'TEMPORARY', tempGain: '+{n} TEMPORARY MANA', tempGainSub: 'This turn only', tempFade: 'THE TEMPORARY MANA FADES', tempFadeSub: 'Your card mana stays',
+      why: { sacked: 'Only one sacrifice per turn', fresh: 'It just arrived: you cannot sacrifice it yet', turn: 'You cannot do that now', manaDone: 'Only one mana per turn', full: 'The field is full', mana: 'Not enough mana', maxLevel: 'Already at the top level', sick: 'It can attack next turn', target: 'You cannot choose that target', done: 'It already attacked', web: 'It is trapped', guard: 'Peppe must block', cantBlock: 'It cannot block that attacker', tapped: 'It is turned: it just attacked and cannot block' }
     },
     fr: {
       you: 'Toi', deck: 'Deck', deckSub: 'Ton deck de 60 cartes, avec le mana', quitOnline: 'Si tu quittes, ton adversaire gagne.', waitFoe: 'En attente de {name}\u2026', yours: 'Ton deck', pickTitle: 'Choisis ton deck', play: 'Jouer', playLast: '\u2713 Jouer', auto: 'Plus rien à jouer : fin du tour', back: 'Retour', rules: 'Règles', inUse: '\u2713 Choisi', use: 'Choisir', soon: '+ Crée ton deck \u00b7 bientôt',
@@ -38,7 +40,8 @@
       start: 'Ta main', youFirst: 'Tu commences', foeFirst: 'L\u2019adversaire commence', keep: 'Garder', redraw: 'Repiocher', end: 'Fin du tour', quit: 'Quitter', quitAsk: 'Quitter la partie ? Elle ne sera pas sauvegardée.', stay: 'Continuer', leave: 'Quitter',
       mine: 'À toi de jouer', theirs: 'Tour de l\u2019adversaire', attacked: 'Lance tes sorts, puis passe', pass: 'Passer', attack: 'Attaquer', block: 'Bloquer', letPass: 'Laisser passer', blockHint: 'Touche tes bloqueurs, puis l\u2019attaquant', confirm: 'Valider', orderHint: 'Touche les bloqueurs dans l\u2019ordre de frappe', hand: 'Main {n}', burn: 'Main pleine : la carte est défaussée', deckOut: 'Plus de cartes', discard: 'Trop de cartes : touche celle à défausser', cancel: 'Annuler',
       win: 'Gagné !', lose: 'Perdu', again: 'Revanche', menu: 'Menu principal', gild: 'Passer en or ({n} mana)', close: 'Fermer', magic: 'Sort', gold: 'Carte or', level: 'Niveau', deckName: 'Deck', blocked: 'Paré',
-      why: { turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée', guard: 'Peppe doit bloquer', cantBlock: 'Elle ne peut pas bloquer cet attaquant', tapped: 'Elle est tournée : elle vient d\u2019attaquer et ne peut pas bloquer' },
+      evolveOk: 'Évoluer\u2002Niv. {n}', sacOk: 'Sacrifier +{n}', temp: 'TEMPORAIRE', tempGain: '+{n} MANA TEMPORAIRE', tempGainSub: 'Seulement pendant ce tour', tempFade: 'LE MANA TEMPORAIRE DISPARAÎT', tempFadeSub: 'Le mana des cartes reste',
+      why: { sacked: 'Un seul sacrifice par tour', fresh: 'Elle vient d\u2019arriver : tu ne peux pas encore la sacrifier', turn: 'Impossible maintenant', manaDone: 'Un seul mana par tour', full: 'Le terrain est plein', mana: 'Pas assez de mana', maxLevel: 'Déjà au niveau maximum', sick: 'Elle attaque au prochain tour', target: 'Cible impossible', done: 'Elle a déjà attaqué', web: 'Elle est piégée', guard: 'Peppe doit bloquer', cantBlock: 'Elle ne peut pas bloquer cet attaquant', tapped: 'Elle est tournée : elle vient d\u2019attaquer et ne peut pas bloquer' },
     }
   };
   // nome e micro-racconto delle carte mana
@@ -312,7 +315,7 @@
   function handFace(c, w) {
     if (c.t === 'mana') return cardFace(c, w, false);
     var S = G.S, me = S.p[ME], cost = E.costOf(c);
-    var ok = c.t === 'spell' ? cost <= E.freeAll(me) : S.active === ME && E.canPay(me, E.CHR[c.chr].fam, cost);
+    var ok = c.t === 'spell' ? cost <= E.freeAll(me) : S.active === ME && canPlace(c);
     return cardFace(c, w, false, true).replace(/<div class="plv">[^<]*<\/div>/, '<div class="dk-cost' + (ok ? ' ok' : '') + '">' + cost + '</div>');
   }
   function fieldCard(c, p, w, big) {
@@ -417,7 +420,7 @@
       var me_ = S.p[p], far = side(p);
       E.DECKS[me_.key].cats.forEach(function (color, j) {
         if (!me_.mana[color]) return;
-        var n = E.free(me_, color), w = far ? 44 : 84;
+        var n = E.free(me_, color) - ((me_.temp && me_.temp[color]) || 0), w = far ? 44 : 84;
         // la pila: sotto restano i mana già messi, sfalsati in alto a destra
         var under = Math.min(me_.mana[color], 8) - 1;
         var dx = Math.min(far ? 3 : 6, (far ? 6 : 22) / (under || 1)), dy = Math.min(far ? 2 : 4, (far ? 5 : 12) / (under || 1));
@@ -425,6 +428,7 @@
         h += at(far ? 8 + j * 52 : 10, far ? 14 : 158 + j * 104, manaCard(color, w) + '<b class="dk-num dk-' + color + '">' + n + '</b>', ' data-z="pile" data-p="' + p + '" data-k="' + color + '"', n ? 'pile' : 'pile empty');
       });
     });
+    [FOE, ME].forEach(function (p) { h += trayHTML(p); });
     [FOE, ME].forEach(function (p) {
       var d = DECK_AT[side(p)], n = S.p[p].deck.length;
       h += (n ? backCard(d.x, d.y, 'stack') : '') + '<b class="dk-cnt" style="left:' + d.x + 'px;top:' + (d.y + 62) + 'px">' + n + '</b>';
@@ -456,9 +460,77 @@
     });
     h += '<div id="dktop"></div><div id="dkov"></div>';
     S3.innerHTML = h;
+    confirmDraw();
     overlayHTML();
     U().fitText();
     finish();
+  }
+  // ---------- mana temporaneo ----------
+  var TRAY_W = 108;
+  function tempList(p) {
+    var t_ = G.S.p[p].temp || {}, out = [];
+    Object.keys(t_).forEach(function (c) { for (var i = 0; i < t_[c]; i++) out.push(c); });
+    return out;
+  }
+  // il posto del pallino i di n nella vaschetta
+  function orbAt(p, i, n) { var y = side(p) ? 74 : 88; return { x: 5 + TRAY_W / 2 + (i - (n - 1) / 2) * 36, y: y + 40 }; }
+  function trayHTML(p) {
+    var list = tempList(p); if (!list.length) return '';
+    var y = side(p) ? 74 : 88;
+    return '<div class="dk-temp" data-p="' + p + '" style="top:' + y + 'px;width:' + TRAY_W + 'px"><b><u></u>' + t('temp') + '</b>' + list.map(function (c, i) {
+      return '<i style="left:' + (orbAt(p, i, list.length).x - 5) + 'px;--c:' + BazarSacrifice.COLOR[c] + '"></i>';
+    }).join('') + '</div>';
+  }
+  // ---------- conferma di evoluzione e sacrificio ----------
+  // la creatura su cui stai lasciando la carta: conta il suo posto di partenza. A campo non pieno
+  // per sacrificare bisogna puntare il centro, altrimenti le si passa accanto
+  function targetAt(d, p) {
+    var c = d.info.card;
+    if (p.y > 300 || p.y < 120 || !canAct()) return null;
+    if (d.z === 'field') { var twin = fuseAt(d, p); return twin ? { u: twin, move: { k: 'fuse', a: c.uid, b: twin.uid } } : null; }
+    if (c.t !== 'mon') return null;
+    var field = G.S.p[ME].field, g = geo(field.length, 0), full = field.length >= E.MAX_FIELD;
+    for (var j = 0; j < field.length; j++) {
+      var u = field[j], same = u.chr === c.chr && u.lv < 4;
+      if (Math.abs(p.x - (g.x0 + j * (g.w + g.gap) + g.w / 2)) >= g.w * (same ? 0.35 : full ? 0.5 : 0.2)) continue;
+      var m = { k: same ? 'evolve' : 'swap', a: c.uid, b: u.uid };
+      if (!same && (G.tut || (!full && !E.check(G.S, ME, m).ok))) continue;
+      return { u: u, move: m };
+    }
+    return null;
+  }
+  function ask(hit) {
+    var r = E.check(G.S, ME, hit.move);
+    if (!r.ok) { say(t('why')[r.why] || ''); render(); return; }
+    clearTimeout(G.endT);
+    G.confirm = hit.move; G.open = false; G.sel = []; render();
+  }
+  function confirmDraw() {
+    var m = G.confirm; if (!m) return;
+    var fuse = m.k === 'fuse', field = G.S.p[ME].field;
+    var u = E.find(field, m.b), from = fuse ? E.find(field, m.a) : handCard(m.a);
+    var node = u && S3.querySelector('.dk-c[data-z="field"][data-t="' + m.b + '"]');
+    var source = from && S3.querySelector(fuse ? '.dk-c[data-z="field"][data-t="' + m.a + '"]' : '.dk-c[data-z="hand"][data-uid="' + m.a + '"]');
+    if (!canAct() || !node || !source) { G.confirm = null; return; }
+    var x = node.offsetLeft, y = node.offsetTop, w = node.firstChild.offsetWidth, h = node.firstChild.offsetHeight;
+    var sac = m.k === 'swap', card = source.firstChild.cloneNode(true);
+    card.style.setProperty('--cw', w + 'px');
+    source.style.visibility = 'hidden';
+    var label = sac ? t('sacOk', { n: E.sacValue(u) }) : t('evolveOk', { n: Math.max(u.lv, fuse ? from.lv : 0) + 1 });
+    var lx = Math.max(4, Math.min(W - 138, x + w / 2 - 67));
+    S3.querySelector('#dktop').insertAdjacentHTML('beforebegin',
+      '<div class="dk-frame' + (sac ? ' sac' : '') + '" style="left:' + (x - 3) + 'px;top:' + (y - 3) + 'px;width:' + (w + 6) + 'px;height:' + (h + 6) + 'px"></div>' +
+      '<div class="dk-c dk-pre" style="left:' + x + 'px;top:' + (y - 14) + 'px"></div>' +
+      '<button class="dk-conf' + (sac ? ' sac' : '') + '" data-k="yes" style="left:' + lx + 'px;top:' + (y + h + 6) + 'px">' + label + '</button>' +
+      '<button class="dk-nope" data-k="no" aria-label="' + t('cancel') + '" style="left:' + (x + w - 18) + 'px;top:' + (y - 28) + 'px">\u2715</button>');
+    S3.querySelector('.dk-pre').appendChild(card);
+  }
+  function confirmYes() {
+    var m = G.confirm, pre = S3.querySelector('.dk-pre .card');
+    if (!m) return;
+    G.dropAt = pre ? pre.getBoundingClientRect() : null;
+    G.confirm = null; render();
+    act(m);
   }
   // a partita finita, dopo un momento, la finestra degli altri modi
   function finish() {
@@ -479,7 +551,13 @@
     if (!canAct()) return false;
     if (c.t === 'mana') return !me.put;
     if (c.t === 'spell') return E.costOf(c) <= E.freeAll(me);
-    return E.canPay(me, E.CHR[c.chr].fam, E.costOf(c));
+    return canPlace(c);
+  }
+  // in campo, sopra una copia o al posto di una creatura sacrificata
+  function canPlace(c) {
+    var S = G.S, field = S.p[ME].field;
+    if (field.length < E.MAX_FIELD && E.canPay(S.p[ME], E.CHR[c.chr].fam, E.costOf(c))) return true;
+    return field.some(function (u) { return E.check(S, ME, { k: u.chr === c.chr && u.lv < 4 ? 'evolve' : 'swap', a: c.uid, b: u.uid }).ok; });
   }
   function say(text, keep) {
     if (!G) return;
@@ -776,6 +854,15 @@
       before = wait(spells[0].s === 'meteor' ? 430 + 130 * Math.max(0, rocks - 1) : spells[0].s === 'bolt' ? 190 : 320).then(function () { if (alive(n)) impacts(ev, cardOf); })
         .then(function () { return wait(Math.max(healsAfter(ev) ? HEAL_AFTER + 650 : 650, lifeMs(ev), powMs(ev))); });
     }
+    var faded = ev.filter(function (e) { return e.t === 'fade'; })[0];
+    if (faded && !calm()) before = before.then(function () {
+      if (!alive(n)) return;
+      var tray = S3.querySelector('.dk-temp[data-p="' + faded.p + '"]'); if (tray) tray.style.visibility = 'hidden';
+      var orbs = faded.colors.map(function (c, i) { var q = orbAt(faded.p, i, faded.colors.length); q.color = c; return q; });
+      return BazarSacrifice.fade({ stage: S3, W: W, tray: { x: 5, y: side(faded.p) ? 74 : 88, w: TRAY_W, label: t('temp') }, orbs: orbs, title: t('tempFade'), sub: t('tempFadeSub') });
+    });
+    var sac = ev.filter(function (e) { return e.t === 'sacrifice'; })[0], burning = null;
+    if (sac && !calm()) before = before.then(function () { if (alive(n)) { burning = sacrificed(sac, ev, snaps); if (burning) return burning.done; } });
     var level = ev.filter(function (e) { return e.t === 'level'; })[0];
     // l'evoluzione si vede sul campo di prima: quello nuovo compare quando l'animazione è finita
     if (level) before = before.then(function () { if (alive(n)) return showLevel(level, snaps, n); });
@@ -786,10 +873,11 @@
       // la carta appena pescata compare in mano solo quando ci arriva
       if (draw && draw.p === ME && draw.t === 'draw') G.hide = draw.uid;
       render();
+      if (burning) burning.after();
       var top = el('dktop'), ghosts = [];
       ev.forEach(function (e) {
         var node = e.uid !== undefined && e.uid !== 'me' && nodeOf(e.uid);
-        if (e.t === 'spawn' && node) node.firstChild.classList.add('spawn');
+        if (e.t === 'spawn' && node) { if (!burning) node.firstChild.classList.add('spawn'); }
         else if (e.t === 'reborn' && node) fx().rise(node.firstChild, e.why);
         else if (e.t === 'buff' && node) node.firstChild.classList.add('buffed');
         else if (e.t === 'die' && snaps[e.uid]) {
@@ -831,6 +919,29 @@
         return flyBack(draw.p, c || null).then(function () { if (alive(n)) { G.hide = null; render(); } });
       });
     });
+  }
+
+  // la creatura sacrificata brucia sul campo di prima e quella nuova prende il suo posto
+  function sacrificed(sac, ev, snaps) {
+    var old = snaps[sac.uid], made = ev.filter(function (e) { return e.t === 'spawn'; })[0];
+    var u = made && E.find(G.S.p[sac.p].field, made.uid);
+    if (!old || !u) return null;
+    var V = { x: old.offsetLeft, y: old.offsetTop, w: old.firstChild.offsetWidth, h: old.firstChild.offsetHeight, card: old.firstChild };
+    var holder = document.createElement('div'); holder.innerHTML = fieldCard(u, sac.p, V.w);
+    var targets = [], i;
+    for (i = 0; i < sac.n; i++) targets.push(orbAt(sac.p, i, sac.n));
+    var used = 0, paid = (sac.paid || []).map(function (m) {
+      if (m.temp) { var k = used++, q = targets[k] || targets[0]; return { x: q.x, y: q.y, color: m.c, temp: k }; }
+      var pile = S3.querySelector('.dk-c[data-z="pile"][data-p="' + sac.p + '"][data-k="' + m.c + '"] .dk-num');
+      var at_ = pile ? center(pile) : targets[0];
+      return { x: at_.x, y: at_.y, color: m.c, go: function () { if (pile) pile.textContent = Math.max(0, +pile.textContent - 1); } };
+    });
+    var mine = S3.querySelector('.dk-c[data-z="hand"][data-uid="' + made.uid + '"]'); if (mine) mine.style.visibility = 'hidden';
+    old.style.visibility = 'hidden';
+    var fx_ = BazarSacrifice.play({ stage: S3, W: W, color: sac.color, victim: V, fresh: holder.firstChild,
+      hover: { y: side(sac.p) ? 150 : 38 }, tray: { x: 5, y: side(sac.p) ? 74 : 88, w: TRAY_W, label: t('temp') }, targets: targets, paid: paid, title: t('tempGain', { n: sac.n }), sub: t('tempGainSub') });
+    U().fitText();
+    return fx_;
   }
 
   // la carta lasciata dal dito plana al suo posto: la creatura si posa in campo, il mana va nella sua pila
@@ -959,6 +1070,7 @@
   // una mossa mia
   function act(move) {
     if (!canAct()) return;
+    G.confirm = null;
     var S = G.S, n = session;
     var r = E.apply(S, ME, move);
     if (!r.ok) { G.dropAt = G.land = null; say(t('why')[r.why] || ''); render(); return; }
@@ -1068,17 +1180,10 @@
       return wait(500).then(function () {
         if (!alive(n)) return;
         E.restore(S);
-        var back = S.ev.splice(0);
-        if (!back.length) return;
+        // nessuna animazione: recuperare quello che si era perso non è una cura
+        if (!S.ev.splice(0).length) return;
         render();
-        back.forEach(function (e) {
-          var node = nodeOf(e.uid); if (!node) return;
-          node.firstChild.classList.add('buffed');
-          var c = fx().ctr(node.firstChild);
-          if (e.hp) fx().text({ x: c.x, y: c.y }, '+' + e.hp, '#8dff6a', Math.round(c.w * 0.4));
-          if (e.shield) fx().text({ x: c.x - c.w * 0.25, y: c.y - c.w * 0.35 }, '+' + e.shield, '#cfd6e4', Math.round(c.w * 0.32));
-        });
-        return wait(800);
+        return wait(300);
       });
     };
     return step.then(blow);
@@ -1135,7 +1240,7 @@
   function timeUp() {
     if (drag) { drag.ghost.remove(); drag = null; }
     if (press) { clearTimeout(press.timer); press = null; }
-    G.zoom = null; G.asking = false;
+    G.zoom = null; G.asking = false; G.confirm = null;
     act({ k: 'end', a: E.mustDiscard(G.S, ME) ? E.discardChoice(G.S, ME) : undefined });
   }
   // vengo attaccato: scelgo chi para, 20 secondi
@@ -1261,6 +1366,7 @@
   function down(e) {
     if (page !== 'play' || !G || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (e.target.closest('button') || G.zoom || G.asking) return;
+    if (G.confirm) { G.confirm = null; render(); G.noClick = Date.now(); autoEnd(); return; }
     var look = e.target.closest('[data-look]'), node = e.target.closest('[data-z]');
     if (!node && !look) return;
     var info = look ? { card: handCard(+look.getAttribute('data-look')) } : cardAt(node);
@@ -1313,7 +1419,6 @@
   // dove andrebbe la carta se la lasciassi adesso (null: non si mette in fila)
   function place(d, x, y) {
     var p = pt(x, y), c = d.info.card, under = document.elementFromPoint(x, y);
-    var aimed = under && under.closest('#dk [data-t]'), target = aimed ? aimed.getAttribute('data-t') : null;
     var field = G.S.p[ME].field, hand = G.S.p[ME].hand;
     if (d.z === 'field') {
       if (p.y > 300 || p.y < 120 || !canAct() || fuseAt(d, p)) return null;
@@ -1327,17 +1432,19 @@
       return { row: 'hand', k: slotAt(hand.length - 1, p.x, function (j) { return fanPos(j, hand.length); }) };
     }
     if (p.y < 120 || c.t !== 'mon' || !canAct() || field.length >= E.MAX_FIELD) return null;
-    var onto = target && target !== 'me' && target !== 'face' && E.find(field, +target);
-    // sopra la stessa creatura sale di livello, a meno di puntare il bordo per passarle accanto
-    if (onto && onto.chr === c.chr && onto.lv < 4) {
-      var r = aimed.getBoundingClientRect();
-      if (Math.abs(x - (r.left + r.width / 2)) < r.width * 0.35) return null;
-    }
+    // sopra una creatura si evolve o si sacrifica, a meno di puntare il bordo per passarle accanto
+    if (targetAt(d, p)) return null;
     var f = geo(field.length + 1, 0);
     return { row: 'field', k: slotAt(field.length, p.x, function (j) { return { x: f.x0 + j * (f.w + f.gap), w: f.w }; }) };
   }
   function makeRoom(d, x, y) {
     var at_ = place(d, x, y), uid = d.info.card.uid;
+    var over = at_ ? null : targetAt(d, pt(x, y));
+    [].forEach.call(S3.querySelectorAll('.dk-c[data-z="field"][data-p="' + ME + '"]'), function (n_) {
+      var mine = !!over && +n_.getAttribute('data-t') === over.u.uid;
+      n_.classList.toggle('over-sac', mine && over.move.k === 'swap');
+      n_.classList.toggle('over-evo', mine && over.move.k !== 'swap');
+    });
     var field = G.S.p[ME].field, hand = G.S.p[ME].hand;
     var inField = at_ && at_.row === 'field', inHand_ = at_ && at_.row === 'hand';
     var others = field.filter(function (u) { return u.uid !== uid; });
@@ -1382,8 +1489,8 @@
   function dropped(d, x, y, ghostBox) {
     var slot = place(d, x, y), uid = d.info.card.uid;
     if (slot && slot.row === 'hand') { reorder(G.S.p[ME].hand, uid, slot.k, { box: ghostBox, uid: uid, hand: true }); return; }
-    var twin = fuseAt(d, pt(x, y));
-    if (twin) { G.dropAt = ghostBox; act({ k: 'fuse', a: uid, b: twin.uid }); return; }
+    var onto = !slot && targetAt(d, pt(x, y));
+    if (onto) { ask(onto); return; }
     if (d.z === 'field') { if (slot) reorder(G.S.p[ME].field, uid, slot.k, { box: ghostBox, uid: uid }); else render(); return; }
     var under = document.elementFromPoint(x, y), p = pt(x, y), c = d.info.card;
     var aimed = under && under.closest('#dk [data-t]');
@@ -1406,8 +1513,6 @@
     }
     if (p.y > 300) { render(); return; }
     if (c.t === 'mana') { G.land = { box: ghostBox, color: c.c }; act({ k: 'mana', a: c.uid }); return; }
-    var onto = !slot && typeof target === 'number' && E.find(G.S.p[ME].field, target);
-    if (onto && onto.chr === c.chr && onto.lv < 4) { G.dropAt = ghostBox; act({ k: 'evolve', a: c.uid, b: onto.uid }); return; }
     G.land = { box: ghostBox, uid: c.uid };
     act({ k: 'play', a: c.uid, at: slot ? slot.k : undefined });
   }
@@ -1441,6 +1546,8 @@
     }
     if (!G) return;
     if (k === 'keep') keepHand();
+    else if (k === 'yes') confirmYes();
+    else if (k === 'no') { G.confirm = null; render(); autoEnd(); }
     else if (k === 'redraw') { if (!G.kept) { mull(ME); render(); } }
     else if (k === 'end') endMine();
     else if (k === 'nodiscard') { G.discard = false; G.open = false; render(); }

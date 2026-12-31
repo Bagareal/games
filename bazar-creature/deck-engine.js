@@ -315,14 +315,22 @@
   }
 
   // ---------- mana ----------
-  function free(side, c) { return (side.mana[c] || 0) - (side.used[c] || 0); }
-  function freeAll(side) { return Object.keys(side.mana).reduce(function (n, c) { return n + free(side, c); }, 0); }
+  // temp = mana dati da un sacrificio: valgono solo nel turno e si spendono per primi
+  function tempOf(side, c) { return (side.temp && side.temp[c]) || 0; }
+  function tempAll(side) { return Object.keys(side.temp || {}).reduce(function (n, c) { return n + side.temp[c]; }, 0); }
+  function free(side, c) { return (side.mana[c] || 0) - (side.used[c] || 0) + tempOf(side, c); }
+  function freeAll(side) { return Object.keys(side.mana).reduce(function (n, c) { return n + (side.mana[c] || 0) - (side.used[c] || 0); }, tempAll(side)); }
   function costOf(card) { return card.t === 'mon' ? CHR[card.chr].cost : card.t === 'spell' ? SPELL[card.s].cost : 0; }
-  function payColor(side, c, n) { side.used[c] = (side.used[c] || 0) + n; }
+  function payColor(side, c, n) {
+    var t = Math.min(n, tempOf(side, c));
+    if (t) side.temp[c] -= t;
+    if (n > t) side.used[c] = (side.used[c] || 0) + n - t;
+  }
   // le magie usano mana di qualsiasi colore: prima quello che in mano serve meno
   function payAny(side, n) {
     var need = {};
     side.hand.forEach(function (c) { if (c.t === 'mon') { var f = CHR[c.chr].fam; need[f] = Math.max(need[f] || 0, CHR[c.chr].cost); } });
+    while (n > 0 && tempAll(side) > 0) { payColor(side, Object.keys(side.temp).filter(function (c) { return side.temp[c] > 0; })[0], 1); n--; }
     while (n > 0) {
       var best = null, bs = -1e9;
       Object.keys(side.mana).forEach(function (c) { if (free(side, c) > 0) { var s = free(side, c) - (need[c] || 0); if (s > bs) { bs = s; best = c; } } });
@@ -367,6 +375,50 @@
     if (u.chr === 'santino') raiseWall(S, me);
     return yes();
   }
+  // ---------- sacrificio ----------
+  // una creatura già in campo da prima si toglie in cambio di mana del suo colore, una volta per turno.
+  // Non muore: nessun effetto "quando muore"
+  function sacValue(u) { return CHR[u.chr].cost >= 5 ? 2 : 1; }
+  function sacWhy(S, p, uid) {
+    var me = S.p[p], u = find(me.field, uid);
+    if (!mine(S, p) || !u) return 'turn';
+    if (me.sacked) return 'sacked';
+    return u.sick ? 'fresh' : '';
+  }
+  function canSacrifice(S, p, uid) { return !sacWhy(S, p, uid); }
+  function sacrifice(S, p, uid) {
+    var me = S.p[p], why = sacWhy(S, p, uid);
+    if (why) return no(why);
+    var u = find(me.field, uid), c = fam(u), n = sacValue(u);
+    me.field.splice(me.field.indexOf(u), 1);
+    me.sacked = true;
+    me.temp = me.temp || {};
+    me.temp[c] = tempOf(me, c) + n;
+    log(S, { t: 'sacrifice', uid: uid, p: p, color: c, n: n });
+    cleanup(S);
+    return yes();
+  }
+  // sacrificio e nuova creatura in un colpo solo, nello stesso posto
+  function swap(S, p, handUid, uid) {
+    var me = S.p[p], c = inHand(me, handUid, 'mon'), u = find(me.field, uid);
+    var why = sacWhy(S, p, uid);
+    if (!c || why) return no(why || 'turn');
+    var cost = CHR[c.chr].cost, f = CHR[c.chr].fam;
+    var after = { mana: me.mana, used: me.used, temp: JSON.parse(JSON.stringify(me.temp || {})) };
+    after.temp[fam(u)] = (after.temp[fam(u)] || 0) + sacValue(u);
+    if (!canPay(after, f, cost)) return no('mana');
+    var at = me.field.indexOf(u);
+    sacrifice(S, p, uid);
+    var ev = S.ev.filter(function (e) { return e.t === 'sacrifice' && e.uid === uid; }).pop();
+    var used = JSON.parse(JSON.stringify(me.used)), temp = JSON.parse(JSON.stringify(me.temp));
+    var r = playCreature(S, p, handUid, at);
+    // per l'animazione: da dove è arrivato il mana speso
+    ev.paid = [];
+    Object.keys(temp).forEach(function (k) { for (var j = tempOf(me, k); j < temp[k]; j++) ev.paid.push({ c: k, temp: true }); });
+    Object.keys(me.used).forEach(function (k) { for (var j = used[k] || 0; j < me.used[k]; j++) ev.paid.push({ c: k }); });
+    return r;
+  }
+
   function levelUp(S, p, u, from) {
     var was = u.lv;
     u.lv = Math.max(u.lv, from ? from.lv : 0) + 1;
@@ -755,6 +807,7 @@
     me.used = {};
     me.put = false;
     me.attacked = false;
+    me.sacked = false;
     me.field.forEach(function (u) {
       u.sick = false; u.done = false; u.again = false; u.didAgain = false; u.tapped = false;
       if (u.chr === 'gennaro') { u.ba += step(u, 1, 2); log(S, { t: 'buff', uid: u.uid }); pow(S, 'sword', u.uid, [{ uid: u.uid, sword: step(u, 1, 2) }]); }
@@ -792,6 +845,13 @@
     });
     // anche quelli usati da chi difendeva
     S.p.forEach(function (side) { side.field.forEach(expire); });
+    // il mana temporaneo non speso svanisce
+    if (tempAll(me)) {
+      var gone = [];
+      Object.keys(me.temp).forEach(function (c) { for (var i = 0; i < me.temp[c]; i++) gone.push(c); });
+      log(S, { t: 'fade', p: p, colors: gone });
+    }
+    me.temp = {};
     S.active = 1 - p;
     startTurn(S);
     return yes();
@@ -863,7 +923,10 @@
     me.hand.forEach(function (c) {
       if (c.t === 'mon') {
         out.push({ k: 'play', a: c.uid });
-        me.field.forEach(function (u) { if (u.chr === c.chr && u.lv < 4) out.push({ k: 'evolve', a: c.uid, b: u.uid }); });
+        me.field.forEach(function (u) {
+          if (u.chr === c.chr && u.lv < 4) out.push({ k: 'evolve', a: c.uid, b: u.uid });
+          else if (!me.sacked && !u.sick) out.push({ k: 'swap', a: c.uid, b: u.uid });
+        });
       } else if (c.t === 'spell') {
         spellTargets(S, p, c).forEach(function (t) { out.push({ k: 'cast', a: c.uid, b: t }); });
         me.hand.forEach(function (o) { if (canMerge(c, o)) out.push({ k: 'merge', a: c.uid, b: o.uid }); });
@@ -881,6 +944,8 @@
     if (m.k === 'evolve') return evolve(S, p, m.a, m.b);
     if (m.k === 'fuse') return fuse(S, p, m.a, m.b);
     if (m.k === 'gild') return gild(S, p, m.a);
+    if (m.k === 'sacrifice') return sacrifice(S, p, m.a);
+    if (m.k === 'swap') return swap(S, p, m.a, m.b);
     if (m.k === 'merge') return merge(S, p, m.a, m.b);
     if (m.k === 'cast') return cast(S, p, m.a, m.b);
     if (m.k === 'attack') return attack(S, p, m.a);
@@ -890,13 +955,21 @@
     var c = find(side.hand, uid);
     return side.field.some(function (u) { return u.chr === c.chr && u.lv < 4; });
   }
+  // la mossa è possibile? si prova su una copia
+  function check(S, p, m) { return apply(clone(S), p, m); }
+  // unire due magie tiene aperto il turno solo se quella magia si può poi usare (o è da tirare all'avversario)
+  function useful(S, p, m) {
+    var me = S.p[p];
+    if (m.k === 'merge') { var c = find(me.hand, m.a); if (!FOE_SPELL[c.s] && !spellTargets(S, p, c).length) return false; }
+    return check(S, p, m).ok;
+  }
   // resta qualcosa da fare in questo turno?
   function hasMove(S, p) {
     var me = S.p[p];
     if (!mine(S, p)) return false;
     if (!me.put && me.hand.some(function (c) { return c.t === 'mana'; })) return true;
     if (attackers(S, p).length) return true;
-    return plays(S, p).some(function (m) { return apply(clone(S), p, m).ok; });
+    return plays(S, p).some(function (m) { return useful(S, p, m); });
   }
   // chi para chi: si aggiunge ogni volta la parata (una o due creature) che migliora di più la posizione
   function chooseBlocks(S, p, level) {
@@ -990,6 +1063,13 @@
       // unire due magie conviene solo con mana che avanza
       if (m.k === 'merge') g = freeAll(me) >= 4 ? 0.4 : -1;
       if (m.k === 'evolve' || m.k === 'gild') g += sk.evo || 0;
+      // si sacrifica solo se il campo è pieno o la carta non si paga altrimenti, e se ci si guadagna davvero
+      if (m.k === 'swap') {
+        var card = find(me.hand, m.a);
+        if (me.field.length < MAX_FIELD && canPay(me, CHR[card.chr].fam, CHR[card.chr].cost)) return;
+        g -= 2;
+        if (sk.keep && twin(me, m.a)) g -= sk.keep;
+      }
       // una copia di una creatura già in campo si tiene per farla evolvere
       if (m.k === 'play' && sk.keep && twin(me, m.a)) g -= sk.keep;
       if (sk.dumb) g += (S.rng() - 0.5) * sk.dumb * 12;
@@ -1048,7 +1128,7 @@
   var API = {
     LIFE: LIFE, MAX_HAND: MAX_HAND, MAX_FIELD: MAX_FIELD, GOLD: GOLD, FAMS: FAMS, CHR: CHR, STATS: STATS, SPELL: SPELL, DECKS: DECKS, SKILL: SKILL,
     buildDeck: buildDeck, newGame: newGame, mulligan: mulligan, wantsMulligan: wantsMulligan, begin: begin, endTurn: endTurn,
-    playMana: playMana, playCreature: playCreature, evolve: evolve, gild: gild, gildCost: gildCost, fuse: fuse, canFuse: canFuse, merge: merge, canMerge: canMerge,
+    playMana: playMana, playCreature: playCreature, sacrifice: sacrifice, swap: swap, canSacrifice: canSacrifice, sacWhy: sacWhy, sacValue: sacValue, tempAll: tempAll, check: check, evolve: evolve, gild: gild, gildCost: gildCost, fuse: fuse, canFuse: canFuse, merge: merge, canMerge: canMerge,
     cast: cast, spellTargets: spellTargets, spellValue: spellValue, costOf: costOf, colorNeed: colorNeed, canPay: canPay, hasMove: hasMove, mustDiscard: mustDiscard, discardChoice: discardChoice, free: free, freeAll: freeAll,
     canAttack: canAttack, attackers: attackers, canBlock: canBlock, freeGuards: freeGuards, attack: attack, block: block, chooseBlocks: chooseBlocks, order: order, chooseOrder: chooseOrder, restore: restore,
     next: next, resolve: resolve, canReact: canReact,

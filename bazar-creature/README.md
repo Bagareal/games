@@ -108,6 +108,13 @@ for level and badges, wins against friends do not.
 - Start: 30 health and 7 cards, with one redraw. Whoever goes first does not draw on turn 1.
 - Each turn you draw a card and may put down one mana. Creatures cost 1, 3 or 5 mana: 1 of their category; 2 of it plus 1 of any; 3 of it plus 2 of any. Spells cost 2
   (Bolt 3) of any color and are paid automatically. Unused mana can be spent during the opponent's turn.
+- **Sacrifice:** drag a creature card onto a different creature of yours and confirm: the one on the field burns and
+  the new one takes its place. It gives temporary mana of its colour, 1 if it cost 1 or 3 and 2 if it cost 5 (whatever
+  its level), spent first and lost at the end of the turn. Once per turn, only on your own turn, never a creature that
+  arrived this turn, and its "when it dies" effects do not trigger. With a free slot you must aim at the middle of the
+  creature, otherwise the card is simply placed next to it.
+- Dropping a card onto a creature (to evolve or to sacrifice) and merging two on the field ask for confirmation: the
+  label under the creature confirms, the ✕ at its top right (or a tap elsewhere) cancels.
 - Up to 5 creatures on the field. A turn cannot end with more than 7 cards in hand: with 8 the player picks one to discard (when the turn timer runs out it is picked automatically).
 - A new creature attacks from the next turn, but can block right away.
 - A creature that attacks turns sideways and darkens: it cannot block until its owner's next turn. Peppe is the
@@ -139,7 +146,8 @@ Lightning, Meteor and Frost are used right before the fight, when both teams are
   10 seconds for each spell; press Pass to stop. Then the attackers strike one at a time.
 - Unblocked attackers hit the player. A blocked attacker hits its blockers in that order; damage goes on
   to the player only if they all die. All blockers hit back.
-- When the combat is over every surviving creature gets all its health and shield back.
+- When the combat is over every surviving creature gets all its health and shield back. There is no animation for
+  this, so that it does not look like healing.
 - Wanderers: with at least two different ones on the field, each has +1 shield. Burletta's first attack deals +1
   (+2 from level 3) and a blocker it kills does not hit back; gold Burletta cannot be hit until it attacks or blocks.
   Zizabel removes 1 to 4 shield from each creature it hits when attacking; gold keeps it. Lahiri makes your spells worth
@@ -167,7 +175,7 @@ it cannot.
 
 ### Levels and spells
 
-- A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health.
+- A copy dragged onto a creature takes it up one level (up to 4) for the creature's mana cost, with full health, after confirming.
 - Two copies of a creature already on the battlefield merge when one is dragged onto the other on your turn, for the creature's mana cost: two of the same level (1+1, 2+2, 3+3) or a level 1 with a higher one (2+1, 3+1). The result is one level up, keeps the boosts of both, has full health and uses its arrival ability again.
 - A level 4 creature can be made gold for its cost + 2, with no copy needed.
 - Potion, blade and shield used on a creature last until the end of the turn they are used in (extra HP absorb damage first,
@@ -365,6 +373,7 @@ Daniele's rage triggers every time it loses health, whatever the source. The lev
 | `script.js` | Interface, texts, animations, collection, online match |
 | `style.css` | Layout for phones, tablets and computers |
 | `deck-engine.js` | Deck mode rules and computer player. No DOM: it also runs in Node |
+| `sacrifice.js` | Deck mode sacrifice: the creature burning, the temporary mana and its fading at the end of the turn |
 | `beasts.js` | The effects drawn on the hit card itself: Tunzio's claw gashes (canvas), Colore's paw swipe (`img/fx_paw_closed.webp` flies in, `img/fx_paw_open.webp` shows while it presses) and Palmiro's bite (`img/fx_bite_up.webp` and `img/fx_bite_low.webp` snap shut, then life flows back to whoever heals) and Ugo's soul (`img/fx_soul.webp` leaves his card and enters the ally he strengthens), Andreina's web (`img/fx_web.webp` flies from her and sticks on the trapped enemy as `img/fx_web_card.webp`) and Spinosa's thorns (`img/fx_spine.webp` shot into the cards hit) and the Beasts' pack mark (the category logo `img/cat_beasts.webp`, tinted red, rises from the fallen Beast and stamps the others) and the venom drop (`img/fx_venom.webp`, Maura and any future poison creature) falls on the hit card and drips, and Ciro's ghost fire (`img/fx_ghost_fire.webp`) flies straight from him and sets the hit card alight, and the life heart (drawn in code, with the health given written on it) used by every creature that gives health: it flies to the ally, or to the player's life total; the sword (drawn in code) does the same for every creature that raises attack, and Mariute's smoke (`img/fx_smoke.webp`, six puffs generated by code) drifts straight to the enemy, greys its card and shows the attack lost. Zizabel's axe (`img/fx_axe.webp`) spins from her card, sticks in the enemy and shatters its shield. Emiliano's short circuit drops the lightning of the bolt spell (`img/fx_bolt.webp`). After a creature's own animation, a heart (health), a sword (attack) or a shield with `+N`, or a red `-N`, shows on each card changed; potions and spells don't use them Rina's horn (`img/fx_horn.webp`) charges from her card and sticks into the middle of the target. Adalberto's eye (`img/fx_eye_shut.webp`, then `img/fx_eye.webp`) opens under the prey and hits it with a beam. Burletta's dagger (`img/fx_dagger.webp`) comes out of the shadow behind the target and stabs it. 5antino's Firewall (`img/fx_firewall.webp` with `img/fx_firewall_fire.webp`) rises in front of his allies at the start of the fight (Deck: only when he enters the field) and shatters on the first hit. Sandr4's sight (`img/fx_reticle.webp`) flies from her onto the locked enemy, stays on that card and lights up when it is hit. Gold Gennaro's supernova (`img/fx_supernova.webp`) rises from his card, swells and explodes over the whole enemy team. Mauro's moon (`img/fx_moon.webp`) rises above him as night falls and its beams touch his Night creatures. Gold Pierpaolo's roar (drawn in code) sends shockwaves and blue sparks from his card to the strongest enemy, which shakes, is pushed back and fades. The Plants' Roots (drawn in code, with the category logo `img/cat_plants.webp`) grow around each wounded Plant that recovers health. The Light creatures (drawn in code, with the category logo `img/cat_light.webp`) are lit by sunrays before their hearts fly to the player's life total. All of them draw on two shared canvases (under and over the marks); small screens use a lower resolution, and if frames get slow the resolution drops to 1x and the glow is switched off. |
 | `powers.js` | Ability effects: the creature that acts lights up and its own effect reaches the targets (thorns, poison, claws, web, moon...). The engines only record who did what (`pow` in the Classic frames, `pow` events in Deck mode), without changing the rules. Targets that die from the attack get no animation, unless the ability itself kills (`KILLS`) |
 | `burn.js` | The death animation, the same in every mode: the card burns from the inside and embers fly away |
