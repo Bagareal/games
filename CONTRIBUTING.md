@@ -58,7 +58,8 @@ pull requests: whatever you push goes live, so test the game in a browser (phone
 ## Bazar delle Creature: ability animations
 
 Every ability must be visible on the table, with an animation that matches the card and what the ability does (a bite
-is animated as a bite). When you add or change a creature or a category:
+is animated as a bite). It plays as many times as the ability happens, and not on a target that dies from the attack
+(unless the ability itself kills: `KILLS` in `powers.js`). When you add or change a creature or a category:
 
 - **Category ability** (shared by a whole category, for example the Beasts' pack): animate it with the category logo,
   `bazar-creature/img/cat_<category>.webp`, tinted with the category colour. Example: the pack mark in

@@ -73,6 +73,23 @@
     return a;
   }
 
+  // Mescolata bilanciata: il mazzo è fatto di gruppi di 5 carte (un mana per colore, due creature, una magia),
+  // ognuno mescolato al suo interno, così non capitano lunghe serie di soli mana o senza mana
+  function deal(cards, rng) {
+    function pile(test) { return shuffle(cards.filter(test), rng); }
+    var colors = [];
+    cards.forEach(function (c) { if (c.t === 'mana' && colors.indexOf(c.c) < 0) colors.push(c.c); });
+    var mana = colors.sort().map(function (f) { return pile(function (c) { return c.t === 'mana' && c.c === f; }); });
+    var mons = pile(function (c) { return c.t === 'mon'; }), spells = pile(function (c) { return c.t === 'spell'; });
+    var out = [];
+    while (out.length < cards.length) {
+      var block = [];
+      mana.forEach(function (m) { if (m.length) block.push(m.pop()); });
+      block = block.concat(mons.splice(0, 2), spells.splice(0, 1));
+      out = out.concat(shuffle(block, rng));
+    }
+    return out;
+  }
   function newGame(o) {
     var rng = o.rng || Math.random, uid = 0;
     var S = { turn: 0, active: o.first === undefined ? (rng() < 0.5 ? 0 : 1) : o.first, winner: null, pending: null, ev: [], uid: 0, p: [] };
@@ -80,7 +97,7 @@
     o.decks.forEach(function (key) {
       var deck = buildDeck(key);
       deck.forEach(function (c) { c.uid = ++uid; });
-      shuffle(deck, rng);
+      deck = deal(deck, rng);
       S.p.push({ key: key, life: LIFE, deck: deck, hand: deck.splice(0, HAND0), field: [], mana: {}, used: {}, put: false, attacked: false, mulled: false });
     });
     S.uid = uid;
@@ -89,7 +106,7 @@
   function mulligan(S, p) {
     var me = S.p[p];
     if (me.mulled || S.turn > 0) return false;
-    me.deck = shuffle(me.deck.concat(me.hand), S.rng);
+    me.deck = deal(me.deck.concat(me.hand), S.rng);
     me.hand = me.deck.splice(0, HAND0);
     me.mulled = true;
     return true;
@@ -735,8 +752,6 @@
     var p = S.active, me = S.p[p];
     S.turn++;
     S.p.forEach(function (side) { side.field.forEach(function (u) { u.worn = 0; u.blocked = false; u.walled = false; }); });
-    // il Firewall si ricarica a ogni turno: lo si rivede salire
-    S.p.forEach(function (side) { raiseWall(S, side); });
     me.used = {};
     me.put = false;
     me.attacked = false;

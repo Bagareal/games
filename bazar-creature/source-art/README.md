@@ -117,9 +117,11 @@ The Wanderers pictures have a smoky dark background instead of plain black, so t
    on each target (`n`, `heal`, `lost`, `armor`, `broke`, `sword`, `gain`): hearts, swords and shields come from these.
 3. **`powers.js`**: add `<key>: { c: <category colour>, draw: <name> }` to `SHOTS`, the time the animation takes to
    land in `LAND` (or in `tally` when the marks wait for a longer one) and, if it needs its own handling, a branch in
-   `play`.
+   `play`. An animation is not shown on a target that dies from the attack: if the ability itself can kill, add its
+   key to `KILLS`.
 4. **`beasts.js`**: write the drawing and add it to `KINDS` (`draw`, `at`, `end`). Export its duration in
-   `window.BazarBeasts` if other files need it.
+   `window.BazarBeasts` if other files need it. All drawings share two canvases (over and under the marks): pass
+   `true` as the last argument of `BazarBeasts.play` to draw under them. Do not create a canvas per animation.
 5. **Waiting times**, so that the fight does not move on too early: `schedule()` in `script.js` and `powBase` in
    `deck.js`. A new target field must also be copied in `playPowers` (`script.js`) and `powers` (`deck.js`).
 6. Try it in Classic and Deck, on a phone screen and on a desktop one. Avoid `ctx.filter` blur: not every phone has it.

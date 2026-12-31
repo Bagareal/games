@@ -51,7 +51,10 @@ function sparks(g,x,y,t,n,seed,cols,sp,size){const r=rng(seed);for(let i=0;i<n;i
   g.beginPath();g.moveTo(px,py);g.lineTo(px-Math.cos(a)*9*(1-e),py-Math.sin(a)*9*(1-e));g.stroke();}g.globalAlpha=1;}
 function shards(g,x,y,t,n,seed,w){const r=rng(seed);for(let i=0;i<n;i++){const a=r()*6.283,v=w*(.4+r()),life=.5;if(t<0||t>life){r();r();continue;}const px=x+Math.cos(a)*v*ease(t/life),py=y+Math.sin(a)*v*ease(t/life)+w*3*t*t,s=w*(.03+r()*.06);
   g.save();g.translate(px,py);g.rotate(a+t*14*(r()-.5));g.globalAlpha=1-t/life;g.fillStyle=i%2?'#1b0f0a':'#8a1f14';g.beginPath();g.moveTo(-s,0);g.lineTo(s*.9,-s*.5);g.lineTo(s*.3,s*.8);g.closePath();g.fill();g.restore();}g.globalAlpha=1;}
-function flash(g,x,y,rad,a,col){if(a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.35,col.replace('A',a*.8));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
+const GLOW={};
+function flash(g,x,y,rad,a,col){if(a<=0||rad<=0)return;let c=GLOW[col];
+  if(!c){c=GLOW[col]=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d'),gr=q.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,col.replace('A',.8));gr.addColorStop(1,col.replace('A',0));q.fillStyle=gr;q.fillRect(0,0,256,256);}
+  const old=g.globalAlpha;g.globalAlpha=old*Math.min(1,a);g.drawImage(c,x-rad,y-rad,rad*2,rad*2);g.globalAlpha=old;}
 
 function slashes(c){const w=c.w,h=c.h,x=c.x,y=c.y;return [-1,0,1].map((i)=>{const o=i*w*.24;return [[x+w*.42+o*.8,y-h*.46+o*.55],[x+w*.06+o,y+o*.2-h*.02],[x-w*.34+o*.9,y+h*.44+o*.4]];});}
 function clawA(g,c,t){const w=c.w,S=slashes(c),fade=1-clamp((t-.75)/.35);if(t<0||fade<=0)return;g.save();g.globalAlpha=fade;
@@ -211,7 +214,9 @@ function venom(g,b,t){
 
 // il fuoco fatuo di Ciro: si accende sopra di lui, va dritto e scoppia sul nemico, che resta acceso un momento
 var FIRE_OFF;
+let FIRE_T=-1;
 function flame(t){ // le fiamme della coda ondeggiano
+  const step=Math.round(t*30);if(FIRE_OFF&&step===FIRE_T)return FIRE_OFF;FIRE_T=step;t=step/30;
   const W=FIRE.width,H=FIRE.height,P=30;FIRE_OFF=FIRE_OFF||document.createElement('canvas');FIRE_OFF.width=W;FIRE_OFF.height=H+P*2;const q=FIRE_OFF.getContext('2d');
   for(let x=0;x<W;x+=2){const k=clamp((W*.72-x)/(W*.6)),dy=Math.sin(x*.028+t*24)*22*k*k+Math.sin(x*.071+t*37)*8*k;q.drawImage(FIRE,x,0,2,H,x,P+dy,2.6,H);}return FIRE_OFF;}
 function fire(g,a,b,t){
@@ -761,22 +766,65 @@ function light(x,c,t){
     smoke: { draw: function (g, c, t) { smoke(g, c.from, c, t, c.lost); }, at: 0, end: 5.15 },
     mark: { draw: function (g, c, t) { mark(g, c, t, c.what, c.v); }, at: 0, end: 1.45 } };
 
-  // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo
-  function play(layer, kind, t, hit, sp) {
-    var k = KINDS[kind], W = window.innerWidth, H = window.innerHeight, d = Math.min(2, window.devicePixelRatio || 1);
-    var cv = document.createElement('canvas'), g = cv.getContext('2d');
-    cv.width = W * d; cv.height = H * d;
-    cv.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none';
-    layer.appendChild(cv);
-    var start = null, wait = hit / 1000 - k.at;
-    (function step(now) {
-      if (!cv.parentNode) return;
-      if (now !== undefined && start === null) start = now;
-      var s = start === null ? -wait : (now - start) / 1000 * sp - wait;
-      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-      if (s >= 0) k.draw(g, t, s);
-      if (s < k.end) requestAnimationFrame(step); else cv.remove();
-    })();
+  // Tutte le animazioni di un livello stanno su due sole tele grandi quanto lo schermo (una sotto i segni e una
+  // sopra): una tela per ogni animazione faceva scattare i telefoni. Sui telefoni si disegna a risoluzione un po'
+  // più bassa; se i fotogrammi arrivano lenti si scende ancora e si tolgono i bagliori.
+  let lite = false, slow = 0;
+  const BLUR = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  function scale() {
+    const full = Math.min(2, window.devicePixelRatio || 1);
+    if (lite) return Math.min(1, full);
+    return Math.min(window.innerWidth, window.innerHeight) < 600 ? Math.min(1.25, full) : full;
+  }
+  function board(layer, under) {
+    const all = layer._boards || (layer._boards = {}), key = under ? 'under' : 'over';
+    let b = all[key];
+    if (!b || b.cv.parentNode !== layer) {
+      const cv = document.createElement('canvas'), g = cv.getContext('2d');
+      cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none';
+      b = all[key] = { cv: cv, g: g, jobs: [], k: 1, on: false };
+      // il bagliore è misurato in pixel della tela: segue la risoluzione, e in modo leggero sparisce
+      if (BLUR && BLUR.set) Object.defineProperty(g, 'shadowBlur', { configurable: true, get: function () { return BLUR.get.call(g); },
+        set: function (v) { BLUR.set.call(g, lite ? 0 : v * b.k); } });
+    }
+    if (under) layer.insertBefore(b.cv, layer.firstChild); else layer.appendChild(b.cv);
+    return b;
+  }
+  function fit(b) {
+    const W = window.innerWidth, H = window.innerHeight, d = scale(), w = Math.round(W * d), h = Math.round(H * d);
+    if (b.cv.width !== w || b.cv.height !== h) { b.cv.width = w; b.cv.height = h; b.cv.style.width = W + 'px'; b.cv.style.height = H + 'px'; }
+    b.k = d / Math.min(2, window.devicePixelRatio || 1);
+    return d;
+  }
+  function loop(b) {
+    let last = 0;
+    requestAnimationFrame(function step(now) {
+      if (!b.cv.parentNode) { b.jobs = []; b.on = false; return; }
+      // fotogrammi lenti (non la scheda in secondo piano): dopo un po' si passa al modo leggero
+      if (last && now - last < 500) { slow = now - last > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 8) lite = true; }
+      last = now;
+      const d = fit(b), g = b.g;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, b.cv.width, b.cv.height);
+      b.jobs = b.jobs.filter(function (j) {
+        if (j.start === null) j.start = now;
+        const s = (now - j.start) / 1000 * j.sp - j.wait;
+        if (s >= 0 && s < j.k.end) {
+          g.save(); g.setTransform(d, 0, 0, d, 0, 0);
+          try { j.k.draw(g, j.t, s); } finally { g.restore(); }
+        }
+        return s < j.k.end;
+      });
+      if (b.jobs.length) requestAnimationFrame(step);
+      else { b.on = false; b.cv.remove(); b.cv.width = b.cv.height = 0; }
+    });
+  }
+
+  // t = posto della carta colpita {x,y,w,h}; hit = dopo quanti ms (a velocità 1) deve arrivare il colpo;
+  // under = sta sotto i segni (il buio, le radici)
+  function play(layer, kind, t, hit, sp, under) {
+    const k = KINDS[kind], b = board(layer, under), job = { k: k, t: t, sp: sp, wait: hit / 1000 - k.at, start: null };
+    if (under) b.jobs.unshift(job); else b.jobs.push(job);
+    if (!b.on) { b.on = true; fit(b); loop(b); }
   }
 
   window.BazarBeasts = { play: play, LIGHT_MS: LIGHT_AT * 1000, ROOTS_MARK_MS: ROOTS_MARK * 1000, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };

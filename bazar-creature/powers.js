@@ -216,23 +216,21 @@
       if (fx.draw === 'mend') return;
       // la luna di Mauro: una sola, i raggi vanno a tutta la Notte
       if (fx.draw === 'moon') {
-        BazarBeasts.play(layer, 'moon', { x: e.from.x, y: e.from.y, w: e.from.w, h: e.from.h, to: e.to }, 0, sp);
-        layer.insertBefore(layer.lastChild, layer.firstChild); // la notte sta sotto le spade, che restano chiare
+        // la notte sta sotto le spade, che restano chiare
+        BazarBeasts.play(layer, 'moon', { x: e.from.x, y: e.from.y, w: e.from.w, h: e.from.h, to: e.to }, 0, sp, true);
         return;
       }
       // le radici su ogni Pianta curata; stanno sotto i cuori
       if (fx.draw === 'roots') {
         e.to.forEach(function (t, i) {
-          BazarBeasts.play(layer, 'roots', { x: t.x, y: t.y, w: t.w, h: t.h, i: i }, 0, sp);
-          layer.insertBefore(layer.lastChild, layer.firstChild);
+          BazarBeasts.play(layer, 'roots', { x: t.x, y: t.y, w: t.w, h: t.h, i: i }, 0, sp, true);
         });
         return;
       }
       // il ruggito va sul bersaglio; il buio sta sotto i segni
       if (fx.draw === 'roar') {
         e.to.forEach(function (t) {
-          BazarBeasts.play(layer, 'roar', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.ROAR_MS, sp);
-          layer.insertBefore(layer.lastChild, layer.firstChild);
+          BazarBeasts.play(layer, 'roar', { x: t.x, y: t.y, w: t.w, h: t.h, from: e.from }, BazarBeasts.ROAR_MS, sp, true);
         });
         return;
       }
@@ -305,5 +303,22 @@
   function ms(list) {
     return tally(list).reduce(function (max, c) { return Math.max(max, c.at + c.marks.length * 1200); }, 0);
   }
-  window.BazarPowers = { HIT: HIT, play: play, ms: ms, mark: mark };
+  // chi cade non riceve più animazioni; restano i colpi dell'abilità stessa, che spiegano perché è caduto
+  var KILLS = { spinosa: 1, tunzio: 1, maura: 1, ciro: 1, gennaro: 1, colore: 1, emiliano: 1, nicoletta: 1 };
+  function living(list, dead) {
+    return (list || []).reduce(function (out, w) {
+      if (!w.to || (w.t !== undefined && w.t !== 'pow') || KILLS[w.k]) { out.push(w); return out; }
+      var to = w.to.filter(function (x) { return x.uid === undefined || !dead(x.uid); });
+      var prey = w.bit === undefined || w.bit === null ? null : w.bit.uid !== undefined ? w.bit.uid : w.bit;
+      var bit = prey !== null && !dead(prey);
+      if (to.length === w.to.length && (prey === null || bit)) { out.push(w); return out; }
+      if (to.length || bit) {
+        var c = {}; Object.keys(w).forEach(function (k) { c[k] = w[k]; });
+        c.to = to; if (!bit) delete c.bit;
+        out.push(c);
+      }
+      return out;
+    }, []);
+  }
+  window.BazarPowers = { living: living, HIT: HIT, play: play, ms: ms, mark: mark };
 })();

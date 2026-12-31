@@ -1085,9 +1085,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     renderPreview();
     if (G.paused) schedule();
   }
+  // chi cade in questo quadro non riceve più animazioni di abilità
+  function prune(f) {
+    if (f && f.pow) f.pow = BazarPowers.living(f.pow, function (uid) { return fallen(f, uid); });
+    return f;
+  }
+  function fallen(f, uid) { var u = byUid(f)[uid]; return !!u && u.hp <= 0; }
   function schedule() {
     G.paused = false;
-    var f = G.frames[G.fi];
+    var f = prune(G.frames[G.fi]);
     var d = (f.note === 'attacco' || f.note === 'inizio' || f.note === 'faccia' || f.note === 'fulmine') ? 1000 : f.note === 'ragnatela' ? 650 : f.note === 'morti' ? 650 : f.note === 'start' ? 900 : 600;
     if (f.gift && f.gift.length) d += 500 + f.gift.length * 200;
     if (f.gift && f.gift.some(function (x) { return x.lit; })) d = Math.max(d, BazarBeasts.LIGHT_MS + 1100 + f.gift.length * 200);
@@ -1364,7 +1370,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       var el = elOf(uid); if (!el) return;
       var c = ctr(el);
       shake(el, 320, Math.max(4, cw * 0.1));
-      if (el.classList.contains('marked')) BazarBeasts.play($('fx'), 'lockhit', cardSpot(+uid), 0, G.speed);
+      if (el.classList.contains('marked') && !fallen(f, +uid)) BazarBeasts.play($('fx'), 'lockhit', cardSpot(+uid), 0, G.speed);
       floatText(c, '-' + n, '#ff5a4a', Math.round(cw * (n >= 6 ? 0.62 : 0.46)));
       if (n >= 6) screenShake(Math.min(10, 3 + n / 2));
     });
@@ -1520,7 +1526,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var dur = 780 / sp;
     // Firewall: si rompe quando arriva il colpo (chi attacca lo mostra quando è tornato al suo posto)
     (f.wall || []).forEach(function (uid) {
-      var spot = cardSpot(uid); if (!spot) return;
+      var spot = cardSpot(uid); if (!spot || fallen(f, uid)) return;
       var ms = f.note !== 'attacco' ? BazarPowers.HIT : f.atk && f.atk.uid === uid ? 780 : 780 * 0.46;
       BazarBeasts.play($('fx'), 'wallbreak', spot, ms, sp);
     });
@@ -1890,7 +1896,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       h += '<div class="row boardrow">' + myRow('b') + '</div>' + lab(T('hand')) + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';
     } else if (G.phase === 'battle' || G.phase === 'result') {
       info(T('turn') + ' ' + G.turn);
-      f = G.frames[G.fi];
+      f = prune(G.frames[G.fi]);
       var hit = G.animate && f.face && G.fi > 0 ? G.frames[G.fi - 1] : f;
       $('hpMe').textContent = Math.max(hit.hpA, 0); $('hpFoe').textContent = Math.max(hit.hpB, 0);
       var was = G.animate && G.fi > 0 && hasImpact(f) ? byUid(G.frames[G.fi - 1]) : {};

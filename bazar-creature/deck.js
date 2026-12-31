@@ -659,7 +659,7 @@
       }
       if (!card) return;
       var at = f.ctr(card), cw = at.w;
-      if (e.t === 'hit') { total[e.uid] = (total[e.uid] || 0) + e.n; if (card.classList.contains('marked')) f.lockhit(at); }
+      if (e.t === 'hit') { total[e.uid] = (total[e.uid] || 0) + e.n; if (card.classList.contains('marked') && !ev.some(function (d) { return d.t === 'die' && d.uid === e.uid; })) f.lockhit(at); }
       else if (e.t === 'soak') { if (!e.broke) f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34)); }
       else if (e.t === 'mend') { mended[e.uid] = (mended[e.uid] || 0) + e.n; return; }
       else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
@@ -740,6 +740,10 @@
   function play(n) {
     if (!alive(n)) return Promise.resolve();
     var S = G.S, ev = S.ev.splice(0), snaps = {};
+    // chi cade in questa azione non riceve più animazioni di abilità (né scudo o mirino)
+    var dead = {};
+    ev.forEach(function (e) { if (e.t === 'die') dead[e.uid] = true; });
+    ev = BazarPowers.living(ev, function (uid) { return dead[uid]; }).filter(function (e) { return !(e.t === 'wall' && dead[e.uid]); });
     [].forEach.call(S3.querySelectorAll('.dk-c[data-t]'), function (x) { snaps[x.getAttribute('data-t')] = x; });
     var cardOf = function (uid) { var x = nodeOf(uid) || snaps[uid]; return x && x.firstChild; };
     var hit = ev.filter(function (e) { return e.t === 'attack'; })[0];
