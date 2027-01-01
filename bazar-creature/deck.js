@@ -315,7 +315,8 @@
   function handFace(c, w) {
     if (c.t === 'mana') return cardFace(c, w, false);
     var S = G.S, me = S.p[ME], cost = E.costOf(c);
-    var ok = c.t === 'spell' ? cost <= E.freeAll(me) : S.active === ME && canPlace(c);
+    // verde solo se il mana già in campo basta: quello che darebbe un sacrificio non conta
+    var ok = c.t === 'spell' ? cost <= E.freeAll(me) : S.active === ME && E.canPay(me, E.CHR[c.chr].fam, cost) && canPlace(c);
     return cardFace(c, w, false, true).replace(/<div class="plv">[^<]*<\/div>/, '<div class="dk-cost' + (ok ? ' ok' : '') + '">' + cost + '</div>');
   }
   function fieldCard(c, p, w, big) {

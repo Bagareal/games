@@ -173,8 +173,8 @@ Mana cards stay on the table as a visible pile per color; the badge shows how ma
 When a creature is wounded and healed by the same blow (Palmiro, Plants), the damage shows first and then the health
 comes back.
 
-In the hand, the number on top of each card is its mana cost: green when the card can be played right now, grey when
-it cannot.
+In the hand, the number on top of each card is its mana cost: green when the mana already on the table is enough to
+play it, grey when it is not. The mana a sacrifice would give does not count until the creature has been sacrificed.
 
 ### Levels and spells
 
