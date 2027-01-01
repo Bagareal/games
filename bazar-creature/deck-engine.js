@@ -206,8 +206,10 @@
     log(S, { t: 'hit', uid: u.uid, n: n });
     // chi è ferito si infuria
     if (hp(u) > 0) {
-      var mad = u.chr === 'daniele' ? u : fam(u) === 'n' ? some(S.p[p], 'daniele')[0] : null;
-      if (mad) { var rage = mad === u ? step(u, 1, 2) : 1; u.ba += rage; pow(S, 'sword', mad.uid, [{ uid: u.uid, sword: rage }]); }
+      if (u.chr === 'daniele') {
+        var mad = [u].concat(S.p[p].field.filter(function (x) { return x !== u && fam(x) === 'n' && hp(x) > 0; }));
+        pow(S, 'sword', u.uid, mad.map(function (x) { var rage = x === u ? step(u, 1, 2) : 1; x.ba += rage; return { uid: x.uid, sword: rage }; }));
+      }
     }
     return out;
   }

@@ -825,7 +825,10 @@
       if (t.hp < before) drain(si, a, t);
       if (a.hp < beforeA) drain(fi, t, a);
       // Palmiro oro: quando uccide recupera tutta la vita
-      if (killed && a.id === 'palmiro_' + GOLD_LEVEL && a.hp > 0 && a.hp < a.max) { var full = at(a); full.heal = a.max - a.hp; a.hp = a.max; pow('mend', at(a), [full]); }
+      // anche quando uccide rispondendo a un attacco
+      function feast(u) { if (u.id === 'palmiro_' + GOLD_LEVEL && u.hp > 0 && u.hp < u.max) { var full = at(u); full.heal = u.max - u.hp; u.hp = u.max; pow('mend', at(u), [full]); } }
+      if (killed) feast(a);
+      if (d2 > 0 && a.hp <= 0) feast(t);
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);
       deaths(si);
       // Ugo oro che torna non è un mostro ucciso
