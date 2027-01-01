@@ -341,36 +341,40 @@
   function spellTarget(id) { var k = DEFS[id].chr; return k === 'potion' ? 'heal' : FOE_SPELL[k] ? 'enemy' : 'own'; }
   // quanto Lahiri rinforza le magie di chi la schiera (due copie non si sommano)
   function arcOf(board) { return board.reduce(function (m, x) { var a = DEFS[x.id].arcano; return a && x.hp > 0 ? Math.max(m, a.n) : m; }, 0); }
+  // quanto vale davvero una magia di chi la schiera, con i bonus delle sue carte (unit = il mostro che la riceve)
+  function spellValue(side, id, unit) {
+    var d = DEFS[id], f = SPELL_FAM[d.chr], own = d.chr === 'blade' || d.chr === 'stone' || d.chr === 'feather';
+    // Lama, Scudo e Piuma: conta la famiglia del mostro che li riceve; le altre, la famiglia sul tavolo
+    var more = own ? (unit && famOf(unit) === f[0] ? f[1] : 0) : has(side.board, f[0]) ? f[1] : 0;
+    // Lahiri rinforza tutte le magie
+    return d.value + more + arcOf(side.board);
+  }
   // targetUid null con la pozione = cura il giocatore
   function castSpell(side, hi, enemy, targetUid) {
     var card = side.hand[hi];
     if (!card || DEFS[card.id].kind !== 'spell') return { ok: false, why: 'none' };
-    var d = DEFS[card.id], res = { ok: true, key: d.chr, n: d.value }, f = SPELL_FAM[d.chr];
-    // Pozione e Fulmine: basta avere sul tavolo la famiglia giusta
-    var team = has(side.board, f[0]) ? f[1] : 0;
-    // Lahiri rinforza tutte le magie
+    var d = DEFS[card.id], res = { ok: true, key: d.chr, n: d.value };
     var arc = arcOf(side.board);
     if (arc) res.arc = arc;
     if (d.chr === 'potion') {
       if (side.hp >= START_HP) return { ok: false, why: 'fullHp' };
-      res.n = heal(side, d.value + team + arc);
+      res.n = heal(side, spellValue(side, card.id));
     } else {
       var list = FOE_SPELL[d.chr] ? (enemy ? enemy.board : []) : side.board;
       // una creatura gia' abbattuta non si puo' colpire: la magia resta in mano
       var u = list.filter(function (x) { return x.uid === targetUid && x.hp > 0 && !(FOE_SPELL[d.chr] && x.id === 'burletta_' + GOLD_LEVEL); })[0];
       if (!u) return { ok: false, why: 'target' };
       res.uid = u.uid;
-      // Lama e Scudo: conta la famiglia del mostro che li riceve
-      var own = famOf(u) === f[0] ? f[1] : 0;
-      if (d.chr === 'blade') u.bAtk += res.n = d.value + own + arc;
-      else if (d.chr === 'stone') u.bArm += res.n = d.value + own + arc;
-      else if (d.chr === 'feather') u.bRise = Math.max(u.bRise || 0, res.n = d.value + own + arc);
-      else if (d.chr === 'frost') frostHit(u, res.n = d.value + team + arc);
+      var v = spellValue(side, card.id, u);
+      if (d.chr === 'blade') u.bAtk += res.n = v;
+      else if (d.chr === 'stone') u.bArm += res.n = v;
+      else if (d.chr === 'feather') u.bRise = Math.max(u.bRise || 0, res.n = v);
+      else if (d.chr === 'frost') frostHit(u, res.n = v);
       else if (d.chr === 'meteor') {
-        res.n = d.value + team + arc;
+        res.n = v;
         res.hits = list.filter(function (x) { return x.hp > 0 && x.id !== 'burletta_' + GOLD_LEVEL; }).map(function (x) { return { u: x, uid: x.uid, before: x.hp }; });
         res.hits.forEach(function (h) { boltHit(h.u, res.n, list); });
-      } else res.lost = boltHit(u, res.n = d.value + team + arc, list);   // il fulmine colpisce subito
+      } else res.lost = boltHit(u, res.n = v, list);   // il fulmine colpisce subito
     }
     // Lahiri oro, Eco: la prima magia della partita usata con lei in campo resta in mano
     if (!side.echoed && side.hand.length <= MAX_HAND && side.board.some(function (x) { return x.id === 'lahiri_' + GOLD_LEVEL && x.hp > 0; })) { side.echoed = true; res.echo = true; }
@@ -765,6 +769,9 @@
         if (DEFS[a.id].carica) { var gored = at(t); gored.gored = true; pow('rina', at(a), [gored, mineC]); }
         else pow('rina', at(me.board.filter(function (u) { return DEFS[u.id].carica && u.hp > 0; })[0] || a), [mineC]);
       }
+      // i danni in più di questo colpo si vedono sulla carta di chi attacca: Aspasio e la ragnatela di Andreina
+      if (more) { var petals = at(a); petals.charge = more; pow('aspasio', at(a), [petals]); }
+      if (web) { var bug = at(a); bug.charge = web; pow('sword', at(me.board.filter(function (u) { return DEFS[u.id].inizio && DEFS[u.id].inizio.t === 'web' && u.hp > 0; })[0] || a), [bug]); }
       m[t.uid] = damage(t, d1, sees(si, a));
       // chi cade al primo colpo di Burletta non contrattacca
       var quiet = ambush && t.hp <= 0;
@@ -1293,7 +1300,7 @@
   }
 
   var api = {
-    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, sync: sync, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit, arcOf: arcOf,
+    MAX_BOARD: MAX_BOARD, MAX_HAND: MAX_HAND, ROLL_COST: ROLL_COST, SELL_GAIN: SELL_GAIN, MAX_TIER: MAX_TIER, START_HP: START_HP, MAX_LEVEL: MAX_LEVEL, GOLD_LEVEL: GOLD_LEVEL, MONSTERS: MONSTERS, aura: aura, sync: sync, PLAN: PLAN, SPELL_FAM: SPELL_FAM, frostHit: frostHit, spellValue: spellValue, arcOf: arcOf,
     reserveUid: reserveUid, buyUse: buyUse, SHOP_MONSTERS: SHOP_MONSTERS, MON_COST: MON_COST, TIER_ODDS: TIER_ODDS, SHOP_SPELLS: SHOP_SPELLS, DEFS: DEFS, CHARS: CHARS,
     newSide: newSide, startTurn: startTurn, costOf: costOf, buy: buy, place: place, sell: sell, moveTo: moveTo,
     evolveParts: evolveParts, evolve: evolve, evolveCost: evolveCost, usePower: usePower, roll: roll, upgrade: upgrade,

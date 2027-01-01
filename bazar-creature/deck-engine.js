@@ -700,12 +700,13 @@
     }
     if (a.chr === 'adalberto') n += step(a, 1, 2);
     // le ragnatele di Andreina aiutano gli Insetti
-    if (fam(a) === 'i') n += foe.field.reduce(function (m, x) { return x.web ? Math.max(m, x.webbed) : m; }, 0);
+    var web = fam(a) === 'i' ? foe.field.reduce(function (m, x) { return x.web ? Math.max(m, x.webbed) : m; }, 0) : 0;
+    n += web;
     // Aspasio: un attacco fa più danni, il successivo ti cura; l'oro fa tutte e due
-    var care = 0;
+    var care = 0, more = 0;
     if (a.chr === 'aspasio') {
       a.petals++;
-      if (a.lv === GOLD || a.petals % 2 === 1) n += Math.min(a.lv, 4);
+      if (a.lv === GOLD || a.petals % 2 === 1) { more = Math.min(a.lv, 4); n += more; }
       if (a.lv === GOLD || a.petals % 2 === 0) care = Math.min(a.lv, 4);
     }
     // Burletta: il primo attacco colpisce per primo, con danni in più
@@ -726,6 +727,9 @@
       if (a.chr === 'rina') pow(S, 'rina', a.uid, [ds.length ? { uid: ds[0].uid, gored: true } : { face: o, gored: true }, mine]);
       else pow(S, 'rina', some(me, 'rina')[0].uid, [mine]);
     }
+    // i danni in più di questo colpo si vedono sulla carta di chi attacca: Aspasio e le ragnatele
+    if (more && (ds.length || !blocked)) pow(S, 'aspasio', a.uid, [{ uid: a.uid, charge: more }]);
+    if (web && (ds.length || !blocked)) pow(S, 'sword', (some(me, 'andreina')[0] || a).uid, [{ uid: a.uid, charge: web }]);
     if (care) { var life = me.life; gain(S, p, care, a.uid); if (me.life > life) pow(S, 'aspasio', a.uid, [{ face: p }]); }
     if (!blocked) { face(S, o, n); zap(S, p, a); cleanup(S); checkWin(S); return; }
     if (!ds.length) return;

@@ -197,6 +197,8 @@ body.narrow #band .por{width:78px;height:94px}
 body.narrow .coin{width:17px;height:17px}
 body.narrow .gl{font-size:13px}
 .st.hurt{color:#ff7b6b}
+.card .foot.up{color:#9dff7a}
+.gets{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);padding:3px 8px;border-radius:8px;background:rgba(10,14,10,.86);border:1px solid #9dff7a;color:#9dff7a;font:900 14px/1.1 Num,Cin,Georgia,serif;white-space:nowrap;pointer-events:none;z-index:5}
 /* carte oro */
 .card.gold{filter:drop-shadow(0 0 5px #ffcf4acc) drop-shadow(0 2px 3px #000a)}
 .card.gold .plv{color:#ffd65c}

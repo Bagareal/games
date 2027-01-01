@@ -187,16 +187,21 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var foot = '', ref = o.ref || d;
     if (d.kind === 'mon') {
       var atk = Math.max(0, u.atk + (u.bAtk || 0) + (o.sync || 0) - (u.bIce || 0)), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
-      foot = '<span class="st a' + (atk > ref.atk ? ' buf' : u.bIce ? ' hurt' : '') + '">' + atk + '</span>' +
+      foot = '<span class="st a' + (atk > ref.atk ? ' buf' : atk < ref.atk || u.bIce ? ' hurt' : '') + '">' + atk + '</span>' +
         '<span class="st r' + (arm > ref.armor ? ' buf' : arm < ref.armor ? ' hurt' : '') + '">' + arm + '</span>' +
         '<span class="st h' + (u.hp < u.max ? ' hurt' : u.hp > ref.hp ? ' buf' : '') + '">' + Math.max(u.hp, 0) + '</span>';
     } else if (d.kind === 'spell') {
       var big = { potion: '+' + d.value + ' HP', bolt: '\u2212' + d.value + ' HP', blade: '+' + d.value + ' ATK', stone: '+' + d.value + ' DEF', meteor: '\u2212' + d.value + ' HP', frost: '\u2212' + d.value + ' ATK', feather: d.value + ' HP' }[d.chr];
-      foot = '<span class="foot">' + (o.foot || (o.small ? big : T('magic') + ' \u00b7 ' + coins(d.cost))) + '</span>';
+      // con un bonus in campo la carta mostra il valore vero, in verde
+      var up = o.val > d.value;
+      if (up) big = big.replace(d.value, o.val);
+      foot = '<span class="foot' + (up || o.up ? ' up' : '') + '">' + (o.foot || (o.small || up ? big : T('magic') + ' \u00b7 ' + coins(d.cost))) + '</span>';
     } else {
       var ch = E.CHARS[d.chr], c = ch && ch.cost;
       foot = ch && !o.bare ? '<span class="foot">' + (c ? T('perTurn', { n: coins(c) }) : T('always')) + '</span>' : '';
     }
+    // mentre scegli il bersaglio: quanto riceve chi ha il bonus
+    if (o.gets) foot += '<b class="gets">' + o.gets + '</b>';
     var cost = o.cost ? '<span class="cost' + (o.costCls ? ' ' + o.costCls : '') + '">' + o.cost + '</span>' : '';
     var evo = o.evo ? '<span class="evo' + (d.tier === E.MAX_LEVEL ? ' gd' : '') + '">\u25B2</span>' : '';
     var art = '<div class="art"><img src="img/' + d.art + '.webp" alt="' + esc(nameOf(u.id)) + '" draggable="false"></div>';
@@ -1669,7 +1674,19 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // la carta aperta mostra gli stessi bonus di quella sul tavolo
   function bonusOf(u) {
     var b = boardOf(u.uid);
+    if (D[u.id].kind === 'spell') return mySpell(u.id);
     return b.length ? { sync: E.sync(b, u), aura: E.aura(b, u) } : {};
+  }
+  function mySpell(id) { return G.me ? { val: E.spellValue(G.me, id) } : {}; }
+  // la magia che stai mirando e il mostro che la riceve: l'etichetta solo se con lui vale di più
+  function gets(u) {
+    if (!G.aim || G.aim.side !== 'own' || G.aim.power) return '';
+    var id = G.aim.shop !== undefined ? G.me.shop.s[G.aim.shop] : G.me.hand[G.aim.hi] && G.me.hand[G.aim.hi].id;
+    if (!id) return '';
+    var v = E.spellValue(G.me, id, u);
+    if (v <= E.spellValue(G.me, id)) return '';
+    var chr = D[id].chr;
+    return chr === 'blade' ? '+' + v + ' ATK' : chr === 'stone' ? '+' + v + ' DEF' : v + ' HP';
   }
   function merge(a, b) { for (var k in b) a[k] = b[k]; return a; }
   // senza la scheda di fianco (tablet, computer) il riquadro sta sotto la carta
@@ -1845,7 +1862,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var m = G.me, list = z === 'b' ? m.board : m.hand;
     return list.map(function (u, i) {
       var d = D[u.id];
-      return cardHTML(u, { small: true, z: z, i: i, sel: sel(z, i) || (G.aim && G.aim.hi === i && z === 'h'),
+      return cardHTML(u, { small: true, z: z, i: i, val: d.kind === 'spell' ? E.spellValue(m, u.id) : undefined, gets: z === 'b' ? gets(u) : '', sel: sel(z, i) || (G.aim && G.aim.hi === i && z === 'h'),
         aim: d.kind === 'mon' && (isAim('own') || (isAim('heal') && z === 'b' && u.hp < u.max)), aura: z === 'b' ? E.aura(m.board, u) : 0, sync: z === 'b' ? E.sync(m.board, u) : 0, dim: G.phase === 'prep' && z === 'h' && d.kind === 'mon',
         evo: G.phase === 'recruit' && !!E.evolveParts(m, u) && m.gold >= E.evolveCost(m, u) });
     }).join('');
@@ -1907,7 +1924,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       info(T('turn') + ' ' + G.turn);
       h += lab(T('shop') + (typeof m.fam === 'string' ? ' \u00b7 ' + famName(m.fam) : '') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">';
       m.shop.m.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 's', i: i, cost: E.costOf(id), sel: sel('s', i) }); });
-      m.shop.s.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, z: 'p', i: i, cost: E.costOf(id), sel: sel('p', i) }); });
+      m.shop.s.forEach(function (id, i) { h += cardHTML(fresh(id), { small: true, val: E.spellValue(m, id), z: 'p', i: i, cost: E.costOf(id), sel: sel('p', i) }); });
       h += '</div>' + lab(T('table') + ' (' + m.board.length + '/' + E.MAX_BOARD + ')') + '<div class="row boardrow">' + myRow('b');
       for (var i = m.board.length; i < E.MAX_BOARD; i++) h += '<div class="slot"></div>';
       h += '</div>' + lab(T('hand') + ' (' + m.hand.length + '/' + E.MAX_HAND + ')') + '<div class="row handrow">' + (myRow('h') || '<div class="slot"></div>') + '</div>';

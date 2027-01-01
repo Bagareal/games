@@ -291,7 +291,7 @@
     var cost = E.CHR[c.chr].cost;
     return { u: u, o: { ref: { atk: s[0], hp: s[1], armor: s[2] }, desc: desc(c.chr, c.lv || 1), pips: cost, need: E.colorNeed(cost) } };
   }
-  function spellText(c) { var v = E.SPELL[c.s].v[c.lv - 1]; return { potion: '+' + v + ' HP', blade: '+' + v + ' ATK', stone: '+' + v + ' DEF', bolt: '\u2212' + v + ' HP', meteor: '\u2212' + v + ' HP', frost: '\u2212' + v + ' ATK', feather: v + ' HP' }[c.s]; }
+  function spellText(c, n) { var v = n || E.SPELL[c.s].v[c.lv - 1]; return { potion: '+' + v + ' HP', blade: '+' + v + ' ATK', stone: '+' + v + ' DEF', bolt: '\u2212' + v + ' HP', meteor: '\u2212' + v + ' HP', frost: '\u2212' + v + ' ATK', feather: v + ' HP' }[c.s]; }
   function merged(a, b) { for (var k in b) a[k] = b[k]; return a; }
   function manaCard(color, w, big) {
     var m = MANA[lang()][color];
@@ -306,7 +306,9 @@
     if (c.t === 'mana') return manaCard(c.c, w, big);
     if (c.t === 'spell') {
       var v = E.SPELL[c.s].v[c.lv - 1];
-      return U().cardHTML({ id: c.s + '_' + c.lv, uid: c.uid }, { small: !big, cw: w, pips: E.costOf(c), need: 0, foot: spellText(c), desc: PW[lang()][c.s](v) });
+      // le mie magie in mano mostrano il valore vero, con i bonus delle carte in campo
+      var real = G && G.S && E.find(G.S.p[ME].hand, c.uid) ? E.spellValue(G.S, ME, c, null) : v;
+      return U().cardHTML({ id: c.s + '_' + c.lv, uid: c.uid }, { small: !big, cw: w, pips: E.costOf(c), need: 0, foot: spellText(c, real), up: real > v, desc: PW[lang()][c.s](v) });
     }
     var m = monParts(c, ME, false);
     return U().cardHTML(m.u, merged(m.o, { small: !big, cw: w }));
@@ -1409,6 +1411,7 @@
       drag.ghost = ghost;
       drag.node = press.node;
       press.node.style.opacity = '.3';
+      if (press.info.card.t === 'spell') showGets(press.info.card);
     }
     var p = pt(e.clientX, e.clientY);
     drag.ghost.style.left = (p.x - drag.ghost.offsetWidth / 2) + 'px';
@@ -1416,6 +1419,16 @@
     var room = makeRoom(drag, e.clientX, e.clientY);
     drag.node.style.visibility = room ? 'hidden' : '';
     e.preventDefault();
+  }
+  // mentre trascini una magia, sopra chi la riceve più forte c'è il valore che avrebbe
+  function showGets(c) {
+    var S = G.S, plain = E.spellValue(S, ME, c, null);
+    E.spellTargets(S, ME, c).forEach(function (id) {
+      var u = E.find(S.p[ME].field, id), node = u && S3.querySelector('.dk-c[data-z="field"][data-t="' + id + '"]');
+      if (!node) return;
+      var v = E.spellValue(S, ME, c, u);
+      if (v > plain) node.insertAdjacentHTML('beforeend', '<b class="gets">' + spellText(c, v) + '</b>');
+    });
   }
   // mentre trascini le carte si scostano: il posto libero segue il dito
   function slotAt(n, x, where) {
