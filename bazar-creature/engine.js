@@ -452,14 +452,17 @@
     var rises = [];   // creature rinate, con il motivo, per l'animazione
     var pows = [];    // abilità scattate: chi e su chi, per l'animazione
     var walled = [];   // chi ha appena usato il suo Firewall
-    function at(u, n) { var x = { side: S[0].board.indexOf(u) >= 0 ? 0 : 1, uid: u.uid }; if (n) x.n = n; return x; }
+    // per la grafica: x.n è la vita persa, x.broke lo scudo che ha assorbito (n arriva da damage)
+    var soaked = {};
+    function at(u, n) { var x = { side: S[0].board.indexOf(u) >= 0 ? 0 : 1, uid: u.uid }; if (n) { x.n = n - (u.soaked || 0); if (u.soaked) x.broke = u.soaked; } return x; }
     // bersaglio a cui sale l'attacco: si vede la spada col valore
     function blade(u, n) { var x = at(u); x.sword = n; return x; }
     // k = creatura che agisce; to = bersagli già pronti (at(...) oppure { face: lato })
     // bit = il nemico morso (Palmiro): il morso si vede anche quando non c'è vita da recuperare
     function pow(k, from, to, bit) { if (from && (to.length || bit)) { var w = { k: k, from: from, to: to }; if (bit) w.bit = bit; pows.push(w); } }
     function frame(note, atk, tgt, dmg, face) {
-      frames.push({ pow: pows.splice(0), wall: walled.splice(0), rise: rises.splice(0), gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
+      var sk = soaked; soaked = {};
+      frames.push({ soak: sk, pow: pows.splice(0), wall: walled.splice(0), rise: rises.splice(0), gift: gifts.splice(0), a: snap(S[0].board), b: snap(S[1].board), hpA: S[0].hp, hpB: S[1].hp, note: note, atk: atk || null, tgt: tgt || null, dmg: dmg || null, face: face || null });
     }
     // Burletta oro, Nell'ombra: non si può colpire finché non attacca
     function hidden(u) { return u.id === 'burletta_' + GOLD_LEVEL && !u.charged; }
@@ -491,6 +494,7 @@
     // toglie prima lo scudo, che si consuma, poi gli HP; pierce (fulmine, veleno, Mauro oro) lo salta.
     // Ciro oro ignora il primo colpo di ogni scontro. Ritorna il danno totale subito.
     function damage(u, n, pierce) {
+      u.soaked = 0;
       if (n <= 0 || hidden(u)) return 0;
       if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; changed = true; return 0; }
       // il bersaglio agganciato da Sandr4 subisce di più
@@ -499,7 +503,7 @@
       if (u.wall) { var cut = Math.min(n, u.wall); n -= cut; u.wall = 0; walled.push(u.uid); changed = true; if (!n) return 0; }
       var soak = pierce ? 0 : Math.min(n, Math.max(0, u.armor));
       u.armor -= soak; n -= soak;
-      if (soak) changed = true;
+      if (soak) { changed = true; u.soaked = soak; soaked[u.uid] = (soaked[u.uid] || 0) + soak; }
       if (!n) return soak;
       // Daniele oro: il primo colpo mortale lo lascia a 1 HP
       if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }

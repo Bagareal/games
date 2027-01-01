@@ -716,7 +716,9 @@
   }
   // wait_: quanto aspettare prima delle abilità (durante un affondo la carta deve prima tornare)
   function impacts(ev, cardOf, wait_) {
-    var S = G.S, f = fx(), total = {}, mended = {}, byPow = {};
+    var S = G.S, f = fx(), total = {}, mended = {}, byPow = {}, powSoak = {};
+    // lo scudo tolto da un'abilità compare con il suo effetto, non subito
+    ev.forEach(function (e) { if (e.t === 'pow' && e.k !== 'zizabel') e.to.forEach(function (x) { if (x.broke) powSoak[x.uid] = (powSoak[x.uid] || 0) + x.broke; }); });
     ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n; }); });
     // le Radici partono dopo il colpo, quando chi ha attaccato è tornato al suo posto
     var isRoot = function (e) { return e.t === 'pow' && e.k === 'roots'; };
@@ -739,7 +741,7 @@
       if (!card) return;
       var at = f.ctr(card), cw = at.w;
       if (e.t === 'hit') { total[e.uid] = (total[e.uid] || 0) + e.n; if (card.classList.contains('marked') && !ev.some(function (d) { return d.t === 'die' && d.uid === e.uid; })) f.lockhit(at); }
-      else if (e.t === 'soak') { if (!e.broke) f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + e.n, '#cfd6e4', Math.round(cw * 0.34)); }
+      else if (e.t === 'soak') { var mine = Math.min(e.n, powSoak[e.uid] || 0); if (mine) powSoak[e.uid] -= mine; if (!e.broke && e.n > mine) f.text({ x: at.x - cw * 0.25, y: at.y - cw * 0.3 }, '-' + (e.n - mine), '#cfd6e4', Math.round(cw * 0.34)); }
       else if (e.t === 'mend') { mended[e.uid] = (mended[e.uid] || 0) + e.n; return; }
       else if (e.t === 'block') f.text(at, t('blocked'), '#cfd6e4', Math.round(cw * 0.22));
       else if (e.t === 'wall') {

@@ -168,7 +168,11 @@
   function log(S, e) { S.ev.push(e); }
   // abilità scattata: chi e su chi, solo per l'animazione. to = [{ uid, n }] oppure [{ face: giocatore }]
   function pow(S, k, uid, to, bit) { if (to.length || bit) log(S, { t: 'pow', k: k, from: uid, to: to, bit: bit }); }
-  function strikeFx(S, k, from, p, u, n, pierce) { var got = hit(S, p, u, n, 0, pierce); pow(S, k, from.uid, [{ uid: u.uid, n: got.dealt }]); }
+  function strikeFx(S, k, from, p, u, n, pierce) {
+    var was = u.worn, got = hit(S, p, u, n, 0, pierce), to = { uid: u.uid, n: got.dealt };
+    if (u.worn > was) to.broke = u.worn - was;
+    pow(S, k, from.uid, [to]);
+  }
   function checkWin(S) {
     if (S.winner !== null) return;
     var a = S.p[0].life <= 0, b = S.p[1].life <= 0;

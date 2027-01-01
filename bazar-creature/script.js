@@ -931,7 +931,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (!N.isHost) {
       // ognuno vede la propria squadra sotto
       var flip = function (x) { if (!x) return x; var o = {}, k; for (k in x) o[k] = x[k]; o.side = 1 - o.side; return o; };
-      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, wall: f.wall, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }), bit: w.bit && flip(w.bit) }; }) }; });
+      res.frames = res.frames.map(function (f) { return { a: f.b, b: f.a, hpA: f.hpB, hpB: f.hpA, note: f.note, atk: flip(f.atk), tgt: flip(f.tgt), dmg: f.dmg, soak: f.soak, wall: f.wall, face: flip(f.face), rise: f.rise, gift: (f.gift || []).map(flip), pow: (f.pow || []).map(function (w) { return { k: w.k, from: flip(w.from), to: w.to.map(function (x) { return x.face !== undefined ? { face: 1 - x.face } : flip(x); }), bit: w.bit && flip(w.bit) }; }) }; });
       res.dealt.reverse(); res.hits.reverse();
     }
     G.me.hp = sides[N.isHost ? 0 : 1].hp; G.ai.hp = sides[N.isHost ? 1 : 0].hp;
@@ -1356,19 +1356,26 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   // powWait: dopo quanto arriva l'effetto di un'abilità, il suo danno compare allora
   function hitEffects(f, prevMap, powWait) {
     var cw = cwNow;
-    var dmg = f.dmg || {}, byPow = {};
+    var dmg = f.dmg || {}, soak = f.soak || {}, byPow = {}, powSoak = {}, shaken = {};
     // il danno di un'abilità compare a parte, quando arriva il suo effetto
-    (f.pow || []).forEach(function (w) { w.to.forEach(function (x) { if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n; }); });
-    Object.keys(byPow).forEach(function (uid) {
+    (f.pow || []).forEach(function (w) { w.to.forEach(function (x) {
+      if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n;
+      if (x.broke && w.k !== 'zizabel') powSoak[x.uid] = (powSoak[x.uid] || 0) + x.broke;
+      if (x.n || (x.broke && w.k !== 'zizabel')) shaken[x.uid] = 1;
+    }); });
+    Object.keys(shaken).forEach(function (uid) {
       later(function () {
         var el = elOf(uid); if (!el) return;
         shake(el, 320, Math.max(4, cw * 0.1));
       }, powWait || 0);
     });
     Object.keys(dmg).forEach(function (uid) {
-      var n = dmg[uid] - (byPow[uid] || 0); if (n <= 0) return;
-      var el = elOf(uid); if (!el) return;
+      var n = dmg[uid] - (byPow[uid] || 0) - (soak[uid] || 0), sh = (soak[uid] || 0) - (powSoak[uid] || 0);
+      var el = elOf(uid); if (!el || (n <= 0 && sh <= 0)) return;
       var c = ctr(el);
+      // lo scudo in grigio, la vita in rosso
+      if (sh > 0) floatText({ x: c.x - cw * 0.25, y: c.y - cw * 0.3 }, '-' + sh, '#cfd6e4', Math.round(cw * 0.34));
+      if (n <= 0) { shake(el, 320, Math.max(4, cw * 0.1)); return; }
       shake(el, 320, Math.max(4, cw * 0.1));
       if (el.classList.contains('marked') && !fallen(f, +uid)) BazarBeasts.play($('fx'), 'lockhit', cardSpot(+uid), 0, G.speed);
       floatText(c, '-' + n, '#ff5a4a', Math.round(cw * (n >= 6 ? 0.62 : 0.46)));
@@ -1453,7 +1460,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     f.pow.forEach(function (w) { if (w.k === 'pack') w.to.forEach(function (x) { if (!soul[x.uid]) mark[x.uid] = 1; }); });
     var show = function (when) {
       var sum = {};
-      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined && (soul[x.uid] ? 2 : mark[x.uid] ? 1 : 0) === when) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0); }); });
+      f.pow.forEach(function (w) { w.to.forEach(function (x) { if (x.uid !== undefined && (soul[x.uid] ? 2 : mark[x.uid] ? 1 : 0) === when) sum[x.uid] = (sum[x.uid] || 0) + (x.n || 0) + (x.broke && w.k !== 'zizabel' ? x.broke : 0); }); });
       Object.keys(sum).forEach(function (uid) {
         var el = elOf(uid); if (!el) return;
         if (units[uid]) showStats(units[uid]);
