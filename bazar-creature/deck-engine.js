@@ -510,11 +510,10 @@
   }
   // Lahiri rinforza tutte le magie (due copie non si sommano)
   function arcOf(f) { return f.reduce(function (m, x) { return x.chr === 'lahiri' && hp(x) > 0 ? Math.max(m, step(x, 1, 2)) : m; }, 0); }
-  // bersagli possibili di una magia: uid di creature, oppure 'me' per la pozione
+  // bersagli possibili di una magia: uid di creature (la pozione non cura mai il giocatore)
   function spellTargets(S, p, card) {
     var ids = function (side) { return side.field.map(function (u) { return u.uid; }); };
     if (FOE_SPELL[card.s]) return ids(S.p[1 - p]).filter(function (id) { return !hidden(find(S.p[1 - p].field, id)); });
-    if (card.s === 'potion') return ids(S.p[p]).concat(S.p[p].life < (S.p[p].top || LIFE) ? ['me'] : []);
     return ids(S.p[p]);
   }
   function mayCast(S, p) {

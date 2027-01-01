@@ -193,7 +193,7 @@ play it, grey when it is not. The mana a sacrifice would give does not count unt
 - Two copies of a creature already on the battlefield merge when one is dragged onto the other on your turn, for the creature's mana cost: two of the same level (1+1, 2+2, 3+3) or a level 1 with a higher one (2+1, 3+1). The result is one level up, keeps the boosts of both, has full health and uses its arrival ability again.
 - A level 4 creature can be made gold for its cost + 2, with no copy needed.
 - Potion, blade and shield used on a creature last until the end of the turn they are used in (extra HP absorb damage first,
-  so nothing dies when they wear off). A potion used on a player heals for good. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
+  so nothing dies when they wear off). The potion can only go on a creature, never on a player. Two equal spells in hand merge, up to level 3, by paying the spell's cost: Potion +2/+4/+6,
   Blade +2/+3/+5, Shield +1/+2/+3, Bolt 2/4/6, Meteor 1/2/3, Frost 2/3/5, Feather 1/3/5.
 - Meteor (cost 3) hits every enemy creature, +1 with a Light creature on the field. Frost (cost 2) takes attack from an
   enemy creature until the end of the turn, +2 with a Plant. Phoenix Feather (cost 2) makes your creature return once if
