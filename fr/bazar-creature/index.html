@@ -37,7 +37,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>if (/[?&]lite=1(&|$)/.test(location.search)) document.documentElement.classList.add('lite');</script>
+<!-- versione leggera: da sola su iPhone e iPad (Safari rallenta con ombre e bagliori); ?lite=1 la forza, ?lite=0 la toglie -->
+<script>(function () {
+  var q = /[?&]lite=([01])(&|$)/.exec(location.search);
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (q ? q[1] === '1' : ios) document.documentElement.classList.add('lite');
+})();</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="deck.css">
 <link rel="stylesheet" href="learn.css">
