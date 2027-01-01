@@ -770,7 +770,7 @@ function light(x,c,t){
   // Tutte le animazioni di un livello stanno su due sole tele grandi quanto lo schermo (una sotto i segni e una
   // sopra): una tela per ogni animazione faceva scattare i telefoni. Sui telefoni si disegna a risoluzione un po'
   // più bassa; se i fotogrammi arrivano lenti si scende ancora e si tolgono i bagliori.
-  let lite = false, slow = 0;
+  let lite = document.documentElement.classList.contains('lite'), slow = 0;
   const BLUR = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
   function scale() {
     const full = Math.min(2, window.devicePixelRatio || 1);
