@@ -394,7 +394,7 @@
     if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; return 0; }
     // anche le magie sono il «primo danno»: il Firewall di 5antino le riduce
     var w = u.walled ? 0 : wallOf(board || []);
-    if (w) { u.walled = true; n -= Math.min(n, w); if (!n) return 0; }
+    if (w) { u.walled = true; u.wallFx = true; n -= Math.min(n, w); if (!n) return 0; }
     if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }
     if (u.id === 'rina_' + GOLD_LEVEL) n = Math.min(n, 4);
     var before = u.hp;
@@ -445,7 +445,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.walled; delete u.mark; delete u.zaps; delete u.sapped; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.walled; delete u.wallFx; delete u.mark; delete u.zaps; delete u.sapped; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -593,7 +593,7 @@
     // il Firewall si alza davanti agli alleati
     [first, 1 - first].forEach(function (si) {
       var by = S[si].board.filter(function (u) { return DEFS[u.id].muro && u.hp > 0; })[0];
-      if (by) { pow('santino', at(by), S[si].board.filter(alive).map(function (x) { return at(x); })); frame('inizio', { side: si, uid: by.uid }); }
+      if (by) { pow('santino', at(by), S[si].board.filter(function (x) { return alive(x) && !x.walled; }).map(function (x) { return at(x); })); frame('inizio', { side: si, uid: by.uid }); }
     });
     // Tony è cresciuto alla fine del turno, fuori dallo scontro: la sua spada si vede qui
     [first, 1 - first].forEach(function (si) {

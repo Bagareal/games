@@ -1067,7 +1067,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     var used = before.filter(function (u) { return G.ai.hand.indexOf(u) < 0; });
     var key = used.some(function (u) { return D[u.id].chr === 'meteor'; }) ? 'meteor' : 'bolt';
     var hits = [];
-    G.me.board.forEach(function (u, i) { if (u.hp < had[i] || u.risen) hits.push({ u: u, before: had[i], key: key, arc: E.arcOf(G.ai.board) }); });
+    G.me.board.forEach(function (u, i) { if (u.hp < had[i] || u.risen || u.wallFx) hits.push({ u: u, before: had[i], key: key, arc: E.arcOf(G.ai.board) }); });
     incoming(hits, function () { cpuFight(used); });
   }
   function cpuFight(used) {
@@ -1352,6 +1352,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     el.classList.remove('dead');
     num.textContent = before; num.className = 'st h';
     spellFx(key || 'bolt', u.uid, null, wait, arc);
+    // il Firewall di 5antino compare e va in schegge quando la magia arriva
+    if (u.wallFx) { delete u.wallFx; var spot = cardSpot(u.uid); if (spot) BazarBeasts.play($('fx'), 'wallbreak', spot, at, G.speed); }
     var why = u.risen; delete u.risen;
     later(function () {
       num.textContent = Math.max(u.hp, 0); num.className = cls;
