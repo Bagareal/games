@@ -615,7 +615,7 @@ body.sheetpick #stage #pickside button.go[data-a=choose]{flex:1;width:auto}
 .dk-shade:has(>.fam){flex-direction:row;flex-wrap:wrap;align-content:center}
 .dk-shade>.fam{width:230px}
 
-/* prova di leggerezza (?lite=1): le ombre sulla forma della carta diventano ombre semplici sul riquadro */
+/* versione leggera (iPhone, iPad o ?lite=1): le ombre sulla forma della carta diventano ombre semplici sul riquadro */
 .lite .card:not(.locked){filter:none;isolation:isolate;box-shadow:0 2px 4px #000a;border-radius:8px}
 .lite .card.gold:not(.locked){box-shadow:0 0 6px 2px #ffcf4acc}
 .lite .card.sel:not(.locked){box-shadow:0 0 0 2px var(--gold),0 0 8px 2px var(--gold)}
