@@ -41,7 +41,7 @@
     peppe: { c: '#d9707a', draw: 'heart' },
     pack: { c: '#ff3a20', draw: 'pack' },
     // questi non lanciano un oggetto: tracciano una linea
-    emiliano: { c: '#8fd8ff', draw: 'zap' },
+    emiliano: { c: '#ff4fd8', draw: 'zap' },
     gennaro: { c: '#ffb020', draw: 'nova' },
     andreina: { c: '#e8ecf2', draw: 'web' },
     sandra: { c: '#ff3a2a', draw: 'reticle' },
@@ -116,9 +116,9 @@
   function zaps(layer, e, sp) {
     e.to.forEach(function (t) {
       var hb = t.y + t.h * 0.3, wb = Math.max(hb * 0.424, t.w * 1.1);
-      var z = add(layer, 'left:' + (t.x - wb / 2) + 'px;top:0;width:' + wb + 'px;height:' + hb + 'px', '<img src="img/fx_bolt.webp" alt="" style="width:100%;height:100%;object-fit:fill">');
+      var z = add(layer, 'left:' + (t.x - wb / 2) + 'px;top:0;width:' + wb + 'px;height:' + hb + 'px', '<img src="img/fx_bolt.webp" alt="" style="width:100%;height:100%;object-fit:fill;filter:hue-rotate(100deg) saturate(1.3)">');
       run(z, [{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.25 }, { clipPath: 'inset(0 0 0 0)', opacity: .25, offset: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.55 }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }], HIT - 180, 750, sp);
-      var f = add(layer, at(t.x, t.y, t.w * 1.7, t.w * 1.7) + 'border-radius:50%;background:radial-gradient(circle,#fff 0,#5ab8ff 30%,transparent 70%)');
+      var f = add(layer, at(t.x, t.y, t.w * 1.7, t.w * 1.7) + 'border-radius:50%;background:radial-gradient(circle,#fff 0,#ff4fd8 30%,transparent 70%)');
       run(f, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.3)' }], HIT, 380, sp);
     });
   }
