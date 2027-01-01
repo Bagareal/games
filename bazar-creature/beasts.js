@@ -353,6 +353,7 @@ function sword(g,a,b,t,n){
     var n = SMOKE.height;
     g.save(); g.globalAlpha = clamp(al); g.translate(x, y); g.rotate(rot); g.drawImage(SMOKE, (i % 6) * n, 0, n, n, -s / 2, -s / 2, s, s); g.restore();
   }
+  var SMOKE_MARK = 3.7;
   function smoke(g, a, b, t, lost) {
     var w = a.w, i, r, u, e;
     // bocca della canna sulla carta di Mariute
@@ -375,7 +376,7 @@ function sword(g,a,b,t,n){
       puff(g, i, b.x + px + Math.sin(t * 1.1 + i) * w * 0.08 + px * 0.25 * u, b.y + py - w * 0.55 * ease(u), w * (0.35 + 0.75 * ease(u)), r() * 6 + t * sp * 0.5, (0.34 + r() * 0.3) * clamp(u / 0.18) * Math.pow(1 - u, 0.8));
     }
     // andato via il fumo, la spada con l'attacco perso
-    mark(g, b, t - 3.7, 'sword', -lost);
+    mark(g, b, t - SMOKE_MARK, 'sword', -lost);
   }
 
   var PACK_AT = 0.85;
@@ -827,5 +828,5 @@ function light(x,c,t){
     if (!b.on) { b.on = true; fit(b); loop(b); }
   }
 
-  window.BazarBeasts = { play: play, LIGHT_MS: LIGHT_AT * 1000, ROOTS_MARK_MS: ROOTS_MARK * 1000, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
+  window.BazarBeasts = { play: play, LIGHT_MS: LIGHT_AT * 1000, ROOTS_MARK_MS: ROOTS_MARK * 1000, roarCards: roarCards, ROAR_MS: ROAR_HIT * 1000, ROAR_MARK_MS: ROAR_MARK * 1000, MOON_MS: MOON_MARK * 1000, NOVA_MS: NOVA_AT * 1000, LOCK_MS: LOCK_AT * 1000, LOCK_END_MS: LOCK_END * 1000, AXE_MS: AXE_AT * 1000, HORN_MS: HORN_AT * 1000, EYE_MS: EYE_AT * 1000, DAG_MS: DAG_AT * 1000, heartIcon: heartIcon, SOUL_MS: SOUL_AT * 1000, SMOKE_MS: 4700, SMOKE_MARK_MS: SMOKE_MARK * 1000, PACK_MS: PACK_AT * 1000, WEB_END_MS: (WEB_END - WEB_AT) * 1000 };
 })();

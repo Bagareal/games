@@ -22,7 +22,7 @@
     franco: { c: '#d9707a', draw: 'heart' },
     massimo: { c: '#d9707a', draw: 'heart' },
     ugo: { c: '#9fd8ff', draw: 'soul' },
-    nicoletta: { c: '#ff8a2a', emb: 'beasts', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
+    nicoletta: { c: '#ff8a2a', w: 0.55, h: 0.55, n: 3, arc: 0.45, spin: 320, html: '<img src="img/fx_feather.webp" alt="" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ff5a10) sepia(.6) saturate(3) hue-rotate(-18deg)">' },
     colore: { c: '#ff8a5a', draw: 'paw' },
     // il dono di Pierpaolo è la spada (chiave sword); il suo oro toglie attacco al nemico e tiene gli archi
     pierpaolo_down: { c: '#4f9bff', draw: 'roar' },
@@ -72,14 +72,11 @@
     var ring = add(layer, at(s.x, s.y, s.w, s.h) + 'border-radius:10px;box-shadow:0 0 0 3px ' + c + ',0 0 22px 8px ' + c + ',inset 0 0 18px ' + c);
     run(ring, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1.14)', offset: 0.3 }, { opacity: .8, transform: 'scale(1.06)', offset: 0.6 }, { opacity: 0, transform: 'scale(1)' }], 0, 900, sp);
   }
-  // all'arrivo: lampo del colore della categoria e il suo simbolo
+  // all'arrivo: lampo del colore dell'effetto
   function arrive(layer, t, fx, sp) {
     var r = t.w * 1.1;
     var flash = add(layer, at(t.x, t.y, r, r) + 'border-radius:50%;background:radial-gradient(circle,#fff,' + fx.c + ' 35%,transparent 70%)');
     run(flash, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: .9, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.3)' }], HIT, 420, sp);
-    var z = Math.max(18, t.w * 0.36);
-    var emb = add(layer, at(t.x - t.w * 0.34, t.y - t.h * 0.2, z, z), '<img src="img/cat_' + fx.emb + '.webp" alt="" style="width:100%;height:100%;filter:drop-shadow(0 0 4px ' + fx.c + ') drop-shadow(0 0 2px #000)">');
-    run(emb, [{ opacity: 0, transform: 'scale(1.8)' }, { opacity: 1, transform: 'scale(1)', offset: 0.2 }, { opacity: 1, transform: 'translateY(-6px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-16px)' }], HIT, 1000, sp);
   }
   function shot(layer, s, t, fx, sp) {
     var w = s.w * fx.w, h = s.w * fx.h, dx = t.x - s.x, dy = t.y - s.y, lift = Math.max(60, Math.sqrt(dx * dx + dy * dy) * 0.6) * fx.arc;

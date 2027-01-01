@@ -15,7 +15,7 @@
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, ms || 1900);
   }
   function later(fn, ms) { G.later.push(setTimeout(fn, ms)); }
-  function clearLater() { G.later.forEach(clearTimeout); G.later = []; $('fx').innerHTML = ''; }
+  function clearLater() { G.later.forEach(clearTimeout); G.later = []; $('fx').innerHTML = ''; Object.keys(veil).forEach(function (k) { delete veil[k]; }); }
 
   // ---------- lingue ----------
   var LANGS = ['it', 'en', 'fr'], LANG = 'it';
@@ -168,6 +168,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function coins(n) { return n === 1 ? T('coin1') : T('coinN', { n: n }); }
 
   // ---------- carta ----------
+  // Mariute: l'attacco resta com'era finché sul fumo non compare il segno con quello perso
+  var veil = {};
   function cardHTML(u, o) {
     o = o || {};
     var d = D[u.id], k = d.kind !== 'mon' ? 'w' : d.fam === 'fantasma' ? 'g' : d.fam === 'insetto' ? 'i' : d.fam === 'notte' ? 'n' : d.fam === 'luce' ? 'l' : d.fam === 'bestia' ? 'r' : d.fam === 'pianta' ? 'v' : d.fam === 'viandante' ? 'b' : d.fam === 'robot' ? 'p' : 'm', cls = ['card', d.kind, d.fam];
@@ -186,7 +188,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (o.team) attrs += ' data-team="' + o.team + '"';
     var foot = '', ref = o.ref || d;
     if (d.kind === 'mon') {
-      var atk = Math.max(0, u.atk + (u.bAtk || 0) + (o.sync || 0) - (u.bIce || 0)), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
+      var atk = Math.max(0, u.atk + (u.bAtk || 0) + (o.sync || 0) - (u.bIce || 0)) + (veil[u.uid] || 0), arm = (u.armor || 0) + (u.bArm || 0) + (o.aura || 0);
       foot = '<span class="st a' + (atk > ref.atk ? ' buf' : atk < ref.atk || u.bIce ? ' hurt' : '') + '">' + atk + '</span>' +
         '<span class="st r' + (arm > ref.armor ? ' buf' : arm < ref.armor ? ' hurt' : '') + '">' + arm + '</span>' +
         '<span class="st h' + (u.hp < u.max ? ' hurt' : u.hp > ref.hp ? ' buf' : '') + '">' + Math.max(u.hp, 0) + '</span>';
@@ -1517,6 +1519,17 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     document.documentElement.style.setProperty('--sp', G.speed);
     var prevMap = byUid(prev), late = !!prev && hasImpact(f);
     var charge = f.note === 'attacco' ? f.charge || {} : {};
+    // il fumo parte quando chi attacca è tornato al suo posto, e il segno arriva 3,7 secondi dopo
+    (f.pow || []).forEach(function (w) {
+      if (w.k !== 'mariute') return;
+      w.to.forEach(function (x) {
+        veil[x.uid] = (veil[x.uid] || 0) + x.lost;
+        later(function () {
+          delete veil[x.uid];
+          var u = byUid(G.frames[G.fi])[x.uid]; if (u) showStats(u);
+        }, (780 + BazarBeasts.SMOKE_MARK_MS) / G.speed);
+      });
+    });
     Object.keys(charge).forEach(function (uid) { charged(elOf(+uid), charge[uid]); });
     function changes() {
       if (prev) f.a.concat(f.b).forEach(function (u) {
@@ -2609,7 +2622,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
       lockhit: function (c) { BazarBeasts.play($('fx'), 'lockhit', { x: c.x, y: c.y, w: c.w, h: c.h }, 0, 1); },
       mark: function (c, what, v) { var w = c.w; BazarPowers.mark($('fx'), { x: c.x, y: c.y, w: w, h: c.h || w * 1.4 }, what, v, 0, 1); }
     },
-    cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, famHTML: famHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
+    veil: veil, cardHTML: cardHTML, sheetOn: sheetOn, sheetHTML: sheetHTML, famHTML: famHTML, fitSheet: fitSheet, deckEnd: deckEnd, nameOf: nameOf, esc: esc, unlock: unlock, evolveShow: evolveShow, evolveEnd: evolveEnd,
     lang: function () { return LANG; }, level: function () { return LEVEL; },
     fitText: function () { fitNames(); fitDesc(); },
     character: function () { try { var c = localStorage.getItem(CHAR_KEY); if (CHARS.indexOf(c) >= 0) return c; } catch (e) {} return CHARS[0]; },

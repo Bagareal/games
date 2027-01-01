@@ -67,6 +67,15 @@ Online, the player who searches picks the mode; whoever has the game open and is
 (15 seconds). Two players searching the same mode are matched directly. In a challenge between friends, whoever creates
 the room picks the mode.
 
+## Rebirth and fallen creatures
+
+In every mode, a creature that comes back (Nicoletta, Phoenix Feather, gold Ugo) loses every penalty it had: Mariute's
+smoke, Frost, gold Pierpaolo's roar, Andreina's web and Sandr4's mark (gold Sandr4 locks onto someone else). Nicoletta's
+rebirth shows only the phoenix (gold also throws fire at the enemies).
+
+A creature already taken down by a blow gets no further ability on it (Tunzio, Colore, Maura, 3miliano, Mariute). An
+ability that does the killing is still animated. Mariute's lost attack leaves the card when the sword mark appears.
+
 ## Deck mode
 
 A second way of playing: each player has a 60 card deck and pays for cards with mana. It is played against the CPU,

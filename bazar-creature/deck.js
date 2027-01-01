@@ -688,7 +688,7 @@
   // le abilità scattate: l'effetto parte dalla carta che agisce
   function powBase(ev) { if (ev.some(function (e) { return e.t === 'pow' && e.k === 'roots'; })) return BazarBeasts.ROOTS_MARK_MS + 2200; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pierpaolo_down'; })) return BazarBeasts.ROAR_MARK_MS + 1300; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mauro'; })) return BazarBeasts.MOON_MS + 1300; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'gennaro'; })) return BazarBeasts.NOVA_MS + 900; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'sandra'; })) return BazarBeasts.LOCK_END_MS; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'santino'; })) return 2100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'mariute'; })) return BazarBeasts.SMOKE_MS; var blades = []; ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.sword) blades.push(x); }); }); if (blades.length) return blades.some(function (x) { return x.gain; }) ? 3100 : 1600; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'ugo'; })) return BazarBeasts.SOUL_MS + 800; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'pack'; })) return BazarBeasts.PACK_MS + 1100; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'spinosa'; })) return BazarPowers.HIT + 1400; if (ev.some(function (e) { return e.t === 'pow' && e.k === 'maura'; })) return BazarPowers.HIT + 1200; return ev.some(function (e) { return e.t === 'pow'; }) ? BazarPowers.HIT + (ev.some(function (e) { return e.bit !== undefined; }) ? 1300 : 700) : 0; }
   // e in più il tempo perché si vedano cuore e spada
-  function powMs(ev) { return Math.max(powBase(ev), U().fx.powMs(ev.filter(function (e) { return e.t === 'pow'; }))); }
+  function powMs(ev) { return Math.max(powBase(ev), ev.some(function (e) { return e.k === 'mariute'; }) ? BazarBeasts.SMOKE_MS : 0, U().fx.powMs(ev.filter(function (e) { return e.t === 'pow'; }))); }
   function powers(ev, cardOf) {
     var f = fx(), srcs = {}, shots = [];
     function spot(card) { var c = f.ctr(card); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
@@ -726,6 +726,19 @@
   // wait_: quanto aspettare prima delle abilità (durante un affondo la carta deve prima tornare)
   function impacts(ev, cardOf, wait_) {
     var S = G.S, f = fx(), total = {}, mended = {}, byPow = {}, powSoak = {};
+    // Mariute: l'attacco scende solo quando sul fumo compare il segno
+    ev.forEach(function (e) {
+      if (e.t !== 'pow' || e.k !== 'mariute') return;
+      e.to.forEach(function (x) {
+        var veil = U().veil;
+        veil[x.uid] = (veil[x.uid] || 0) + x.lost;
+        setTimeout(function () {
+          delete veil[x.uid];
+          var card = cardOf(x.uid); if (card && G.S) showNums(card, x.uid);
+        }, (wait_ || 0) + BazarBeasts.SMOKE_MARK_MS);
+        var card = cardOf(x.uid); if (card) showNums(card, x.uid);
+      });
+    });
     // lo scudo tolto da un'abilità compare con il suo effetto, non subito
     ev.forEach(function (e) { if (e.t === 'pow' && e.k !== 'zizabel') e.to.forEach(function (x) { if (x.broke) powSoak[x.uid] = (powSoak[x.uid] || 0) + x.broke; }); });
     ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.n) byPow[x.uid] = (byPow[x.uid] || 0) + x.n; }); });

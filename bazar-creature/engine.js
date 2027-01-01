@@ -384,6 +384,8 @@
   }
   // il gelo toglie attacco per il prossimo scontro
   function frostHit(u, n) { u.bIce = (u.bIce || 0) + n; }
+  // chi rinasce torna pulito: via fumo, gelo, ruggito, ragnatela e mirino
+  function cleanse(u) { u.atk += u.sapped || 0; delete u.sapped; delete u.web; delete u.webbed; delete u.mark; u.bIce = 0; }
   // il fulmine: salta lo scudo e toglie vita prima dello scontro. Ritorna la vita tolta
   function boltHit(u, n, board) {
     if (n <= 0 || u.hp <= 0 || u.id === 'burletta_' + GOLD_LEVEL) return 0;
@@ -392,11 +394,11 @@
     if (u.id === 'rina_' + GOLD_LEVEL) n = Math.min(n, 4);
     var before = u.hp;
     u.hp -= n;
-    if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; u.risen = 'ability'; }
+    if (u.hp <= 0 && u.id === 'ugo_' + GOLD_LEVEL && !u.revived) { u.revived = true; u.hp = 1; u.risen = 'ability'; cleanse(u); }
     // Nicoletta rinasce anche se la abbatte un fulmine (senza la fiammata della carta oro)
-    if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; u.risen = 'ability'; }
+    if (u.hp <= 0 && DEFS[u.id].rinasce && !u.reborn) { u.reborn = true; u.hp = DEFS[u.id].rinasce.n; u.risen = 'ability'; cleanse(u); }
     // Piuma di fenice: torna anche se la abbatte una magia
-    if (u.hp <= 0 && u.bRise && !u.rose) { u.rose = true; u.hp = u.bRise; u.risen = 'feather'; }
+    if (u.hp <= 0 && u.bRise && !u.rose) { u.rose = true; u.hp = u.bRise; u.risen = 'feather'; cleanse(u); }
     var r = DEFS[u.id].furia;
     if (r && u.hp > 0 && u.hp < before) {
       u.bAtk = (u.bAtk || 0) + r.n;
@@ -438,7 +440,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.mark; delete u.zaps; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.mark; delete u.zaps; delete u.sapped; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -447,7 +449,7 @@
     if (A.board.length) B.seen = { chr: A.chr, board: A.board.map(whole) };
     var S = real.map(function (s) {
       return { chr: s.chr, hp: s.hp, top: s.top, board: s.board.map(function (u) {
-        var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.atk = Math.max(0, c.atk - (u.bIce || 0)); c.bIce = 0; c.bAtk = 0; c.bArm = 0; return c;
+        var c = copy(u); c.atk += u.bAtk; c.armor += u.bArm; c.sapped = Math.min(c.atk, u.bIce || 0); c.atk -= c.sapped; c.bIce = 0; c.bAtk = 0; c.bArm = 0; return c;
       }) };
     });
     var frames = [], over = false, changed = false, hits = [0, 0];
@@ -485,8 +487,8 @@
       if (w) s.board.forEach(function (u) { u.wall = w; });
     });
     // Sandr4 aggancia il nemico con più vita; l'oro ne sceglie un altro quando cade
-    function lock(si, u) {
-      var free = S[1 - si].board.filter(function (x) { return x.hp > 0 && !x.mark; });
+    function lock(si, u, not) {
+      var free = S[1 - si].board.filter(function (x) { return x.hp > 0 && !x.mark && x !== not; });
       if (!free.length) return;
       var t = free.reduce(function (a, b) { return b.hp > a.hp ? b : a; });
       // quello che è già successo si mostra prima, così i numeri non cambiano in anticipo sul loro effetto
@@ -519,6 +521,12 @@
       rage(S[0].board.indexOf(u) >= 0 ? 0 : 1, u);
       return soak + got;
     }
+    // rinasce: perde i malus; se era il bersaglio, Sandr4 oro ne aggancia un altro
+    function revive(si, u) {
+      var marked = u.mark;
+      cleanse(u);
+      if (marked) S[1 - si].board.forEach(function (x) { var d = DEFS[x.id]; if (d.mira && d.gold && x.hp > 0) lock(1 - si, x, u); });
+    }
     function deaths(firstSide) {
       var again = true, any = false, guard = 0;
       while (again && guard++ < 40) {
@@ -528,17 +536,17 @@
           for (var i = 0; i < b.length; i++) {
             if (b[i].hp > 0) continue;
             // Ugo oro: la prima volta torna con 1 HP
-            if (b[i].id === 'ugo_' + GOLD_LEVEL && !b[i].revived) { b[i].revived = true; b[i].hp = 1; rises.push({ uid: b[i].uid, why: 'ability' }); any = true; continue; }
+            if (b[i].id === 'ugo_' + GOLD_LEVEL && !b[i].revived) { b[i].revived = true; b[i].hp = 1; rises.push({ uid: b[i].uid, why: 'ability' }); revive(si, b[i]); any = true; continue; }
             // Nicoletta: la prima volta rinasce; l'oro brucia tutti i nemici
             var born = DEFS[b[i].id].rinasce;
             if (born && !b[i].reborn) {
-              b[i].reborn = true; b[i].hp = born.n; rises.push({ uid: b[i].uid, why: 'ability' });
-              if (DEFS[b[i].id].gold) pow('nicoletta', at(b[i]), S[1 - si].board.map(function (x) { return at(x, damage(x, 2)); }));
-              else pow('nicoletta', at(b[i]), [at(b[i])]);
+              b[i].reborn = true; b[i].hp = born.n; rises.push({ uid: b[i].uid, why: 'ability' }); revive(si, b[i]);
+              // senza oro basta la fenice; l'oro manda il fuoco sui nemici
+              if (DEFS[b[i].id].gold) pow('nicoletta', at(b[i]), S[1 - si].board.filter(function (x) { return x.hp > 0; }).map(function (x) { return at(x, damage(x, 2)); }));
               again = any = true; continue;
             }
             // Piuma di fenice: la prima volta torna in piedi
-            if (b[i].bRise && !b[i].rose) { b[i].rose = true; b[i].hp = b[i].bRise; rises.push({ uid: b[i].uid, why: 'feather' }); again = any = true; continue; }
+            if (b[i].bRise && !b[i].rose) { b[i].rose = true; b[i].hp = b[i].bRise; rises.push({ uid: b[i].uid, why: 'feather' }); revive(si, b[i]); again = any = true; continue; }
             var u = b.splice(i, 1)[0], d = DEFS[u.id], me = { side: si, uid: u.uid };
             // il Branco: quando una Bestia cade, le altre prendono 1 attacco (al massimo 2 a scontro)
             if (d.fam === 'bestia') pow('pack', me, kin(b, u).filter(function (x) { if ((x.pack || 0) >= 2) return false; x.pack = (x.pack || 0) + 1; give(x, 1, 0); return true; }).map(function (x) { return at(x); }));
@@ -593,6 +601,7 @@
           var top = foe.reduce(function (a, b) { return b.atk > a.atk ? b : a; });
           var had = top.atk;
           top.atk = Math.max(0, top.atk - 3);
+          top.sapped = (top.sapped || 0) + had - top.atk;
           var down = at(top); down.lost = had - top.atk;
           pow('pierpaolo_down', at(u), [down]);
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: top.uid });
@@ -654,7 +663,7 @@
       if (!v) return;
       var n = v.n + (from.swarm ? 1 : 0);
       var src = at(from), hitList = [];
-      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { var g = damage(u, n, true); m[u.uid] = (m[u.uid] || 0) + g; hitList.push(at(u, g)); });
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).filter(function (u) { return u.hp > 0; }).forEach(function (u) { var g = damage(u, n, true); m[u.uid] = (m[u.uid] || 0) + g; hitList.push(at(u, g)); });
       pow('maura', src, hitList);
     }
     // Daniele: ferito e ancora vivo, si infuria; anche gli altri della Notte prendono 1 attacco
@@ -689,7 +698,7 @@
       var f = DEFS[from.id].fumo;
       if (!f) return;
       var smoked = [];
-      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.atk > 1) { var was = u.atk; u.atk = Math.max(1, u.atk - f.n); var hit = at(u); hit.lost = was - u.atk; smoked.push(hit); } });
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).forEach(function (u) { if (u.hp > 0 && u.atk > 1) { var was = u.atk; u.atk = Math.max(1, u.atk - f.n); u.sapped = (u.sapped || 0) + was - u.atk; var hit = at(u); hit.lost = was - u.atk; smoked.push(hit); } });
       pow('mariute', at(from), smoked);
     }
     // Radici: con almeno due Piante in piedi, a fine giro ognuna ferita recupera 1 vita
@@ -786,14 +795,15 @@
       if (!t.web && !quiet && (dodA || !a.dodged)) poison(t, a, nearA, m);
       // Colore: la zampata raggiunge anche chi sta accanto (il più debole; l'oro tutti e due)
       var paw = DEFS[a.id].zampata;
-      if (paw && d1 > 0 && nearT.length) {
-        var side2 = DEFS[a.id].gold ? nearT : [nearT.reduce(function (x, y) { return y.hp < x.hp ? y : x; })];
+      var clawed = nearT.filter(function (u) { return u.hp > 0; });
+      if (paw && d1 > 0 && clawed.length) {
+        var side2 = DEFS[a.id].gold ? clawed : [clawed.reduce(function (x, y) { return y.hp < x.hp ? y : x; })];
         pow('colore', at(a), side2.map(function (u) { var g = damage(u, paw.n, sees(si, a)); m[u.uid] = (m[u.uid] || 0) + g; return at(u, g); }));
       }
       // Tunzio: chi lo colpisce si punge; le spine dell'oro saltano lo scudo
       function thorns(from, to) {
         var sp = DEFS[from.id].spine;
-        if (!sp) return;
+        if (!sp || to.hp <= 0) return;
         var g = damage(to, sp.n, !!DEFS[from.id].gold);
         m[to.uid] = (m[to.uid] || 0) + g;
         pow('tunzio', at(from), [at(to, g)]);
