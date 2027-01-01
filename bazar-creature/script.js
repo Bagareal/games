@@ -1086,7 +1086,20 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     if (G.paused) schedule();
   }
   // chi cade in questo quadro non riceve più animazioni di abilità
+  // i danni in più di un solo colpo (Rina, Adalberto, Burletta): uid -> quanto, per il numero sulla carta
+  function chargeOf(list) {
+    var out = {};
+    (list || []).forEach(function (w) { (w.to || []).forEach(function (x) { if (x.charge) out[x.uid] = (out[x.uid] || 0) + x.charge; }); });
+    return out;
+  }
+  // l'attacco sale per la durata del colpo; il disegno successivo lo riporta com'era
+  function charged(el, n) {
+    var num = el && el.querySelector('.st.a'); if (!num) return;
+    num.textContent = +num.textContent + n; num.className = 'st a buf';
+  }
   function prune(f) {
+    // si legge prima di togliere chi cade: anche lui colpisce con il bonus
+    if (f && !f.charge) f.charge = chargeOf(f.pow);
     if (f && f.pow) f.pow = BazarPowers.living(f.pow, function (uid) { return fallen(f, uid); });
     return f;
   }
@@ -1498,10 +1511,12 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function animateFrame(f, prev, spots) {
     document.documentElement.style.setProperty('--sp', G.speed);
     var prevMap = byUid(prev), late = !!prev && hasImpact(f);
+    var charge = f.note === 'attacco' ? f.charge || {} : {};
+    Object.keys(charge).forEach(function (uid) { charged(elOf(+uid), charge[uid]); });
     function changes() {
       if (prev) f.a.concat(f.b).forEach(function (u) {
         var el = elOf(u.uid), p = prevMap[u.uid]; if (!el) return;
-        if (late) showStats(u);
+        if (late) { showStats(u); if (charge[u.uid]) charged(el, charge[u.uid]); }
         if (!p) el.classList.add('spawn');
         else if (u.atk > p.atk || u.hp > p.hp) el.classList.add('buffed');
       });

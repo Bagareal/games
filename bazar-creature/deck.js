@@ -654,6 +654,13 @@
     if (!u) { var h = node.querySelector('.st.h'); if (h) h.textContent = '0'; return; }
     var tmp = document.createElement('div'); tmp.innerHTML = fieldCard(u, p, 80);
     tmp.querySelectorAll('.st').forEach(function (s, i) { if (old[i]) { old[i].className = s.className; old[i].textContent = s.textContent; } });
+    if (G.charge && G.charge[uid]) charged(node, G.charge[uid]);
+  }
+  // i danni in più di un solo colpo (Rina, Adalberto, Burletta): l'attacco sale sulla carta durante il colpo,
+  // il ridisegno lo riporta com'era
+  function charged(node, n) {
+    var num = node && node.querySelector('.st.a'); if (!num) return;
+    num.textContent = +num.textContent + n; num.className = 'st a buf';
   }
   // chi nello stesso colpo è ferita e curata (Palmiro, le Piante): prima si vede il danno, poi la cura
   var HEAL_AFTER = 850;
@@ -821,6 +828,9 @@
   function play(n) {
     if (!alive(n)) return Promise.resolve();
     var S = G.S, ev = S.ev.splice(0), snaps = {};
+    // si legge prima di togliere chi cade: anche lui colpisce con il bonus
+    var charge = {};
+    ev.forEach(function (e) { if (e.t === 'pow') e.to.forEach(function (x) { if (x.charge) charge[x.uid] = (charge[x.uid] || 0) + x.charge; }); });
     // chi cade in questa azione non riceve più animazioni di abilità (né scudo o mirino)
     var dead = {};
     ev.forEach(function (e) { if (e.t === 'die') dead[e.uid] = true; });
@@ -834,6 +844,8 @@
       var from = nodeOf(hit.uid), to = hit.target === 'face' ? boxOf(1 - hit.p) : nodeOf(hit.target);
       if (from && to) {
         from.style.zIndex = 60;
+        G.charge = charge;
+        Object.keys(charge).forEach(function (uid) { charged(cardOf(+uid), charge[uid]); });
         var bump = wait(calm() ? 0 : LUNGE * 0.46).then(function () {
           if (!alive(n)) return;
           var c = fx().ctr(to), w = fx().ctr(from.firstChild).w;
@@ -875,6 +887,7 @@
       var draw = ev.filter(function (e) { return e.t === 'draw' || e.t === 'burn'; })[0];
       // la carta appena pescata compare in mano solo quando ci arriva
       if (draw && draw.p === ME && draw.t === 'draw') G.hide = draw.uid;
+      G.charge = null;
       render();
       if (burning) burning.after();
       var top = el('dktop'), ghosts = [];
