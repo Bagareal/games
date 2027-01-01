@@ -315,8 +315,10 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     });
     G.me = s.me; G.ai = s.ai; G.turn = s.turn; G.level = s.level; G.phase = s.phase;
     if (s.phase === 'result') { G.res = s.res; G.frames = s.res.frames; G.fi = G.frames.length - 1; }
+    var over = s.phase === 'result' && (G.me.hp <= 0 || G.ai.hp <= 0);
+    if (over) G.done = true;
     render();
-    if (s.phase === 'result' && (G.me.hp <= 0 || G.ai.hp <= 0)) { G.done = true; later(showEnd, 600); }
+    if (over) later(showEnd, 600);
   }
   function startCpu() {
     function fresh_() { chooseMode(function (mode) { dropSave(); cpuGame(mode); }, true); }
@@ -1144,9 +1146,11 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     G.animate = false;
     G.fi = G.frames.length - 1;
     G.phase = 'result';
+    // a partita finita si segna prima di ridisegnare: così non compare «Turno successivo», che annullerebbe la fine
+    var over = G.me.hp <= 0 || G.ai.hp <= 0;
+    if (over) G.done = true;
     render();
-    if (G.me.hp <= 0 || G.ai.hp <= 0) {
-      G.done = true;
+    if (over) {
       if (N && N.ranked && G.ai.hp <= 0 && G.me.hp > 0) S.recordWin();
       if (!N) countResult('cpu', G.ai.hp <= 0);
       else if (N.ranked) countResult('online', G.ai.hp <= 0 && G.me.hp > 0);

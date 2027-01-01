@@ -181,7 +181,10 @@
     if (a || b) S.winner = a && b ? S.active : a ? 1 : 0;
   }
   function gain(S, p, n, from, lit) {
-    var me = S.p[p], got = Math.max(0, Math.min(me.top || LIFE, me.life + n) - me.life);
+    var me = S.p[p];
+    // chi è già a zero ha perso: nessuna cura lo riporta in piedi
+    if (me.life <= 0) return;
+    var got = Math.max(0, Math.min(me.top || LIFE, me.life + n) - me.life);
     me.life += got;
     if (got) log(S, lit ? { t: 'heal', p: p, n: got, from: from, lit: 1 } : { t: 'heal', p: p, n: got, from: from });
   }

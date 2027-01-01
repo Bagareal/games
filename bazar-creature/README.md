@@ -128,7 +128,7 @@ for level and badges, wins against friends do not.
 - A new creature attacks from the next turn, but can block right away.
 - A creature that attacks turns sideways and darkens: it cannot block until its owner's next turn. Peppe is the
   exception: he stays upright and can always block.
-- You lose at 0 health, or if you must draw from an empty deck.
+- You lose at 0 health, or if you must draw from an empty deck. A heal that would arrive after that (Peppe falling in the same blow, for example) does not bring the player back.
 
 #### Spells
 
