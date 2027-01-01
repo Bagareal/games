@@ -620,3 +620,9 @@ body.sheetpick #stage #pickside button.go[data-a=choose]{flex:1;width:auto}
 .lite .card.gold:not(.locked){box-shadow:0 0 6px 2px #ffcf4acc}
 .lite .card.sel:not(.locked){box-shadow:0 0 0 2px var(--gold),0 0 8px 2px var(--gold)}
 .lite .cost,.lite .coin:not(.off),.lite .pvc::after,.lite button.go,.lite .card.webbed::after{filter:none}
+/* e quando prende un bonus o agisce, la carta si ingrandisce senza illuminarsi */
+.lite .card.buffed{animation-name:buffed-lite}
+.lite .card.cast{animation-name:cast-lite}
+@keyframes buffed-lite{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes cast-lite{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.lite .card.buffed,.lite .card.cast{animation:none}}

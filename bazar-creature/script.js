@@ -1223,12 +1223,15 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   }
   function shake(el, ms, px) {
     if (!el || !el.animate) return;
-    el.animate([
+    var frames = [
       { transform: 'translate(0,0)', filter: 'brightness(2.2) saturate(1.5)' },
       { transform: 'translate(' + -px + 'px,' + px / 3 + 'px)', filter: 'brightness(1.5)' },
       { transform: 'translate(' + px + 'px,' + -px / 3 + 'px)', filter: 'brightness(1.2)' },
       { transform: 'translate(0,0)', filter: 'none' }
-    ], { duration: ms / G.speed });
+    ];
+    // in modo leggero la carta trema soltanto
+    if (document.documentElement.classList.contains('lite')) frames.forEach(function (f) { delete f.filter; });
+    el.animate(frames, { duration: ms / G.speed });
   }
   function screenShake(px, root) {
     var st = root || $('stage'); if (!st.animate) return;

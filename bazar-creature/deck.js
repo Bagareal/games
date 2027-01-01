@@ -1526,9 +1526,14 @@
       G.noClick = Date.now();
       return;
     }
-    if (pr.moved) return;
+    // mentre si para non si trascina niente: un dito che scivola ma resta sulla stessa carta è un tocco
+    if (pr.moved && !((G.defend || G.ordering) && e.type === 'pointerup' && sameCard(pr.node, e.clientX, e.clientY))) return;
     tapped(pr);
     G.noClick = Date.now();
+  }
+  function sameCard(node, x, y) {
+    var under = document.elementFromPoint(x, y), card = under && under.closest('[data-z]');
+    return !!card && !!node && card.getAttribute('data-z') === node.getAttribute('data-z') && card.getAttribute('data-t') === node.getAttribute('data-t');
   }
   function dropped(d, x, y, ghostBox) {
     var slot = place(d, x, y), uid = d.info.card.uid;
