@@ -15,6 +15,7 @@ Original, full-quality images used to build the cards. The game does not load an
 | `beasts/` | Nicoletta, Colore and Tunzio, levels 1-4 |
 | `plants/` | Aspasio, Mariute and Spinosa, levels 1-4 |
 | `wanderers/` | Burletta, Zizabel and Lahiri, levels 1-4 |
+| `shadow/` | Shadow category (idea on hold, not in the game): Giacomo, levels 1-4 |
 | `logos/` | The category emblems: the full sheet and one transparent PNG each |
 | `spells/` | Potion, lightning, sharp blade, stone shield, meteor, frost and phoenix feather, one picture for all levels |
 | `characters/` | Guardian, healer, warlord, trainer and merchant portraits |
@@ -68,6 +69,12 @@ Names, level, description and numbers are not part of the images: the game draws
 - Gold cards have no pictures of their own: the game draws the level 4 picture inside `frame_y.webp` / `small_y.webp`.
 
 - `face_<character>.webp` (240x288): tight crop on the face, no faded edges, for the top bar and the player panel.
+
+## Shadow (on hold)
+
+Half Light, half Night category, not in the game yet. `python3 mockups/shadow_card.py` rebuilds the mockups
+`mockups/shadow-giacomo-*.png`: the Light and Night deck frames split on the diagonal, and half yellow, half purple
+mana dots. Values and abilities on the mockups are proposals, not balanced.
 
 ## Spell effects
 
