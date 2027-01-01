@@ -489,11 +489,11 @@
       var free = S[1 - si].board.filter(function (x) { return x.hp > 0 && !x.mark; });
       if (!free.length) return;
       var t = free.reduce(function (a, b) { return b.hp > a.hp ? b : a; });
+      // quello che è già successo si mostra prima, così i numeri non cambiano in anticipo sul loro effetto
+      if (pows.length || rises.length || gifts.length) frame('morti');
       t.mark = DEFS[u.id].mira.n;
-      var rest = pows.splice(0);
       pow('sandra', { side: si, uid: u.uid }, [{ side: 1 - si, uid: t.uid }]);
       frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: t.uid });
-      pows.push.apply(pows, rest);
     }
     // toglie prima lo scudo, che si consuma, poi gli HP; pierce (fulmine, veleno, Mauro oro) lo salta.
     // Ciro oro ignora il primo colpo di ogni scontro. Ritorna il danno totale subito.
@@ -825,7 +825,7 @@
       if (t.hp < before) drain(si, a, t);
       if (a.hp < beforeA) drain(fi, t, a);
       // Palmiro oro: quando uccide recupera tutta la vita
-      if (killed && a.id === 'palmiro_' + GOLD_LEVEL && a.hp > 0) a.hp = a.max;
+      if (killed && a.id === 'palmiro_' + GOLD_LEVEL && a.hp > 0 && a.hp < a.max) { var full = at(a); full.heal = a.max - a.hp; a.hp = a.max; pow('mend', at(a), [full]); }
       frame('attacco', { side: si, uid: a.uid }, { side: fi, uid: t.uid }, m, extra > 0 ? face(fi, extra) : null);
       deaths(si);
       // Ugo oro che torna non è un mostro ucciso

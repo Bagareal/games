@@ -306,8 +306,8 @@
     if (c.t === 'mana') return manaCard(c.c, w, big);
     if (c.t === 'spell') {
       var v = E.SPELL[c.s].v[c.lv - 1];
-      // le mie magie in mano mostrano il valore vero, con i bonus delle carte in campo
-      var real = G && G.S && E.find(G.S.p[ME].hand, c.uid) ? E.spellValue(G.S, ME, c, null) : v;
+      // le mie magie in mano, e quella che l'avversario sta giocando, mostrano il valore vero
+      var real = c.real || (G && G.S && E.find(G.S.p[ME].hand, c.uid) ? E.spellValue(G.S, ME, c, null) : v);
       return U().cardHTML({ id: c.s + '_' + c.lv, uid: c.uid }, { small: !big, cw: w, pips: E.costOf(c), need: 0, foot: spellText(c, real), up: real > v, desc: PW[lang()][c.s](v) });
     }
     var m = monParts(c, ME, false);
@@ -1141,6 +1141,8 @@
   }
   function foeCast(m) {
     var S = G.S, card = m.k === 'cast' || m.k === 'merge' ? merged({}, E.find(S.p[FOE].hand, m.a)) : null;
+    // il valore vero della sua magia, letto prima che cambi il campo
+    if (card && m.k === 'cast' && card.t === 'spell') card.real = E.spellValue(S, FOE, card, E.find(S.p[0].field, m.b) || E.find(S.p[1].field, m.b) || null);
     var r = E.apply(S, FOE, m);
     return { r: r, card: card };
   }

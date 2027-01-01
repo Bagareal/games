@@ -1673,9 +1673,13 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
   function teamOf(uid) { return boardOf(uid).filter(function (c) { return c.hp > 0; }).map(function (c) { return D[c.id].chr; }).join(','); }
   // la carta aperta mostra gli stessi bonus di quella sul tavolo
   function bonusOf(u) {
-    var b = boardOf(u.uid);
     if (D[u.id].kind === 'spell') return mySpell(u.id);
-    return b.length ? { sync: E.sync(b, u), aura: E.aura(b, u) } : {};
+    // nello scontro i numeri li hanno già dentro: sommarli di nuovo li conterebbe due volte
+    if (G.phase === 'battle' || G.phase === 'result' || !G.me) return {};
+    // la carta può essere mia o dell'avversario; quella aperta in attesa è una copia e si cerca per numero
+    var b = [G.me.board, G.ai && G.ai.board].filter(function (l) { return l && l.indexOf(u) >= 0; })[0] ||
+      (G.me.board.some(function (x) { return x.uid === u.uid; }) ? G.me.board : null);
+    return b ? { sync: E.sync(b, u), aura: E.aura(b, u) } : {};
   }
   function mySpell(id) { return G.me ? { val: E.spellValue(G.me, id) } : {}; }
   // la magia che stai mirando e il mostro che la riceve: l'etichetta solo se con lui vale di più
@@ -1918,8 +1922,8 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     }
     if (G.phase === 'wait') {
       info(T('turn') + ' ' + G.turn);
-      var still = function (list) { return list.map(function (u) { return cardHTML(u, { small: true }); }).join('') || '<div class="slot"></div>'; };
-      h += lab(T('table')) + '<div class="row boardrow">' + still(m.board) + '</div>' + lab(T('hand')) + '<div class="row handrow">' + still(m.hand) + '</div>';
+      var still = function (list, board) { return list.map(function (u) { return cardHTML(u, { small: true, aura: board ? E.aura(board, u) : 0, sync: board ? E.sync(board, u) : 0 }); }).join('') || '<div class="slot"></div>'; };
+      h += lab(T('table')) + '<div class="row boardrow">' + still(m.board, m.board) + '</div>' + lab(T('hand')) + '<div class="row handrow">' + still(m.hand) + '</div>';
     } else if (G.phase === 'recruit') {
       info(T('turn') + ' ' + G.turn);
       h += lab(T('shop') + (typeof m.fam === 'string' ? ' \u00b7 ' + famName(m.fam) : '') + (m.frozen ? T('frozen') : '')) + '<div class="row shoprow">';
@@ -2193,7 +2197,7 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else G.aim = { side: 'own', shop: i };
   }
   function aimAt(uid) {
-    if (G.aim.power) fail(E.usePower(G.me, uid));
+    if (G.aim.power) heroPower(uid);
     else if (G.aim.shop !== undefined) fail(fxLater(E.buyUse(G.me, G.aim.shop, uid)));
     else cast(G.aim.hi, uid);
     G.aim = null;
@@ -2257,10 +2261,23 @@ gennaro: 'Aube : à chaque tour du combat, +{n} attaque.', peppe: 'Protecteur : 
     else if (a === 'roll') { if (!fail(E.roll(m, rng)) && G.tut) G.tut.rolled(); }
     else if (a === 'freeze') toast(T(E.toggleFreeze(m) ? 'freezeOn' : 'freezeOff'));
     else if (a === 'up') { if (!fail(E.upgrade(m))) toast(T('tavernUp', { n: m.tier })); }
-    else if (a === 'heal') fail(E.usePower(m));
+    else if (a === 'heal') heroPower();
     render();
   }
-  function aimBoost(uid) { fail(E.usePower(G.me, uid)); }
+  function aimBoost(uid) { heroPower(uid); }
+  // il potere del personaggio: si vede quello che cambia, sulla creatura (spada e cuore) o sul giocatore (cuore)
+  function heroPower(uid) {
+    var before = G.me.hp;
+    if (fail(E.usePower(G.me, uid))) return;
+    var got = G.me.hp - before;
+    // dopo il ridisegno
+    later(function () {
+      var el = uid ? elOf(uid) : $('hpMe'); if (!el) return;
+      var c = ctr(el), at = { x: c.x, y: c.y, w: uid ? c.w : cwNow, h: uid ? c.h : cwNow * 1.4 };
+      if (uid) { BazarPowers.mark($('fx'), at, 'sword', 1, 0, G.speed); BazarPowers.mark($('fx'), at, 'heart', 1, 1200, G.speed); }
+      else if (got) BazarPowers.mark($('fx'), at, 'heart', got, 0, G.speed);
+    }, 30);
+  }
 
   // ---------- trascinamento (mouse e dito) ----------
   var drag = null, ghost = null;
