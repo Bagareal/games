@@ -142,6 +142,8 @@ for level and badges, wins against friends do not.
 | Frost | An enemy creature has -2 / 3 / 5 / 7 attack for one fight | 1 / 1 / 2 / 3 | Plants (+2) |
 | Phoenix Feather | If your creature falls in the next fight, it returns once with 1 / 3 / 5 / 7 health | 1 / 2 / 3 / 4 | Beasts (+2) |
 
+Frost and smoke only take the attack the creature has at that moment: any attack gained afterwards counts in full.
+
 Lightning, Meteor and Frost are used right before the fight, when both teams are on the table.
 
 ### Combat

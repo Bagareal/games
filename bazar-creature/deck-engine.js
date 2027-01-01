@@ -535,7 +535,8 @@
     log(S, said);
     if (c.s === 'bolt') hit(S, 1 - p, t, v, 0, true);
     else if (c.s === 'meteor') S.p[1 - p].field.slice().forEach(function (x) { hit(S, 1 - p, x, v, 0, true); });
-    else if (c.s === 'frost') { t.ti = (t.ti || 0) + v; log(S, { t: 'buff', uid: t.uid }); }
+    // il gelo toglie solo l'attacco che la creatura ha adesso: quello guadagnato dopo si somma tutto
+    else if (c.s === 'frost') { t.ti = (t.ti || 0) + Math.min(v, atk(S, 1 - p, t)); log(S, { t: 'buff', uid: t.uid }); }
     else if (!t) gain(S, p, v);
     else {
       if (c.s === 'potion') { if (!t.th) t.d0 = t.dmg; t.th = (t.th || 0) + v; }
@@ -682,7 +683,8 @@
     var list = (from.lv === GOLD ? [to].concat(beside) : [to]).filter(function (u) { return hp(u) > 0; });
     var to = list.map(function (u) {
       var side = S.p[0].field.indexOf(u) >= 0 ? 0 : 1, was = atk(S, side, u);
-      u.smoke += from.lv < 3 ? 1 : 2;
+      // si toglie solo quello che si può togliere ora (mai sotto 1): un bonus successivo si somma tutto
+      u.smoke += Math.min(from.lv < 3 ? 1 : 2, Math.max(0, was - 1));
       return { uid: u.uid, lost: was - atk(S, side, u) };
     }).filter(function (x) { return x.lost > 0; });
     if (to.length) pow(S, 'mariute', from.uid, to);
