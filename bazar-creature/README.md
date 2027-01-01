@@ -272,7 +272,7 @@ Cards can come from the hand or the battlefield. Permanent bonuses are kept. A g
 
 - Attacks go in rounds until one team has no creatures left: one whole team attacks, left to right, then the other. Who starts alternates each turn.
 - Then every surviving creature hits the opposing player once.
-- A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt, poison and gold Mauro's Night creatures hit health directly. The Bolt strikes as soon as it is used, before the fight: a creature it brings down does not take part, and cannot be targeted again (a second Bolt stays in hand).
+- A hit takes away shield first, then health. Shield wears down to 0 and comes back after the fight. The Bolt, poison and gold Mauro's Night creatures hit health directly. 5antino's Firewall also reduces the Bolt or the Meteor when that is the first damage a creature takes. The Bolt strikes as soon as it is used, before the fight: a creature it brings down does not take part, and cannot be targeted again (a second Bolt stays in hand).
 - The defender hits back, even if it dies.
 - Excess damage on a killed defender goes to its player.
 - After the fight **the whole team comes back** with full health. No creature is lost.
@@ -301,6 +301,8 @@ Wanderers, Robots) a green **Active** line appears when the bonus is on.
 - Massimo gives +1 health at the start of a fight to one ally, the leftmost.
 - Franco gives the other creatures +1 health (+2 from level 3), Pierpaolo +1 attack to one (+2 from level 3), with no extra for Monsters.
 - Tony gains +1 attack at the end of a turn, up to 3 times per level.
+- A creature trapped by Andreina does not hit back or use smoke or poison while it is trapped; a Mariute brought down by Burletta's first strike leaves no smoke. Random ability damage never picks gold Burletta while she is hidden.
+- In Deck mode, gold Pierpaolo's roar lasts until the end of the turn, and the arrival damage of Ciro, gold Gennaro and gold Nicoletta is stopped by shield.
 - Andreina traps one enemy; the gold card makes Insects hit it harder.
 
 ### Light creatures

@@ -162,7 +162,7 @@
     u.ta = u.th = u.ts = u.ti = u.fr = 0;
   }
   function creature(uid, chr) {
-    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, ti: 0, fr: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, cut: 0, web: 0, webbed: 0, struck: false, out: false };
+    return { uid: uid, chr: chr, lv: 1, dmg: 0, ba: 0, bh: 0, bs: 0, ta: 0, th: 0, ts: 0, ti: 0, fr: 0, d0: 0, pack: 0, worn: 0, smoke: 0, petals: 0, sick: true, done: false, web: 0, webbed: 0, struck: false, out: false };
   }
 
   function log(S, e) { S.ev.push(e); }
@@ -170,7 +170,7 @@
   function pow(S, k, uid, to, bit) { if (to.length || bit) log(S, { t: 'pow', k: k, from: uid, to: to, bit: bit }); }
   function strikeFx(S, k, from, p, u, n, pierce) {
     // chi è già caduto non riceve più abilità
-    if (hp(u) <= 0) return;
+    if (hp(u) <= 0 || hidden(u)) return;
     var was = u.worn, got = hit(S, p, u, n, 0, pierce), to = { uid: u.uid, n: got.dealt };
     if (u.worn > was) to.broke = u.worn - was;
     pow(S, k, from.uid, [to]);
@@ -222,7 +222,7 @@
 
   // chi rinasce torna pulito: via fumo, gelo, ruggito, ragnatela e mirino (Sandr4 oro ne aggancia un altro)
   function cleanse(S, u) {
-    u.smoke = 0; u.ti = 0; u.web = 0; u.webbed = 0; u.ba += u.cut || 0; u.cut = 0;
+    u.smoke = 0; u.ti = 0; u.web = 0; u.webbed = 0;
     var o = 1 - ownerOf(S, u);
     some(S.p[o], 'sandra').forEach(function (x) { if (x.aim !== u.uid) return; x.aim = 0; if (x.lv === GOLD) lock(S, o, x, u.uid); });
   }
@@ -243,7 +243,7 @@
             u.dmg = Math.max(0, u.dmg);
             cleanse(S, u);
             log(S, { t: 'reborn', uid: u.uid, why: 'ability' });
-            if (u.lv === GOLD) S.p[1 - p].field.forEach(function (x) { strikeFx(S, 'nicoletta', u, 1 - p, x, 2, true); });
+            if (u.lv === GOLD) S.p[1 - p].field.forEach(function (x) { strikeFx(S, 'nicoletta', u, 1 - p, x, 2, false); });
             continue;
           }
           // Piuma di fenice: finché dura, la creatura torna una volta
@@ -282,7 +282,7 @@
       if (u.lv === GOLD) alive.forEach(function (x) { heal(S, x, x.dmg); });
     }
     if (u.chr === 'spinosa') for (var s = 0; s < Math.min(u.lv, 4); s++) {
-      var aim = S.p[1 - p].field.filter(function (x) { return hp(x) > 0; });
+      var aim = S.p[1 - p].field.filter(function (x) { return hp(x) > 0 && !hidden(x); });
       if (aim.length) strikeFx(S, 'spinosa', u, 1 - p, pick(aim, S.rng), u.lv === GOLD ? 2 : 1);
     }
     if (fam(u) === 'r') pow(S, 'pack', u.uid, alive.filter(function (x) { if (fam(x) !== 'r' || x.pack >= 2) return false; x.pack++; log(S, { t: 'buff', uid: x.uid }); return true; }).map(function (x) { return { uid: x.uid }; }));
@@ -295,8 +295,9 @@
     var others = me.field.filter(function (x) { return x !== u && hp(x) > 0; });
     var strongest = foe.field.slice().sort(function (a, b) { return atk(S, 1 - p, b) - atk(S, 1 - p, a); });
     var n = Math.min(u.lv, 4);
-    if (u.chr === 'ciro' && foe.field.length) {
-      strikeFx(S, 'ciro', u, 1 - p, pick(foe.field, S.rng), n + (others.some(function (x) { return fam(x) === 'g'; }) ? 1 : 0), true);
+    var aims = foe.field.filter(function (x) { return !hidden(x); });
+    if (u.chr === 'ciro' && aims.length) {
+      strikeFx(S, 'ciro', u, 1 - p, pick(aims, S.rng), n + (others.some(function (x) { return fam(x) === 'g'; }) ? 1 : 0), false);
     }
     if (u.chr === 'massimo' && others.length) { give(S, others[0], 0, 1); pow(S, 'massimo', u.uid, [{ uid: others[0].uid, gain: 1 }]); }
     if (u.chr === 'andreina' && strongest.length) {
@@ -316,7 +317,7 @@
       }
       if (u.lv === GOLD && strongest.length) {
         var had = atk(S, 1 - p, strongest[0]);
-        strongest[0].ba -= 3; strongest[0].cut = (strongest[0].cut || 0) + 3;
+        strongest[0].ti = (strongest[0].ti || 0) + Math.min(3, had);
         pow(S, 'pierpaolo_down', u.uid, [{ uid: strongest[0].uid, lost: had - atk(S, 1 - p, strongest[0]) }]);
       }
     }
@@ -328,7 +329,7 @@
       pow(S, 'franco', u.uid, others.map(function (x) { return { uid: x.uid, gain: gain(x) }; }));
     }
     if (u.chr === 'sandra') lock(S, p, u);
-    if (u.chr === 'gennaro' && u.lv === GOLD) foe.field.forEach(function (x) { strikeFx(S, 'gennaro', u, 1 - p, x, 2, true); });
+    if (u.chr === 'gennaro' && u.lv === GOLD) foe.field.forEach(function (x) { strikeFx(S, 'gennaro', u, 1 - p, x, 2, false); });
     cleanup(S);
   }
 
@@ -465,7 +466,7 @@
     payMon(me, f, cost);
     me.field.splice(me.field.indexOf(a), 1);
     // i potenziamenti di tutte e due restano
-    ['ba', 'bh', 'bs', 'ta', 'th', 'ts', 'ti', 'cut'].forEach(function (k) { u[k] = (u[k] || 0) + (a[k] || 0); });
+    ['ba', 'bh', 'bs', 'ta', 'th', 'ts', 'ti'].forEach(function (k) { u[k] = (u[k] || 0) + (a[k] || 0); });
     ['fr', 'web', 'webbed', 'petals', 'zaps'].forEach(function (k) { u[k] = Math.max(u[k] || 0, a[k] || 0); });
     u.pack = Math.min(2, u.pack + a.pack);
     // chi ha già agito o usato un'abilità non riparte da capo
@@ -757,7 +758,7 @@
       return { n: atk(S, o, d), poison: poisonOf(S, o, d), pierce: fam(d) === 'n' && some(foe, 'mauro', true).length > 0, near: beside(foe.field, foe.field.indexOf(d)) };
     });
     var ai = me.field.indexOf(a), nearA = beside(me.field, ai), nearFirst = back[0].near;
-    var left = n, over = 0, dealt = false, dead = 0;
+    var left = n, over = 0, dealt = false, dead = 0, bit = [];
     ds.forEach(function (d, k) {
       var share = left, got = { dealt: 0, excess: 0 };
       if (share > 0) {
@@ -769,30 +770,30 @@
         var alive = hp(d);
         got = hit(S, o, d, share, pa, piercA);
         if (pa && got.dealt + got.excess - pa < alive) pow(S, 'maura', a.uid, [{ uid: d.uid, n: Math.min(pa, got.dealt) }]);
-        if (pa && a.lv === GOLD) back[k].near.forEach(function (x) { if (ds.indexOf(x) < 0 && hp(x) > 0) { var g = hit(S, o, x, 0, pa); pow(S, 'maura', a.uid, [{ uid: x.uid, n: g.dealt }]); } });
+        if (pa && a.lv === GOLD) back[k].near.forEach(function (x) { if (ds.indexOf(x) < 0 && hp(x) > 0 && !hidden(x)) { var g = hit(S, o, x, 0, pa); pow(S, 'maura', a.uid, [{ uid: x.uid, n: g.dealt }]); } });
       }
       // chi cade al primo colpo di Burletta non contrattacca
       var quiet = ambush && share > 0 && hp(d) <= 0;
       var stood = hp(a);
       var b = back[k], ret = quiet ? { dealt: 0, excess: 0 } : hit(S, p, a, b.n, b.poison, b.pierce);
       if (!quiet && b.poison && ret.dealt + ret.excess - b.poison < stood) pow(S, 'maura', d.uid, [{ uid: a.uid, n: Math.min(b.poison, ret.dealt) }]);
-      if (!quiet && b.poison && d.lv === GOLD) nearA.forEach(function (x) { if (hp(x) <= 0) return; var g = hit(S, p, x, 0, b.poison); pow(S, 'maura', d.uid, [{ uid: x.uid, n: g.dealt }]); });
+      if (!quiet && b.poison && d.lv === GOLD) nearA.forEach(function (x) { if (hp(x) <= 0 || hidden(x)) return; var g = hit(S, p, x, 0, b.poison); pow(S, 'maura', d.uid, [{ uid: x.uid, n: g.dealt }]); });
       // le spine di Tunzio
       if (d.chr === 'tunzio' && share > 0) strikeFx(S, 'tunzio', d, p, a, d.lv < 3 ? 1 : Math.min(d.lv, 4) - 1, d.lv === GOLD);
       if (a.chr === 'tunzio' && b.n > 0) strikeFx(S, 'tunzio', a, o, d, a.lv < 3 ? 1 : Math.min(a.lv, 4) - 1, a.lv === GOLD);
-      smoke(S, d, a, nearA);
+      if (!quiet) smoke(S, d, a, nearA);
       smoke(S, a, d, back[k].near.filter(function (x) { return ds.indexOf(x) < 0; }));
       if (got.dealt) roots(S, o, [d]);
       if (ret.dealt) roots(S, p, [a]);
       if (got.dealt && !dealt) dealt = d;
-      if (ret.dealt) drain(S, o, d, a);
+      if (ret.dealt) { drain(S, o, d, a); bit.push(d); }
       over = hp(d) <= 0 ? got.excess : 0;
       left = hp(d) <= 0 ? Math.max(0, got.excess - pa) : 0;
       if (hp(d) <= 0) dead++;
     });
     // la zampata di Colore
     if (a.chr === 'colore') {
-      var near = nearFirst.filter(function (x) { return ds.indexOf(x) < 0 && hp(x) > 0; });
+      var near = nearFirst.filter(function (x) { return ds.indexOf(x) < 0 && hp(x) > 0 && !hidden(x); });
       if (near.length) {
         var side = a.lv === GOLD ? near : [near.slice().sort(function (x, y) { return hp(x) - hp(y); })[0]];
         side.forEach(function (x) { strikeFx(S, 'colore', a, o, x, Math.min(a.lv, 4), false); });
@@ -801,6 +802,8 @@
     zap(S, p, a);
     ds.forEach(function (d) { zap(S, o, d); });
     if (dealt) drain(S, p, a, dealt);
+    // Palmiro oro recupera tutta la vita anche quando uccide parando
+    if (hp(a) <= 0) bit.forEach(function (d) { if (d.chr === 'palmiro' && d.lv === GOLD) heal(S, d, d.dmg); });
     // il danno avanzato passa al giocatore solo se muoiono tutti i difensori
     if (dead === ds.length && over) face(S, o, over * (a.chr === 'adalberto' && a.lv === GOLD ? 2 : 1));
     if (dead && hp(a) > 0 && a.lv === GOLD) {

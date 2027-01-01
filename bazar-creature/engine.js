@@ -386,10 +386,15 @@
   function frostHit(u, n) { u.bIce = (u.bIce || 0) + n; }
   // chi rinasce torna pulito: via fumo, gelo, ruggito, ragnatela e mirino
   function cleanse(u) { u.atk += u.sapped || 0; delete u.sapped; delete u.web; delete u.webbed; delete u.mark; u.bIce = 0; }
+  // di quanto 5antino riduce il primo danno di ogni alleato (l'oro lo annulla)
+  function wallOf(board) { return board.reduce(function (m, x) { var d = DEFS[x.id]; return d.muro && x.hp > 0 ? Math.max(m, d.gold ? 99 : d.muro.n) : m; }, 0); }
   // il fulmine: salta lo scudo e toglie vita prima dello scontro. Ritorna la vita tolta
   function boltHit(u, n, board) {
     if (n <= 0 || u.hp <= 0 || u.id === 'burletta_' + GOLD_LEVEL) return 0;
     if (u.id === 'ciro_' + GOLD_LEVEL && !u.dodged) { u.dodged = true; return 0; }
+    // anche le magie sono il «primo danno»: il Firewall di 5antino le riduce
+    var w = u.walled ? 0 : wallOf(board || []);
+    if (w) { u.walled = true; n -= Math.min(n, w); if (!n) return 0; }
     if (u.id === 'daniele_' + GOLD_LEVEL && !u.tough && n >= u.hp && u.hp > 1) { u.tough = true; n = u.hp - 1; }
     if (u.id === 'rina_' + GOLD_LEVEL) n = Math.min(n, 4);
     var before = u.hp;
@@ -440,7 +445,7 @@
   // ---------- combattimento ----------
   // si va avanti a giri finché una squadra resta senza mostri; in ogni giro
   // attacca tutta una squadra, poi l'altra
-  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.mark; delete u.zaps; delete u.sapped; }
+  function mend(u) { u.hp = u.max; delete u.dodged; delete u.tough; delete u.revived; delete u.reborn; delete u.pack; delete u.gone; delete u.petals; delete u.bRage; delete u.rose; delete u.risen; delete u.wall; delete u.walled; delete u.mark; delete u.zaps; delete u.sapped; }
   function whole(u) { var c = copy(u); mend(c); return c; }
   function combat(A, B, rng, first) {
     var real = [A, B];
@@ -472,6 +477,7 @@
     }
     // Burletta oro, Nell'ombra: non si può colpire finché non attacca
     function hidden(u) { return u.id === 'burletta_' + GOLD_LEVEL && !u.charged; }
+    function open(u) { return u.hp > 0 && !hidden(u); }
     function face(si, n) {
       var got = hurt(S[si], n);
       hits[si] += got;
@@ -483,8 +489,9 @@
     S.forEach(function (s) { var plus = s.board.map(function (u) { return sync(s.board, u); }); s.board.forEach(function (u, i) { u.atk += plus[i]; }); });
     // Firewall di 5antino: il primo danno di ogni alleato in questo scontro è ridotto (l'oro lo annulla)
     S.forEach(function (s) {
-      var w = s.board.reduce(function (m, x) { var d = DEFS[x.id]; return d.muro ? Math.max(m, d.gold ? 99 : d.muro.n) : m; }, 0);
-      if (w) s.board.forEach(function (u) { u.wall = w; });
+      var w = wallOf(s.board);
+      // chi l'ha già usato contro una magia non lo ha più
+      if (w) s.board.forEach(function (u) { if (!u.walled) u.wall = w; });
     });
     // Sandr4 aggancia il nemico con più vita; l'oro ne sceglie un altro quando cade
     function lock(si, u, not) {
@@ -542,7 +549,7 @@
             if (born && !b[i].reborn) {
               b[i].reborn = true; b[i].hp = born.n; rises.push({ uid: b[i].uid, why: 'ability' }); revive(si, b[i]);
               // senza oro basta la fenice; l'oro manda il fuoco sui nemici
-              if (DEFS[b[i].id].gold) pow('nicoletta', at(b[i]), S[1 - si].board.filter(function (x) { return x.hp > 0; }).map(function (x) { return at(x, damage(x, 2)); }));
+              if (DEFS[b[i].id].gold) pow('nicoletta', at(b[i]), S[1 - si].board.filter(open).map(function (x) { return at(x, damage(x, 2)); }));
               again = any = true; continue;
             }
             // Piuma di fenice: la prima volta torna in piedi
@@ -558,7 +565,7 @@
             }
             // Spinosa: cadendo spara le spine su nemici a caso
             if (d.scoppio) for (var s = 0; s < d.scoppio.n; s++) {
-              var aim = S[1 - si].board.filter(function (x) { return x.hp > 0; });
+              var aim = S[1 - si].board.filter(open);
               if (aim.length) { var sx = pick(aim, rng); pow('spinosa', me, [at(sx, damage(sx, d.gold ? 2 : 1))]); }
             }
             if (u.mark) S[1 - si].board.forEach(function (x) { var dx = DEFS[x.id]; if (dx.mira && dx.gold && x.hp > 0) lock(1 - si, x); });
@@ -607,11 +614,11 @@
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: top.uid });
         }
         // Gennaro oro: supernova su tutta la squadra nemica
-        if (u.id === 'gennaro_' + GOLD_LEVEL && foe.length) {
-          var all = {};
-          foe.forEach(function (x) { all[x.uid] = damage(x, 2); });
-          pow('gennaro', at(u), foe.map(function (x) { return at(x, all[x.uid]); }));
-          frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: foe[0].uid }, all);
+        if (u.id === 'gennaro_' + GOLD_LEVEL && foe.some(open)) {
+          var all = {}, lit = foe.filter(open);
+          lit.forEach(function (x) { all[x.uid] = damage(x, 2); });
+          pow('gennaro', at(u), lit.map(function (x) { return at(x, all[x.uid]); }));
+          frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: lit[0].uid }, all);
           deaths(first);
         }
         if (d.mira) lock(si, u);
@@ -632,8 +639,8 @@
           pow('mauro', at(u), [u].concat(kin(S[si].board, u)).map(function (x) { return blade(x, d.inizio.n); }));
           frame('inizio', { side: si, uid: u.uid });
         } else if (d.inizio.t === 'damage') {
-          if (!foe.length) return;
-          var t = pick(foe, rng), m = {};
+          if (!foe.some(open)) return;
+          var t = pick(foe.filter(open), rng), m = {};
           m[t.uid] = damage(t, d.inizio.n + (kin(S[si].board, u).length ? 1 : 0));
           pow('ciro', at(u), [at(t, m[t.uid])]);
           frame('inizio', { side: si, uid: u.uid }, { side: 1 - si, uid: t.uid }, m);
@@ -663,7 +670,7 @@
       if (!v) return;
       var n = v.n + (from.swarm ? 1 : 0);
       var src = at(from), hitList = [];
-      (DEFS[from.id].gold ? [to].concat(beside) : [to]).filter(function (u) { return u.hp > 0; }).forEach(function (u) { var g = damage(u, n, true); m[u.uid] = (m[u.uid] || 0) + g; hitList.push(at(u, g)); });
+      (DEFS[from.id].gold ? [to].concat(beside) : [to]).filter(open).forEach(function (u) { var g = damage(u, n, true); m[u.uid] = (m[u.uid] || 0) + g; hitList.push(at(u, g)); });
       pow('maura', src, hitList);
     }
     // Daniele: ferito e ancora vivo, si infuria; anche gli altri della Notte prendono 1 attacco
@@ -795,7 +802,7 @@
       if (!t.web && !quiet && (dodA || !a.dodged)) poison(t, a, nearA, m);
       // Colore: la zampata raggiunge anche chi sta accanto (il più debole; l'oro tutti e due)
       var paw = DEFS[a.id].zampata;
-      var clawed = nearT.filter(function (u) { return u.hp > 0; });
+      var clawed = nearT.filter(open);
       if (paw && d1 > 0 && clawed.length) {
         var side2 = DEFS[a.id].gold ? clawed : [clawed.reduce(function (x, y) { return y.hp < x.hp ? y : x; })];
         pow('colore', at(a), side2.map(function (u) { var g = damage(u, paw.n, sees(si, a)); m[u.uid] = (m[u.uid] || 0) + g; return at(u, g); }));
@@ -824,8 +831,9 @@
           }
         }
       }
-      smoke(t, a, nearA);
-      if (!t.web) smoke(a, t, nearT);
+      // bloccata nella ragnatela o abbattuta prima di reagire, Mariute non affumica chi la colpisce
+      if (!t.web && !quiet) smoke(t, a, nearA);
+      smoke(a, t, nearT);
       if (care) {
         var sick = me.board.filter(function (u) { return famOf(u) === 'pianta' && u.hp > 0 && u.hp < u.max; }).sort(function (x, y) { return (y.max - y.hp) - (x.max - x.hp); })[0];
         if (sick) { var had = sick.hp; sick.hp = Math.min(sick.max, sick.hp + care); var well = at(sick); well.gain = sick.hp - had; pow('aspasio', at(a), [well]); }
